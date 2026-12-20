@@ -17,6 +17,20 @@ function peakArc(id,side,amount){
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')
 let r=null,cal,last=0,bias=0,base=0,gyro=false,bank=null,watch=null,prev=null,fix=0,speed=null,rate=null,events=[],trace=[],timer,wake,gpsText='',saved=true,phase='',rest=0
 let preview=false,forward=null,standPose=null,stable=[],departed=false,movingSince=0
+const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m'
+let devEnabled=false,devTaps=0,devLast=0
+try{devEnabled=localStorage.getItem('bikelogger-dev')==='1'}catch{}
+function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase;if($('devNotice'))put('devNotice',devEnabled?'開発者モード有効':'')}
+if($('versionTap'))$('versionTap').onclick=()=>{const t=now();devTaps=t-devLast<2500?devTaps+1:1;devLast=t;if(devTaps>=7){devEnabled=true;try{localStorage.setItem('bikelogger-dev','1')}catch{};devTaps=0;refreshDev()}else put('devNotice','あと'+(7-devTaps)+'回で開発者モード')}
+if($('developerOff'))$('developerOff').onclick=()=>{devEnabled=false;devTaps=0;if($('detailEnabled'))$('detailEnabled').checked=false;try{localStorage.removeItem('bikelogger-dev')}catch{};refreshDev()}
+refreshDev()
+function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
+ if(!r?.detail||r.detail.length>=36000)return
+ const p=prev
+ const f=x=>finite(x)?Number(x).toFixed(6):''
+ r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.alpha),f(w?.beta),f(w?.gamma),f(base),f(r.pitch),f(bias),f(angle-base),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc)].join(','))
+}
+function downloadDetail(x){if(!x.detail?.length)return;const url=URL.createObjectURL(new Blob(['\ufeff'+detailHeader+'\r\n'+x.detail.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BikeLoggerWeb_Detail_'+x.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function setForward(value){
  forward=value
  if(value!=null){
@@ -193,8 +207,10 @@ function motion(e){
    bank+=roll*dt
    // Only trim near rest. Cornering acceleration is not a gravity reference.
    rest=Math.hypot(w.alpha,w.beta,w.gamma)<1.6&&Math.abs(Math.hypot(g.x,g.y,g.z)-9.81)<.32&&(speed??0)<3?rest+dt:0
+   const integrated=bank
    if(rest>.45)bank+=(acc-bank)*(1-Math.exp(-dt/.45))
-  }else bank+=(acc-bank)*(1-Math.exp(-dt/.12))
+   captureDetail(t,dt,raw,rot,g,w,angle,integrated,bank-integrated)
+  }else{bank+=(acc-bank)*(1-Math.exp(-dt/.12));captureDetail(t,dt,raw,rot,g,w,angle,bank,0)}
   vehicleMotion(t,g,w,ok,dt,angle,Math.atan2(g.z,g.y))
   if(Math.abs(bank)>90){phase='lost';bank=forward=null;put('note','推定範囲外です。停車して 0° 補正してください')}
  }
@@ -253,10 +269,11 @@ async function begin(demo,checking=false){
  if(phase)return
  preview=checking;departed=false
  if($('prepare')){$('prepare').disabled=!checking;put('prepare',checking?'準備終了':'計測準備')}
+ refreshDev()
  if(invertBox)invertBox.disabled=true
  if($('stand'))$('stand').disabled=true
  const id=Date.now()
- r={id,idTime:now(),tick:now(),demo,rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:5}
+ r={id,idTime:now(),tick:now(),demo,detail:!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked?[]:null,rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:5}
  const current=r
  trace=[];speed=prev=null;fix=0;reset()
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
@@ -287,6 +304,7 @@ function stop(reason){
  $('gps').disabled=$('demo').disabled=false;$('zero').disabled=true;$('demo').classList.remove('on')
  put('demo','▷ デモ');put('start','START');$('start').classList.remove('stop')
  if($('prepare')){$('prepare').disabled=false;put('prepare','計測準備')}
+ refreshDev()
  if(invertBox)invertBox.disabled=false
  if($('stand'))$('stand').disabled=false
  if(r.demo||preview){preview=false;forward=null;r=null;put('note','停車して縦または横で固定し START');bank=speed=rate=null;trace=[];render();put('time','00:00:00');put('imu','IMU　未測定');put('stats','直近30秒の傾き　／　上が右、下が左');put('state','● 待機中');put('note','計測準備でセンサー確認 ／ START で記録');return}
@@ -312,6 +330,7 @@ function historyList(){
    replay.textContent='再生';replay.onclick=()=>openReplay(x)
    row.append(replay)
   }
+  if(x.detail?.length){const b=document.createElement('button');b.textContent='詳細CSV ('+x.detail.length+')';b.onclick=()=>downloadDetail(x);row.append(b)}
   for(const name of ['CSV','削除']){
    const b=document.createElement('button');b.textContent=name
    b.onclick=()=>{
@@ -334,12 +353,13 @@ function startLogging(){
  if(!preview)return phase?stop('停止'):begin(false)
  preview=false
  const t=now()
- Object.assign(r,{id:Date.now(),idTime:t,tick:t,rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:5,first:null,latest:null,valid:false})
+ Object.assign(r,{id:Date.now(),idTime:t,tick:t,detail:devEnabled&&$('detailEnabled')?.checked?[]:null,rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:5,first:null,latest:null,valid:false})
  delete r.liftSeconds
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  if(phase==='live'&&(!last||t-last>250))reset()
  else if(phase==='live'&&!standPose)put('note',gyro?'バンク角を推定中 ／ 操作は停車中に':'加速度のみ ／ 傾きは静止確認専用')
+ refreshDev()
  $('prepare').disabled=true;put('prepare','計測準備')
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')
  tick()
