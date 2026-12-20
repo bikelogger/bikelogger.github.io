@@ -236,7 +236,7 @@ function position(p){
 }
 const prefix='blweb1:'
 function save(){
- try{localStorage.setItem(prefix+r.id,JSON.stringify(r));saved=true}catch{saved=false}
+ try{const {detail,...summary}=r;localStorage.setItem(prefix+r.id,JSON.stringify(summary));saved=true}catch{saved=false}
 }
 function tick(force=false){
  if(!phase)return
@@ -319,7 +319,7 @@ function historyList(){
  const list=$('logs');list.replaceChildren()
  let all=[]
  try{for(const k of Object.keys(localStorage))if(k.startsWith(prefix))all.push(JSON.parse(localStorage.getItem(k)))}catch{}
- if(!saved&&r&&!r.demo){all=all.filter(x=>x.id!==r.id);all.push(r)}
+ if(r&&!r.demo&&(!saved||r.detail?.length)){all=all.filter(x=>x.id!==r.id);all.push(r)}
  put('count',all.length+' 件')
  for(const x of all.sort((a,b)=>b.id-a.id)){
   const el=document.createElement('div');el.className='log'
