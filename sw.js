@@ -1,5 +1,5 @@
 const prefix='bike-logger-web:'+self.registration.scope
-const nameOfCache=prefix+'0.1.4'
+const nameOfCache=prefix+'0.1.5'
 const files=['index.html','ride.js','offline.js','app.webmanifest']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil(
