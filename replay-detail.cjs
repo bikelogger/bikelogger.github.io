@@ -33,6 +33,6 @@ for(const r of live){
  modes[state.mode]=(modes[state.mode]??0)+1
  if(r.elapsed_s>=live.at(-1).elapsed_s-5)tail.push({before:r.display_bank_deg,after:result.bank,gravity:r.gravity_bank_deg})
 }
-const stats=v=>({min:+Math.min(...v).toFixed(2),max:+Math.max(...v).toFixed(2),end:+v.at(-1).toFixed(2),mean:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)})
+const stats=v=>({min:+v.reduce((a,b)=>Math.min(a,b),Infinity).toFixed(2),max:+v.reduce((a,b)=>Math.max(a,b),-Infinity).toFixed(2),end:+v.at(-1).toFixed(2),mean:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)})
 const diffs=(a,b)=>+(Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/a.length)).toFixed(2)
 console.log(JSON.stringify({samples:live.length,seconds:live.at(-1).elapsed_s-live[0].elapsed_s,previous:stats(old),estimate:stats(vals),gravity:stats(ref),last5:{previous:stats(tail.map(x=>x.before)),estimate:stats(tail.map(x=>x.after)),gravity:stats(tail.map(x=>x.gravity))},rmsDifferenceFromInstantaneousGravity:{before:diffs(old,ref),after:diffs(vals,ref)},modes,approximateLegacyCalibration:!Number.isFinite(live[0].bias_x)},null,2))

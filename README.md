@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.1.9 · Long diagnostic sessions
+
+Removed the silent 36,000-sample session cutoff (about ten minutes at 60 Hz). Diagnostic samples are written in chunks to IndexedDB, also flushed approximately every five seconds and on STOP. The screen shows captured and saved counts, and warns if browser storage fails or the 36,000-row *unwritten* safety buffer fills. Completed diagnostic CSVs can be downloaded after reloading, while browser storage is retained. No sensor data leaves the device.
+
+The additional `record_event,event_reason` fields mark manual STOP, visibility/page shutdown, sensor gaps/timeouts, missing gyro, out-of-range estimates and manual ZERO; samples after entering the lost state are also captured. The estimator is unchanged from 0.1.8. Hiding the page still stops recording; sudden browser/process termination may lose the most recent uncommitted rows. Browser storage is finite; export valuable logs.
+
+`node test-detail-store.cjs` checks order, persistence, long sessions, fallback and errors.
+
 ## 0.1.8 · Android BANK algorithm port (first stage)
 
 The active Web BANK core now translates the Android internal 0.5.0 release (2026-12-20) rather than independently tuning the old Web filter. The numerical source is the Android T04/T05 implementation at revision 790b8e82.

@@ -36,6 +36,6 @@ for(const r of rows){
  modes[s.mode]=(modes[s.mode]??0)+1;status[o.status]=(status[o.status]??0)+1;axisMode[o.primary.mode]=(axisMode[o.primary.mode]??0)+1
  series.push({t,old:r.display_bank_deg,new:est.bank,gravity:r.gravity_bank_deg,speed:r.speed_kmh,mode:s.mode,axis:o.primary.mode,verified:o.verified,offset:o.offset,source:o.source})
 }
-const stats=k=>{const v=series.map(x=>x[k]).filter(finite);return {min:Math.min(...v),max:Math.max(...v),end:v.at(-1),mean:v.reduce((a,b)=>a+b,0)/v.length}}
+const stats=k=>{const v=series.map(x=>x[k]).filter(finite);return {min:v.reduce((a,b)=>Math.min(a,b),Infinity),max:v.reduce((a,b)=>Math.max(a,b),-Infinity),end:v.at(-1),mean:v.reduce((a,b)=>a+b,0)/v.length}}
 if(process.argv.includes('--series'))for(const r of series)console.log(JSON.stringify(r))
 else console.log(JSON.stringify({samples:series.length,old:stats('old'),new:stats('new'),gravity:stats('gravity'),modes,status,axisMode,verified:series.filter(r=>r.verified).length,straightUpdates:s?.fusion.updates,accepted:s?.model.accepted,forwardSign:s?.forwardSign},null,2))
