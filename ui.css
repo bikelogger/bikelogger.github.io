@@ -82,8 +82,30 @@ input[type=checkbox],input[type=radio]{accent-color:#20698b;width:20px;height:20
 .openingRun #openingBike{animation:openingRide 2954ms linear forwards}
 @keyframes openingRide{to{left:calc(100% + var(--bike-side)/2)}}
 .openingCredit{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:9px;color:#ffffffc7}
-#openingTap{position:absolute;bottom:max(52px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);box-shadow:0 2px 10px #0007;background:#204568}
-@media (orientation:landscape){.openingLandscapeTitle{display:block}#openingBike{top:calc(52% + var(--bike-side))}#openingTap{bottom:85px}}
+@media (orientation:landscape){.openingLandscapeTitle{display:block}#openingBike{top:calc(52% + var(--bike-side))}}
 #guideBanner{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid #e6c47f;background:#fff4d7;color:#283d45;font-size:16px;font-weight:700}
 body.dark #guideBanner,body.eco #guideBanner{background:#111713;color:#cfdcd4;border-color:#33433a}
 #voiceStatus{color:var(--muted)}
+
+/* Native map viewport, independently of the sensor renderer. */
+.geoMap{position:absolute;inset:0;overflow:hidden;background:#e9f0ed}
+.geoMap canvas{display:block;width:100%;height:100%;touch-action:none}
+#mapSurface.has-map{padding:0;overflow:hidden}
+#mapSurface.has-map .prepPanel{position:absolute;top:5px;left:6px;right:53px;width:auto;max-width:410px;margin:0;pointer-events:none}
+#mapSurface.has-map .prepPanel h2,#mapSurface.has-map .prepRow,#mapSurface.has-map #note,#mapSurface.has-map #carUnavailable{display:none}
+#mapSurface.has-map #guideBanner{margin:0;max-width:100%;font-size:14px}
+#mapSurface.has-map .recordDetails{position:absolute;bottom:17px;left:6px;right:6px;border-radius:5px;background:#ffffffe0;padding:4px 6px;pointer-events:none}
+body.dark #mapSurface.has-map .recordDetails{background:#10202adf}
+body.eco #liveMap{display:none!important}body.eco #mapSurface.has-map{padding:8px}body.eco #mapSurface.has-map .prepPanel{position:static;margin:auto}body.eco #mapSurface.has-map .prepPanel h2,body.eco #mapSurface.has-map .prepRow,body.eco #mapSurface.has-map #note{display:flex}
+.mapCredits{position:absolute;bottom:2px;right:3px;font-size:10px;background:#ffffffdf;padding:2px 4px;border-radius:2px;color:#203d4b;line-height:1.2}
+.mapCredits a{color:#234b65;text-decoration:underline}
+.mapTileStatus{position:absolute;bottom:39px;right:5px;padding:2px 5px;font-size:10px;background:#ffffffdb;color:#425b68;border-radius:3px}
+.mapTileStatus:empty{display:none}
+.mapNorth{position:absolute;top:5px;right:5px;min-height:40px;min-width:40px;padding:0;background:#fffffff0;border:1px solid #7794a3;color:#bb342c;font-weight:900;box-shadow:0 1px 4px #0003}
+.mapNorth.square{border-radius:5px}.mapNorth.round{border-radius:50%}
+.radiusBadge{position:absolute;bottom:56px;left:5px;background:#f4faf4ea;color:#1c5d35;padding:7px 9px;border-radius:9px;font-size:19px}
+.replayMapControls{position:absolute;right:5px;bottom:20px;display:flex;gap:3px;align-items:center}
+.replayMapControls button{min-height:34px;width:34px;padding:0;font-size:18px;background:#fffffff0;color:#34586d;border:1px solid #a8b7bd}
+.replayMapControls .mapNorth{position:static;min-width:34px;color:#bb342c}
+#viewerTirePanel,#viewerFile,#viewerMapLabel{pointer-events:none}
+body.dark .geoMap{background:#131b1d}

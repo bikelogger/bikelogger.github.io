@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.2',FILTER_VERSION='android-t04-t05-t07-2'
+const APP_VERSION='0.2.3',FILTER_VERSION='android-t04-t05-t07-2'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -21,15 +21,16 @@ let previousId=0
 function rideId(){return previousId=Math.max(Date.now(),previousId+1)}
 let preview=false,forward=null,departed=false,attitude=null,bankFix=null,gpsFixId=0,platformSample=null,session=null,imuGap=false,lastGyroT=0,wakePending=false,normalMode='',lastLogTime=-Infinity,lastLogBank=null,lastLogAxis='',lastGTime=0,lastGUi=0,gFilter=0,gProvisional=true
 const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain,app_version,gps_fix_id,gps_heading_deg,gps_heading_source,gps_fix_age_s,gps_fix_accuracy_m,gps_fix_speed_kmh,platform_up_x,platform_up_y,platform_up_z,platform_up_age_s,bank_source,axis_mode,axis_confidence,axis_verified,axis_x,axis_y,axis_z,axis_sign_votes,t05_status,t05_window_s,t05_votes,t05_verified,t05_concentration,straight_status,straight_seconds,heading_span_deg,straight_offset_left_deg,forward_sign,gravity_bins,gravity_rms_mps2,gravity_halves_deg,record_event,event_reason,zero_status,zero_updates,zero_frozen,bank_max_trusted'
-let devEnabled=false,devTaps=0
+let devEnabled=false,devTaps=0,devNoticeTimer
 try{devEnabled=localStorage.getItem('bikelogger-dev')==='1';if($('detailEnabled'))$('detailEnabled').checked=localStorage.getItem('bikelogger-detail')==='1'}catch{}
 function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase}
+function devNotice(text){put('devNotice',text);if(typeof clearTimeout!=='undefined')clearTimeout(devNoticeTimer);if(typeof setTimeout!=='undefined')devNoticeTimer=setTimeout(()=>put('devNotice',''),1800)}
 if($('versionTap'))$('versionTap').onclick=()=>{
- if(phase){put('devNotice','開発者モードの切替はSTOP後に行ってください');return}
+ if(phase){devNotice('開発者モードの切替はSTOP後に行ってください');return}
  if(++devTaps<7)return
  devTaps=0;devEnabled=!devEnabled
  try{localStorage.setItem('bikelogger-dev',devEnabled?'1':'0')}catch{}
- refreshDev();put('devNotice',devEnabled?'開発者モード ON':'開発者モード OFF')
+ refreshDev();devNotice(devEnabled?'開発者モード ON':'開発者モード OFF')
 }
 if($('detailEnabled'))$('detailEnabled').onchange=()=>{try{localStorage.setItem('bikelogger-detail',$('detailEnabled').checked?'1':'0')}catch{}}
 refreshDev()
@@ -301,7 +302,14 @@ function position(p){
  gps.heading=h.value;gps.headingSource=h.source
  bankFix=gps
  if(attitude)AndroidBank.gps(attitude,gps)
- const voice=rideVoice();if(voice)voice.bankResult(voice.detector.onGps(gps.t*1000,v,course,finite(v)&&finite(course)&&finite(acc)&&acc<=25&&received-gps.t*1000<=2000))
+ const voice=rideVoice()
+ if(voice){
+  const spoken=voice.detector.onGps(gps.t*1000,v,course,finite(v)&&finite(course)&&finite(acc)&&acc<=25&&received-gps.t*1000<=2000)
+  const out=attitude?.lastOutput
+  try{voice.radiusFix(gps,bank,!!(out?.verified&&out.confidence>=.70&&out.primary?.fresh&&speed>=15&&received-gps.t*1000<=2000))}catch(e){console.warn("radius display:",e)}
+  voice.bankResult(spoken)
+ }
+ if(typeof RideMap!=='undefined')try{RideMap.fix(gps,course,!preview)}catch(e){console.warn('map display:',e)}
  const stoppedBefore=session.stopConfirmed
  if(received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);if(session.zeroCount)rideVoice()?.show('基準姿勢を設定しました。');put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
  if(!finite(acc)||acc>50){gpsText='GPS 精度不足';speed=null;return}
@@ -356,6 +364,7 @@ function tick(force=false,event='',reason=''){
 async function begin(demo,checking=false){
  if(phase||(!demo&&typeof vehicle!=='undefined'&&vehicle==='car'))return
  preview=checking;departed=false
+ if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
  if($('prepare')){$('prepare').disabled=!checking;put('prepare',checking?'準備終了':'計測準備')}
  if(invertBox)invertBox.disabled=true
  const id=rideId()
@@ -395,6 +404,7 @@ function stop(reason){
  window.removeEventListener('deviceorientation',orientationSample)
  if(watch!=null)navigator.geolocation.clearWatch(watch)
  watch=null;wake?.release();wake=null
+ if(typeof RideMap!=='undefined'&&reason!=='ページ終了')try{RideMap.finish()}catch(e){console.warn('map display:',e)}
  $('gps').disabled=$('demo').disabled=false;$('zero').disabled=true;$('demo').classList.remove('on')
  put('demo','▷ デモ');put('start','START');$('start').classList.remove('stop')
  if($('prepare')){$('prepare').disabled=false;put('prepare','計測準備')}
@@ -437,7 +447,7 @@ function historyList(){
   }
   const detailCount=x.detail?.count??x.detailCount??0
   if(detailCount||x.detail||x.detailEnabled){const b=document.createElement('button');b.textContent='詳細CSV ('+detailCount+')';b.onclick=()=>downloadDetail(x);row.append(b)}
-  for(const name of ['CSV','削除']){
+  for(const name of ['CSV',...(typeof BikeMap!=='undefined'?['KML']:[]),'削除']){
    const b=document.createElement('button');b.textContent=name
    b.onclick=async()=>{
     if(name==='削除'){
@@ -456,6 +466,13 @@ function historyList(){
      const data=await normalData(x)
      if(!data.count){alert('保存された走行ログがありません。');return}
      if(data.count<(x.normal?.count??x.rowCount??0)||(x.normal?.dropped??x.rowDropped??0))alert('一部の走行データが欠落しています。取得可能な部分を保存します。')
+     if(name==='KML'){
+      const points=BikeMap.csvPoints(data.parts.join('').trimEnd().split(/\r?\n/))
+      if(!points.some(BikeMap.valid)){alert('GPS位置が記録されていません。');return}
+      const link=document.createElement('a'),filename='BikeLoggerWeb_'+x.id
+      link.href=URL.createObjectURL(new Blob([BikeMap.kml(points,filename)],{type:'application/vnd.google-earth.kml+xml'}))
+      link.download=filename+'.kml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return
+     }
      const link=document.createElement('a')
      link.href=URL.createObjectURL(new Blob(['\ufeffutc,elapsed_s,mode,bank_right_deg,speed_kmh,distance_m,latitude,longitude,accuracy_m,event_hz,samples,max_gap_ms,gaps_over_100ms,left_max_deg,right_max_deg,forward_g,zero_status,zero_updates,zero_frozen,visible,record_event,event_reason\r\n',...data.parts],{type:'text/csv;charset=utf-8'}))
      link.download='BikeLoggerWeb_'+x.id+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
@@ -469,6 +486,7 @@ function startLogging(){
  if(typeof vehicle!=='undefined'&&vehicle==='car'&&phase!=='demo')return
  if(!preview)return phase?stop('USER_BUTTON'):begin(false)
  preview=false
+ if(typeof RideMap!=='undefined')try{RideMap.start(true)}catch(e){console.warn('map display:',e)}
  const t=now(),id=rideId()
  Object.assign(r,{id,idTime:t,tick:t,normal:newNormal(id,true),detail:newDetail(id,devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30,first:null,latest:null,valid:false})
  delete r.liftSeconds
@@ -512,6 +530,7 @@ function closeReplay(){
  clearInterval(playTimer);playTimer=null;replay=null
  $('playback').hidden=true
  if(typeof uiViewer==='function')uiViewer(false)
+ if(typeof RideMap!=='undefined')RideMap.closeReplayMap()
 }
 function pauseReplay(){
  clearInterval(playTimer);playTimer=null
@@ -519,16 +538,17 @@ function pauseReplay(){
 }
 function openReplay(log){
  pauseReplay()
- const points=log.rows.map(line=>{
+ const points=typeof BikeMap!=='undefined'?BikeMap.csvPoints(log.rows):log.rows.map(line=>{
   const col=line.split(',')
   const number=i=>col[i]?.trim()&&finite(+col[i])?+col[i]:null
   return {t:number(1),bank:number(3),speed:number(4),g:number(15)}
  }).filter(p=>p.t!=null)
  if(!points.length)return
- replay={points,t:0,end:points.at(-1).t}
- $('seek').max=replay.end;$('seek').step=.1
+ replay={points,t:0,end:points.at(-1).t,timeline:typeof ReplayGraph!=='undefined'?new ReplayGraph.Timeline(points,BikeMap):null}
+ $('seek').max=replay.end;$('seek').step=.1;$('seek').hidden=!!replay.timeline?.usable
  $('playback').hidden=false;$('viewer').scrollTop=0
  if(typeof uiOpenReplay==='function')uiOpenReplay(log)
+ if(typeof RideMap!=='undefined')RideMap.onReplay(points)
  drawReplay(points.find(p=>p.bank!=null||p.speed!=null||p.g!=null)?.t??0)
 }
 function drawReplay(time){
@@ -544,9 +564,15 @@ function drawReplay(time){
  }
  const i=Math.max(lo-1,0),p=points[i]
  if(typeof uiReplay==='function')uiReplay(p)
+ if(typeof RideMap!=='undefined')RideMap.replayFrame(p,points,i)
  put('elapsed',clock(t))
  const fmt=(v,d)=>!finite(v)?'—':v.toFixed(d)
  put('values',(p.bank==null?'':p.bank<0?'左 ':'右 ')+fmt(p.bank==null?null:Math.abs(p.bank),1)+'°　'+fmt(p.g,2)+' G　'+fmt(p.speed,0)+' km/h')
+ if(typeof ReplayGraph!=='undefined'){
+  const width=typeof RideMap!=='undefined'?RideMap.graphWidth:500
+  if($('graphAxis'))put('graphAxis',replay.timeline?.usable?'表示幅 '+Math.round(width)+' m':'時間軸（GPS移動なし）')
+  ReplayGraph.render($('chart'),points,t,replay.timeline,width,p);return
+ }
  const c=$('chart').getContext('2d')
  c.clearRect(0,0,920,350)
  const x=v=>460+(v-t)*15
@@ -590,10 +616,14 @@ if($('playback')&&$('viewer')?.addEventListener){
  chart.onpointerdown=e=>{
   if(!replay)return
   pauseReplay();chart.setPointerCapture(e.pointerId)
-  drag={x:e.clientX,time:replay.t,sign:document.body.classList.contains('inverted')?-1:1}
+  drag={x:e.clientX,time:replay.t,distance:replay.timeline?.distanceAt(replay.t),sign:document.body.classList.contains('inverted')?-1:1}
  }
  chart.onpointermove=e=>{
-  if(drag)drawReplay(drag.time+drag.sign*(drag.x-e.clientX)*920/(15*chart.clientWidth))
+  if(drag&&replay){
+   const fraction=drag.sign*(drag.x-e.clientX)/Math.max(1,chart.clientWidth)
+   const width=typeof RideMap!=='undefined'?RideMap.graphWidth:500
+   drawReplay(replay.timeline?.usable?replay.timeline.timeAt(drag.distance+fraction*width):drag.time+fraction*60)
+  }
  }
  chart.onlostpointercapture=()=>{drag=null}
 }

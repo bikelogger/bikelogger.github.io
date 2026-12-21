@@ -41,6 +41,12 @@
    while(this.samples.length>2&&ms-this.samples[0].ms>7000)this.samples.shift()
    return this.process()
   }
+  corroboratesRadius(radius,angle){
+   const p=this.lastPair
+   if(!p||radius<=0||!Number.isFinite(angle)||abs(angle)<6||abs(angle)>52||abs(p.delta)<5||p.delta*angle<=0)return false
+   const gpsRadius=p.speed*p.seconds/(abs(p.delta)*rad)
+   return between(gpsRadius/radius,1/1.5,1.5)
+  }
   straightNow(ms){const s=this.samples.at(-1),g=this.gps;return !!(s&&g&&this.armed&&this.straights>=2&&!this.bend&&abs(s.angle)<=5&&between(ms-s.ms,0,350)&&between(ms-g.ms,0,2000))}
   process(){let result=null;const last=this.samples.at(-1);if(!last)return null
    while(this.pairs.length&&this.pairs[0].b.ms<=last.ms){const value=this.evaluate(this.pairs.shift());if(value!=null)result=value}

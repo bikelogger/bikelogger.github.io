@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.2 | Status |
+| Area | Android source | Web 0.2.3 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths; Android legacy C/T02 fallback and full platform correction still missing |
@@ -17,11 +17,13 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Activity hidden/destroy | MainActivity.kt onStop/onDestroy, BikeLoggerRecordingService | ride.js visibility/pagehide, wake lock | Hidden does not STOP; resume on return; destroyed page cannot continue, persisted chunks recoverable; Android foreground service/200 Hz cannot be guaranteed |
 | Main UI, vehicle switch, CAR artwork | BikeLoggerDrivingScreen.kt, MainActivity.kt BankAngleDisplay, BikeLoggerCarDisplay.kt, BikeLoggerCarArtwork.kt, BikeLoggerRideControls.kt | index.html, ui.css, ui.js, tire-outline.js | 200px portrait instrument, two columns landscape, fixed controls; CAR display preview/demo only. Native scenery animation not ported |
 | Settings | MainActivity.kt, BikeLoggerModeStrip.kt | index.html, ui.js | Android grouping and vehicle selector; unsupported controls disabled; 7 taps ON/OFF, detail setting retained; disabled while recording |
-| LogViewer | BikeLoggerGpsReplayActivity.kt, BikeLoggerNavLeanMeterView.kt | index.html, ui.js, ride.js | Full-screen layout, selection/management, replay tire, graph and 1/4/16x controls. STOP stays on driving screen, viewer opens only explicitly. Existing time-based CSV replay; actual map, navigation, ZIP/KML, map-distance graph not yet ported |
+| LogViewer | BikeLoggerGpsReplayActivity.kt, BikeLoggerNavLeanMeterView.kt | index.html, ui.js, ride.js | Full-screen layout, selection/management, replay tire, graph and 1/4/16x controls. STOP stays on driving screen, viewer opens only explicitly. Distance graph synchronized with map width, time fallback if no GPS; recorded route, CSV and KML export. Navigation and native ZIP not yet ported |
 | ECO/night | BikeLoggerDisplayMode.kt, BikeLoggerRideControls.kt | ui.js, ui.css, ride.js | Separate display controls, wake-lock release/restore in ECO; native battery auto-ECO/real background service not ported |
-| Opening | BikeLoggerOpeningOverlay.kt, MainActivity.kt | opening.js, opening*.webp, opening-engine.mp3 | Original artwork / audio; 2954 ms bike animation. User tap when autoplay blocked |
+| Opening | BikeLoggerOpeningOverlay.kt, MainActivity.kt | opening.js, opening*.webp, opening-engine.mp3 | Original artwork / audio; 2954 ms bike animation. Autoplay attempted immediately; if blocked, silent animation continues without an extra tap |
 | Speech and bank summary | MainActivity.kt guide, BikeLoggerBankSectionVoice.kt | voice.js, bank-voice.js, ride.js | Japanese START, departure ZERO, manual ZERO, verified axis, saving/actual result, GPS-corroborated max bank; browser TTS and audio routing replace Android engine. No invented bank result while stationary; original Kotlin detector tests ported. Speed/bearing accuracy unavailable on Web |
-| CAR measurement, navigation, map, weather, navigation/R voice, native ZIP export | Android app | — | UI positions visible, behavior not yet ported. CAR live START disabled |
+| Live/replay map | BikeLoggerLiveNativeMap.kt, BikeLoggerMapSources.kt, BikeLoggerReplayDistanceWindow.kt, BikeLoggerReplayGraph.kt | map.js, map-ui.js, replay-graph.js | GPS marker, heading/north-up, OSM/GSI maps, replay photo/graph; browser tile cache; no offline tile preload |
+| Passive BIKE R | BikeLoggerPassiveCurveRadius.kt, BikeLoggerBankSectionVoice.kt | radius.js, voice.js, bank-voice.js | Native BIKE model, corroborated voice, separate toggles; not used by BANK estimator |
+| CAR measurement, navigation, weather, navigation voice, native ZIP export | Android app | — | UI positions visible, behavior not yet ported. CAR live START disabled |
 
 The Web app is *not* a full identical Android port. For numerical parity beyond the listed paths, the remaining native fallback and orientation models need translation or a shared Kotlin/JS core, followed by identical timestamped sensor/GPS replay on both platforms. No Android app source or actual ride logs are included in this public repository.
 
@@ -34,5 +36,7 @@ Regression commands:
     node test-ui.cjs
     node test-bank-voice.cjs
     node test-opening.cjs
+    node test-map.cjs
+    node test-radius.cjs
 
 Real Android/iPhone browser tests remain mandatory. The JavaScript tests use simulated IMU/GPS and storage, not the real OS sensor rate, process lifetime or storage quota.

@@ -17,7 +17,7 @@ function chooseVehicle(mode){
  uiShow('bikeInstrument',mode==='bike');uiShow('carInstrument',mode==='car');uiShow('carSettings',mode==='car')
  uiShow('carUnavailable',mode==='car')
  document.querySelectorAll('[data-vehicle]').forEach(b=>{const selected=b.dataset.vehicle===mode;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))})
- uiSync();render();return true
+ uiSync();render();if(typeof RideMap!=='undefined'){if(mode==='car')RideMap.stopIdle();else RideMap.resumeIdle()}return true
 }
 function carPreview(){
  const rect=uiGet('gauge').getBoundingClientRect(),w=rect.width,h=rect.height
@@ -70,6 +70,7 @@ function uiSync(){
  uiDisable('prepare',car||recording||demo)
  document.querySelectorAll('[data-vehicle]').forEach(e=>e.disabled=active)
  if(car)carPreview();else drawAndroidBike()
+ if(typeof RideMap!=='undefined')try{RideMap.sync()}catch(e){console.warn('map display:',e)}
 }
 async function syncEco(){
  document.body.classList.toggle('eco',eco)
@@ -78,8 +79,9 @@ async function syncEco(){
  uiStore('eco',eco)
  if(eco||!uiGet('keepScreen').checked){const lock=wake;wake=null;try{await lock?.release()}catch{}}
  else requestWake()
+ if(typeof RideMap!=='undefined')RideMap.redraw()
 }
-function syncNight(){document.body.classList.toggle('dark',night);uiText('nightToggle',night?'表示：夜':'表示：昼');document.querySelector('meta[name="theme-color"]').setAttribute('content',night?'#10202a':'#ffffff');uiStore('night',night)}
+function syncNight(){document.body.classList.toggle('dark',night);uiText('nightToggle',night?'表示：夜':'表示：昼');document.querySelector('meta[name="theme-color"]').setAttribute('content',night?'#10202a':'#ffffff');uiStore('night',night);if(typeof RideMap!=='undefined')RideMap.redraw()}
 function uiViewer(active){
  uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active)
  uiDisable('play',!active);uiDisable('replayStop',!active)

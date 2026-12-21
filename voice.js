@@ -8,7 +8,20 @@ const Voice=(()=>{
  let enabled=get('enabled','true')==='true',volume=Number(get('volume','1')),bankEnabled=get('bank','true')==='true'
  volume=Number.isFinite(volume)?Math.max(0,Math.min(1,volume)):1
  let active=null,queue=[],noticeTimer=null,watchdog=null,epoch=0
- const detector=new BankSectionVoice()
+ const detector=new BankSectionVoice(),radiusDetector=typeof PassiveRadius!=='undefined'?new PassiveRadius():null
+ let radiusDisplay=get('radiusDisplay','true')==='true',radiusVoice=get('radiusVoice','true')==='true',radius=null,radiusArmed=true,radiusStraight=0,lastRadius=-Infinity
+ function radiusLabel(){const e=el('passiveRadius');if(e){e.hidden=!radiusDisplay||radius==null;e.textContent=radius==null?'':'推定 R '+radius+'m'}}
+ function resetRadius(){radiusDetector?.reset();radius=null;radiusArmed=true;radiusStraight=0;lastRadius=-Infinity;radiusLabel()}
+ function radiusFix(gps,angle,trusted){
+  if(!radiusDetector)return
+  radius=radiusDetector.observe(gps.speed,angle,gps.accuracy);radiusLabel()
+  if(!radiusVoice)return
+  if(radius==null){if(++radiusStraight>=4)radiusArmed=true;return}
+  radiusStraight=0
+  if(!trusted||!detector.corroboratesRadius(radius,angle))return
+  const t=performance.now()
+  if(radiusArmed&&t-lastRadius>=15000){radiusArmed=false;lastRadius=t;if(enabled)show(radius+'アール')}
+ }
  const synth=()=>window.speechSynthesis
  function status(message){if(el('voiceStatus'))el('voiceStatus').textContent=message}
  function visual(message){const e=el('guideBanner');if(!e)return;e.textContent=message;e.hidden=!message;clearTimeout(noticeTimer);if(message)noticeTimer=setTimeout(()=>{e.hidden=true},Math.max(3000,1000+message.length*130))}
@@ -40,7 +53,8 @@ const Voice=(()=>{
    synth().speak(u)
   }catch{finish('再生失敗')}
  }
- function clear(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};visual('');detector.reset()}
+ function clearSpeech(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};visual('')}
+ function clear(){clearSpeech();detector.reset();resetRadius()}
  function start(){clear();show('記録を開始しました。')}
  function stop(){clear();show('記録を保存します。')}
  function bankResult(angle){if(angle!=null&&bankEnabled&&enabled)show('最大バンク角、'+angle+'度',()=>bankEnabled&&enabled&&detector.straightNow(Math.round(performance.now())))}
@@ -48,11 +62,14 @@ const Voice=(()=>{
   const on=el('voiceEnabled'),vol=el('voiceVolume'),bank=el('bankVoiceEnabled')
   on.checked=enabled;vol.value=volume*100;bank.checked=bankEnabled
   const sync=()=>{el('voiceControls').hidden=!enabled;el('voiceVolumeValue').textContent=Math.round(volume*100)+'%'}
-  on.onchange=()=>{enabled=on.checked;set('enabled',enabled);clear();sync();if(enabled)show('音声案内を有効にしました。')}
+  on.onchange=()=>{enabled=on.checked;set('enabled',enabled);clearSpeech();sync();if(enabled)show('音声案内を有効にしました。')}
   vol.oninput=()=>{volume=+vol.value/100;set('volume',volume);sync()}
   bank.onchange=()=>{bankEnabled=bank.checked;set('bank',bankEnabled);if(!bankEnabled)detector.reset()}
+  const rd=el('radiusDisplayEnabled'),rv=el('radiusVoiceEnabled')
+  if(rd){rd.checked=radiusDisplay;rd.onchange=()=>{radiusDisplay=rd.checked;set('radiusDisplay',radiusDisplay);radiusLabel()}}
+  if(rv){rv.checked=radiusVoice;rv.onchange=()=>{radiusVoice=rv.checked;set('radiusVoice',radiusVoice)}}
   sync();if(enabled&&(!synth()||!window.SpeechSynthesisUtterance))status('音声合成を利用できません')
  }
- return {show,clear,start,stop,setup,detector,bankResult,get enabled(){return enabled},get volume(){return volume}}
+ return {show,clear,start,stop,setup,detector,bankResult,radiusFix,get enabled(){return enabled},get volume(){return volume}}
 })()
 Voice.setup()

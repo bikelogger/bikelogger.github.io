@@ -2,7 +2,17 @@
 
 [Open the logger / 計測画面](https://bikelogger.github.io/)
 
-Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
+Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK or routing server. Basemap tiles are retrieved from OSM or GSI. Navigation is not yet ported.
+
+## 0.2.3 · BIKE map and replay
+
+Opening progresses without a tap; original engine audio starts immediately when autoplay is allowed, otherwise the animation is silent. No developer tap counter is displayed; only the final toggle is confirmed.
+
+The BIKE live GPS map supports native-style heading-up/north-up, zoom, recenter, and OSM/GSI standard maps. The LogViewer displays the recorded track with a moving distance-window BANK/speed graph matching the visible map width (40–4000 m); no-GPS records retain a time window. Replay also offers GSI aerial photos. Outside supported Japanese regions/zoom levels, the map falls back to OSM. Only visible tiles are fetched, with bounded concurrency and normal browser HTTP caching. Map providers receive tile requests (which reveal the displayed area); CSV and KML remain local. Offline map tiles are not guaranteed, but trace drawing and measurement do not depend on tile downloads.
+
+BIKE non-navigation estimated R uses the native speed/lean estimate and two consistent fixes. R speech is separately configurable, requires verified BANK plus genuinely corroborating GPS turns, and avoids repeated announcements. Precision and sensor sampling are unchanged. KML export includes the recorded path or individual points. Native ZIP, navigation, weather and CAR measurement are still outstanding.
+
+Regression: `node test-map.cjs`, `node test-radius.cjs`, and the previous tests; real mobile/browser and road validation remains necessary.
 
 ## 0.2.2 · Android startup and voice flow
 
