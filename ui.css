@@ -210,3 +210,5 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 #trafficSpeed{position:absolute;z-index:4;left:7px;top:46%;width:48px;height:48px;display:grid;place-items:center;border:4px solid #ca2431;border-radius:50%;background:white;color:#12234b;font-size:22px;font-weight:900;line-height:1;pointer-events:none}
 #trafficSpeed[hidden]{display:none!important}.trafficFiles{display:grid;gap:6px}.trafficFiles label{display:grid;gap:4px;font-size:13px}.trafficFiles input{max-width:100%;font-size:12px}#trafficDataStatus{font-weight:600;color:var(--muted,#53616e)}
 #junctionNumbers b{white-space:normal;max-width:100%}#junctionNumbers:has(b:not(:empty)){max-width:90%}
+
+.logImportControls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.logImportControls button{font-size:13px}#logImportStatus{display:block;color:#a83232;overflow-wrap:anywhere}#logImportStatus[hidden]{display:none!important}

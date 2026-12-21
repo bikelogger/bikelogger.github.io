@@ -88,8 +88,9 @@ function uiViewer(active){
  uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active)
  uiDisable('play',!active);uiDisable('replayStop',!active)
  if(!active)uiShow('logListPanel',true)
+ if(typeof LogImport!=='undefined')LogImport.sync()
 }
-function uiOpenReplay(log){uiViewer(true);uiShow('logListPanel',false);uiText('viewerFile','BikeLoggerWeb_'+log.id+'.csv')}
+function uiOpenReplay(log){uiViewer(true);uiShow('logListPanel',false);uiText('viewerFile',log.name||('BikeLoggerWeb_'+log.id+'.csv'))}
 // Native replay renderer: Android log angle is left-positive; Web is right-positive.
 function replayTireGeometry(w,h,bankRight){
  const ready=finite(bankRight),angle=ready?Math.max(-55,Math.min(55,bankRight)):0
@@ -106,10 +107,11 @@ function uiReplay(p){
  const img=uiGet('viewerTire')
  for(const k of ['left','top','width','height'])img.style[k]=geom[k]+'px'
  img.style.transform='rotate('+geom.angle+'deg)'
- uiText('viewerBank',geom.label)
+ uiText('viewerBank',replay?.bankPoints&&!finite(p.bank)?'—':geom.label)
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>uiReplay({bank:replayBankSample})).observe(uiGet('viewerTirePanel'))
 function uiOpenViewer(){
+ if(typeof LogImport!=='undefined')LogImport.sync()
  if(!uiGet('viewer').open)uiGet('viewer').showModal()
  historyList();uiShow('logListPanel',true)
 }
@@ -132,8 +134,8 @@ function initializeUI(){
  gauge.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();suppressClick=false}},true)
  uiGet('settingsStart').onclick=()=>{if(vehicle!=='bike'&&phase!=='demo')return;uiGet('preferences').close();startLogging()}
  uiGet('viewerOpen').onclick=uiOpenViewer
- uiGet('selectLog').onclick=()=>{historyList();uiShow('logListPanel',true)}
- uiGet('manageLog').onclick=()=>{historyList();uiShow('logListPanel',true)}
+ uiGet('selectLog').onclick=()=>{if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}
+ uiGet('manageLog').onclick=()=>{if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}
  uiGet('hideLogList').onclick=()=>uiShow('logListPanel',false)
  uiGet('replayStop').onclick=()=>{if(!replay)return;pauseReplay();if(typeof ReplayNav!=='undefined')ReplayNav.reset();drawReplay(0)}
  document.querySelectorAll('[data-rate]').forEach(b=>{b.onclick=()=>{

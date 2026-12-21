@@ -23,9 +23,9 @@ const art=element();art.setAttribute('href','data:image/webp;base64,abc')
 const body=element(),theme=element(),store={},spoken=[]
 const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-JP',localService:true}]}}
 function Utterance(text){this.text=text}
-const scope={AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
+const scope={TextDecoder,TextEncoder,AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-ui.js','nav-ui.js','replay-nav.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
@@ -209,5 +209,19 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.ok(!els.trafficSpeed.hidden);assert.ok(els.junctionCard.hidden)
  t+=4000;run('NavUI.sync()');assert.ok(els.trafficSpeed.hidden);run('stop("USER_BUTTON")')
  console.log('Traffic UI: native pack import, non-nav sign/roadbook, stopped speed and stale GPS passed')
+ // Android ZIP is opened without mutating any live recorder or inventing
+ // interpolated GPS fixes for BANK-only samples.
+ run('uiOpenViewer()')
+ const archive=run(`RideZip.pack({'gps.csv':'time_ms,lat,lon,speed_kmh,accuracy_m,bearing_deg,elapsed_us\\n0,34.7,137.7,30,4,0,5000000\\n1000,34.7001,137.7,40,4,0,6000000\\n3000,34.7002,137.7,30,4,0,8000000\\n','bank.csv':'time_us,bank_deg,axis_mode,axis_confidence,event\\n5000000,12,A,.8,SAMPLE\\n5500000,-25,A,.8,SAMPLE\\n'})`)
+ await els.logFileInput.onchange({target:{files:[{name:'BikeLogger_test.zip',size:archive.length,arrayBuffer:async()=>archive.buffer.slice(archive.byteOffset,archive.byteOffset+archive.byteLength)}],value:'archive'}})
+ assert.equal(els.viewerFile.textContent,'BikeLogger_test.zip');assert.equal(els.viewerBank.textContent,'12.0°');assert.equal(run('replay.points.length'),3);assert.equal(run('replay.bankPoints.length'),2);assert.equal(run('phase'),'')
+ run('drawReplay(.5)');assert.equal(els.viewerBank.textContent,'-25.0°');assert.equal(run('RideMap.replayView.point.lat'),34.7)
+ run('drawReplay(3)');assert.equal(els.viewerBank.textContent,'—')
+ els.selectLog.onclick()
+ const bad=new Uint8Array([80,75,0])
+ await els.logFileInput.onchange({target:{files:[{name:'bad.zip',size:bad.length,arrayBuffer:async()=>bad.buffer}],value:'bad'}})
+ assert.match(els.logImportStatus.textContent,/読込失敗/);assert.equal(els.viewerFile.textContent,'BikeLogger_test.zip');assert.equal(run('replay.points.length'),3)
+ els.viewer.close();assert.equal(run('replay'),null)
+ console.log('LogViewer ZIP: direct import, native sign, independent GPS/BANK timing, failed import preserves replay passed')
  console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
  })().catch(e=>{console.error(e);process.exitCode=1})

@@ -34,7 +34,7 @@
    return a[i].t+(a[j].t-a[i].t)*(dd>0?clamp((d-m[i])/dd,0,1):0)
   }
  }
- function render(canvas,points,t,tl,mapWidth,selected){
+ function render(canvas,points,t,tl,mapWidth,selected,bankPoints=null){
   const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height
   if(w<1||h<1)return
   const ratio=Math.min(root.devicePixelRatio||1,2),ctx=canvas.getContext('2d')
@@ -52,15 +52,16 @@
   maxSpeed=clamp(Math.ceil(maxSpeed/20)*20,60,240)
   text('BANK',1,top-2,true);text('+45°',1,top+11);text('0°',13,top+upper/2+3);text('-45°',1,top+upper)
   text(maxSpeed+' km/h',1,lowerY+11);text(String(maxSpeed/2),9,lowerY+lowerH/2+3);text('0',20,lowerY+lowerH)
-  const stride=Math.max(1,Math.floor((end-start)/3200))
+  
   ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,upper+gap+lowerH);ctx.clip()
-  for(const [k,color,y] of [
-   ['bank','#df8425',p=>top+upper/2-clamp(-p.bank/45,-1,1)*upper*.47], // native left positive
-   ['speed','#10927d',p=>lowerY+lowerH-clamp(p.speed/maxSpeed,0,1)*lowerH]
+  for(const [k,color,y,series] of [
+   [bankPoints?'graphBank':'bank','#df8425',p=>top+upper/2-clamp(-(bankPoints?p.graphBank:p.bank)/45,-1,1)*upper*.47,bankPoints??points],
+   ['speed','#10927d',p=>lowerY+lowerH-clamp(p.speed/maxSpeed,0,1)*lowerH,points]
   ]){
+   const first=Math.max(0,lower(series,t0,p=>p.t)-1),last=Math.min(series.length,lower(series,t1,p=>p.t)+1),stride=Math.max(1,Math.floor((last-first)/3200))
    ctx.strokeStyle=color;ctx.lineWidth=1.7;ctx.beginPath();let prev=null
-   for(let i=start;i<end;i+=stride){const p=points[i]
-    if(!finite(p[k])||(k==='bank'&&Math.abs(p.bank)>55)){prev=null;continue}
+   for(let i=first;i<last;i+=stride){const p=series[i]
+    if(!finite(p[k])||(k!=='speed'&&Math.abs(p[k])>55)){prev=null;continue}
     const px=x(at(p)),py=y(p)
     if(!prev||p.t-prev.t>Math.max(2,stride*2))ctx.moveTo(px,py);else ctx.lineTo(px,py)
     prev=p

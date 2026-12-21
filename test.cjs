@@ -16,7 +16,7 @@ for(const polarity of [-1,1])for(const hz of [20,60,200]){
  send(-30,hz);assert.equal(run('Math.round(bank)'),30);send(50,hz);run('tick()')
  assert.equal(run('rate'),hz);assert.equal(run('Math.round(bank)'),-20);assert.equal(run('r.valid'),undefined)
  t+=400;send(0,1);assert.equal(run('phase'),'live');run('stop("test")')
- assert.equal(run("r.normal.rows.at(-1).split(',').length"),22)
+ assert.equal(run("r.normal.rows.at(-1).split(',').length"),27)
  console.log(polarity,hz,'Hz OK')
 }
 el.checked=true
@@ -143,7 +143,7 @@ run('begin(false)')
 lean(0,75);gps(0);lean(0,10)
 assert.ok(run('r.detail.count>0'))
 assert.ok(run("r.detail.rows.every(row=>row.split(',').length===detailHeader.split(',').length)"))
-assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.10')
+assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.11')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('bank_source')]"),'T04')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('gps_fix_id')]"),'1')
 t+=400;lean(0,1)
