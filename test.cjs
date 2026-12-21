@@ -4,6 +4,7 @@ const noop=()=>{},el={style:{},getContext:()=>new Proxy({},{get:()=>noop}),class
 const scope={performance:{now:()=>t},document:{getElementById:()=>el,createElement:()=>({...el}),createTextNode:noop,addEventListener:noop},window:{addEventListener:noop,removeEventListener:noop},navigator:{},localStorage:{setItem:noop},setInterval:noop,clearInterval:noop}
 const run=s=>vm.runInNewContext(s,scope)
 run(require('fs').readFileSync('attitude.js','utf8'))
+run(require('fs').readFileSync('android-bank.js','utf8'))
 run(require('fs').readFileSync('ride.js','utf8'))
 for(const polarity of [-1,1])for(const hz of [20,60,200]){
  run('begin(false)')
@@ -132,3 +133,16 @@ for(const [width,height] of [[360,285],[320,480],[820,350]]){
  near(screenSlope(0),0,1e-10,'upright road')
 }
 console.log('Ground display sign, portrait and landscape OK')
+
+// New diagnostic column alignment, version markers, and GPS fix identity.
+run('forceReverse=false; devEnabled=true')
+scope.window.screen.orientation.angle=0
+run('begin(false)')
+lean(0,75);gps(0);lean(0,10)
+assert.ok(run('r.detail.length>0'))
+assert.ok(run("r.detail.every(row=>row.split(',').length===detailHeader.split(',').length)"))
+assert.equal(run("r.detail.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.1.8')
+assert.equal(run("r.detail.at(-1).split(',')[detailHeader.split(',').indexOf('bank_source')]"),'T04')
+assert.equal(run("r.detail.at(-1).split(',')[detailHeader.split(',').indexOf('gps_fix_id')]"),'1')
+run('stop("test")')
+console.log('Android BANK diagnostics and GPS fix identity OK')

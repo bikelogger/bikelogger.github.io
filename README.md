@@ -4,6 +4,21 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.1.8 · Android BANK algorithm port (first stage)
+
+The active Web BANK core now translates the Android internal 0.5.0 release (2026-12-20) rather than independently tuning the old Web filter. The numerical source is the Android T04/T05 implementation at revision 790b8e82.
+
+- `BikeLoggerMotionGravity`: exact gyro integration, gyro-stabilized 50 ms ACC bins, 0.95 s quality window, GPS freshness/accuracy and low-yaw coasting gates, stopped gravity and signed-forward compensation.
+- `BikeLoggerAdaptiveGravity`: turn-gated roll-axis PCA, 45 s window, distinct GPS turn intervals, both left and right votes, sign verification and axis freeze.
+- `BikeLoggerRideAxisLearner`: 20/30/45 s disjoint PCA windows, independent orientation (yaw removal only), GPS sign votes, conflicting-axis rejection.
+- `BikeLoggerT04Fusion`: 2 s GPS/gyro straight evidence, verified-axis-only offset learning (max 1 degree/fix and 12 degrees total), 2 degrees/s applied-offset limit, offset held through turns, T04/RIDE source transition.
+
+Platform differences are deliberate: Web timers use monotonic seconds, gyro input is converted from degrees/s to radians/s; data is not resampled. Browser deviceorientation replaces GAME_ROTATION_VECTOR for independent yaw rejection, and the T05 candidate remains unverified if that observation is missing. T04 uses its inertial up as a yaw-projection fallback. GPS heading is used when present; otherwise only a sufficiently accurate prior position segment is used. The Web one-second startup calibration, bench-only no-GPS stationary recovery, and three-axis gyro bias trim remain. The physical forward sign is separately validated by GPS speed changes before turn compensation; this avoids allowing an unsigned/unverified mounting axis to correct gravity. The original Android legacy C/T02 fallback engines, Android platform roll correction, T07 moving-start zero, and full CAR G engine are not yet ported. This is a staged port, not byte-identical Kotlin execution.
+
+Japanese UI: 「軸学習中（仮）」 until an axis is verified; axis confirmation needs real left/right turns, not just elapsed time. Detail CSV now includes GPS fix ID/time/heading and source, independent up, axis confidence and verification, T05 status, straight evidence, offset and gravity quality. Private logs are not included in this repository.
+
+Run `node test.cjs` and `node test-android-bank.cjs` for Web integration and translated Android regression tests. Run `node replay-android.cjs path/to/detail.csv` to replay the new core locally. Historical CSV lacks the exact GPS heading/fix timestamps and independent rotation observation; historical replay is approximate, and cannot verify T05. `replay-detail.cjs` remains the old Web 0.1.6 comparison. Real Android/iPhone validation and paired Android-vs-Web numerical validation remain needed.
+
 ## 0.1.7 · Ground display direction
 
 The riding display keeps the tire fixed and rotates the road opposite to the signed bank angle. Right bank makes the road rise toward the right; left bank makes it rise toward the left. The estimator, left/right maxima, CSV angle sign and replay graph are unchanged. Detailed CSV appends app_version; filter_version remains 0.1.6 because the filter is unchanged.

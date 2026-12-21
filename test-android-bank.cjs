@@ -1,0 +1,87 @@
+'use strict'
+const assert=require('node:assert/strict'),B=require('./android-bank.js')
+const G=9.80665,R=Math.PI/180,near=(a,b,tol)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b} within ${tol}`)
+const fix=(t,speed=45,accuracy=3,heading=90,acceleration=0)=>({t,speed,accuracy,heading,acceleration})
+// Ported BikeLoggerT04GravityTest: gyro-stabilized average rejects frame
+// smearing; evaluate actual rates at Android and Web frequencies.
+for(const hz of [20,50,60,200]){
+ const f=new B.MotionGravity([0,0,G])
+ f.onGps(fix(1,0))
+ for(let i=0;i<=Math.ceil(1.25*hz);i++){const t=2+i/hz;f.onGyro(t,[0,0,0]);f.onAccelerometer(t,[i%2?.6:-.6,0,G])}
+ const q=f.quality
+ assert.ok(q.bins>=7&&q.window>=.35&&q.norm>=9.2&&q.norm<=10.5&&q.rms<1&&q.halves<2)
+ assert.ok(f.accepted>0)
+ const moving=new B.MotionGravity([0,0,G]);moving.onGps(fix(1,0))
+ for(let i=0;i<=hz;i++){const t=2+i/hz,a=i/hz*Math.PI/2;moving.onGyro(t,[0,Math.PI/2,0]);moving.onAccelerometer(t,[-G*Math.sin(a),0,G*Math.cos(a)])}
+ assert.ok(moving.quality.bins>=7&&moving.quality.norm>9.3&&moving.quality.norm<10.3&&moving.quality.halves<2)
+ console.log('Android T04 gravity @ '+hz+' Hz OK')
+}
+// Normal-speed corner without a signed forward axis must not correct.
+{
+ const f=new B.MotionGravity([0,0,G]);let n=0
+ for(let i=0;i<600;i++){const t=10+i/60;if(i%60===0)f.onGps(fix(t,50,3,90,0));f.onGyro(t,[0,0,.15]);f.onAccelerometer(t,[0,0,G]);n+=f.gain}
+ assert.equal(f.accepted,0);assert.equal(n,0)
+ // Straight coasting corrects a deliberately seeded roll error, without
+ // modifying ZERO or requiring known longitudinal direction.
+ const g=new B.MotionGravity([G*Math.sin(12*R),0,G*Math.cos(12*R)])
+ for(let i=0;i<600;i++){const t=10+i/60;if(i%60===0)g.onGps(fix(t,50,3,90,0));g.onGyro(t,[0,0,0]);g.onAccelerometer(t,[0,0,G])}
+ assert.ok(g.accepted>100);assert.ok(Math.abs(g.up[0])<.01)
+}
+console.log('Android T04 coast gating and corner rejection OK')
+// Ported BikeLoggerRideAxisLearnerTest, same windows, turn rates, GPS sign votes.
+function ride(e,end,{independent=true,turns=true,start=0,rollAxis=0,hz=50}={}){
+ let course=90
+ for(let sec=start;sec<=end;sec++){
+  const yaw=turns&&sec>=43?((Math.floor(sec/17)%2===0)?1:-1):0
+  if(sec>start&&yaw)course+=3*yaw
+  const b=-10*yaw*R,t=10+sec
+  e.onGps(fix(t,50,3,course),[0,Math.sin(b),Math.cos(b)])
+  for(let j=1;j<=hz;j++){
+   const tt=t+j/hz
+   if(independent&&j%Math.max(1,Math.round(hz/10))===0)e.onUp(tt-.001,[0,0,1])
+   const roll=.21*Math.sin(2*Math.PI*.4*(sec+j/hz))
+   e.onGyro(tt,rollAxis===0?[roll,0,.052*yaw]:[0,roll,.052*yaw])
+  }
+ }
+}
+for(const hz of [50,60]){
+ const a=new B.RideAxis([0,0,1]);ride(a,38,{turns:false,hz})
+ let s=a.snapshot([0,0,1]);assert.ok(s.samples>60&&s.concentration>.70&&s.deviation<17&&Math.abs(s.axis[0])>.9&&!s.verified&&!s.sign)
+ const b=new B.RideAxis([0,0,1]);ride(b,102,{hz});s=b.snapshot([0,-.17,.985])
+ assert.ok(s.votes>=6&&s.left>=2&&s.right>=2&&s.verified,JSON.stringify(s))
+ assert.ok(s.turnBins>=24&&s.agreement<23)
+ const c=new B.RideAxis([0,0,1]);ride(c,22,{turns:false,hz});s=c.snapshot([0,0,1]);assert.equal(s.window,20);assert.equal(s.sign,0);assert.equal(s.verified,false)
+ const d=new B.RideAxis([0,0,1]);ride(d,45,{independent:false,hz});s=d.snapshot([0,0,1]);assert.equal(s.samples,0);assert.equal(s.verified,false)
+ console.log('Android T05 PCA, both GPS turn directions, independent up @ '+hz+' Hz OK')
+}
+// Adapted T04FusionTest (legacy C branch intentionally not part of release).
+function tick(f,sec,heading,bank=6,verified=true,yaw=0,accuracy=3){
+ const t=10+sec,e={bank,verified,confidence:verified?.9:.3}
+ f.onUp(t-.10,[0,0,1]);for(let j=0;j<10;j++)f.onGyro(t-.09+j*.01,[0,0,yaw])
+ f.onGps(fix(t,45,accuracy,heading),e,null)
+ return f.estimate(t,e,null)
+}
+{
+ const f=new B.Fusion()
+ assert.equal(tick(f,0,90).offset,0);assert.equal(tick(f,1,90.4).offset,0)
+ assert.ok(tick(f,2,90.8).offset>0);assert.equal(f.status,'STRAIGHT_CORRECTING')
+ for(let i=3;i<=5;i++)tick(f,i,90)
+ const old=f.bias.T04;tick(f,6,110,16,true,.3);tick(f,7,135,18,true,.3)
+ near(f.bias.T04,old,1e-9);assert.ok(f.status.startsWith('TURN'))
+ for(let i=8;i<=60;i++)tick(f,i,135,18)
+ assert.ok(Math.abs(f.bias.T04)<=12)
+ const bad=new B.Fusion();for(let sec=0;sec<=9;sec++)tick(bad,sec,45,8,true,0,22)
+ assert.equal(bad.bias.T04,0);assert.equal(bad.status,'GPS_REJECT')
+ const pending=new B.Fusion();for(let sec=0;sec<=9;sec++)tick(pending,sec,45,8,false)
+ assert.equal(pending.bias.T04,0)
+}
+console.log('Android straight offset gating, bounded bias, no unverified learning OK')
+// No browser heading: direction is derived only from a past accurate fix.
+{
+ assert.equal(B.heading({heading:270},null).value,270)
+ const a={t:1,speed:40,accuracy:3,lat:0,lon:0},b={t:2,speed:40,accuracy:3,lat:.0001,lon:0}
+ assert.equal(B.heading(b,a).value,0)
+ assert.equal(B.heading({...b,accuracy:50},a).value,null)
+ assert.equal(B.heading({...b,speed:0},a).value,null)
+}
+console.log('Browser heading adapter OK')

@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.1.7',FILTER_VERSION='0.1.6'
+const APP_VERSION='0.1.8',FILTER_VERSION='android-t04-t05-1'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -17,8 +17,8 @@ function peakArc(id,side,amount){
 }
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')
 let r=null,cal,last=0,bias=0,base=0,gyro=false,bank=null,watch=null,prev=null,fix=0,speed=null,rate=null,events=[],trace=[],timer,wake,gpsText='',saved=true,phase='',rest=0
-let preview=false,forward=null,standPose=null,stable=[],departed=false,movingSince=0,attitude=null
-const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain,app_version'
+let preview=false,forward=null,standPose=null,stable=[],departed=false,movingSince=0,attitude=null,bankFix=null,gpsFixId=0,platformSample=null
+const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain,app_version,gps_fix_id,gps_heading_deg,gps_heading_source,gps_fix_age_s,gps_fix_accuracy_m,gps_fix_speed_kmh,platform_up_x,platform_up_y,platform_up_z,platform_up_age_s,bank_source,axis_mode,axis_confidence,axis_verified,axis_x,axis_y,axis_z,axis_sign_votes,t05_status,t05_window_s,t05_votes,t05_verified,t05_concentration,straight_status,straight_seconds,heading_span_deg,straight_offset_left_deg,forward_sign,gravity_bins,gravity_rms_mps2,gravity_halves_deg'
 let devEnabled=false,devTaps=0,devLast=0
 try{devEnabled=localStorage.getItem('bikelogger-dev')==='1'}catch{}
 function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase;if($('devNotice'))put('devNotice',devEnabled?'開発者モード有効':'')}
@@ -29,7 +29,9 @@ function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
  if(!r?.detail||r.detail.length>=36000)return
  const p=prev
  const f=x=>finite(x)?Number(x).toFixed(6):''
- r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.z),f(w?.x),f(w?.y),f(base),f(r.pitch),f(bias),f(finite(base)?angle-base:null),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc),FILTER_VERSION,f(w?.x),f(w?.y),f(w?.z),f(attitude?.bias.x),f(attitude?.bias.y),f(attitude?.bias.z),f(attitude?.g.x),f(attitude?.g.y),f(attitude?.g.z),attitude?.mode||phase,f(attitude?.gain),APP_VERSION].join(','))
+ const out=attitude?.lastOutput,q=attitude?.model?.quality,axis=attitude?.axis?.axis,ride=out?.ride,up=attitude?.platform
+ r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.z),f(w?.x),f(w?.y),f(base),f(r.pitch),f(bias),f(finite(base)?angle-base:null),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc),FILTER_VERSION,f(w?.x),f(w?.y),f(w?.z),f(attitude?.bias.x),f(attitude?.bias.y),f(attitude?.bias.z),f(attitude?.g.x),f(attitude?.g.y),f(attitude?.g.z),attitude?.mode||phase,f(attitude?.gain),APP_VERSION,bankFix?.id??'',f(bankFix?.heading),bankFix?.headingSource??'',f(bankFix?t/1000-bankFix.t:null),f(bankFix?.accuracy),f(bankFix?.speed),
+  f(up?.v[0]),f(up?.v[1]),f(up?.v[2]),f(up?t/1000-up.t:null),out?.source??'',out?.primary.mode??'',f(out?.primary.confidence),out?Number(out.verified):'',f(axis?.[0]),f(axis?.[1]),f(axis?.[2]),attitude?.axis?.votes??'',ride?.mode??'',f(ride?.window),f(ride?.votes),ride?Number(ride.verified):'',f(ride?.concentration),out?.status??'',f(out?.straightSec),f(out?.headingSpan),f(out?.offset),out?.forwardSign??'',f(q?.bins),f(q?.rms),f(q?.halves)].join(','))
 }
 function downloadDetail(x){if(!x.detail?.length)return;const url=URL.createObjectURL(new Blob(['\ufeff'+detailHeader+'\r\n'+x.detail.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BikeLoggerWeb_Detail_'+x.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function setForward(value){
@@ -55,7 +57,10 @@ function updateG(){
 // Screen-aligned mount facing the rider. Project specific force onto the forward
 // axis, orthogonal to gravity at calibration. Pitch changes introduce error.
 function vehicleMotion(t,g,w,ok,dt,angle,gravityAngle){
- const rawG=(g.y*Math.sin(r.pitch)-g.z*Math.cos(r.pitch))/9.80665
+ const fw=attitude?.axis?.axis,sign=attitude?.forwardSign
+ const rawG=gyro&&fw&&sign&&attitude.axis.signLocked?
+  sign*((g.x-9.80665*attitude.g.x)*fw[0]+(g.y-9.80665*attitude.g.y)*fw[1]+(g.z-9.80665*attitude.g.z)*fw[2])/9.80665:
+  (g.y*Math.sin(r.pitch)-g.z*Math.cos(r.pitch))/9.80665
  setForward((forward??0)+(rawG-(forward??0))*(1-Math.exp(-dt/.22)))
  if(Math.abs(forward)>.09)movingSince||=t
  else movingSince=0
@@ -77,7 +82,9 @@ function calibrate(lifted){
  const gravity={x:mean('x'),y:mean('y'),z:mean('z')}
  r.pitch=Math.atan2(gravity.z,gravity.y)
  gyro=cal.every(v=>v.wx!=null)
- attitude=Tilt.create(gravity,gyro?{x:mean('wx'),y:mean('wy'),z:mean('wz')}:{x:0,y:0,z:0})
+ attitude=AndroidBank.create(gravity,gyro?{x:mean('wx'),y:mean('wy'),z:mean('wz')}:{x:0,y:0,z:0},last/1000)
+ if(gyro&&bankFix&&last/1000-bankFix.t<=2.5)AndroidBank.gps(attitude,bankFix)
+ if(gyro&&platformSample&&last/1000-platformSample.t<=.3)AndroidBank.orientation(attitude,platformSample.t,platformSample.up)
  base=attitude.base
  bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
  bank=0;rest=0;phase='live';$('zero').disabled=false
@@ -131,7 +138,7 @@ function render(){
 function reset(){
  r.polarity=0
  forward=null;standPose=null;stable=[];movingSince=0
- cal=[];last=0;bank=null;gyro=false;rest=0;rate=null;events=[];attitude=null;base=bias=null;r.pitch=null;phase='cal'
+ cal=[];last=0;bank=null;gyro=false;rest=0;rate=null;events=[];attitude=null;platformSample=null;base=bias=null;r.pitch=null;phase='cal'
  put('note','直立のまま約1秒静止してください');$('zero').disabled=true
 }
 // DeviceMotion axes follow the device, even when CSS is in landscape.
@@ -173,6 +180,16 @@ function screenAxes(x,y,q){
   default:return [x,y]
  }
 }
+// DeviceOrientation Z-X-Y Euler angles => physical up in phone coordinates.
+// Used only for independent yaw removal in T05, never as a bank measurement.
+function orientationSample(e){
+ if(!r||r.demo||!phase||r.frame==null||![e.beta,e.gamma].every(finite))return
+ const b=e.beta*rad,h=e.gamma*rad
+ const [x,y]=screenAxes(-Math.sin(h)*Math.cos(b),Math.sin(b),r.frame)
+ const up={x,y,z:Math.cos(h)*Math.cos(b)},t=now()/1000
+ platformSample={t,up}
+ if(gyro&&attitude&&phase==='live')AndroidBank.orientation(attitude,t,up)
+}
 function motion(e){
  if(!r||r.demo||!phase)return
  const t=now(),raw=e.accelerationIncludingGravity,rot=e.rotationRate
@@ -210,8 +227,7 @@ function motion(e){
   if(dt>.25||(gyro&&!ok)){phase='lost';bank=forward=null;put('note','計測が途切れました。停車して 0° 補正してください');return}
   const acc=angle-base
   if(gyro){
-   const freshSpeed=fix&&t-fix<3000?speed:null
-   const estimate=Tilt.step(attitude,g,w,dt,freshSpeed,!departed)
+   const estimate=AndroidBank.step(attitude,g,w,t/1000,dt,!departed)
    bank=estimate.bank;rest=attitude.rest
    bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
    captureDetail(t,dt,raw,rot,g,w,angle,estimate.integrated,estimate.correction)
@@ -226,10 +242,17 @@ function peaks(){
  r.valid=true;r.left=Math.max(r.left,-bank);r.right=Math.max(r.right,bank)
 }
 function position(p){
- const {latitude:lat,longitude:lon,accuracy:acc,speed:v}=p.coords
+ const {latitude:lat,longitude:lon,accuracy:acc,speed:v,heading:course}=p.coords
+ if(bankFix&&finite(p.timestamp)&&finite(bankFix.timestamp)&&p.timestamp<=bankFix.timestamp)return
+ const received=now(),previousFix=bankFix
+ speed=finite(v)&&v>=0?v*3.6:null
+ const gps={id:++gpsFixId,t:received/1000,timestamp:p.timestamp,lat,lon,accuracy:acc,speed,heading:course}
+ const h=AndroidBank.heading(gps,previousFix)
+ gps.heading=h.value;gps.headingSource=h.source
+ bankFix=gps
+ if(gyro&&attitude)AndroidBank.gps(attitude,gps)
  if(!finite(acc)||acc>50){gpsText='GPS 精度不足';speed=null;return}
  const point={lat,lon,acc,t:p.timestamp}
- speed=finite(v)?v*3.6:null
  if(speed>=3){if(standPose)put('note','発進を検出。停車時に直立させタイヤで補正');departed=true;standPose=null;stable=[]}
  if(prev&&!preview){
   const dt=(point.t-prev.t)/1000
@@ -237,7 +260,7 @@ function position(p){
   if(dt>0&&dt<=15&&d/dt<100&&d>Math.max(2,acc*.4)&&(speed==null||speed>2))r.m+=d
   else if(dt<=15&&d<=Math.max(2,acc*.4)&&speed==null){fix=now();return}
  }
- prev=point;fix=now();r.points++;gpsText='GPS ±'+Math.round(acc)+' m'
+ prev=point;fix=received;r.points++;gpsText='GPS ±'+Math.round(acc)+' m'
 }
 const prefix='blweb1:'
 function save(){
@@ -258,7 +281,7 @@ function tick(force=false){
  }
  r.tick=t
  const mode=r.demo?'デモ':phase==='live'?(gyro?'加速度＋ジャイロ':'加速度のみ'):phase==='lost'?'要補正':last?'補正中':'未取得'
- put('imu','IMU　'+mode+(r.frame==null?'':' ／ '+(r.frame%2?'横':r.frame===2?'縦180°':'縦')))
+ put('imu','IMU　'+mode+(r.frame==null?'':' ／ '+(r.frame%2?'横':r.frame===2?'縦180°':'縦'))+(!r.demo&&gyro&&phase==='live'?(attitude?.lastOutput?.verified?' ／ 軸確定 '+attitude.lastOutput.source:' ／ 軸学習中（仮）'):''))
  r.avg=r.latest>r.first?((r.samples-1)*1000/(r.latest-r.first)).toFixed(1):null
  put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回'+(saved?'':'\n保存不可。停止後に CSV をダウンロードしてください。'))
  trace.push([t,bank]);while(trace.length&&trace[0][0]<t-30000)trace.shift()
@@ -280,7 +303,7 @@ async function begin(demo,checking=false){
  const id=Date.now()
  r={id,idTime:now(),tick:now(),demo,detail:!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked?[]:null,rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:5}
  const current=r
- trace=[];speed=prev=null;fix=0;reset()
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset()
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
@@ -291,9 +314,15 @@ async function begin(demo,checking=false){
  const active=()=>r===current&&phase
  navigator.wakeLock?.request('screen').then(lock=>{if(active()){wake=lock;lock.onrelease=()=>{if(wake===lock)wake=null}}else lock.release()}).catch(()=>{})
  try{
-  if(window.DeviceMotionEvent?.requestPermission&&await window.DeviceMotionEvent.requestPermission()!=='granted')throw Error()
+  // Both permission requests start from the same user gesture on iOS.
+  const motionAccess=window.DeviceMotionEvent?.requestPermission?window.DeviceMotionEvent.requestPermission():null
+  let orientationAccess=null
+  try{orientationAccess=window.DeviceOrientationEvent?.requestPermission?Promise.resolve(window.DeviceOrientationEvent.requestPermission()).catch(()=>null):null}catch{}
+  if(motionAccess&&await motionAccess!=='granted')throw Error()
   if(!active())return
   window.addEventListener('devicemotion',motion)
+  if(orientationAccess)orientationAccess.then(result=>{if(active()&&result==='granted')window.addEventListener('deviceorientation',orientationSample)})
+  else window.addEventListener('deviceorientation',orientationSample)
  }catch{if(!active())return;phase='waiting';put('note','モーション権限なし。GPS のみ利用できます')}
  if($('gps').checked){
   if(navigator.geolocation)watch=navigator.geolocation.watchPosition(p=>{if(active())position(p)},e=>{if(active())gpsText=e.code===1?'GPS 権限なし':'GPS 未取得'},{enableHighAccuracy:true,maximumAge:0,timeout:15000})
@@ -304,6 +333,7 @@ function stop(reason){
  if(!phase)return
  clearInterval(timer);tick(true);phase=''
  window.removeEventListener('devicemotion',motion)
+ window.removeEventListener('deviceorientation',orientationSample)
  if(watch!=null)navigator.geolocation.clearWatch(watch)
  watch=null;wake?.release();wake=null
  $('gps').disabled=$('demo').disabled=false;$('zero').disabled=true;$('demo').classList.remove('on')
