@@ -2,11 +2,11 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.11 | Status |
+| Area | Android source | Web 0.2.12 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths; Android legacy C/T02 fallback and full platform correction still missing |
-| Provisional start, static ZERO | MainActivity.kt savePreRideZero, BikeLoggerPreRideZero.kt | android-session.js, ride.js | Same integrated excursion/net, norm, 1 s/35 samples; browser 20 ms buckets instead of minimum-interval decimation; at low rate stays provisional |
+| Provisional start, static ZERO | MainActivity.kt savePreRideZero, BikeLoggerPreRideZero.kt | android-session.js, ride.js | Same integrated excursion/net, norm, 1 s/35 samples; browser 20 ms buckets instead of minimum-interval decimation; at low rate stays provisional; startup-only Web GPS-lag protection, see README |
 | Departure | MainActivity.kt onGpsForDeparture | android-session.js RideSession.fix | 2 fixes at >=3 km/h or 1 >=10 km/h; browser speed accuracy unavailable, horizontal accuracy <=35 m substitute |
 | T07 moving-start ZERO | BikeLoggerRideFirstZero.kt | android-session.js | Same binning, window, GPS and turn rejection; require true device GPS heading |
 | Manual ZERO | MainActivity.kt armBikeZeroTap, sensor callback | AndroidSession.RideSession | Same fresh parked gate, 1 s pose, 10 s expiry |

@@ -85,3 +85,26 @@ console.log('Android straight offset gating, bounded bias, no unverified learnin
  assert.equal(B.heading({...b,speed:0},a).value,null)
 }
 console.log('Browser heading adapter OK')
+{
+ // GPS reports stopped through a sudden launch. After a valid ZERO, the
+ // estimator must preserve gyro-tracked gravity, not follow specific force.
+ const old=new B.MotionGravity([0,0,G]),guard=new B.MotionGravity([0,0,G])
+ for(let i=0;i<240;i++){
+  const t=1+i/60
+  if(i%60===0){old.onGps(fix(t,0));guard.onGps(fix(t,0))}
+  const a=i>=120?[1.6,0,G]:[0,0,G]
+  old.onGyro(t,[0,0,0]);guard.onGyro(t,[0,0,0])
+  old.onAccelerometer(t,a);guard.onAccelerometer(t,a,null,true)
+ }
+ assert.ok(old.up[0]>.08)
+ near(guard.up[0],0,1e-9)
+ // Restore the original stop observer after departure; do not disable
+ // genuine lean, post-departure drift correction or later stopped recovery.
+ for(let i=0;i<180;i++){
+  const t=5+i/60
+  if(i%60===0)guard.onGps(fix(t,0))
+  guard.onGyro(t,[0,0,0]);guard.onAccelerometer(t,[1.6,0,G])
+ }
+ assert.ok(guard.up[0]>.08)
+ console.log('Startup protection: stale GPS zero, actual acceleration, normal observer restored after departure')
+}

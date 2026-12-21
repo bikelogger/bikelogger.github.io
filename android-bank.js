@@ -71,7 +71,7 @@ const AndroidBank = (() => {
    if(finite(f.speed)&&f.speed<2.5){if(this.firstStop==null)this.firstStop=f.t}
    else this.firstStop=null
   }
-  onAccelerometer(t,raw,forward=null){
+  onAccelerometer(t,raw,forward=null,protectStart=false){
    const a=this.filteredAcc(t,raw)
    if(!a)return
    const dt=this.lastAcc==null?0:t-this.lastAcc;this.lastAcc=t
@@ -81,7 +81,13 @@ const AndroidBank = (() => {
    let observed,tau,gainFactor,mode
    if(f.speed<2.5){
     if(this.firstStop==null||t-this.firstStop<1||norm(this.latestGyro)>.30||Math.abs(norm(a)-G)>1.4){this.rejected++;return}
-    observed=unit(a);tau=.7;gainFactor=1;mode='t04_stop'
+    // The browser GPS may still report 0 km/h during actual launch.
+    // After a full stationary ZERO, the pre-ride session continues
+    // checking complete one-second poses. Between those poses use only
+    // gyro continuity; stale stop fixes must not tilt the gravity estimate
+    // toward launch acceleration. Resume the native observer at departure.
+    if(protectStart){this.rejected++;this.mode='t04_start_guard';return}
+    observed=unit(a);tau=.7;gainFactor=1;mode='t04_stop' 
    }else{
     const yaw=dot(this.latestGyro,current),speed=f.speed/3.6
     let corrected=a
@@ -461,7 +467,7 @@ const AndroidBank = (() => {
   v=mul(v,s.orientationSign||1)
   s.platform={t,v};s.ride.onUp(t,v);s.fusion.onUp(t,v)
  }
- function step(s,a,w,t,dt,allowUnknownRest=false){
+ function step(s,a,w,t,dt,allowUnknownRest=false,protectStart=false){
   const raw=vec(a),rate=vec(w).map((v,i)=>(v-vec(s.bias)[i])*R)
   s.model.onGyro(t,rate)
   const predicted=s.axis.estimate(s.model.up,t)
@@ -477,7 +483,7 @@ const AndroidBank = (() => {
   const stable=stopped&&norm(rate)<2.5*R&&Math.abs(norm(raw)-G)<.45
   s.rest=stable?s.rest+dt:0
   const fw=s.forwardSign&&s.axis.signLocked&&s.axis.axis&&s.axis.confidence>=.70?mul(s.axis.axis,s.forwardSign):null
-  s.model.onAccelerometer(t,raw,fw)
+  s.model.onAccelerometer(t,raw,fw,protectStart)
   // Browser-only no-GPS stationary fallback: retain 0.1.6's rest recovery
   // before departure if GPS is absent; no moving gravity update from it.
   if(!known&&allowUnknownRest&&s.rest>=.35){

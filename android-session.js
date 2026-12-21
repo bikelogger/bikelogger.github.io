@@ -12,6 +12,15 @@ const AndroidSession=(()=>{
  const variation=(vs,m)=>Math.sqrt(vs.reduce((s,v)=>s+v.reduce((n,x,i)=>n+(x-m[i])**2,0),0)/vs.length)
  const trim=(a,t,n)=>{while(a.length&&t-a[0].t>n)a.shift()}
  const arr=o=>[o.x,o.y,o.z],obj=v=>({x:v[0],y:v[1],z:v[2]})
+ // A second still ZERO must agree with the already gyroscope-tracked
+ // gravity. Continuous linear acceleration can otherwise look "still"
+ // (quiet gyro and an acceleration norm near 1 G) before GPS departure.
+ // A genuine stand lift or mount adjustment is tracked by gyro and allowed.
+ const zeroAgreement=(p,up)=>{
+  if(!up)return 0
+  const a=arr(p),n=norm(a)*norm(up)
+  return n>0?Math.acos(clamp(dot(a,up)/n,-1,1))/R:Infinity
+ }
  class PreRideZero {
   constructor(){this.reset()}
   reset(){this.acc=[];this.gyro=[];this.lastCheck=null;this.lastPose=null}
@@ -81,7 +90,7 @@ const AndroidSession=(()=>{
   }
  }
  class RideSession {
-  constructor(){this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0}
+  constructor(){this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0;this.rejectedZero=null}
   fix(f){
    if(this.lastFix&&f.t<=this.lastFix.t)return null
    this.lastFix=f
@@ -110,7 +119,8 @@ const AndroidSession=(()=>{
    if((this.lastFix&&finite(this.lastFix.speed)&&this.lastFix.speed>=2)||(this.frozen&&!this.parked(t)))return false
    this.tap=t;this.still.reset();return true
   }
-  add(t,a,w){
+  add(t,a,w,predictedUp=null){
+   this.rejectedZero=null
    this.straight.add(t,a,w)
    if(this.tap!=null&&t-this.tap>10)this.tap=null
    if(this.frozen&&this.zeroCount&&this.tap==null)return null
@@ -119,6 +129,8 @@ const AndroidSession=(()=>{
    const fresh=this.lastFix&&t-this.lastFix.t>=0&&t-this.lastFix.t<4
    const moving=fresh&&finite(this.lastFix.speed)&&this.lastFix.speed>=1
    if(!this.frozen&&!moving){
+    const discrepancy=zeroAgreement(p,predictedUp)
+    if(this.zeroCount>0&&this.tap==null&&discrepancy>3){this.rejectedZero={...p,discrepancy};return null}
     this.zeroCount++;this.tap=null;this.status='PRE_RIDE_1S'
     return {...p,origin:'PRE_RIDE_1S'}
    }
@@ -132,6 +144,6 @@ const AndroidSession=(()=>{
    return null
   }
  }
- return {PreRideZero,RideFirstZero,RideSession}
+ return {PreRideZero,RideFirstZero,RideSession,zeroAgreement}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=AndroidSession

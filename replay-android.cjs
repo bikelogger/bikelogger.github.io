@@ -3,7 +3,7 @@
 // CSV does not record all GPS fix arrivals or deviceorientation, so old replays
 // are approximate; T05 is not independently verified without platform up.
 'use strict'
-const fs=require('node:fs'),B=require('./android-bank.js')
+const fs=require('node:fs'),B=require('./android-bank.js'),S=require('./android-session.js')
 const file=process.argv[2];if(!file)throw Error('Usage: node replay-android.cjs <detail.csv> [--series]')
 const [header,...lines]=fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'').trim().split(/\r?\n/),keys=header.split(',')
 const num=(v)=>v===''||v==null?null:Number.isFinite(+v)?+v:v
@@ -19,7 +19,7 @@ for(const r of rows){
  }
  if(r.phase!=='live'||!finite(r.base_deg)||!finite(r.pitch_rad)||![r.raw_gyro_alpha,r.raw_gyro_beta,r.raw_gyro_gamma].every(finite))continue
  const t=r.elapsed_s
- const nativeSession=r.filter_version==='android-t04-t05-t07-2'
+ const nativeSession=typeof r.filter_version==='string'&&r.filter_version.startsWith('android-t04-t05-t07-')
  if(!s||r.frame_deg!==lastFrame||(!nativeSession&&(r.base_deg!==lastBase||r.pitch_rad!==lastPitch))){
   const b=r.base_deg*R,p=r.pitch_rad,legacy=r.bias_deg_s??0
   const bias=finite(r.bias_x)?{x:r.bias_x,y:r.bias_y,z:r.bias_z}:{x:-legacy*Math.cos(p),y:0,z:legacy*Math.sin(p)}
@@ -37,8 +37,15 @@ for(const r of rows){
  if([r.platform_up_x,r.platform_up_y,r.platform_up_z].every(finite)&&finite(r.platform_up_age_s)&&r.platform_up_age_s<=.3)
   B.orientation(s,t-r.platform_up_age_s,{x:r.platform_up_x,y:r.platform_up_y,z:r.platform_up_z})
  const dt=r.dt_s??0
- const est=B.step(s,{x:r.ax,y:r.ay,z:r.az},{x,y,z:r.raw_gyro_gamma},t,nativeSession&&dt>.1?0:dt,!nativeSession&&!departed)
- if(nativeSession&&pendingZero&&pendingZero.elapsed_s<=t+1e-5){B.rezero(s,{x:pendingZero.ax,y:pendingZero.ay,z:pendingZero.az},t);pendingZero=null;est.bank=0}
+ const est=B.step(s,{x:r.ax,y:r.ay,z:r.az},{x,y,z:r.raw_gyro_gamma},t,nativeSession&&dt>.1?0:dt,!nativeSession&&!departed,nativeSession&&r.zero_frozen===0&&r.zero_updates>0&&!process.argv.includes('--baseline-start'))
+ if(nativeSession&&pendingZero&&pendingZero.elapsed_s<=t+1e-5){
+  const p={x:pendingZero.ax,y:pendingZero.ay,z:pendingZero.az}
+  // Historical ZERO event times are replayed; do not replace a prior
+  // valid reference if the new startup gate would have rejected the pose.
+  const reject=!process.argv.includes('--baseline-start')&&pendingZero.event_reason==='PRE_RIDE_1S'&&pendingZero.zero_updates>1&&S.zeroAgreement(p,s.model.up)>3
+  if(!reject){B.rezero(s,p,t);est.bank=0}
+  pendingZero=null
+ }
  if(!finite(est.bank))throw Error('Non-finite tilt at '+t)
  const o=s.lastOutput||{status:'ZERO_CHANGED',primary:{mode:'AXIS_LEARNING'},verified:false,source:'T04',offset:0}
  modes[s.mode]=(modes[s.mode]??0)+1;status[o.status]=(status[o.status]??0)+1;axisMode[o.primary.mode]=(axisMode[o.primary.mode]??0)+1

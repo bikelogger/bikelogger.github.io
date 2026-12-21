@@ -70,3 +70,18 @@ for(const hz of [20,60,200]){
  assert.equal(p,null)
  console.log('Missing gyro rejected, no fabricated static ZERO')
 }
+{
+ const s=new A.RideSession()
+ let t=1
+ const feed=(seconds,a,up,w=zero)=>{for(let i=0;i<Math.round(seconds*60);i++,t+=1/60)s.add(t,a,w,up)}
+ feed(1.5,pose(0),[0,1,0]);assert.ok(s.zeroCount>0)
+ const count=s.zeroCount
+ // A quiet gyro + stale GPS stop + 0.17G sustained acceleration: the
+ // previous pose must not be replaced solely by a quiet acceleration mean.
+ s.fix(gps(t,0));feed(1.5,pose(10),[0,1,0])
+ assert.equal(s.zeroCount,count)
+ // Real stand lift: the propagated gyro orientation agrees with new pose.
+ const newPose=pose(-20);feed(2,newPose,[newPose.x/G,newPose.y/G,0])
+ assert.ok(s.zeroCount>count)
+ console.log('Startup ZERO rejects false stationary linear acceleration and accepts real stand lift')
+}

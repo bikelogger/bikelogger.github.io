@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.11',FILTER_VERSION='android-t04-t05-t07-2'
+const APP_VERSION='0.2.12',FILTER_VERSION='android-t04-t05-t07-3'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -134,6 +134,7 @@ function seed(g,t){
 function applyZero(p){
  if(!attitude)return
  AndroidBank.rezero(attitude,p,p.t)
+ attitude.startPredictionValid=true
  r.pitch=Math.atan2(p.z,p.y);base=attitude.base
  bank=0;rest=0
  if(p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'){r.left=r.right=0;r.valid=false}
@@ -265,19 +266,20 @@ function motion(e){
  if(!attitude)return
  // Native sensor fusion skips gyro intervals >100 ms, rather than ending
  // recording or resetting ZERO. Web logs the gap and resumes on fresh data.
- if(dt>.1){detailEvent('gap','sensor_gap',t,dt);session.still.reset()}
+ if(dt>.1){detailEvent('gap','sensor_gap',t,dt);session.still.reset();attitude.startPredictionValid=false}
  if(!ok){
   if(gyro&&!imuGap)detailEvent('gap','gyro_missing',t,dt)
-  gyro=false;imuGap=true;bank=null;forward=null;phase='live'
+  gyro=false;imuGap=true;attitude.startPredictionValid=false;bank=null;forward=null;phase='live'
   captureDetail(t,dt,raw,rot,g,w,angle,null,null)
   return
  }
  if(imuGap){detailEvent('resume','motion_available',t);session.still.reset();imuGap=false}
  gyro=true;phase='live'
  const gyroDt=lastGyroT?(t-lastGyroT)/1000:0;lastGyroT=t
- const estimate=AndroidBank.step(attitude,g,w,t/1000,gyroDt<=.1?gyroDt:0,false)
+ const estimate=AndroidBank.step(attitude,g,w,t/1000,gyroDt<=.1?gyroDt:0,false,!session.frozen&&session.zeroCount>0)
  bank=estimate.bank;rest=attitude.rest
- const p=session.add(t/1000,g,w);if(p)applyZero(p)
+ const p=session.add(t/1000,g,w,attitude.startPredictionValid?attitude.model.up:null);if(p)applyZero(p)
+ if(session.rejectedZero)detailEvent('zero_rejected','PRE_RIDE_GYRO_MISMATCH_'+session.rejectedZero.discrepancy.toFixed(2)+'deg',t,null,session.rejectedZero)
  bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
  captureDetail(t,dt,raw,rot,g,w,angle,estimate.integrated,estimate.correction)
  vehicleMotion(t,g);peaks(t)
