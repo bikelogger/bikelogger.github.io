@@ -104,6 +104,14 @@
     const symbol=d.turnDirection==='左'?'↰':d.turnDirection==='右'?'↱':'↑'
     ctx.fillStyle='#1c79d6';ctx.font='900 '+Math.round(Math.min(w,h)*.48)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(symbol,w/2,h/2)
    }
+   // Native sign placement uses the same normalized inbound-up road frame.
+   for(const sign of d.trafficSigns||[]){
+    const [x,y]=screen([sign.x,sign.y],w,h),r=clamp(Math.min(w,h)*.075,10,20)
+    ctx.save();ctx.translate(x,y);ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.fillStyle=sign.rail?'#ffcf35':'#cc2230';ctx.beginPath()
+    if(sign.rail){ctx.moveTo(0,-r);ctx.lineTo(r,0);ctx.lineTo(0,r);ctx.lineTo(-r,0)}
+    else{ctx.moveTo(-r,-r*.75);ctx.lineTo(r,-r*.75);ctx.lineTo(0,r)}
+    ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=sign.rail?'#302d20':'#fff';ctx.font='900 '+Math.round(r*.7)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign.rail?'踏':'止',0,sign.rail?0:-r*.2);ctx.restore()
+   }
    const credit=(osm?'osm':'')+(gsi?'gsi':'')
    if(this.credits.dataset.source!==credit){this.credits.dataset.source=credit;this.credits.innerHTML=[gsi?'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">© 国土地理院</a>':'',osm?'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>':''].filter(Boolean).join(' / ')}
    this.credits.hidden=!credit
