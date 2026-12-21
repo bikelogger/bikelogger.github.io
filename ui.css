@@ -57,7 +57,24 @@ input[type=checkbox],input[type=radio]{accent-color:#20698b;width:20px;height:20
 .viewerOptions label{font-size:12px}.viewerOptions button{min-height:34px;font-size:12px;padding:0 9px}
 .viewerMap{min-height:82px;flex:1;background:#e5eced;border-radius:8px;position:relative;overflow:hidden;display:grid;place-items:center;color:#55717e;font-size:13px}
 .viewerMapLabel{position:absolute;top:6px;left:8px;font-size:12px}.viewerFile{position:absolute;top:6px;right:6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;background:#ffffffdf;padding:6px;border-radius:6px}
-#viewerTirePanel{position:absolute;left:6px;top:27px;width:clamp(90px,35%,134px);height:clamp(80px,67%,168px);background:#b9e1f9;overflow:hidden;border-radius:8px}#viewerTireGround{position:absolute;bottom:18%;width:100%;border-top:2px solid white;background:#405968;height:22%}#viewerTire{position:absolute;left:50%;bottom:40%;height:54%;max-width:75%;object-fit:contain;transform-origin:50% 100%;transform:translateX(-50%)}#viewerBank{position:absolute;bottom:3px;left:0;right:0;text-align:center;color:white;font-size:18px}
+/* Android BikeLoggerNavLeanMeterView: solid ground, fixed contact, signed black readout. */
+#viewerTirePanel{position:absolute;left:5px;top:5px;width:min(134px,42%);height:min(168px,96%);background:#d4effb;overflow:hidden;border-radius:9px}
+#viewerTireGround{position:absolute;inset:84% 0 0;border-top:2px solid white;background:#547082}
+#viewerTire{position:absolute;object-fit:fill;transform-origin:50% 50%;pointer-events:none}
+#viewerBank{position:absolute;top:5px;left:8px;color:#000;font-size:17px;line-height:1.15;text-shadow:0 0 2px #d4effb,0 0 3px #d4effb}
+#viewerFile{max-width:min(60%,calc(100% - 150px))}
+@media(orientation:landscape) and (min-width:520px){#viewerTirePanel{width:108px;height:min(134px,96%)}#viewerFile{max-width:calc(100% - 124px)}}
+.replayNavToggle{display:inline-flex;align-items:center;gap:4px}
+#replayNav{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:15px;border:2px solid #858c96;background:#dce0e5;position:relative;margin:0;cursor:pointer;flex-shrink:0}
+#replayNav:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#747982}
+#replayNav:checked{background:#295e7c;border-color:#295e7c}#replayNav:checked:before{left:21px;background:white}#replayNav:disabled{opacity:.4;cursor:default}
+#replayNavStatus{font-size:11px;color:var(--muted);padding:0 4px}
+#replayJunction{position:absolute;bottom:44px;right:5px;width:min(184px,49%,calc(100% - 8px));height:min(184px,calc(100% - 50px));border-radius:9px;overflow:hidden;background:#f0f3f6;border:2px solid #2a719e;container-type:size}
+#replayJunctionCanvas{position:absolute;inset:0;width:100%;height:100%}
+#replayJunctionNumbers{position:absolute;bottom:3px;left:4px;display:flex;flex-direction:column;line-height:1.05;padding:2px 5px;background:#ffffffbc;border-radius:6px;color:#173e6e;font-weight:900;font-size:clamp(14px,14cqw,26px);pointer-events:none}
+#replayJunctionNumbers b{color:#85370a}#replayJunctionNumbers b:empty{display:none}
+#replaySavedGoal{font-size:11px;min-height:28px;align-self:flex-start;padding:0 9px}
+
 #playback{flex-shrink:0;padding:5px 8px;background:#132737;color:#fff;border-radius:8px}#playback canvas{width:100%;height:clamp(115px,30dvh,238px);touch-action:pan-y;display:block}#seek{width:100%;margin:3px 0}#values{font-size:12px;min-height:18px}#playback small{font-size:11px;color:#bfd7df}
 .viewerControls button{font-size:13px;min-height:40px;padding:0 11px}.viewerControls .chips{flex-wrap:nowrap;margin-left:auto;gap:3px}.viewerControls .chip{min-height:34px;padding:0 8px;font-size:12px}
 .logListPanel{position:absolute;z-index:1;top:90px;bottom:50px;left:6px;right:6px;background:var(--surface);border-radius:8px;box-shadow:0 3px 16px #0002;border:1px solid var(--line);padding:12px;overflow:auto}

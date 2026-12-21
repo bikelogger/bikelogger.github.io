@@ -11,7 +11,7 @@ function element(){
  return {attrs,handlers,style:{},dataset:{},hidden:false,checked:false,disabled:false,textContent:'',innerHTML:'',
   classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle(c,b){if(b===undefined)b=!classes.has(c);if(b)classes.add(c);else classes.delete(c);return b}},
   getContext:()=>new Proxy({},{get:()=>noop}),getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
-  setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],addEventListener:(k,f)=>handlers[k]=f,
+  setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],addEventListener:(k,f)=>{const prior=handlers[k];handlers[k]=prior?(...args)=>{prior(...args);f(...args)}:f},
   append(...nodes){for(const child of nodes){if(child&&typeof child==='object')child.parentNode=this}},replaceChildren:noop,showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]))
@@ -25,7 +25,7 @@ const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-J
 function Utterance(text){this.text=text}
 const scope={AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','junction.js','nav-ui.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','junction.js','nav-ui.js','replay-nav.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
@@ -66,6 +66,16 @@ els.nightToggle.onclick();assert.ok(body.classList.contains('dark'))
 els.mapExpand.onclick();assert.ok(els.app.classList.contains('map-expanded'));els.mapExpand.onclick();assert.ok(!els.app.classList.contains('map-expanded'))
 run('uiOpenViewer()');assert.ok(els.viewer.open);assert.equal(els.logListPanel.hidden,false)
 run('openReplay({id:12,rows:["2026-12-21,0,live,10,12,0,,,,60,1,1,0,0,0,.2","2026-12-21,1,live,-20,12,0,,,,60,2,1,0,0,0,.2"]})')
+assert.equal(els.viewerBank.textContent,'-10.0°');assert.ok(els.replayNav.disabled)
+for(const [w,h] of [[134,168],[108,134],[80,90]])for(const bank of [-80,-55,-30,0,30,55,80,null]){
+ const q=run(`replayTireGeometry(${w},${h},${bank})`)
+ const rx=q.width/2,ry=q.height/2,a=q.angle*Math.PI/180,projection=Math.hypot(rx*Math.sin(a),ry*Math.cos(a))
+ assert.ok(Math.abs(q.top+ry+projection-h*.84)<1e-6,'fixed ground contact Y')
+ assert.ok(Math.abs(q.left+rx+(rx*rx-ry*ry)*Math.sin(a)*Math.cos(a)/projection-w/2)<1e-6,'fixed contact X')
+ assert.ok(Math.abs(q.angle)<=55)
+}
+assert.equal(run('replayTireGeometry(134,168,null).label'),'ZERO待')
+assert.match(fs.readFileSync('ui.css','utf8'),/#viewerTireGround\{position:absolute;inset:84% 0 0;/)
 assert.ok(!els.viewerTirePanel.hidden);assert.equal(els.logListPanel.hidden,true);assert.ok(els.replayMap.hidden);assert.equal(els.seek.hidden,false)
 run('openReplay({id:13,rows:["2026-12-21,0,live,10,25,0,35.7,139.7,4,60,1,1,0,0,0,.2","2026-12-21,5,live,-20,30,44,35.7004,139.7,4,60,2,1,0,0,0,.2"]})')
 assert.equal(els.replayMap.hidden,false);assert.equal(els.seek.hidden,true);assert.match(els.graphAxis.textContent,/表示幅/);els.replayPlus.onclick();els.viewerMapSource.onclick();assert.match(els.viewerMapSource.textContent,/地理院/);run('drawReplay(5)')
@@ -126,5 +136,33 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  t+=1000;run('NavUI.fix({...testP(100,250),t:now()/1000,acc:5,speed:0},null,true)')
  assert.match(els.junctionDistance.textContent,/Gまで/);assert.equal(els.junctionCard.hidden,false)
  run('stop("USER_BUTTON")');assert.equal(els.junctionCard.hidden,true);assert.equal(els.bikeInstrument.hidden,false)
- console.log('UI markup, map selection, simulated route, junction inset/primary/swipe, GPS stale, ECO, STOP and LogViewer controls OK')
+ // Replay navigation: only route endpoints, no live GPS or real recorder mutation.
+ run(`uiOpenViewer();const replayRows=testLine.flatMap((p,i)=>[  ['2026-12-21',i*10,'live',12,36,0,p.lat,p.lon,5,60,1,1,0,0,0,.2].join(','),  ['2026-12-21',i*10+1,'live',-20,36,0,p.lat,p.lon,5,60,1,1,0,0,0,.2].join(',')]);  let replayRequests=0,replayEndpoints=null;NavCore.calculate=async(points)=>{replayRequests++;replayEndpoints=points;return testRoute};  openReplay({id:14,rows:replayRows})`)
+ assert.equal(els.replayNav.disabled,false);assert.equal(run('replayRequests'),0)
+ els.replayNav.checked=true;els.replayNav.onchange();await wait()
+ assert.equal(run('replayRequests'),1);assert.equal(run('replayEndpoints.length'),2)
+ assert.equal(els.replayJunction.hidden,false);assert.equal(els.replayJunctionDistance.textContent,'250m')
+ assert.equal(run('NavUI.active'),false);assert.equal(run('phase'),'')
+ els.replayVoice.checked=true;const before=spoken.length
+ run('playTimer=99;drawReplay(20)')
+ assert.ok(spoken.length>before)
+ els.replayVoice.checked=false;els.replayVoice.onchange();run('drawReplay(20)')
+ assert.equal(els.replayJunctionDistance.textContent,'50m');assert.equal(run('replayRequests'),1)
+ // Seeking cancels navigation, does not make requests until play.
+ run('pauseReplay();ReplayNav.reset();drawReplay(30)')
+ assert.ok(els.replayJunction.hidden);assert.equal(run('replayRequests'),1)
+ await run('ReplayNav.prepare()');assert.equal(run('replayRequests'),2)
+ run('playTimer=99;drawReplay(61)')
+ assert.match(els.replayNavStatus.textContent,/ゴール到着/);assert.ok(els.replayJunction.hidden);assert.equal(run('playTimer'),99);assert.equal(run('replay.t'),61)
+ // OFF/close abort and clear; network failure never prevents replay.
+ els.replayNav.checked=false;els.replayNav.onchange();assert.equal(run('RideMap.replayView.plan.length'),0)
+ run('pauseReplay();drawReplay(0);NavCore.calculate=async()=>{throw Error("offline")}')
+ els.replayNav.checked=true;els.replayNav.onchange();await wait()
+ assert.match(els.replayNavStatus.textContent,/GPS・BANK再生は可能/);run('drawReplay(10)');assert.equal(run('replay.t'),10)
+ els.replayNav.checked=false;els.replayNav.onchange()
+ run('let finishPending=null;NavCore.calculate=()=>new Promise(resolve=>{finishPending=resolve})')
+ els.replayNav.checked=true;els.replayNav.onchange();assert.match(els.replayNavStatus.textContent,/ルート計算中/)
+ els.viewer.close();run('finishPending(testRoute)');await wait()
+ assert.equal(run('replay'),null);assert.ok(els.replayNav.disabled);assert.ok(els.replayJunction.hidden);assert.equal(run('RideMap.replayView.plan.length'),0)
+ console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
  })().catch(e=>{console.error(e);process.exitCode=1})

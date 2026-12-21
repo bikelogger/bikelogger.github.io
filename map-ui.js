@@ -91,6 +91,6 @@ const RideMap=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIdle();else{resumeIdle();live.schedule();replayView.schedule()}})
  window.addEventListener('pagehide',stopIdle)
  window.addEventListener('resize',()=>{live.schedule();replayView.schedule()})
- return {start,finish,fix,sync,resumeIdle,stopIdle,onReplay,live,replayFrame,closeReplayMap,get graphWidth(){return state.graphWidth},redraw:()=>{live.schedule();replayView.schedule()}}
+ return {start,finish,fix,sync,resumeIdle,stopIdle,onReplay,live,replayView,replayFrame,closeReplayMap,get graphWidth(){return state.graphWidth},redraw:()=>{live.schedule();replayView.schedule()}}
 })()
 RideMap.sync()

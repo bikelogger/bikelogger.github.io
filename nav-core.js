@@ -127,7 +127,7 @@
  // Native guidance gates. Cross-track uses projected road segments, so sparse
  // vertices on a straight road do not themselves trigger a Web reroute.
  class Tracker{
-  constructor(route,goal,remainingVia){this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
+  constructor(route,goal,remainingVia,replayMode=false){this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
   fix(gps,clock){
    if(!valid(gps)||!finite(gps.acc)||gps.acc<0||gps.acc>100)return null
    const r=this.route,d=r.distances,match=projection(r,gps,this.index);if(!match)return null
@@ -136,7 +136,7 @@
    if(this.via>0){this.waypoint=waypointQualifies(r.roadStops[0],r,gps,match)?this.waypoint+1:0;if(this.waypoint>=2)return {event:'waypoint',events:[],remaining}}
    const required=goalFixes(gps.acc,geo.distance(gps,r.roadStops.at(-1).point),geo.distance(gps,this.goal),remaining,off,spd,this.via)
    this.arrival=required>0?this.arrival+1:0;if(required>0&&this.arrival>=required)return {event:'arrived',events:[],remaining:0}
-   this.missed=gps.acc<=35&&off>100?this.missed+1:0
+   this.missed=!this.replayMode&&gps.acc<=35&&off>100?this.missed+1:0
    this.stable=gps.acc<=35&&off<=Math.max(40,gps.acc*1.5)?this.stable+1:0
    if(this.off&&this.stable>=5){this.off=false;this.missed=0;events.push({text:'ルートに戻りました'})}
    if(this.missed>=5&&!this.off){this.off=true;events.push({text:'ルートを外れました'})}

@@ -27,6 +27,8 @@ const s=new N.Tracker(sparse,p(1000),0)
 for(let i=0;i<6;i++)assert.notEqual(s.fix(f(p(500)),i*1000).event,'offroute')
 for(let i=0;i<4;i++)assert.notEqual(s.fix(f(p(500,150)),(i+6)*1000).event,'offroute')
 assert.equal(s.fix(f(p(500,150)),10000).event,'offroute')
+const replayTracker=new N.Tracker(sparse,p(1000),0,true)
+for(let i=0;i<12;i++){const d=replayTracker.fix(f(p(500,150)),i*1000);assert.notEqual(d.event,'offroute');assert.ok(!d.events.some(e=>e.text.includes('外れ')))}
 const w=new N.Tracker(two,p(400),1)
 assert.notEqual(w.fix(f(p(195)),1000).event,'waypoint');assert.equal(w.fix(f(p(200)),2000).event,'waypoint')
 const final=new N.Tracker(sparse,p(1000),0).fix(f(p(500)),2000);assert.equal(final.finalApproach,true);assert.ok(Math.abs(final.turnMeters-500)<1);

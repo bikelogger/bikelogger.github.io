@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.7',FILTER_VERSION='android-t04-t05-t07-2'
+const APP_VERSION='0.2.8',FILTER_VERSION='android-t04-t05-t07-2'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -529,6 +529,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)visibility()})
 let replay=null,playTimer=null,factor=1
 function closeReplay(){
  clearInterval(playTimer);playTimer=null;replay=null
+ if(typeof ReplayNav!=='undefined')ReplayNav.close()
  $('playback').hidden=true
  if(typeof uiViewer==='function')uiViewer(false)
  if(typeof RideMap!=='undefined')RideMap.closeReplayMap()
@@ -536,6 +537,7 @@ function closeReplay(){
 function pauseReplay(){
  clearInterval(playTimer);playTimer=null
  put('play','▶ 再生')
+ if(typeof ReplayNav!=='undefined')ReplayNav.pause()
 }
 function openReplay(log){
  pauseReplay()
@@ -550,6 +552,7 @@ function openReplay(log){
  $('playback').hidden=false;$('viewer').scrollTop=0
  if(typeof uiOpenReplay==='function')uiOpenReplay(log)
  if(typeof RideMap!=='undefined')RideMap.onReplay(points)
+ if(typeof ReplayNav!=='undefined')ReplayNav.load(points)
  drawReplay(points.find(p=>p.bank!=null||p.speed!=null||p.g!=null)?.t??0)
 }
 function drawReplay(time){
@@ -566,6 +569,7 @@ function drawReplay(time){
  const i=Math.max(lo-1,0),p=points[i]
  if(typeof uiReplay==='function')uiReplay(p)
  if(typeof RideMap!=='undefined')RideMap.replayFrame(p,points,i)
+ if(typeof ReplayNav!=='undefined')ReplayNav.frame(t,p.bank)
  put('elapsed',clock(t))
  const fmt=(v,d)=>!finite(v)?'—':v.toFixed(d)
  put('values',(p.bank==null?'':p.bank<0?'左 ':'右 ')+fmt(p.bank==null?null:Math.abs(p.bank),1)+'°　'+fmt(p.g,2)+' G　'+fmt(p.speed,0)+' km/h')
@@ -599,12 +603,13 @@ function drawReplay(time){
 }
 if($('playback')&&$('viewer')?.addEventListener){
  $('viewer').addEventListener('close',closeReplay)
- $('seek').oninput=e=>{pauseReplay();drawReplay(+e.target.value)}
+ $('seek').oninput=e=>{pauseReplay();if(typeof ReplayNav!=='undefined')ReplayNav.reset();drawReplay(+e.target.value)}
  $('pace').onclick=()=>{factor=factor===1?5:factor===5?10:1;put('pace',factor+'×')}
  $('play').onclick=()=>{
   if(!replay||playTimer)return pauseReplay()
-  if(replay.t>=replay.end)drawReplay(0)
-  put('play','Ⅱ 停止')
+  if(replay.t>=replay.end){if(typeof ReplayNav!=='undefined')ReplayNav.reset();drawReplay(0)}
+  put('play','一時停止')
+  if(typeof ReplayNav!=='undefined')ReplayNav.prepare()
   let then=now()
   playTimer=setInterval(()=>{
    const t=now()
@@ -616,7 +621,7 @@ if($('playback')&&$('viewer')?.addEventListener){
  let drag=null
  chart.onpointerdown=e=>{
   if(!replay)return
-  pauseReplay();chart.setPointerCapture(e.pointerId)
+  pauseReplay();if(typeof ReplayNav!=='undefined')ReplayNav.reset();chart.setPointerCapture(e.pointerId)
   drag={x:e.clientX,time:replay.t,distance:replay.timeline?.distanceAt(replay.t),sign:document.body.classList.contains('inverted')?-1:1}
  }
  chart.onpointermove=e=>{

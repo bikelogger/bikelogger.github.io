@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.8 · Native LogViewer bank view and navigation replay
+
+Replay tire/road geometry follows Android BikeLoggerNavLeanMeterView: sky and ground colors, ground filled to bottom, black left-top signed bank (Android left-positive; source CSV still right-positive), ±55° visual clamp, elliptical support keeping the tire contact at the fixed ground point. The live BANK display and recorded values are unchanged. Portrait/landscape panel sizes match native, subject to available view height.
+
+LogViewer NAV now defaults OFF per log. When enabled by the user, the recorded position and log endpoint (or selected registered goal) are sent to Valhalla for initial route calculation; no entire log or live GPS is sent. Independent tracker and roadbook use only recorded fixes. Graph scrub and STOP clear the route; play recalculates once. Replay disables off-route rerouting, and arrival/failure does not stop playback. Voice switch plays navigation cues only during playback; no queued stale speech at accelerated playback. Still missing native ZIP import, native separate GPS timing, route-based R/braking, supplemental junction roads/traffic. Screen rotation/device and external routing/TTS tests remain necessary.
+
 ## 0.2.7 · Intersection roadbook
 
 Ported the native fixed inbound-up junction card, visible for the next known maneuver regardless of distance. Actual OSM/GSI map tiles at zoom 16 are aligned under the Valhalla blue route in the same 273 m coordinate frame (only within 2.5 km of the maneuver, no prefetch). Settings offer OSM, GSI standard and GSI aerial. GSI aerial uses the native ink-opacity mask when cross-origin standard tiles can be read; otherwise the aerial image remains without the ink overlay. Actual tile-source attribution is shown. Outside supported areas or on GSI tile failure, use OSM; if no raster is available, real route shape is still drawn and labeled. The GPS-projected BIKE marker uses the native bank artwork, fixed roadbook orientation and route direction, and is hidden off the view or when the fix is unreliable.

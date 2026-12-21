@@ -90,11 +90,25 @@ function uiViewer(active){
  if(!active)uiShow('logListPanel',true)
 }
 function uiOpenReplay(log){uiViewer(true);uiShow('logListPanel',false);uiText('viewerFile','BikeLoggerWeb_'+log.id+'.csv')}
-function uiReplay(p){
- const angle=finite(p.bank)?p.bank:0
- const img=uiGet('viewerTire');img.style.transform='translateX(-50%) rotate('+Math.max(-90,Math.min(90,angle))+'deg)'
- uiText('viewerBank',finite(p.bank)?Math.abs(angle).toFixed(1)+'°':'—')
+// Native replay renderer: Android log angle is left-positive; Web is right-positive.
+function replayTireGeometry(w,h,bankRight){
+ const ready=finite(bankRight),angle=ready?Math.max(-55,Math.min(55,bankRight)):0
+ const rx=Math.min(w*.60,85)/2,ry=h*.68/2,rad=angle*Math.PI/180
+ const sin=Math.sin(rad),cos=Math.cos(rad),projection=Math.max(.001,Math.hypot(rx*sin,ry*cos))
+ const contactX=(rx*rx-ry*ry)*sin*cos/projection
+ return {left:w/2-contactX-rx,top:h*.84-projection-ry,width:rx*2,height:ry*2,angle,label:ready?(-angle).toFixed(1)+'°':'ZERO待'}
 }
+let replayBankSample=null
+function uiReplay(p){
+ replayBankSample=p.bank
+ const {width:w,height:h}=uiGet('viewerTirePanel').getBoundingClientRect()
+ const geom=replayTireGeometry(w,h,p.bank)
+ const img=uiGet('viewerTire')
+ for(const k of ['left','top','width','height'])img.style[k]=geom[k]+'px'
+ img.style.transform='rotate('+geom.angle+'deg)'
+ uiText('viewerBank',geom.label)
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>uiReplay({bank:replayBankSample})).observe(uiGet('viewerTirePanel'))
 function uiOpenViewer(){
  if(!uiGet('viewer').open)uiGet('viewer').showModal()
  historyList();uiShow('logListPanel',true)
@@ -121,7 +135,7 @@ function initializeUI(){
  uiGet('selectLog').onclick=()=>{historyList();uiShow('logListPanel',true)}
  uiGet('manageLog').onclick=()=>{historyList();uiShow('logListPanel',true)}
  uiGet('hideLogList').onclick=()=>uiShow('logListPanel',false)
- uiGet('replayStop').onclick=()=>{if(!replay)return;pauseReplay();drawReplay(0)}
+ uiGet('replayStop').onclick=()=>{if(!replay)return;pauseReplay();if(typeof ReplayNav!=='undefined')ReplayNav.reset();drawReplay(0)}
  document.querySelectorAll('[data-rate]').forEach(b=>{b.onclick=()=>{
   factor=+b.dataset.rate
   document.querySelectorAll('[data-rate]').forEach(c=>{let on=c===b;c.classList.toggle('selected',on);c.setAttribute('aria-pressed',String(on))})
