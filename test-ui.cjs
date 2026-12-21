@@ -25,7 +25,7 @@ const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-J
 function Utterance(text){this.text=text}
 const scope={performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','nav-ui.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
@@ -72,4 +72,10 @@ assert.equal(els.replayMap.hidden,false);assert.equal(els.seek.hidden,true);asse
 rates[2].onclick();assert.equal(run('factor'),16);assert.equal(els.play.disabled,false)
 els.replayStop.onclick();assert.equal(run('replay.t'),0)
 els.viewer.close();assert.equal(els.play.disabled,true)
+// Navigation editing and reserved START do not depend on network or GPS.
+els.gps.checked=false;els.gps.onchange()
+els.routeEdit.onclick();assert.ok(els.routeEditor.open);els.routeAdd.onclick();assert.ok(els.navSearchDialog.open)
+els.navMapPick.onclick();assert.equal(els.navSelected.hidden,false);els.navAddVia.onclick();assert.equal(els.navViaCount.textContent,'経由地 1')
+els.navMapPick.onclick();els.navStart.onclick();assert.ok(run('NavUI.active'));assert.equal(run('NavUI.plan.via.length'),1);assert.equal(run('phase'),'waiting');assert.equal(els.start.textContent,'STOP')
+run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(run('NavUI.plan.goal'),null);assert.equal(run('phase'),'');assert.ok(JSON.parse(store['blnav:recent']).length===1)
 console.log('UI markup, both vehicle layouts, CAR preview guard, START/STOP, ECO/night, map expand and LogViewer controls OK')

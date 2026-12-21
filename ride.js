@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.4',FILTER_VERSION='android-t04-t05-t07-2'
+const APP_VERSION='0.2.5',FILTER_VERSION='android-t04-t05-t07-2'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -371,7 +371,7 @@ async function begin(demo,checking=false){
  r={id,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
  for(const d of [r.detail,r.normal])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start()}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}}
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
@@ -400,6 +400,7 @@ async function begin(demo,checking=false){
 function stop(reason){
  if(!phase)return
  clearInterval(timer);tick(true,'stop',reason);detailEvent('stop',reason);phase=''
+ if(!r.demo&&!preview&&typeof NavUI!=='undefined')try{NavUI.stop()}catch(e){console.warn('nav stop:',e)}
  window.removeEventListener('devicemotion',motion)
  window.removeEventListener('deviceorientation',orientationSample)
  if(watch!=null)navigator.geolocation.clearWatch(watch)
@@ -493,7 +494,7 @@ function startLogging(){
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start()
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start();if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
  $('prepare').disabled=true;put('prepare','計測準備')
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')

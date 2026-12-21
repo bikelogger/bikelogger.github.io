@@ -71,6 +71,7 @@ function uiSync(){
  document.querySelectorAll('[data-vehicle]').forEach(e=>e.disabled=active)
  if(car)carPreview();else drawAndroidBike()
  if(typeof RideMap!=='undefined')try{RideMap.sync()}catch(e){console.warn('map display:',e)}
+ if(typeof NavUI!=='undefined')try{NavUI.sync()}catch(e){console.warn('nav display:',e)}
 }
 async function syncEco(){
  document.body.classList.toggle('eco',eco)

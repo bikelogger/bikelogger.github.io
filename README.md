@@ -2,7 +2,17 @@
 
 [Open the logger / 計測画面](https://bikelogger.github.io/)
 
-Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK or routing server. Basemap tiles are retrieved from OSM or GSI. Navigation is not yet ported.
+Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
+
+## 0.2.5 · BIKE route planning and basic navigation
+
+Ported the native route profiles, avoidance options, explicit Photon query (q only), route search candidate ranking, Valhalla motorcycle route request and polyline6 decoding, at most nine waypoints, route order by tap, recent destinations, named routes and memory points. A route can be previewed before START or recording can begin while waiting for GPS/routing. Actual road geometry only; no straight-line substitute. The route list and preferences remain local. STOP clears the current plan while saved routes/history are retained.
+
+Inline navigation reads the existing GPS fixes: road-segment projection, native waypoint and goal gates, distance guidance/final-turn voice, confirmed reroute with throttling, and a small inbound-up real route-shape junction diagram. Reaching a goal or routing failure never stops the ride. Native OSM street-block arrival, nearby Overpass search, detailed intersection side roads, route curve/brake guidance, replay NAV, and full native ZIP remain unported. CAR remains a display preview. GPS and motion permission, sampling and browser TTS are not equivalent to native.
+
+Search is explicit, no keystroke requests. Photon receives the search term; Valhalla receives the origin, stops, goal, and route preferences; no diagnostic ride log is uploaded. Evaluation only: shared public demo endpoints have no availability guarantee, and may limit or deny cross-origin requests. Valhalla requests carry `X-Client-Id: robot-jp.com/BikeLogger-Web`; before widespread rollout confirm the public server operator's requested notification and production endpoint capacity (https://valhalla.github.io/valhalla/start/introduction/). Photon is for occasional search; no anonymous routing or synthetic-road fallback. The app remains usable for logging if these servers fail.
+
+`node test-nav.cjs` checks the native route conditions, encoded shape, road-stop mapping, projection, final cues, off-route and arrival gates. DOM tests cover route edit, reserved START and STOP. Actual online navigation and iPhone testing remain necessary.
 
 ## 0.2.4 · Safe update path
 

@@ -14,6 +14,7 @@ const Voice=(()=>{
  function resetRadius(){radiusDetector?.reset();radius=null;radiusArmed=true;radiusStraight=0;lastRadius=-Infinity;radiusLabel()}
  function radiusFix(gps,angle,trusted){
   if(!radiusDetector)return
+  if(typeof NavUI!=='undefined'&&NavUI.active){if(radius!=null)resetRadius();return}
   radius=radiusDetector.observe(gps.speed,angle,gps.accuracy);radiusLabel()
   if(!radiusVoice)return
   if(radius==null){if(++radiusStraight>=4)radiusArmed=true;return}
@@ -54,6 +55,7 @@ const Voice=(()=>{
   }catch{finish('再生失敗')}
  }
  function clearSpeech(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};visual('')}
+ function navigation(text,valid,urgent=false){if(!valid())return;if(urgent)clearSpeech();show(text,valid)}
  function clear(){clearSpeech();detector.reset();resetRadius()}
  function start(){clear();show('記録を開始しました。')}
  function stop(){clear();show('記録を保存します。')}
@@ -70,6 +72,6 @@ const Voice=(()=>{
   if(rv){rv.checked=radiusVoice;rv.onchange=()=>{radiusVoice=rv.checked;set('radiusVoice',radiusVoice)}}
   sync();if(enabled&&(!synth()||!window.SpeechSynthesisUtterance))status('音声合成を利用できません')
  }
- return {show,clear,start,stop,setup,detector,bankResult,radiusFix,get enabled(){return enabled},get volume(){return volume}}
+ return {show,clear,start,stop,setup,detector,bankResult,radiusFix,navigation,get enabled(){return enabled},get volume(){return volume}}
 })()
 Voice.setup()

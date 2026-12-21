@@ -82,13 +82,22 @@
  }
  class View{
   constructor({canvas,credits,status,north,active,headingUp=true,source='osm',zoom=16,onWidth=()=>{},onInteract=()=>{}}){
-   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
+   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
    views.add(this);this.ctx=canvas.getContext('2d')
    this.updateNorth();this.bind()
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
   }
   setSource(source){if(!['osm','gsi_std','gsi_photo'].includes(source))return;this.source=source;this.schedule()}
   setRoute(points){this.route=points||[];this.routeDirty=true;this.schedule()}
+  setPlan(points=[],pins=[],progress=0){this.plan=points;this.planPins=pins;this.planProgress=Math.max(0,progress);this.schedule()}
+  fit(points){
+   const validPoints=points.filter(valid);if(!validPoints.length)return
+   const rect=this.canvas.getBoundingClientRect(),w=Math.max(100,rect.width-50),h=Math.max(100,rect.height-50),ref=project(validPoints[0],0)
+   let x0=ref.x,x1=ref.x,y0=ref.y,y1=ref.y
+   for(const p of validPoints){const q=project(p,0),x=nearX(q.x,ref.x,TILE);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
+   this.center=unproject((x0+x1)/2,(y0+y1)/2,0);this.zoom=clamp(Math.floor(Math.log2(Math.min(w/Math.max(.00001,x1-x0),h/Math.max(.00001,y1-y0)))),4,17)
+   this.follow=false;this.schedule()
+  }
   setLean(angle){const i=poseIndex(angle),sign=i?Math.sign(angle):0;if(i!==this.markerIndex||sign!==this.markerSign){this.markerLean=angle;this.markerIndex=i;this.markerSign=sign;this.schedule()}}
   setPoint(p,course,force=false){
    if(!valid(p))return
@@ -157,10 +166,23 @@
     if((Math.abs(p.x)>margin&&Math.abs(q.x)>margin&&Math.sign(p.x)===Math.sign(q.x))||(Math.abs(p.y)>margin&&Math.abs(q.y)>margin&&Math.sign(p.y)===Math.sign(q.y)))continue
     segments.push([p,q])
    }
-   ctx.strokeStyle='#1c6ae5';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=.89;ctx.beginPath()
+   ctx.strokeStyle=this.plan.length?'#949ca6':'#1c6ae5';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=this.plan.length?.37:.89;ctx.beginPath()
    const step=Math.max(1,Math.ceil(segments.length/1200))
    for(let i=0;i<segments.length;i+=step){const [p,q]=segments[i];ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}
    ctx.stroke();ctx.globalAlpha=1
+   if(this.plan.length>=2){
+    ctx.strokeStyle='#1c6ae5';ctx.lineWidth=5;ctx.beginPath()
+    for(let i=Math.min(this.planProgress,this.plan.length-1)+1;i<this.plan.length;i++){
+     const p=xy(this.plan[i-1]),q=xy(this.plan[i])
+     if(Math.abs(p.x-q.x)>n/2)continue
+     if((Math.abs(p.x)>margin&&Math.abs(q.x)>margin&&Math.sign(p.x)===Math.sign(q.x))||(Math.abs(p.y)>margin&&Math.abs(q.y)>margin&&Math.sign(p.y)===Math.sign(q.y)))continue
+     ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)
+    }ctx.stroke()
+   }
+   for(const pin of this.planPins){
+    if(!valid(pin))continue;const q=xy(pin);if(Math.hypot(q.x,q.y)>margin)continue
+    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a*R);ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fillStyle=pin.color||'#6850a4';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='white';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pin.label||'',0,1);ctx.restore()
+   }
    if(valid(this.point)){
     const q=xy(this.point);ctx.save();ctx.translate(q.x,q.y);ctx.rotate((finite(this.course)?this.course:0)*R)
     const sprite=sprites[this.markerIndex],factor=(this.zoom<=11?.72:this.zoom<=14?.88:1)*.82

@@ -7,7 +7,7 @@ const RideMap=(()=>{
  const store=(k,v)=>{try{localStorage.setItem('blmap:'+k,String(v))}catch{}}
  const state={liveCourse:null,track:[],idle:null,token:0,viewerPoint:null,graphWidth:500}
  const live=new BikeMap.View({canvas:$m('liveCanvas'),credits:$m('liveCredits'),status:$m('liveMapStatus'),north:$m('mapNorth'),
-  active:()=>!document.hidden&&!$m('liveMap').hidden&&!document.body.classList.contains('eco')&&!$m('viewer').open&&typeof vehicle!=='undefined'&&vehicle==='bike',
+  active:()=>!document.hidden&&!$m('liveMap').hidden&&!document.body.classList.contains('eco')&&!$m('viewer').open&&!$m('navSearchDialog')?.open&&typeof vehicle!=='undefined'&&vehicle==='bike',
   headingUp:get('headingUp','true')==='true',source:get('base','osm'),zoom:Math.max(4,Math.min(19,+get('zoom',16)||16))})
  const replayView=new BikeMap.View({canvas:$m('replayCanvas'),credits:$m('replayCredits'),status:$m('replayMapStatus'),north:$m('replayNorth'),
   active:()=>!document.hidden&&$m('viewer').open&&!$m('replayMap').hidden,headingUp:false,source:get('replay','osm'),zoom:16,
@@ -46,6 +46,7 @@ const RideMap=(()=>{
    }else last.t=p.t
   }
   live.setPoint(p,state.liveCourse);sync()
+  if(typeof NavUI!=='undefined')try{NavUI.fix(p,course,record)}catch(e){console.warn("nav display:",e)}
  }
  function fix(gps,course,record){
   if(phase==='demo'||vehicle==='car'||now()/1000-gps.t>6)return
@@ -89,6 +90,6 @@ const RideMap=(()=>{
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIdle();else{resumeIdle();live.schedule();replayView.schedule()}})
  window.addEventListener('pagehide',stopIdle)
  window.addEventListener('resize',()=>{live.schedule();replayView.schedule()})
- return {start,finish,fix,sync,resumeIdle,stopIdle,onReplay,replayFrame,closeReplayMap,get graphWidth(){return state.graphWidth},redraw:()=>{live.schedule();replayView.schedule()}}
+ return {start,finish,fix,sync,resumeIdle,stopIdle,onReplay,live,replayFrame,closeReplayMap,get graphWidth(){return state.graphWidth},redraw:()=>{live.schedule();replayView.schedule()}}
 })()
 RideMap.sync()

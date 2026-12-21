@@ -40,8 +40,8 @@
 <nav id="rideControls"><span id="state" role="status" aria-label="記録停止中">●</span><button id="start">START</button><button id="displayButton" class="modeButton" onclick="displayMenu.showModal()">MAP</button><button id="gear" class="iconButton" aria-label="設定" onclick="preferences.showModal()">⚙</button></nav>
 <section id="mapPanel" aria-label="地図と記録準備">
 <div class="mapTop">
-<div class="mapActions" id="prestartActions"><button id="viewerOpen" class="lightButton">LogViewer</button><button type="button" disabled title="未移植">ルート編集</button></div>
-<div class="mapZoom"><button id="mapMinus" aria-label="縮小">−</button><button id="mapPlus" aria-label="拡大">＋</button><button id="mapFollow" aria-label="自車位置">◎</button><button id="mapExpand" class="outlineButton" aria-label="地図パネルを拡大">⛶</button></div>
+<div class="mapActions" id="prestartActions"><button id="viewerOpen" class="lightButton">LogViewer</button><button type="button" id="routeEdit">ルート編集</button></div>
+<div class="mapZoom"><button id="navActions" hidden>ナビ操作</button><button id="mapMinus" aria-label="縮小">−</button><button id="mapPlus" aria-label="拡大">＋</button><button id="mapFollow" aria-label="自車位置">◎</button><button id="mapExpand" class="outlineButton" aria-label="地図パネルを拡大">⛶</button></div>
 </div>
 <div id="mapSurface">
 <div class="mapUnavailable" id="mapUnavailable">GPS位置を取得中</div>
@@ -57,10 +57,35 @@
 </div>
 <div class="recordDetails" id="recordDetails"><div class="metrics"><span id="time">00:00:00</span><span><b id="distance">—</b> km</span><span><b id="hz">—</b> Hz</span></div><small id="imu">IMU 未測定</small></div>
 </div>
-<div id="mapSearch" class="destination"><input type="text" placeholder="行先を入力" disabled aria-label="行先（未移植）"><button disabled>検索</button></div>
-<div class="mapFoot"><span>Web 0.2.4</span><span id="offline" role="status">圏外起動の準備中</span><button id="updateAvailable" type="button" class="updateLink" hidden>更新する</button></div>
+<div id="navSummary" hidden><div><strong id="navInstruction"></strong><small id="navRemaining"></small></div><canvas id="junctionCanvas" width="130" height="130" hidden aria-label="次の交差点の経路形状"></canvas></div>
+<div id="mapSearch" class="destination"><input id="mainDestination" type="search" placeholder="行先を入力" aria-label="行先"><button id="mainSearch">検索</button></div>
+<div class="mapFoot"><span>Web 0.2.5</span><span id="offline" role="status">圏外起動の準備中</span><button id="updateAvailable" type="button" class="updateLink" hidden>更新する</button></div>
 </section>
 </main>
+<dialog id="navSearchDialog" class="fullDialog">
+<header class="screenHeader"><h2>目的地検索</h2><button id="navClose" class="iconButton" aria-label="戻る">×</button></header>
+<div class="navSearchBody">
+<div class="navSearchInputs">
+<form id="navSearchForm" class="destination"><input id="navQuery" type="search" aria-label="目的地検索" placeholder="地名・施設名・住所" maxlength="120"><button type="submit">検索</button></form>
+<div class="navOptions"><select id="navMode" aria-label="ルート検索モード"><option value="normal">道順シンプル（標準）</option><option value="time">時間重視</option><option value="short">距離優先（有料道路も可）</option><option value="highway">高速道路を優先</option><option value="less_highway">高速道路を控える</option><option value="curvy">カーブの多い道を優先</option><option value="main_roads">幹線道路優先（細道を控える）</option><option disabled>雨を避ける（未移植）</option><option disabled>景色・展望台優先（未移植）</option><option disabled>渋滞回避（未移植）</option></select><button id="navViaCount" class="outlineButton">経由地 0</button></div>
+<div class="navAvoid"><label><input type="checkbox" id="navTolls">有料道路回避</label><label><input type="checkbox" id="navFerries">フェリー回避</label><label><input type="checkbox" id="navLiving">生活道路回避</label></div>
+</div>
+<div class="navPreviewMap"><canvas id="navCanvas" aria-label="目的地・道路経路の地図"></canvas><span id="mapCrosshair" aria-hidden="true">＋</span><div class="mapCredits" id="navCredits"></div><span id="navMapStatus" class="mapTileStatus"></span><div class="replayMapControls"><button id="navMinus" aria-label="地図を縮小">−</button><button id="navPlus" aria-label="地図を拡大">＋</button><button id="navCenter" aria-label="現在地に戻る">◎</button></div><button id="navMapPick" class="mapPickButton">地図中央を指定</button></div>
+<div class="navResults" id="navResults"></div>
+<div class="navSelection">
+<div id="navSearchStatus" role="status">地名や施設名を検索してください。</div>
+<div id="navSelected" hidden><strong id="navPlace"></strong><small id="navAddress"></small><small id="navRouteStatus" role="status"></small><div class="navOptionButtons"><button id="navAddVia" class="outlineButton">ここを経由して次へ</button><button id="navSavePoint" class="outlineButton">★ 登録</button></div><div class="navOptionButtons"><button id="navSetGoal" class="outlineButton">このルートを表示</button><button id="navStart">START</button></div></div>
+<small class="navProvider">検索: Photon / 経路: Valhalla・OSM（評価版）</small>
+</div>
+</div></dialog>
+<dialog id="routeEditor" class="fullDialog"><header class="screenHeader"><h2>ルート編集</h2><button id="routeClose" class="iconButton" aria-label="閉じる">×</button></header><div class="settingsBody">
+<button id="routeHistory" class="outlineButton wide">履歴・保存ルート</button>
+<button id="routeOrder" class="outlineButton wide">経由地・順番</button>
+<button id="routeAdd" class="outlineButton wide">＋ 経由地を追加</button>
+<div id="routeDetails"></div><div class="navOptionButtons"><button id="routeSave" class="outlineButton">ルートを保存</button><button id="routeClear" class="outlineButton">ルート解除</button></div>
+</div></dialog>
+<dialog id="routeListDialog" class="fullDialog"><header class="screenHeader"><h2 id="routeListTitle"></h2><button id="routeListClose" class="iconButton" aria-label="戻る">×</button></header><div class="settingsBody"><p id="routeListHint"></p><div id="routeListItems"></div><div class="navOptionButtons" id="routeListActions" hidden><button id="routeListReset" class="outlineButton">やり直し</button><button id="routeListConfirm">この順番で決定</button></div></div></dialog>
+<dialog id="navActionDialog" class="menuDialog"><header class="screenHeader"><h2>ナビ操作</h2><button class="iconButton" id="navActionClose" aria-label="閉じる">×</button></header><button id="navRetry" class="menuItem">ルートを再計算</button><button id="navSkip" class="menuItem">次の経由地を飛ばす</button><button id="navFinish" class="menuItem">ここで案内完了</button></dialog>
 <dialog id="preferences" class="fullDialog">
 <header class="screenHeader"><h2>設定</h2><button class="iconButton" onclick="preferences.close()" aria-label="設定を閉じる">×</button></header>
 <div class="settingsBody">
@@ -80,7 +105,7 @@
 <div class="settingsGroup"><label class="switchLine disabled"><input type="checkbox" disabled>残量30%で自動Eco</label><label class="switchLine disabled"><input type="checkbox" disabled>出発時の天気と雨の予報を案内</label><label class="switchLine"><input type="checkbox" checked id="keepScreen">記録中は画面を維持</label><label class="switchLine"><input type="checkbox" id="voiceEnabled" checked>音声案内</label><button disabled class="outlineButton wide">Language / 日本語</button><div id="voiceControls"><label class="switchLine disabled"><input type="checkbox" disabled>案内中は音楽を小さくする</label><label class="switchLine">音声案内の音量 <span id="voiceVolumeValue">100%</span><input type="range" id="voiceVolume" min="0" max="100" value="100"></label></div><small id="voiceStatus" role="status"></small></div>
 <div class="settingsGroup"><h3>Web固有の設定</h3><label class="switchLine"><input type="checkbox" checked id="gps">GPS 計測・記録</label><label class="switchLine"><input type="checkbox" id="inverted">上下逆取付（GoldWing・縦180°）</label><button id="fullScreen" class="outlineButton wide" aria-pressed="false">全画面</button><p id="fullHint" hidden>全画面にできない場合はホーム画面に追加して起動してください。</p><div class="row"><button id="prepare">計測準備</button><button id="demo">▷ デモ</button></div><p class="subtext">画面非表示時はブラウザが計測を停止することがあります。走行中の操作はしないでください。</p><button class="outlineButton wide" onclick="diagnostics.showModal()">計測状態・ログ診断</button><button class="outlineButton wide" onclick="differences.showModal()">Android版との機能比較</button></div>
 <button id="checkUpdate" type="button" class="outlineButton wide">最新版を確認・更新</button><small id="updateStatus" role="status"></small>
-<button id="versionTap" type="button" class="version">バージョン 0.2.4</button><small id="devNotice" aria-live="polite"></small>
+<button id="versionTap" type="button" class="version">バージョン 0.2.5</button><small id="devNotice" aria-live="polite"></small>
 </div></dialog>
 <dialog id="displayMenu" class="menuDialog"><header class="screenHeader"><h2>表示</h2><button class="iconButton" onclick="displayMenu.close()" aria-label="閉じる">×</button></header><button id="ecoToggle" class="menuItem">ECO：OFF（画面維持）</button><button id="nightToggle" class="menuItem">表示：昼</button><button disabled class="menuItem">雨表示：OFF（未移植）</button></dialog>
 <dialog id="viewer" class="fullDialog">
@@ -93,8 +118,8 @@
 <div id="logListPanel" class="logListPanel"><div class="row"><h2>走行ログ <small id="count">0 件</small></h2><button id="hideLogList" class="iconButton" aria-label="ログ一覧を閉じる">×</button></div><div id="logs"></div></div>
 </div></dialog>
 <dialog id="diagnostics"><header class="screenHeader"><h2>計測状態</h2><button class="iconButton" onclick="diagnostics.close()" aria-label="閉じる">×</button></header><canvas id="plot" width="900" height="128"></canvas><div id="stats">直近30秒の傾き／上が右、下が左</div></dialog>
-<dialog id="differences"><header class="screenHeader"><h2>Android版との違い</h2><button class="iconButton" onclick="differences.close()" aria-label="閉じる">×</button></header><p>メーター配置・START/STOP・MAPメニュー・設定項目・LogViewerの画面構成はAndroid 0.5.0を基準に移植しています。</p><p>BIKEの計測とCSVは利用できます。地図、走行履歴、非ナビ時の推定R音声、KMLを利用できます。CAR専用計測、検索、ルート編集、ナビ、雨、ナビ音声、ZIP互換は未移植です。グレーの操作は利用できません。</p><p>音声案内は端末の日本語音声合成を使用します。</p><a href="https://github.com/bikelogger/bikelogger.github.io/blob/main/ANDROID_PARITY.md" target="_blank" rel="noopener">ソースコード対応表</a></dialog>
+<dialog id="differences"><header class="screenHeader"><h2>Android版との違い</h2><button class="iconButton" onclick="differences.close()" aria-label="閉じる">×</button></header><p>メーター配置・START/STOP・MAPメニュー・設定項目・LogViewerの画面構成はAndroid 0.5.0を基準に移植しています。</p><p>BIKEの計測とCSVは利用できます。地図、走行履歴、非ナビ時の推定R音声、KMLを利用できます。目的地検索、経由地、ルート計算、基本的な交差点案内は評価版です。CAR専用計測、雨、交通規制、ナビ時のカーブ・ブレーキ案内、ZIP互換は未移植です。グレーの操作は利用できません。</p><p>音声案内は端末の日本語音声合成を使用します。</p><a href="https://github.com/bikelogger/bikelogger.github.io/blob/main/ANDROID_PARITY.md" target="_blank" rel="noopener">ソースコード対応表</a></dialog>
 <dialog id="viewerInfo"><header class="screenHeader"><h2>LogViewerについて</h2><button class="iconButton" onclick="viewerInfo.close()" aria-label="閉じる">×</button></header><p>保存したBIKEログのバンク角・速度・前後Gを再生します。GPSがある場合は地図上の走行軌跡と距離グラフを連動表示します。CSV・KML保存と削除はログ選択または管理から操作できます。ZIP・ナビ再生は未移植です。</p></dialog>
-<dialog id="privacy"><header class="screenHeader"><h2>プライバシーポリシー</h2><button class="iconButton" onclick="privacy.close()" aria-label="閉じる">×</button></header><p>モーション・GPSの取得は端末の許可が必要です。走行ログはブラウザ内に保存され、CSVで取り出せます。走行ログを外部サーバーに自動送信しません。地図表示時は表示範囲の地図タイルをOpenStreetMapまたは国土地理院から読み込みます。ブラウザのデータ削除でログが消える場合があります。</p></dialog>
-<script src="attitude.js"></script><script src="android-bank.js"></script><script src="detail-store.js"></script><script src="android-session.js"></script><script src="bank-voice.js"></script><script src="radius.js"></script><script src="voice.js"></script><script src="ride.js"></script><script src="map.js"></script><script src="replay-graph.js"></script><script src="tire-outline.js"></script><script src="ui.js"></script><script src="map-ui.js"></script><script src="offline.js"></script><script src="opening.js"></script>
+<dialog id="privacy"><header class="screenHeader"><h2>プライバシーポリシー</h2><button class="iconButton" onclick="privacy.close()" aria-label="閉じる">×</button></header><p>モーション・GPSの取得は端末の許可が必要です。走行ログはブラウザ内に保存され、CSVで取り出せます。走行ログを外部サーバーに自動送信しません。目的地検索では検索語をPhotonへ、経路計算時は出発位置・経由地・目的地と検索条件をValhallaへ送信します。地図表示時は表示範囲の地図タイルをOpenStreetMapまたは国土地理院から読み込みます。ブラウザのデータ削除でログが消える場合があります。</p></dialog>
+<script src="attitude.js"></script><script src="android-bank.js"></script><script src="detail-store.js"></script><script src="android-session.js"></script><script src="bank-voice.js"></script><script src="radius.js"></script><script src="voice.js"></script><script src="ride.js"></script><script src="map.js"></script><script src="replay-graph.js"></script><script src="tire-outline.js"></script><script src="ui.js"></script><script src="map-ui.js"></script><script src="nav-core.js"></script><script src="nav-ui.js"></script><script src="offline.js"></script><script src="opening.js"></script>
 </body></html>
