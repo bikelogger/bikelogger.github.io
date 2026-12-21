@@ -34,18 +34,57 @@ const NavUI=(()=>{
   RideMap.live.setPlan(route?.displayPoints||[],marker,Math.floor(progress/step))
   if(fit&&points.length&&RideMap.live.point)RideMap.live.fit(points.concat(marker))
  }
- function summary(text,sub='',diagram=null){
-  show('navSummary',!!text);say('navInstruction',text);say('navRemaining',sub);show('junctionCanvas',!!diagram)
-  if(diagram){
-   const canvas=$n('junctionCanvas'),ctx=canvas.getContext('2d'),w=130,h=130
-   ctx.clearRect(0,0,w,h);ctx.fillStyle='#edf0ee';ctx.fillRect(0,0,w,h)
-   ctx.lineCap='round';ctx.lineJoin='round'
-   for(const [color,width] of [['#9ca6ac',14],['white',10],['#2069da',5]]){
-    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath()
-    diagram.line.forEach(([x,y],i)=>i?ctx.lineTo(x*w,y*h):ctx.moveTo(x*w,y*h));ctx.stroke()
-   }
-   ctx.fillStyle='#254a77';ctx.strokeStyle='white';ctx.lineWidth=2;const [x,y]=diagram.marker;ctx.beginPath();ctx.moveTo(x*w,y*h-7);ctx.lineTo(x*w+5,y*h+6);ctx.lineTo(x*w,y*h+3);ctx.lineTo(x*w-5,y*h+6);ctx.closePath();ctx.fill();ctx.stroke()
+ // Android's two-page instrument preference is independent of recording.
+ let roadbookData=null,roadbookPreferred=read('roadbookPrimary',false)===true,roadbookPrimary=false,roadbookVisible=false
+ const junction=new JunctionMap.View({canvas:$n('junctionCanvas'),credits:$n('junctionCredits'),status:$n('junctionStatus'),
+  active:()=>roadbookVisible&&!document.hidden&&!$n('viewer').open})
+ const sourceIds={osm:'junctionOSM',gsi_std:'junctionGSI',gsi_photo:'junctionPhoto'}
+ function setJunctionSource(value){
+  if(!Object.hasOwn(sourceIds,value))value='osm'
+  for(const [key,id] of Object.entries(sourceIds))$n(id).checked=key===value
+  write('junctionSource',value);junction.setSource(value)
+ }
+ function setRoadbookPage(preferred){
+  roadbookPreferred=!!preferred;write('roadbookPrimary',roadbookPreferred)
+  for(const [id,on] of [['navBikeGauge',!roadbookPreferred],['navBikeJunction',roadbookPreferred]]){
+   $n(id).classList.toggle('selected',on);$n(id).setAttribute('aria-pressed',String(on))
   }
+  syncRoadbook()
+ }
+ function toggleRoadbookPage(){
+  if(!roadbookVisible||!active||$n('app').classList.contains('map-expanded'))return false
+  setRoadbookPage(!roadbookPreferred);return true
+ }
+ function syncRoadbook(){
+  const enabled=active&&vehicle==='bike'&&!eco&&JunctionMap.hasCard(roadbookData)&&!$n('viewer').open
+  const primary=!!(enabled&&roadbookPreferred&&!$n('app').classList.contains('map-expanded'))
+  if(primary!==roadbookPrimary){
+   roadbookPrimary=primary;(primary?$n('gauge'):$n('junctionHost')).append($n('junctionCard'))
+  }
+  const changed=roadbookVisible!==!!enabled;roadbookVisible=!!enabled
+  show('junctionHost',roadbookVisible);show('junctionCard',roadbookVisible);show('compactBike',primary)
+  show('bikeInstrument',vehicle==='bike'&&!primary)
+  $n('mapSurface').classList.toggle('with-junction',roadbookVisible)
+  $n('junctionSwap').setAttribute('aria-label',primary?'バンク角表示に戻す':'交差点案内図をメイン表示')
+  show('navInstruction',!roadbookVisible)
+  if(primary){
+   const angle=Number.isFinite(bank)?bank:0
+   $n('compactGround').style.transform='rotate('+angle+'deg)'
+   say('compactBank',Number.isFinite(bank)?Math.abs(angle).toFixed(1)+'°':'—')
+   say('compactSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'—')
+   $n('compactZero').disabled=$n('zero').disabled
+  }
+  if(roadbookVisible){junction.lean(Number.isFinite(bank)?bank:0);if(changed||primary!==syncRoadbook.previousPrimary)junction.schedule()}
+  syncRoadbook.previousPrimary=primary
+ }
+ function summary(text,sub='',data=null){
+  show('navSummary',!!text);say('navInstruction',text);say('navRemaining',sub)
+  roadbookData=JunctionMap.hasCard(data)?data:null
+  if(roadbookData){
+   say('junctionDistance',(data.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(data.turnMeters))
+   say('junctionAngle',data.finalApproach?'':Number.isFinite(data.turnAngle)?Math.abs(data.turnAngle)+'°':data.turnDirection||'—')
+  }
+  syncRoadbook();junction.set(roadbookData)
  }
  const routeSummary=r=>r.km.toFixed(1)+' km / 約'+Math.round(r.seconds/60)+'分'+(r.hasFerry?' / ⛴ フェリーあり（要乗船確認）':'')
  function saveActive(){write('active',plan)}
@@ -233,7 +272,7 @@ const NavUI=(()=>{
   }
   if(!tracker.off&&tracker.stable>=5){pauseUntil=0}
   const route=tracker.route,eta=Number.isFinite(data.seconds)?' / 到着 '+new Date(Date.now()+data.seconds*1000).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):''
-  summary(tracker.off&&time<pauseUntil?'地図と道路が一致しない可能性があります':data.instruction,'残り '+NavCore.distLabel(data.remaining)+eta,data.diagram)
+  summary(tracker.off&&time<pauseUntil?'地図と道路が一致しない可能性があります':data.instruction,'残り '+NavCore.distLabel(data.remaining)+eta,tracker.off?null:data)
   livePlan(ridePlan,route,data.progress||0,ridePlan.reached)
  }
  function fix(p,course,record){
@@ -248,6 +287,7 @@ const NavUI=(()=>{
   show('navActions',active)
   if(vehicle!==previousVehicle){previousVehicle=vehicle;if(vehicle==='car'){show('navSummary',false);RideMap.live.setPlan()}else if(!phase&&plan.goal){livePlan(plan,activePreview?.route);summary(plan.goal.name,activePreview?routeSummary(activePreview.route):'STARTで案内開始')}}
   if(active&&!staleShown&&(!lastFix||performance.now()/1000-lastFix.t>6)){staleShown=true;displayTurn=null;summary($n('gps').checked?'GPS更新待ち':'GPS OFF','記録継続中')}
+  syncRoadbook()
  }
  function navigationActions(){
   if(!active||!parked()){alert('ナビ操作は停車してGPSを受信してから行ってください。');return}
@@ -276,7 +316,16 @@ const NavUI=(()=>{
  $n('navRetry').onclick=()=>{if(active&&parked()){$n('navActionDialog').close();pauseUntil=0;requestRide(lastFix,lastCourse,'manual')}}
  $n('navSkip').onclick=()=>{if(active&&!pending&&parked()&&ridePlan.via.length&&confirm('次の経由地を今回だけ飛ばしますか？')){$n('navActionDialog').close();ridePlan.via.shift();ridePlan.reached++;requestRide(lastFix,lastCourse,'skip')}}
  $n('navFinish').onclick=()=>{if(active&&parked()&&lastFix.acc<=35&&BikeMap.distance(lastFix,ridePlan.goal)<=500&&confirm('案内だけ終了します。記録はSTOPまで継続します。')){$n('navActionDialog').close();arrive('ゴール付近で案内を終了しました。記録は継続します。')}}
+ setJunctionSource(read('junctionSource','osm'))
+ for(const [key,id] of Object.entries(sourceIds))$n(id).onchange=()=>{if($n(id).checked)setJunctionSource(key)}
+ $n('navBikeGauge').onclick=()=>setRoadbookPage(false);$n('navBikeJunction').onclick=()=>setRoadbookPage(true)
+ $n('junctionSwap').onclick=toggleRoadbookPage
+ $n('compactTire').src=document.querySelector('#bikeInstrument image').getAttribute('href')
+ $n('compactZero').onclick=()=>{if(!$n('zero').disabled)$n('zero').onclick()}
+ setRoadbookPage(roadbookPreferred)
+ window.addEventListener('resize',()=>junction.schedule())
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)junction.schedule()})
  if(plan.goal){livePlan(plan);summary(plan.goal.name,'STARTで案内開始')}
  sync()
- return {fix,start,stop,sync,selectFromMainMap,get active(){return active},get plan(){return clean(plan)}}
+ return {fix,start,stop,sync,selectFromMainMap,toggleRoadbookPage,get active(){return active},get plan(){return clean(plan)}}
 })()

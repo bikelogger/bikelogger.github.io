@@ -1,0 +1,35 @@
+'use strict'
+const assert=require('node:assert/strict'),J=require('./junction.js'),G=require('./map.js'),N=require('./nav-core.js')
+const origin={lat:35,lon:139},p=(x,y)=>({lat:origin.lat+y/111195,lon:origin.lon+x/(111195*Math.cos(origin.lat*Math.PI/180))})
+const pts=[p(-200,0),p(-80,0),p(-35,0),origin,p(0,80),p(0,200)]
+const distances=[0];for(let i=1;i<pts.length;i++)distances.push(distances[i-1]+G.distance(pts[i-1],pts[i]))
+const route={points:pts,distances}
+const diagram=N.junction(route,3,distances[3]-25)
+assert.equal(diagram.heading,90);assert.deepEqual(diagram.center,origin)
+assert.ok(diagram.marker[1]>.5);assert.ok(diagram.line.at(-1)[0]<0,'true diagonal/long segments are clipped by canvas, not clamped')
+const relative=J.screen([.5,.5],340,170);assert.deepEqual(relative,[170,85])
+// Project turn/route points through the native raster transform and verify
+// the overlay agrees with the real local route in both panel shapes.
+for(const [w,h] of [[170,170],[340,170],[170,340]]){
+ const g=J.geometry(origin,diagram.heading,w,h);assert.ok(g.tiles.length>0&&g.tiles.length<=12)
+ const next=G.project(p(0,80),16),dx=(next.x-g.world.x)*g.scale,dy=(next.y-g.world.y)*g.scale
+ const rad=-g.heading*Math.PI/180,x=w/2+dx*Math.cos(rad)-dy*Math.sin(rad),y=h/2+dx*Math.sin(rad)+dy*Math.cos(rad)
+ const q=J.screen(diagram.line.at(-2),w,h)
+ assert.ok(Math.hypot(q[0]-x,q[1]-y)<.25,'raster alignment')
+}
+assert.equal(J.inkAlpha(255,255,255),0);assert.equal(J.inkAlpha(0,0,0),255);assert.ok(J.inkAlpha(180,0,0)>200)
+assert.equal(J.rasterEligible({diagram,turnMeters:2500}),true);assert.equal(J.rasterEligible({diagram,turnMeters:2501}),false)
+assert.equal(J.hasCard({finalApproach:true,turnMeters:30}),true);assert.equal(J.hasCard(null),false)
+assert.equal(J.distanceLabel(1732),'1.7km');assert.equal(J.distanceLabel(30.3),'30m')
+// Real renderer, no external tiles: route remains visible; credits/status
+// switch based only on actual tile result.
+const methods=[],ctx=new Proxy({},{get:(o,k)=>o[k]??((...args)=>methods.push([k,...args])),set:(o,k,v)=>{o[k]=v;return true}})
+const canvas={getContext:()=>ctx,getBoundingClientRect:()=>({width:200,height:150})},credits={dataset:{}},status={}
+const view=new J.View({canvas,credits,status,active:()=>false});view.data={diagram,turnMeters:50,turnDirection:'左'}
+const tile=G.tile;try{
+ let calls=0;G.tile=()=>{calls++;return {state:'error'}}
+ view.draw();assert.ok(calls>0);assert.ok(methods.some(x=>x[0]==='stroke'));assert.equal(status.textContent,'地図未取得・経路表示')
+ methods.length=0;calls=0;view.data.turnMeters=2600;view.draw();assert.equal(calls,0);assert.ok(methods.some(x=>x[0]==='stroke'))
+ view.data={finalApproach:true,turnMeters:30};methods.length=0;view.draw();assert.ok(methods.some(x=>x[0]==='fillText'&&x[1]==='G'))
+}finally{G.tile=tile}
+console.log('Roadbook fixed approach rotation, raster alignment, ink mask, bounded tiles, route-only fallback and G display OK')

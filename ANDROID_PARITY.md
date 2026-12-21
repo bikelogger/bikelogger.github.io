@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.6 | Status |
+| Area | Android source | Web 0.2.7 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths; Android legacy C/T02 fallback and full platform correction still missing |
@@ -24,7 +24,8 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Live/replay map | BikeLoggerLiveNativeMap.kt, BikeLoggerMapSources.kt, BikeLoggerReplayDistanceWindow.kt, BikeLoggerReplayGraph.kt | map.js, map-ui.js, replay-graph.js | GPS marker, heading/north-up, OSM/GSI maps, replay photo/graph; browser tile cache; no offline tile preload |
 | Passive BIKE R | BikeLoggerPassiveCurveRadius.kt, BikeLoggerBankSectionVoice.kt | radius.js, voice.js, bank-voice.js | Native BIKE model, corroborated voice, separate toggles; not used by BANK estimator |
 | Route planning | BikeLoggerDestinationSearchActivity.kt, BikeLoggerRouteMode.kt, BikeLoggerRouteConditions.kt, BikeLoggerNavRouteStore.kt, BikeLoggerValhallaRouter.kt | nav-core.js, nav-ui.js | Photon explicit search/ranking, manual map selection by crosshair or long press (also on the pre-START live map), nine stops, tap order, recent/named routes/memory points, same motorcycle profiles and Valhalla route legs; Overpass supplement not ported |
-| Inline BIKE guidance | BikeLoggerInlineNavigator.kt, BikeLoggerGoalArrival.kt, BikeLoggerRoadWaypointArrival.kt, BikeLoggerTurnAngles.kt, BikeLoggerTurnFinalCue.kt | nav-core.js, nav-ui.js, voice.js | Route shape diagram, voice and ETA, segment projection (rather than nearest vertex), GPS stop/arrival/reroute gates; no real OSM side-road/goal block lookup, route-based R/braking, nav replay or platform-specific audio cue |
+| Intersection roadbook | BikeLoggerIntersectionMiniMap.kt, BikeLoggerJunctionRasterTiles.kt, BikeLoggerNavPanelPolicy.kt, BikeLoggerNavSwipePage.kt, BikeLoggerMapSources.kt | junction.js, nav-core.js, nav-ui.js, ui.css | Fixed inbound-up, actual raster + route centreline, native OSM/GSI/photo settings, blue route and GPS-projected BIKE marker, two-page switch and G approach. No native motion predictor, Overpass fallback or traffic symbols yet; GSI photo ink requires CORS. |
+| Inline BIKE guidance | BikeLoggerInlineNavigator.kt, BikeLoggerGoalArrival.kt, BikeLoggerRoadWaypointArrival.kt, BikeLoggerTurnAngles.kt, BikeLoggerTurnFinalCue.kt | nav-core.js, nav-ui.js, voice.js | Roadbook, voice and ETA, segment projection (rather than nearest vertex), GPS stop/arrival/reroute gates; no supplemental OSM vector-road/goal block lookup, route-based R/braking, nav replay or platform-specific audio cue |
 | CAR measurement, weather, traffic regulations, route R/braking, native ZIP export | Android app | — | UI positions visible, behavior not yet ported. CAR live START disabled |
 
 The Web app is *not* a full identical Android port. For numerical parity beyond the listed paths, the remaining native fallback and orientation models need translation or a shared Kotlin/JS core, followed by identical timestamped sensor/GPS replay on both platforms. No Android app source or actual ride logs are included in this public repository.
@@ -42,5 +43,6 @@ Regression commands:
     node test-radius.cjs
     node test-update.cjs
     node test-nav.cjs
+    node test-junction.cjs
 
 Real Android/iPhone browser tests remain mandatory. The JavaScript tests use simulated IMU/GPS and storage, not the real OS sensor rate, process lifetime or storage quota.

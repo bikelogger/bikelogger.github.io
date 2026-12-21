@@ -81,6 +81,7 @@ async function syncEco(){
  if(eco||!uiGet('keepScreen').checked){const lock=wake;wake=null;try{await lock?.release()}catch{}}
  else requestWake()
  if(typeof RideMap!=='undefined')RideMap.redraw()
+ if(typeof NavUI!=='undefined')NavUI.sync()
 }
 function syncNight(){document.body.classList.toggle('dark',night);uiText('nightToggle',night?'表示：夜':'表示：昼');document.querySelector('meta[name="theme-color"]').setAttribute('content',night?'#10202a':'#ffffff');uiStore('night',night);if(typeof RideMap!=='undefined')RideMap.redraw()}
 function uiViewer(active){
@@ -109,7 +110,10 @@ function initializeUI(){
  gauge.addEventListener('pointerup',e=>{
   if(x==null||y==null)return
   const dx=e.clientX-x,dy=e.clientY-y;x=y=null
-  if(!phase&&Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.4){suppressClick=true;chooseVehicle(vehicle==='bike'?'car':'bike');setTimeout(()=>suppressClick=false,400)}
+  if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.4){
+   const changed=!phase?chooseVehicle(vehicle==='bike'?'car':'bike'):typeof NavUI!=='undefined'&&NavUI.toggleRoadbookPage()
+   if(changed){suppressClick=true;setTimeout(()=>suppressClick=false,400)}
+  }
  })
  gauge.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();suppressClick=false}},true)
  uiGet('settingsStart').onclick=()=>{if(vehicle!=='bike'&&phase!=='demo')return;uiGet('preferences').close();startLogging()}

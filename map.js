@@ -57,19 +57,21 @@
  }
  // Shared bounded in-memory images; browser HTTP cache honors tile expiry.
  // No offline region download, prefetch, or service-worker tile cache.
- const cache=new Map(),views=new Set();let pending=0
+ const cache=new Map(),views=new Set(),tileListeners=new Set();let pending=0
  const sprites=[]
  if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','opening-bike.webp']){const i=new root.Image();i.onload=()=>invalidate();i.src=path;sprites.push(i)}
  const poseIndex=angle=>Math.abs(angle??0)<5?0:Math.abs(angle??0)<20?1:2
- function invalidate(){for(const v of views)v.schedule()}
- function tile(key){
-  if(!key)return null
+ function invalidate(){for(const v of views)v.schedule();for(const fn of tileListeners)fn()}
+ function onTiles(fn){tileListeners.add(fn);return ()=>tileListeners.delete(fn)}
+ function tile(address,cors=false){
+  if(!address)return null
+  const key=cors?address+"|cors":address
   let item=cache.get(key)
   if(item&&item.state==='error'&&Date.now()>=item.retry){cache.delete(key);item=null}
   if(item){cache.delete(key);cache.set(key,item);return item}
   if(pending>=2||typeof root.Image!=='function')return null
   item={state:'loading',image:new root.Image()};cache.set(key,item);pending++
-  item.image.referrerPolicy='strict-origin-when-cross-origin'
+  item.image.referrerPolicy='strict-origin-when-cross-origin';if(cors)item.image.crossOrigin='anonymous'
   const done=(ok)=>{if(item.state!=='loading')return;clearTimeout(timer);pending--;item.state=ok?'ready':'error';item.retry=Date.now()+60000;item.image.onload=item.image.onerror=null
    if(!ok){item.image.src='';item.image=null}
    for(const [k,v] of cache){if(cache.size<=128)break;if(v.state!=='loading')cache.delete(k)}
@@ -77,7 +79,7 @@
   }
   item.image.onload=()=>done(true);item.image.onerror=()=>done(false)
   const timer=setTimeout(()=>done(false),12000)
-  item.image.src=key
+  item.image.src=address
   return item
  }
  class View{
@@ -241,6 +243,6 @@
    const width=w*mpp(this.center.lat,this.zoom);if(this.lastWidth==null||Math.abs(this.lastWidth-width)>1){this.lastWidth=width;this.onWidth(width)}
   }
  }
- const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,View}
+ const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,View,tile,onTiles}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BikeMap=api
 })(typeof globalThis!=='undefined'?globalThis:this)

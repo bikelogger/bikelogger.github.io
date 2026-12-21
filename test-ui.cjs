@@ -12,7 +12,7 @@ function element(){
   classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle(c,b){if(b===undefined)b=!classes.has(c);if(b)classes.add(c);else classes.delete(c);return b}},
   getContext:()=>new Proxy({},{get:()=>noop}),getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
   setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],addEventListener:(k,f)=>handlers[k]=f,
-  append:noop,replaceChildren:noop,showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
+  append(...nodes){for(const child of nodes){if(child&&typeof child==='object')child.parentNode=this}},replaceChildren:noop,showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]))
 els.gps.checked=els.keepScreen.checked=true
@@ -25,7 +25,7 @@ const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-J
 function Utterance(text){this.text=text}
 const scope={AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','nav-ui.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','junction.js','nav-ui.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
@@ -95,4 +95,36 @@ els.routeEdit.onclick();assert.ok(els.routeEditor.open);els.routeAdd.onclick();a
 mapHold(els.navCanvas,w*.7,h*.4);assert.equal(els.navSelected.hidden,false);assert.equal(els.navPlace.textContent,'地図で指定した地点');els.navAddVia.onclick();assert.equal(els.navViaCount.textContent,'経由地 1')
 els.navMapPick.onclick();els.navStart.onclick();assert.ok(run('NavUI.active'));assert.equal(run('NavUI.plan.via.length'),1);assert.equal(run('phase'),'waiting');assert.equal(els.start.textContent,'STOP')
 run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(run('NavUI.plan.goal'),null);assert.equal(run('phase'),'');assert.ok(JSON.parse(store['blnav:recent']).length===1)
-console.log('UI markup, both vehicle layouts, CAR preview guard, START/STOP, ECO/night, map expand and LogViewer controls OK')
+; (async()=>{
+ // Drive a synthetic, non-networked route through the real navigation
+ // controller. This fixture never enters the published app.
+ const wait=()=>new Promise(resolve=>setImmediate(resolve))
+ t+=100000;els.gps.checked=true;els.gps.onchange()
+ run(`const testOrigin={lat:35.7,lon:139.7},testP=(x,y)=>({lat:testOrigin.lat+y/111195,lon:testOrigin.lon+x/(111195*Math.cos(testOrigin.lat*Math.PI/180))})
+ const testLine=[testP(0,0),testP(0,100),testP(0,200),testP(0,250),testP(100,250),testP(250,250),testP(500,250)]
+ const testDistances=[0];for(let i=1;i<testLine.length;i++)testDistances.push(testDistances[i-1]+BikeMap.distance(testLine[i-1],testLine[i]))
+ const testRoute={points:testLine,distances:testDistances,turns:[{type:10,beginIndex:3,before:0,after:90,instruction:'右折'}],roadStops:[{shapeIndex:6,point:testLine.at(-1)}],seconds:180,km:.75}
+ NavCore.calculate=async()=>testRoute
+ NavUI.fix({...testOrigin,t:now()/1000,acc:5,speed:0},null,false)`)
+ els.mainSearch.onclick();els.navMapPick.onclick();await wait()
+ assert.match(els.navRouteStatus.textContent,/道路 0.8 km/)
+ els.navStart.onclick();await wait()
+ assert.equal(run('NavUI.active'),true)
+ assert.equal(els.junctionCard.hidden,false);assert.equal(els.junctionDistance.textContent,'250m');assert.equal(els.junctionAngle.textContent,'90°')
+ assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.compactBike.hidden,true);assert.equal(els.navInstruction.hidden,true)
+ els.junctionSwap.onclick();assert.equal(els.junctionCard.parentNode,els.gauge);assert.equal(els.bikeInstrument.hidden,true);assert.equal(els.compactBike.hidden,false)
+ els.gauge.handlers.pointerdown({clientX:150,clientY:100});els.gauge.handlers.pointerup({clientX:30,clientY:100})
+ assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.equal(els.bikeInstrument.hidden,false)
+ els.navBikeJunction.onclick();assert.equal(els.compactBike.hidden,false);assert.equal(JSON.parse(store['blnav:roadbookPrimary']),true)
+ els.mapExpand.onclick();assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.equal(els.compactBike.hidden,true)
+ els.mapExpand.onclick();assert.equal(els.junctionCard.parentNode,els.gauge)
+ els.junctionPhoto.checked=true;els.junctionPhoto.onchange();assert.equal(JSON.parse(store['blnav:junctionSource']),'gsi_photo')
+ els.ecoToggle.onclick();await wait();assert.ok(els.junctionCard.hidden&&!els.bikeInstrument.hidden);els.ecoToggle.onclick();await wait();assert.ok(!els.junctionCard.hidden)
+ t+=1000;run('NavUI.fix({...testP(0,180),t:now()/1000,acc:5,speed:0},null,true)')
+ assert.equal(els.junctionDistance.textContent,'70m')
+ t+=7000;run('NavUI.sync()');assert.equal(els.junctionCard.hidden,true);assert.equal(els.start.textContent,'STOP')
+ t+=1000;run('NavUI.fix({...testP(100,250),t:now()/1000,acc:5,speed:0},null,true)')
+ assert.match(els.junctionDistance.textContent,/Gまで/);assert.equal(els.junctionCard.hidden,false)
+ run('stop("USER_BUTTON")');assert.equal(els.junctionCard.hidden,true);assert.equal(els.bikeInstrument.hidden,false)
+ console.log('UI markup, map selection, simulated route, junction inset/primary/swipe, GPS stale, ECO, STOP and LogViewer controls OK')
+ })().catch(e=>{console.error(e);process.exitCode=1})

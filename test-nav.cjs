@@ -19,7 +19,7 @@ assert.equal(two.points.length,5);assert.equal(two.roadStops[0].shapeIndex,2);as
 assert.equal(N.goalFixes(5,40,40,40,1,4,1),0);assert.equal(N.goalFixes(5,40,40,40,1,4,0),2);assert.equal(N.goalFixes(10,280,120,280,100,0,0),4);assert.equal(N.goalFixes(30,20,20,20,0,1,0),0)
 assert.equal(N.finalCue(19,10,5),true);assert.equal(N.finalCue(25,10,5),false);assert.equal(N.finalCue(7,0,5),false)
 const tr=new N.Tracker(r,line.at(-1),0);const f=(pt,speed=36,acc=5)=>({...pt,speed,acc})
-const d=tr.fix(f(p(135)),1000);assert.ok(d.instruction.includes('左'));assert.ok(d.diagram?.line.length>=2);assert.ok(d.events.some(e=>e.urgent&&e.text==='ひだり'))
+const d=tr.fix(f(p(135)),1000);assert.ok(d.instruction.includes('左'));assert.ok(d.diagram?.line.length>=2);assert.deepEqual(d.diagram.center,r.points[3]);assert.ok(Math.abs(d.diagram.heading-90)<.1);assert.ok(d.diagram.marker[1]>.5);assert.ok(d.events.some(e=>e.urgent&&e.text==='ひだり'))
 assert.ok(!tr.fix(f(p(140)),2000).events.some(e=>e.urgent))
 const sparse=N.parseTrip(trip([[p(0),p(1000)]]),2),m=N.projection(sparse,p(500),0)
 assert.ok(m.off<1,'sparse straight segment should not be off route')
@@ -29,6 +29,7 @@ for(let i=0;i<4;i++)assert.notEqual(s.fix(f(p(500,150)),(i+6)*1000).event,'offro
 assert.equal(s.fix(f(p(500,150)),10000).event,'offroute')
 const w=new N.Tracker(two,p(400),1)
 assert.notEqual(w.fix(f(p(195)),1000).event,'waypoint');assert.equal(w.fix(f(p(200)),2000).event,'waypoint')
+const final=new N.Tracker(sparse,p(1000),0).fix(f(p(500)),2000);assert.equal(final.finalApproach,true);assert.ok(Math.abs(final.turnMeters-500)<1);
 const g=new N.Tracker(sparse,p(1000),0);assert.notEqual(g.fix(f(p(980,0),0),1000).event,'arrived');assert.equal(g.fix(f(p(990,0),0),2000).event,'arrived')
 const found=N.photonResults({features:[{geometry:{coordinates:[139,35]},properties:{name:'別の候補'}},{geometry:{coordinates:[140,36]},properties:{name:'目的地 A',city:'市'}}]},'目的地',a)
 assert.equal(found[0].name,'目的地 A');assert.equal(found[0].address,'市');assert.ok(G.valid(found[0]))

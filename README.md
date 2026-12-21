@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.7 · Intersection roadbook
+
+Ported the native fixed inbound-up junction card, visible for the next known maneuver regardless of distance. Actual OSM/GSI map tiles at zoom 16 are aligned under the Valhalla blue route in the same 273 m coordinate frame (only within 2.5 km of the maneuver, no prefetch). Settings offer OSM, GSI standard and GSI aerial. GSI aerial uses the native ink-opacity mask when cross-origin standard tiles can be read; otherwise the aerial image remains without the ink overlay. Actual tile-source attribution is shown. Outside supported areas or on GSI tile failure, use OSM; if no raster is available, real route shape is still drawn and labeled. The GPS-projected BIKE marker uses the native bank artwork, fixed roadbook orientation and route direction, and is hidden off the view or when the fix is unreliable.
+
+The roadbook appears lower right while the BIKE gauge is primary. Tap it or swipe the instrument to swap the main roadbook and compact bank view; tap the main roadbook to return, and remember the BIKE preference. Distance/angle badges and final G approach use the Android layout. ETA remains separate; stale GPS, reroute and STOP clear the diagram. Live map gestures, long-press destination selection, STOP and tire ZERO remain distinct. No changes to sensor, route calculation, or speech logic; the roadbook position uses the existing GPS route projection (Android's separate marker predictor/animation and supplemental Overpass vector roads/traffic symbols are not yet ported).
+
+`node test-junction.cjs` checks fixed orientation, raster/route alignment in rectangular views, GSI ink math, bounded tile requests, fallback and final G. `node test-ui.cjs` exercises a simulated route through actual navigation controller, the two instrument pages/swipe, stale GPS, ECO, STOP and preserved settings. Real road/Android/iPhone rendering and external raster provider behavior still need device verification.
+
 ## 0.2.6 · Two map destination selection methods
 
 Keep the red center crosshair and its existing button. A 550 ms long press also selects the exact touched map coordinate, with the same destination/waypoint controls. The pre-START live BIKE map opens the search dialog on long press, matching the native map entry point. Drag, pinch, canceled pointers and active recording do not select a destination. Screen coordinate conversion accounts for heading-up and inverted mounting. No change to sensor or logging logic.

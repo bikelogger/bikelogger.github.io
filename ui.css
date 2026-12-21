@@ -117,11 +117,38 @@ html,body{overscroll-behavior-y:none}
 #updateStatus:empty{display:none}
 
 /* Native destination selection: query/options, real map, results + START. */
-#navSummary{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-shrink:0;background:#e5edf8;color:#172f59;border-radius:8px;padding:7px 10px;min-height:40px}
-#navSummary>div{min-width:0;flex:1}#navInstruction{font-size:clamp(15px,4.5vw,22px);overflow-wrap:anywhere;display:block}#navRemaining{font-size:12px;display:block;margin-top:3px}
-#junctionCanvas{width:96px;height:96px;flex-shrink:0;background:#e9edf0;border-radius:7px}
+#navSummary{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex-shrink:0;background:#e5edf8;color:#172f59;border-radius:8px;padding:5px 8px}
+#navInstruction{font-size:clamp(15px,4.5vw,22px);overflow-wrap:anywhere;display:block}#navRemaining{font-size:12px;display:block}
 #navActions{width:auto;padding:0 8px;font-size:12px;white-space:nowrap}
-body.eco #junctionCanvas{display:none!important}body.dark #navSummary,body.eco #navSummary{background:#182a39;color:white}
+body.dark #navSummary,body.eco #navSummary{background:#182a39;color:white}
+/* Native fixed lower-right roadbook, with one canvas moved to the instrument
+   when the alternate page is selected; no duplicate tile requests. */
+#junctionHost{position:absolute;right:4px;bottom:68px;width:min(56%,240px);height:min(55%,220px,calc(100% - 68px));min-height:0;z-index:2;container-type:size}
+#junctionCard,#compactBike{position:absolute;inset:0;border-radius:10px;overflow:hidden;background:#f0f3f6;border:2px solid #2a719e;box-shadow:0 2px 7px #0004;container-type:size;touch-action:pan-y}
+#gauge>#junctionCard{z-index:3;inset:3px}
+#junctionCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#junctionSwap,#compactZero{position:absolute;inset:0;width:100%;height:100%;background:transparent;min-height:0;padding:0;border-radius:0;z-index:1}
+#junctionNumbers{position:absolute;bottom:3px;left:4px;display:flex;flex-direction:column;align-items:flex-start;gap:0;pointer-events:none;padding:2px 5px;background:#ffffff90;border-radius:6px;line-height:1.05}
+#junctionNumbers strong,#junctionNumbers b{font-size:clamp(17px,min(14cqw,20cqh),43px);font-weight:900;white-space:nowrap;color:#173e6e}
+#junctionNumbers b{color:#85370a}#junctionNumbers b:empty{display:none}
+.junctionCredits{position:absolute;top:3px;left:3px;max-width:calc(100% - 6px);font-size:9px;background:#ffffffd9;border-radius:3px;padding:1px 3px;color:#33444b;z-index:2}
+.junctionCredits a{color:#33444b;text-decoration:underline}
+#junctionStatus{position:absolute;right:3px;top:15px;font-size:9px;color:#344958;background:#ffffffcb;padding:1px 3px;border-radius:3px;pointer-events:none}
+#junctionStatus:empty{display:none}
+#compactBike{background:#b9e1f9;color:#172d40}
+#compactGround{position:absolute;top:76%;left:-100%;width:300%;height:180%;background:#405968;border-top:2px solid white;transform-origin:50% 0;pointer-events:none}
+#compactTire{position:absolute;height:72%;width:auto;left:50%;top:5%;transform:translateX(-50%);pointer-events:none}
+#compactBank{position:absolute;top:4px;right:5px;font-size:clamp(18px,18cqw,32px);background:#b9e1f9d0;border-radius:4px;padding:2px;pointer-events:none}
+#compactSpeed{position:absolute;bottom:4px;left:5px;font-size:clamp(11px,9cqw,18px);font-weight:bold;background:#ffffffba;border-radius:4px;padding:2px;pointer-events:none}
+#mapSurface.with-junction .mapTileStatus{left:5px;right:auto;bottom:65px}
+body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
+@media(orientation:landscape) and (min-width:520px){
+ #junctionHost{width:min(56%,220px);height:min(60%,220px,calc(100% - 65px));bottom:65px;min-height:0}
+ #mapSurface.with-junction .mapNorth{left:5px;right:auto}
+ #mapSurface.with-junction .prepPanel{left:50px;right:4px}
+ #navInstruction{font-size:15px}#navRemaining{font-size:10px}
+}
+@media(max-height:430px){#junctionHost{bottom:54px;height:min(54%,calc(100% - 54px));min-height:0}#junctionNumbers strong,#junctionNumbers b{font-size:clamp(13px,min(13cqw,19cqh),27px)}}
 .navSearchBody{height:calc(100% - 54px);display:flex;flex-direction:column;min-height:0;padding:6px 9px;gap:6px;max-width:900px;margin:auto}
 .navSearchInputs{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .navOptions,.navOptionButtons{display:flex;gap:6px;align-items:center;min-width:0}
@@ -147,5 +174,5 @@ body.eco #junctionCanvas{display:none!important}body.dark #navSummary,body.eco #
  .navSearchInputs{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
  .navAvoid{grid-column:1/-1}.navPreviewMap{grid-column:1;grid-row:2/4}
  .navResults{grid-column:2;grid-row:2;max-height:none;min-height:0}.navSelection{grid-column:2;grid-row:3;max-height:50dvh}
- #junctionCanvas{width:64px;height:64px}#navInstruction{font-size:15px}#navRemaining{font-size:10px}#navSummary{padding:4px 6px}
+ #navInstruction{font-size:15px}#navRemaining{font-size:10px}#navSummary{padding:4px 6px}
 }

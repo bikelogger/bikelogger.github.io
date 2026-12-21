@@ -113,11 +113,16 @@
   while(approach>from&&mid-d[approach]<35)approach--
   const q=p[index],lonFactor=111195*Math.cos(q.lat*rad),a=p[approach],east=geo.delta(q.lon,a.lon)*lonFactor,north=(q.lat-a.lat)*111195,len=Math.hypot(east,north)
   if(len<2)return null
-  const ux=east/len,uy=north/len,xy=s=>{const dx=geo.delta(s.lon,q.lon)*lonFactor,dy=(s.lat-q.lat)*111195;return [clamp(.5+(dx*uy-dy*ux)/120*.44,0,1),clamp(.5-(dx*ux+dy*uy)/120*.44,0,1)]}
+  const ux=east/len,uy=north/len,heading=Math.atan2(ux,uy)/rad
+  const xy=s=>{const dx=geo.delta(s.lon,q.lon)*lonFactor,dy=(s.lat-q.lat)*111195;return [.5+(dx*uy-dy*ux)/120*.44,.5-(dx*ux+dy*uy)/120*.44]}
+  // Keep true unclipped coordinates so diagonal approaches stay aligned with
+  // raster streets; the drawing viewport clips the path, not its vertices.
   let i=0,j=d.length-1;while(i<j){const m=(i+j)>>1;if(d[m]<along)i=m+1;else j=m}const k=Math.max(0,i-1),f=d[i]>d[k]?clamp((along-d[k])/(d[i]-d[k]),0,1):0
   const pos={lat:p[k].lat+(p[i].lat-p[k].lat)*f,lon:p[k].lon+geo.delta(p[i].lon,p[k].lon)*f}
   const line=[],step=Math.max(1,Math.floor((to-from)/110));for(let n=from;n<=to;n+=step)line.push(xy(p[n]));if((to-from)%step)line.push(xy(p[to]))
-  return {line,marker:xy(pos),heading:Math.atan2(ux,uy)/rad}
+  const marker=xy(pos),markerHeading=(k!==i&&geo.distance(p[k],p[i])>1?geo.bearing(p[k],p[i]):heading)-heading
+  return {line,marker,markerHeading,heading,center:{lat:q.lat,lon:q.lon}}
+
  }
  // Native guidance gates. Cross-track uses projected road segments, so sparse
  // vertices on a straight road do not themselves trigger a Web reroute.
@@ -139,7 +144,7 @@
    const base={events,remaining,seconds:d.at(-1)>1?r.seconds*remaining/d.at(-1):null,progress:this.maxProgress}
    if(this.off)return {...base,event:this.missed>=5?'offroute':null,instruction:'ルートから外れています',diagram:null}
    const turns=this.turns;let ti=turns.findIndex((t,i)=>{const gap=turns[i+1]?d[turns[i+1].beginIndex]-d[t.beginIndex]:Infinity;return d[t.beginIndex]>=along-(gap>=1&&gap<=70?6:Math.max(35,gps.acc*2.5))})
-   if(ti<0)return {...base,instruction:'G 目的地まで '+distLabel(remaining),diagram:null}
+   if(ti<0)return {...base,instruction:'G 目的地まで '+distLabel(remaining),diagram:null,finalApproach:true,turnMeters:remaining}
    const t=turns[ti],signed=d[t.beginIndex]-along,m=Math.max(0,signed),dir=direction(t),phonetic=dir==='左'?'ひだり':dir==='右'?'みぎ':'まっすぐ'
    const next=turns[ti+1],gap=next?d[next.beginIndex]-d[t.beginIndex]:Infinity
    const emit=(key,text,urgent=false)=>{key=t.beginIndex+':'+key;if(!this.announced.has(key)){this.announced.add(key);events.push({text,urgent,turnIndex:t.beginIndex})}}
@@ -153,7 +158,9 @@
      if(threshold){const chain=gap>=1&&gap<=160?'。続いて'+Math.round(gap)+'メートル、'+direction(next)+'方向':'';const text=special(t)?distLabel(m)+'先、'+turnText(t):threshold===1000?'約1キロメートル先、'+phonetic+'です':threshold===100?'100メートル先を'+phonetic:threshold===50?'50メートル':Math.round(m/10)*10+'メートル先、'+phonetic+'です'+chain;emit(threshold,text)}
     }
    }
-   return {...base,instruction:distLabel(m)+'  '+turnText(t),turnIndex:t.beginIndex,turnMeters:m,diagram:junction(r,t.beginIndex,along)}
+   const diagram=junction(r,t.beginIndex,along)
+  if(diagram&&(gps.acc>35||off>Math.max(40,gps.acc*1.5)))diagram.marker=null
+  return {...base,instruction:distLabel(m)+'  '+turnText(t),turnIndex:t.beginIndex,turnMeters:m,turnAngle:turnDegrees(t),turnDirection:dir,diagram}
   }
  }
  const api={valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,Tracker,distLabel}

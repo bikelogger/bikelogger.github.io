@@ -1,0 +1,115 @@
+// Native BikeLoggerIntersectionMiniMap + JunctionRasterTiles, Web renderer.
+// The map is a fixed inbound-up 273 m square; its raster and route share
+// one metres/pixel scale. No raster is used as a routing instruction.
+(function(root){
+ 'use strict'
+ const map=typeof module!=='undefined'&&module.exports?require('./map.js'):root.BikeMap
+ const Z=16,R=Math.PI/180,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),finite=Number.isFinite
+ function inkAlpha(r,g,b){
+  const luma=(77*r+150*g+29*b)>>8,chroma=Math.max(r,g,b)-Math.min(r,g,b)
+  const strength=clamp(Math.max(Math.floor(Math.max(224-luma,0)*255/115),Math.floor(Math.max(chroma-40,0)*255/75)),0,255)
+  return clamp(Math.floor(Math.max(strength-18,0)*255/237),0,255)
+ }
+ function geometry(center,heading,w,h){
+  if(!map.valid(center)||!finite(heading)||w<1||h<1)return null
+  const world=map.project(center,Z),common=Math.min(w,h)
+  const scale=common*.44/120*156543.03392804097*Math.cos(center.lat*R)/2**Z
+  if(!finite(scale)||scale<=0)return null
+  // Restrict requests to the visible viewport and a small bounded batch.
+  const tiles=map.visibleTiles(world.x,world.y,w/scale,h/scale,Z,heading).slice(0,12)
+  return {world,scale,tiles,common,heading}
+ }
+ const screen=(q,w,h)=>[w/2+(q[0]-.5)*Math.min(w,h),h/2+(q[1]-.5)*Math.min(w,h)]
+ const distanceLabel=m=>m>=1000?(m/1000).toFixed(1)+'km':Math.max(0,Math.round(m))+'m'
+ const rasterEligible=d=>!!d?.diagram&&finite(d.turnMeters)&&d.turnMeters>=0&&d.turnMeters<=2500
+ const hasCard=d=>!!d&&finite(d.turnMeters)&&d.turnMeters>=0
+ // Read pixels only from CORS-enabled GSI tiles; if unavailable, use the
+ // aerial image as-is, not a fabricated standard-map overlay.
+ function ink(item){
+  if(!item||item.state!=='ready')return null
+  if(item.ink!==undefined)return item.ink
+  try{
+   const image=item.image,c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight
+   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const imageData=ctx.getImageData(0,0,c.width,c.height),p=imageData.data
+   for(let i=0;i<p.length;i+=4)p[i+3]=Math.floor(p[i+3]*inkAlpha(p[i],p[i+1],p[i+2])/255)
+   ctx.putImageData(imageData,0,0);item.ink=c
+  }catch{item.ink=null}
+  return item.ink
+ }
+ class View{
+  constructor({canvas,credits,status,active,onRedraw=()=>{}}){
+   Object.assign(this,{canvas,credits,status,active,onRedraw,source:'osm',data:null,bank:0,scheduled:false,markerPose:0})
+   this.ctx=canvas.getContext('2d')
+   this.sprites=[]
+   if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','opening-bike.webp']){
+    const img=new root.Image();img.onload=()=>this.schedule();img.src=path;this.sprites.push(img)
+   }
+   map.onTiles(()=>this.schedule())
+   if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
+  }
+  setSource(s){if(this.source!==s){this.source=s;this.schedule()}}
+  set(data){this.data=data;this.schedule()}
+  lean(bank){const next=map.poseIndex(bank)*Math.sign(bank||0);if(this.markerPose!==next){this.markerPose=next;this.bank=bank;this.schedule()}}
+  schedule(){if(this.scheduled||!this.active()||!hasCard(this.data))return;this.scheduled=true;root.requestAnimationFrame(()=>{this.scheduled=false;if(this.active()&&hasCard(this.data))this.draw()})}
+  draw(){
+   const d=this.data,r=this.canvas.getBoundingClientRect(),w=r.width,h=r.height;if(w<1||h<1)return
+   const ratio=Math.min(root.devicePixelRatio||1,2),ctx=this.ctx
+   if(this.canvas.width!==Math.round(w*ratio)||this.canvas.height!==Math.round(h*ratio)){this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio)}
+   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#f0f3f6';ctx.fillRect(0,0,w,h)
+   const diagram=d.diagram,goal=d.finalApproach
+   let ready=0,osm=false,gsi=false,photo=false,inkReady=0
+   if(rasterEligible(d)){
+    const geo=geometry(diagram.center,diagram.heading,w,h)
+    if(geo){
+     const source=map.effective(this.source,diagram.center,Z)
+     ctx.save();ctx.translate(w/2,h/2);ctx.scale(geo.scale,geo.scale);ctx.rotate(-geo.heading*R)
+     for(const v of geo.tiles){
+      let actual=source,item=map.tile(map.url(source,Z,v.x,v.y))
+      if(item?.state==='error'&&source!=='osm'){actual='osm';item=map.tile(map.url(actual,Z,v.x,v.y))}
+      if(item?.state!=='ready')continue
+      const x=v.x*256-geo.world.x,y=v.y*256-geo.world.y
+      ready++;osm||=actual==='osm';gsi||=actual!=='osm';photo||=actual==='gsi_photo'
+      ctx.globalAlpha=220/255;ctx.drawImage(item.image,x,y,256,256);ctx.globalAlpha=1
+      if(actual==='gsi_photo'){
+       const overlay=ink(map.tile(map.url('gsi_std',Z,v.x,v.y),true))
+       if(overlay){inkReady++;ctx.globalAlpha=225/255;ctx.drawImage(overlay,x,y,256,256);ctx.globalAlpha=1}
+      }
+     }
+     ctx.restore()
+    }
+   }
+   // The original roadbook draws the same blue path even without raster.
+   if(goal){
+    ctx.fillStyle='#cd384c';ctx.font='900 '+Math.round(Math.min(w,h)*.49)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('G',w/2,h/2-6)
+   }else if(diagram?.line?.length>=2){
+    ctx.lineCap='round';ctx.lineJoin='round';const common=Math.min(w,h)
+    const scale=clamp(common/200,.55,1.25)
+    for(const [color,width] of [['#afbcc8',23],['#1c79d6',11]]){
+     ctx.strokeStyle=color;ctx.lineWidth=width*scale;ctx.beginPath()
+     diagram.line.forEach((q,i)=>{const [x,y]=screen(q,w,h);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()
+    }
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w/2,h/2,7*scale,0,2*Math.PI);ctx.fill();ctx.fillStyle='#1c79d6';ctx.beginPath();ctx.arc(w/2,h/2,4*scale,0,2*Math.PI);ctx.fill()
+    if(diagram.marker){
+     const [x,y]=screen(diagram.marker,w,h),size=clamp(common*.23,24,52)
+     // Do not pin a distant vehicle to the edge or invent lateral position.
+     if(x>=size*.35&&x<=w-size*.35&&y>=size*.35&&y<=h-size*.35){
+      ctx.save();ctx.translate(x,y);ctx.rotate((diagram.markerHeading||0)*R)
+      const sprite=this.sprites[Math.abs(this.markerPose)]
+      if(sprite?.complete&&sprite.naturalWidth){if(this.markerPose<0)ctx.scale(-1,1);ctx.drawImage(sprite,-size/2,-size/2,size,size)}
+      else {ctx.fillStyle='#254a77';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-size*.36);ctx.lineTo(size*.22,size*.24);ctx.lineTo(0,size*.12);ctx.lineTo(-size*.22,size*.24);ctx.closePath();ctx.fill();ctx.stroke()}
+      ctx.restore()
+     }
+    }
+   }else{
+    const symbol=d.turnDirection==='左'?'↰':d.turnDirection==='右'?'↱':'↑'
+    ctx.fillStyle='#1c79d6';ctx.font='900 '+Math.round(Math.min(w,h)*.48)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(symbol,w/2,h/2)
+   }
+   const credit=(osm?'osm':'')+(gsi?'gsi':'')
+   if(this.credits.dataset.source!==credit){this.credits.dataset.source=credit;this.credits.innerHTML=[gsi?'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">© 国土地理院</a>':'',osm?'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>':''].filter(Boolean).join(' / ')}
+   this.credits.hidden=!credit
+   this.status.textContent=goal?'':rasterEligible(d)?ready?(photo&&!inkReady?'航空写真（地図文字なし）':''):'地図未取得・経路表示':'経路表示'
+  }
+ }
+ const api={inkAlpha,geometry,screen,distanceLabel,rasterEligible,hasCard,View}
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.JunctionMap=api
+})(typeof globalThis!=='undefined'?globalThis:this)
