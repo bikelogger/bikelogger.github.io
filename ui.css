@@ -193,3 +193,15 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
  .navResults{grid-column:2;grid-row:2;max-height:none;min-height:0}.navSelection{grid-column:2;grid-row:3;max-height:50dvh}
  #navInstruction{font-size:15px}#navRemaining{font-size:10px}#navSummary{padding:4px 6px}
 }
+
+/* Separate native-style R roadbook, never replaces the junction. */
+.curveRoadbook{position:absolute;overflow:hidden;border-radius:10px;background:#f6f2ddd9;border:1px solid #947224b3;pointer-events:none;z-index:2}
+.curveRoadbook canvas{width:100%;height:100%;display:block}
+#curveCard{right:4px;bottom:calc(50% + 36px);width:min(56%,240px);height:min(220px,calc(50% - 38px))}
+#mapSurface.with-curve #junctionHost{height:min(220px,calc(50% - 38px))}
+#app.map-expanded #curveCard{left:8px;right:auto;top:46px;bottom:auto;width:min(55%,285px);height:min(48%,240px)}
+#app.map-expanded #mapSurface.with-curve #junctionHost{height:min(55%,220px,calc(100% - 68px))}
+#replayCurve{right:5px;bottom:calc(50% + 21px);width:min(184px,49%);height:min(184px,calc(50% - 26px))}
+#viewerMap.with-curve #replayJunction{height:min(184px,calc(50% - 26px))}
+@media(orientation:landscape) and (min-width:520px){#curveCard{width:min(56%,220px)}}
+.curveFields{display:grid;gap:9px}.curveFields label{display:grid;gap:2px;font-size:14px}.curveFields input{height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--surface)}

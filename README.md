@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.9 · Route-centreline R and experimental B-point
+
+Ported Android RouteCurves / InlineNavigator mountain-bend model: distance-resampled 30/50/75 m chords, junction exclusion, consistent signed samples, local median R and road-sign rounding; only the first bend after a confirmed extended straight speaks R approximately 2–2.5 seconds before entry. A separate R card with the real road shape is armed within 5 seconds and held through a bend. R and intersection cards coexist; no invented map geometry. R preview is also available during LogViewer NAV. Curve scan is bounded to the first 3200 km of a route.
+
+The optional, default-OFF B experiment follows the native bank-equivalent radius model, deceleration, reaction and reserve settings, fixed anchor and 100/50 m countdown with GPS accuracy/route-match and braking gates. It is a reference point only, NOT a speed limit, safe-speed advisory, or an instruction to brake. B and R speech are suppressed near junctions (300 m); stale GPS, STOP and route loss clear the cards. Settings expose only the four parameters used by this model; native developer speed speech, automatic style learning, road-width lookup and traffic/stop-specific braking are not ported. Existing passive R and recorded sensor/CSV are unchanged.
+
+The detail log has no fixed ride-duration cap: 600-row local chunks and a 36,000-row *unwritten* buffer. Storage availability and full-file export memory still limit practical length. Tests cover 216,000 samples at 60 Hz (60 minutes), geometry/exclusion/first-bend speech, B priority and accuracy, live card coexistence and replay. Real device GPS, rendering and sound need field verification.
+
 ## 0.2.8 · Native LogViewer bank view and navigation replay
 
 Replay tire/road geometry follows Android BikeLoggerNavLeanMeterView: sky and ground colors, ground filled to bottom, black left-top signed bank (Android left-positive; source CSV still right-positive), ±55° visual clamp, elliptical support keeping the tire contact at the fixed ground point. The live BANK display and recorded values are unchanged. Portrait/landscape panel sizes match native, subject to available view height.

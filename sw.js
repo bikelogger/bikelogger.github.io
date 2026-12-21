@@ -1,7 +1,7 @@
 const prefix='bike-logger-web:'+self.registration.scope
-const APP_VERSION='0.2.8'
+const APP_VERSION='0.2.9'
 const nameOfCache=prefix+APP_VERSION
-const files=['index.html','attitude.js','android-bank.js','android-session.js','ui.js','ui.css','tire-outline.js','detail-store.js','ride.js','offline.js','app.webmanifest','bank-voice.js','voice.js','opening.js','opening.webp','opening-landscape.webp','opening-bike.webp','opening-engine.mp3','radius.js','map.js','map-ui.js','replay-graph.js','map-bike-0.webp','map-bike-1.webp','nav-core.js','junction.js','nav-ui.js','replay-nav.js']
+const files=['index.html','attitude.js','android-bank.js','android-session.js','ui.js','ui.css','tire-outline.js','detail-store.js','ride.js','offline.js','app.webmanifest','bank-voice.js','voice.js','opening.js','opening.webp','opening-landscape.webp','opening-bike.webp','opening-engine.mp3','radius.js','map.js','map-ui.js','replay-graph.js','map-bike-0.webp','map-bike-1.webp','route-curves.js','nav-core.js','curve-ui.js','junction.js','nav-ui.js','replay-nav.js']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(nameOfCache).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'}))))

@@ -35,7 +35,7 @@ const NavUI=(()=>{
   if(fit&&points.length&&RideMap.live.point)RideMap.live.fit(points.concat(marker))
  }
  // Android's two-page instrument preference is independent of recording.
- let roadbookData=null,roadbookPreferred=read('roadbookPrimary',false)===true,roadbookPrimary=false,roadbookVisible=false
+ let roadbookData=null,curveData=null,roadbookPreferred=read('roadbookPrimary',false)===true,roadbookPrimary=false,roadbookVisible=false
  const junction=new JunctionMap.View({canvas:$n('junctionCanvas'),credits:$n('junctionCredits'),status:$n('junctionStatus'),
   active:()=>roadbookVisible&&!document.hidden&&!$n('viewer').open})
  const sourceIds={osm:'junctionOSM',gsi_std:'junctionGSI',gsi_photo:'junctionPhoto'}
@@ -62,6 +62,9 @@ const NavUI=(()=>{
    roadbookPrimary=primary;(primary?$n('gauge'):$n('junctionHost')).append($n('junctionCard'))
   }
   const changed=roadbookVisible!==!!enabled;roadbookVisible=!!enabled
+  const curveVisible=active&&vehicle==='bike'&&!eco&&!$n('viewer').open&&CurveUI.settings().display&&curveData?.visible&&curveData.shape?.length>=2
+  $n('mapSurface').classList.toggle('with-curve',!!curveVisible)
+  CurveUI.liveFrame(curveVisible?curveData:null)
   show('junctionHost',roadbookVisible);show('junctionCard',roadbookVisible);show('compactBike',primary)
   show('bikeInstrument',vehicle==='bike'&&!primary)
   $n('mapSurface').classList.toggle('with-junction',roadbookVisible)
@@ -80,6 +83,7 @@ const NavUI=(()=>{
  function summary(text,sub='',data=null){
   show('navSummary',!!text);say('navInstruction',text);say('navRemaining',sub)
   roadbookData=JunctionMap.hasCard(data)?data:null
+  curveData=data?.curve??null;RideMap.live.setBrakePoint(CurveUI.settings().brake?curveData?.brakePoint:null)
   if(roadbookData){
    say('junctionDistance',(data.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(data.turnMeters))
    say('junctionAngle',data.finalApproach?'':Number.isFinite(data.turnAngle)?Math.abs(data.turnAngle)+'°':data.turnDirection||'—')
@@ -260,11 +264,11 @@ const NavUI=(()=>{
   const time=performance.now()
   if(!tracker){if(time-lastRequest>=60000)requestRide(p,course,'initial');return}
   if(headCorrect&&usableHeading(p,course)!=null){headCorrect=false;requestRide(p,course,'heading');return}
-  const data=tracker.fix(p,time);if(!data)return
+  const data=tracker.fix(p,time,CurveUI.settings());if(!data)return
   if(data.event==='arrived'){arrive();return}
   if(data.event==='waypoint'){ridePlan.via.shift();ridePlan.reached++;displayTurn=null;summary('経由地を通過','次の目的地を計算中');requestRide(p,course,'waypoint');return}
-  displayTurn=data.turnIndex??null
-  for(const v of data.events)speak(v.text,()=>active&&fresh()&&performance.now()/1000-lastFix.t<=6&&(v.turnIndex==null||v.turnIndex===displayTurn)&&!!phase,v.urgent)
+  displayTurn=data.turnIndex??null;curveData=data.curve??null
+  for(const v of data.events)speak(v.text,()=>active&&fresh()&&performance.now()/1000-lastFix.t<=6&&(v.turnIndex==null||v.turnIndex===displayTurn)&&(v.curveId==null||(v.curveId===curveData?.id&&curveData.allowAnnouncement&&(v.kind==="brake"?CurveUI.settings().brake&&!!curveData.brakePoint:CurveUI.settings().voice&&!curveData.brakePoint)))&&!!phase,v.urgent)
   if(data.event==='offroute'&&time-lastRequest>=20000&&time>=pauseUntil){
    reroutes=reroutes.filter(t=>time-t<180000)
    if(reroutes.length>=3){pauseUntil=time+300000;speak('地図と道路が一致しません。案内を一時停止します')}
@@ -281,8 +285,13 @@ const NavUI=(()=>{
   if(searchDialog.open&&!phase&&!duplicate){if(!navView.point)navView.setPoint(p,course);if(previewAwaitFix&&selected)previewRoute()}
   if(record&&active&&!duplicate){if(!Number.isFinite(p.acc)||p.acc>50)return;staleShown=false;progress(p,course)}
  }
+ function refreshCurveSettings(){
+  if(!CurveUI.settings().brake){RideMap.live.setBrakePoint(null);if(curveData)curveData={...curveData,brakePoint:null,brakeDistance:null}}
+  if(!CurveUI.settings().display)CurveUI.liveFrame(null)
+  syncRoadbook()
+ }
  function sync(){
-  const edit=canEdit()
+  const edit=canEdit();$n('curveParamsOpen').disabled=!edit
   for(const id of ['routeEdit','mainSearch','mainDestination'])$n(id).disabled=!edit
   show('navActions',active)
   if(vehicle!==previousVehicle){previousVehicle=vehicle;if(vehicle==='car'){show('navSummary',false);RideMap.live.setPlan()}else if(!phase&&plan.goal){livePlan(plan,activePreview?.route);summary(plan.goal.name,activePreview?routeSummary(activePreview.route):'STARTで案内開始')}}
@@ -327,5 +336,5 @@ const NavUI=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)junction.schedule()})
  if(plan.goal){livePlan(plan);summary(plan.goal.name,'STARTで案内開始')}
  sync()
- return {fix,start,stop,sync,selectFromMainMap,toggleRoadbookPage,get active(){return active},get plan(){return clean(plan)}}
+ return {fix,start,stop,sync,refreshCurveSettings,selectFromMainMap,toggleRoadbookPage,get active(){return active},get plan(){return clean(plan)}}
 })()

@@ -3,6 +3,7 @@
 (function(root){
  'use strict'
  const geo=typeof module!=='undefined'&&module.exports?require('./map.js'):root.BikeMap
+ const curves=typeof module!=='undefined'&&module.exports?require('./route-curves.js'):root.RouteCurves
  const finite=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rad=Math.PI/180
  const valid=p=>geo.valid(p)&&Math.abs(p.lat)<=85
  const modes={
@@ -128,7 +129,7 @@
  // vertices on a straight road do not themselves trigger a Web reroute.
  class Tracker{
   constructor(route,goal,remainingVia,replayMode=false){this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
-  fix(gps,clock){
+  fix(gps,clock,curveConfig=null){
    if(!valid(gps)||!finite(gps.acc)||gps.acc<0||gps.acc>100)return null
    const r=this.route,d=r.distances,match=projection(r,gps,this.index);if(!match)return null
    this.index=match.index;const along=match.along,remaining=Math.max(0,d.at(-1)-along),off=match.off,spd=finite(gps.speed)?gps.speed/3.6:NaN
@@ -142,8 +143,14 @@
    if(this.missed>=5&&!this.off){this.off=true;events.push({text:'ルートを外れました'})}
    if(gps.acc<=35&&off<=Math.max(40,gps.acc*1.5))this.maxProgress=Math.max(this.maxProgress,match.index)
    const base={events,remaining,seconds:d.at(-1)>1?r.seconds*remaining/d.at(-1):null,progress:this.maxProgress}
-   if(this.off)return {...base,event:this.missed>=5?'offroute':null,instruction:'ルートから外れています',diagram:null}
+   if(this.off){if(this.curveGuide){this.curveGuide.armed=false;this.curveGuide.anchor=null}return {...base,event:this.missed>=5?'offroute':null,instruction:'ルートから外れています',diagram:null}}
    const turns=this.turns;let ti=turns.findIndex((t,i)=>{const gap=turns[i+1]?d[turns[i+1].beginIndex]-d[t.beginIndex]:Infinity;return d[t.beginIndex]>=along-(gap>=1&&gap<=70?6:Math.max(35,gps.acc*2.5))})
+   if(curveConfig&&curves){
+    if(!this.curveGuide)this.curveGuide=new curves.Guide(r)
+    const priority=ti>=0&&d[turns[ti].beginIndex]-along<=300
+    base.curve=this.curveGuide.update(along,gps,clock,off,!priority,curveConfig)
+    if(base.curve)events.push(...base.curve.events)
+   }
    if(ti<0)return {...base,instruction:'G 目的地まで '+distLabel(remaining),diagram:null,finalApproach:true,turnMeters:remaining}
    const t=turns[ti],signed=d[t.beginIndex]-along,m=Math.max(0,signed),dir=direction(t),phonetic=dir==='左'?'ひだり':dir==='右'?'みぎ':'まっすぐ'
    const next=turns[ti+1],gap=next?d[next.beginIndex]-d[t.beginIndex]:Infinity

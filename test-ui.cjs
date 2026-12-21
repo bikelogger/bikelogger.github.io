@@ -25,7 +25,7 @@ const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-J
 function Utterance(text){this.text=text}
 const scope={AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','junction.js','nav-ui.js','replay-nav.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','nav-ui.js','replay-nav.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
@@ -136,6 +136,29 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  t+=1000;run('NavUI.fix({...testP(100,250),t:now()/1000,acc:5,speed:0},null,true)')
  assert.match(els.junctionDistance.textContent,/Gまで/);assert.equal(els.junctionCard.hidden,false)
  run('stop("USER_BUTTON")');assert.equal(els.junctionCard.hidden,true);assert.equal(els.bikeInstrument.hidden,false)
+ // Real controller: route R is a separate panel, not a replacement for junction.
+ t+=100000
+ run(`const arcp=(x,y)=>testP(x,y),arcPoints=[]
+ for(let y=0;y<=500;y+=10)arcPoints.push(arcp(0,y))
+ for(let a=.05;a<=Math.PI/2;a+=.05)arcPoints.push(arcp(100*(1-Math.cos(a)),500+100*Math.sin(a)))
+ arcPoints.push(arcp(100,600));for(let x=110;x<=600;x+=10)arcPoints.push(arcp(x,600))
+ const arcDistances=[0];for(let i=1;i<arcPoints.length;i++)arcDistances.push(arcDistances[i-1]+BikeMap.distance(arcPoints[i-1],arcPoints[i]))
+ const arcRoute={points:arcPoints,distances:arcDistances,turns:[],roadStops:[{shapeIndex:arcPoints.length-1,point:arcPoints.at(-1)}],seconds:150,km:1.2}
+ NavCore.calculate=async()=>arcRoute;NavUI.fix({...arcPoints[0],t:now()/1000,acc:5,speed:0},null,false)`)
+ // Enable optional experimental B switch, verify persistence and default setting.
+ assert.equal(els.brakeGuideEnabled.checked,false)
+ els.brakeGuideEnabled.checked=true;els.brakeGuideEnabled.onchange();assert.equal(store['blcurve:brake'],'true')
+ els.curveParamsOpen.onclick();assert.ok(els.curveParams.open);els.curveBank.value='20';els.curveDecel.value='.2';els.curveReaction.value='1.5';els.curveReserve.value='0';els.curveParamsApply.onclick();assert.ok(!els.curveParams.open)
+ els.mainSearch.onclick();els.navMapPick.onclick();await wait();els.navStart.onclick();await wait()
+ assert.equal(run('NavUI.active'),true);assert.ok(els.curveCard.hidden&&!els.junctionCard.hidden)
+ t+=1000;run('NavUI.fix({...RouteCurves.at(arcRoute,400),t:now()/1000,acc:5,speed:36},null,true)')
+ assert.ok(!els.curveCard.hidden&&!els.junctionCard.hidden);assert.ok(els.mapSurface.classList.contains('with-curve'))
+ els.navBikeGauge.onclick();assert.ok(!els.curveCard.hidden&&!els.junctionCard.hidden)
+ els.radiusDisplayEnabled.checked=false;els.radiusDisplayEnabled.onchange();assert.ok(els.curveCard.hidden)
+ els.radiusDisplayEnabled.checked=true;els.radiusDisplayEnabled.onchange()
+ t+=1000;run('NavUI.fix({...RouteCurves.at(arcRoute,440),t:now()/1000,acc:5,speed:36},null,true)');assert.ok(!els.curveCard.hidden)
+ t+=7000;run('NavUI.sync()');assert.ok(els.curveCard.hidden&&els.junctionCard.hidden)
+ run('stop("USER_BUTTON")');assert.ok(els.curveCard.hidden);els.brakeGuideEnabled.checked=false;els.brakeGuideEnabled.onchange()
  // Replay navigation: only route endpoints, no live GPS or real recorder mutation.
  run(`uiOpenViewer();const replayRows=testLine.flatMap((p,i)=>[  ['2026-12-21',i*10,'live',12,36,0,p.lat,p.lon,5,60,1,1,0,0,0,.2].join(','),  ['2026-12-21',i*10+1,'live',-20,36,0,p.lat,p.lon,5,60,1,1,0,0,0,.2].join(',')]);  let replayRequests=0,replayEndpoints=null;NavCore.calculate=async(points)=>{replayRequests++;replayEndpoints=points;return testRoute};  openReplay({id:14,rows:replayRows})`)
  assert.equal(els.replayNav.disabled,false);assert.equal(run('replayRequests'),0)
@@ -164,5 +187,10 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  els.replayNav.checked=true;els.replayNav.onchange();assert.match(els.replayNavStatus.textContent,/ルート計算中/)
  els.viewer.close();run('finishPending(testRoute)');await wait()
  assert.equal(run('replay'),null);assert.ok(els.replayNav.disabled);assert.ok(els.replayJunction.hidden);assert.equal(run('RideMap.replayView.plan.length'),0)
+ // Replay uses the same R detector without touching the live recorder.
+ run(`uiOpenViewer();NavCore.calculate=async()=>arcRoute;const arcReplayRows=[0,390,420,450,500,600,800,arcDistances.at(-1)].map((m,i)=>{const p=RouteCurves.at(arcRoute,m);return ['2026-12-21',i*10,'live',0,36,0,p.lat,p.lon,5,60,1,1,0,0,0,0].join(',')});openReplay({id:15,rows:arcReplayRows})`)
+ els.replayNav.checked=true;els.replayNav.onchange();await wait()
+ run('drawReplay(20)');assert.ok(!els.replayCurve.hidden&&!els.replayJunction.hidden);assert.ok(els.viewerMap.classList.contains('with-curve'));assert.equal(run('NavUI.active'),false)
+ els.viewer.close();assert.ok(els.replayCurve.hidden&&els.replayJunction.hidden)
  console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
  })().catch(e=>{console.error(e);process.exitCode=1})

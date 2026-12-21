@@ -68,7 +68,7 @@ const Voice=(()=>{
   vol.oninput=()=>{volume=+vol.value/100;set('volume',volume);sync()}
   bank.onchange=()=>{bankEnabled=bank.checked;set('bank',bankEnabled);if(!bankEnabled)detector.reset()}
   const rd=el('radiusDisplayEnabled'),rv=el('radiusVoiceEnabled')
-  if(rd){rd.checked=radiusDisplay;rd.onchange=()=>{radiusDisplay=rd.checked;set('radiusDisplay',radiusDisplay);radiusLabel()}}
+  if(rd){rd.checked=radiusDisplay;rd.onchange=()=>{radiusDisplay=rd.checked;set('radiusDisplay',radiusDisplay);radiusLabel();if(typeof NavUI!=='undefined')NavUI.refreshCurveSettings()}}
   if(rv){rv.checked=radiusVoice;rv.onchange=()=>{radiusVoice=rv.checked;set('radiusVoice',radiusVoice)}}
   sync();if(enabled&&(!synth()||!window.SpeechSynthesisUtterance))status('音声合成を利用できません')
  }

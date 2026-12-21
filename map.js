@@ -84,13 +84,14 @@
  }
  class View{
   constructor({canvas,credits,status,north,active,headingUp=true,source='osm',zoom=16,onWidth=()=>{},onInteract=()=>{},onLongPress=null,canLongPress=()=>true}){
-   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,onLongPress,canLongPress,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
+   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,onLongPress,canLongPress,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,brakePoint:null,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
    views.add(this);this.ctx=canvas.getContext('2d')
    this.updateNorth();this.bind()
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
   }
   setSource(source){if(!['osm','gsi_std','gsi_photo'].includes(source))return;this.source=source;this.schedule()}
   setRoute(points){this.route=points||[];this.routeDirty=true;this.schedule()}
+  setBrakePoint(p){this.brakePoint=valid(p)?p:null;this.schedule()}
   setPlan(points=[],pins=[],progress=0){this.plan=points;this.planPins=pins;this.planProgress=Math.max(0,progress);this.schedule()}
   fit(points){
    const validPoints=points.filter(valid);if(!validPoints.length)return
@@ -111,7 +112,7 @@
    }
    this.updateNorth();this.schedule()
   }
-  reset(){this.cancelLongPress?.();this.center=null;this.point=null;this.course=null;this.route=[];this.routeParts=[];this.routeDirty=false;this.follow=true;this.schedule()}
+  reset(){this.cancelLongPress?.();this.center=null;this.point=null;this.course=null;this.route=[];this.routeParts=[];this.routeDirty=false;this.brakePoint=null;this.follow=true;this.schedule()}
   recenter(){this.follow=true;if(this.point)this.center={lat:this.point.lat,lon:this.point.lon};this.schedule()}
   setZoom(z){const next=clamp(Math.round(z),4,19);if(next===this.zoom)return;this.zoom=next;this.schedule()}
   updateNorth(){if(!this.north)return;this.north.classList.toggle('round',this.headingUp);this.north.classList.toggle('square',!this.headingUp);this.north.setAttribute('aria-label',this.headingUp?'進行方向を上に表示（北固定に切替）':'北を上に表示（進行方向に切替）');this.north.setAttribute('aria-pressed',String(this.headingUp))}
@@ -215,7 +216,7 @@
      ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)
     }ctx.stroke()
    }
-   for(const pin of this.planPins){
+   for(const pin of this.brakePoint?[...this.planPins,{...this.brakePoint,label:"B",color:"#946416"}]:this.planPins){
     if(!valid(pin))continue;const q=xy(pin);if(Math.hypot(q.x,q.y)>margin)continue
     ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a*R);ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fillStyle=pin.color||'#6850a4';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke();ctx.fillStyle='white';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pin.label||'',0,1);ctx.restore()
    }
