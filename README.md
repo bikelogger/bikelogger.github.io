@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.1.7 · Ground display direction
+
+The riding display keeps the tire fixed and rotates the road opposite to the signed bank angle. Right bank makes the road rise toward the right; left bank makes it rise toward the left. The estimator, left/right maxima, CSV angle sign and replay graph are unchanged. Detailed CSV appends app_version; filter_version remains 0.1.6 because the filter is unchanged.
+
 ## 0.1.6 · Three-axis tilt and drift correction
 
 DeviceMotion rotation rates are mapped as alpha=X, beta=Y, gamma=Z (distinct from DeviceOrientation Euler angles). The tilt filter tracks the 3-D gravity direction using exact incremental rotations, initialized by a stationary three-axis gyro bias measurement. A gentle acceleration-based correction is enabled only below 7 km/h with a fresh GPS speed; stronger correction is permitted after a stationary interval. Without a recent GPS fix, rest correction is permitted only before detected departure. At normal riding speed, the estimate remains gyro-based to avoid treating cornering acceleration as gravity. Long rides can still accumulate drift; GPS-assisted straight-line correction is not yet implemented.

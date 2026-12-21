@@ -1,6 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
+const APP_VERSION='0.1.7',FILTER_VERSION='0.1.6'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -17,7 +18,7 @@ function peakArc(id,side,amount){
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')
 let r=null,cal,last=0,bias=0,base=0,gyro=false,bank=null,watch=null,prev=null,fix=0,speed=null,rate=null,events=[],trace=[],timer,wake,gpsText='',saved=true,phase='',rest=0
 let preview=false,forward=null,standPose=null,stable=[],departed=false,movingSince=0,attitude=null
-const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain'
+const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain,app_version'
 let devEnabled=false,devTaps=0,devLast=0
 try{devEnabled=localStorage.getItem('bikelogger-dev')==='1'}catch{}
 function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase;if($('devNotice'))put('devNotice',devEnabled?'開発者モード有効':'')}
@@ -28,7 +29,7 @@ function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
  if(!r?.detail||r.detail.length>=36000)return
  const p=prev
  const f=x=>finite(x)?Number(x).toFixed(6):''
- r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.z),f(w?.x),f(w?.y),f(base),f(r.pitch),f(bias),f(finite(base)?angle-base:null),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc),'0.1.6',f(w?.x),f(w?.y),f(w?.z),f(attitude?.bias.x),f(attitude?.bias.y),f(attitude?.bias.z),f(attitude?.g.x),f(attitude?.g.y),f(attitude?.g.z),attitude?.mode||phase,f(attitude?.gain)].join(','))
+ r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.z),f(w?.x),f(w?.y),f(base),f(r.pitch),f(bias),f(finite(base)?angle-base:null),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc),FILTER_VERSION,f(w?.x),f(w?.y),f(w?.z),f(attitude?.bias.x),f(attitude?.bias.y),f(attitude?.bias.z),f(attitude?.g.x),f(attitude?.g.y),f(attitude?.g.z),attitude?.mode||phase,f(attitude?.gain),APP_VERSION].join(','))
 }
 function downloadDetail(x){if(!x.detail?.length)return;const url=URL.createObjectURL(new Blob(['\ufeff'+detailHeader+'\r\n'+x.detail.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BikeLoggerWeb_Detail_'+x.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function setForward(value){
@@ -90,20 +91,26 @@ function calibrate(lifted){
  put('note',lifted?'車体を起こした姿勢で 0° に補正しました':standPose?'仮の0° ／ GPS停車確認後に起こして1秒静止':gyro?(preview?'準備完了 ／ 保存は START から':'バンク角を推定中 ／ 操作は停車中に'):'加速度のみ ／ 傾きは静止確認専用')
 }
 const ctx=$('plot').getContext('2d')
+function groundTransform(bankAngle,rect){
+ const ratio=Math.min(rect.width/360,rect.height/285)
+ const y=142.5+(222-142.5)*ratio*285/rect.height
+ // Positive bank means the phone/tire leans right. The road is viewed
+ // in the phone's rotating frame, so the horizon must rise to the right
+ // (negative SVG rotation, since screen Y increases downward).
+ const tilt=-Math.max(-75,Math.min(75,bankAngle))*rad
+ // Approximate the rounded contact patch on the fixed tire.
+ const drop=25*(1-Math.cos(tilt))/Math.cos(tilt)*ratio*285/rect.height
+ const scale=(rect.width/360)/(rect.height/285)
+ const v=Math.sin(tilt),u=Math.cos(tilt)
+ return 'translate(180 '+(y+drop)+') matrix('+[u,v*scale,-v/scale,u,0,0].join(' ')+') translate(-180 -222)'
+}
 function render(){
  updateG()
  const a=bank??0
  const gauge=$('gauge')
  if(gauge?.getBoundingClientRect){
  const rect=gauge.getBoundingClientRect()
- const ratio=Math.min(rect.width/360,rect.height/285)
- const y=142.5+(222-142.5)*ratio*285/rect.height
- const tilt=Math.max(-75,Math.min(75,a))*rad
- // Approximate the rounded contact patch on the fixed tire.
- const drop=25*(1-Math.cos(tilt))/Math.cos(tilt)*ratio*285/rect.height
- const scale=(rect.width/360)/(rect.height/285)
- const v=Math.sin(tilt),u=Math.cos(tilt)
- $('ground').setAttribute('transform','translate(180 '+(y+drop)+') matrix('+[u,v*scale,-v/scale,u,0,0].join(' ')+') translate(-180 -222)')
+ if(rect.width>0&&rect.height>0)$('ground').setAttribute('transform',groundTransform(a,rect))
  peakArc('lp',-1,r?.left||0);peakArc('rp',1,r?.right||0)
  }else if($('bike')){
   $('bike').setAttribute('transform','rotate('+Math.max(-65,Math.min(65,a))+' 170 185)')

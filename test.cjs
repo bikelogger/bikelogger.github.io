@@ -117,3 +117,18 @@ for(const hz of [20,60,200]){
  assert.equal(state.mode,'rest')
 }
 console.log('3D pitch, yaw, roll, high-speed corner hold and rest recovery OK')
+
+// Riding view: fixed tire, world horizon counter-rotates relative to the phone.
+// Positive signed bank remains positive for the logged right peak. Exercise
+// the actual SVG transform at different aspect ratios.
+for(const [width,height] of [[360,285],[320,480],[820,350]]){
+ const screenSlope=a=>{
+  const transform=run('groundTransform('+a+',{width:'+width+',height:'+height+'})')
+  const [m11,m21]=transform.match(/matrix\(([^)]+)\)/)[1].split(' ').map(Number)
+  return m21*height/285/(m11*width/360)
+ }
+ near(screenSlope(30),-Math.tan(30*deg),1e-10,'right bank, right road edge rises')
+ near(screenSlope(-30),Math.tan(30*deg),1e-10,'left bank, left road edge rises')
+ near(screenSlope(0),0,1e-10,'upright road')
+}
+console.log('Ground display sign, portrait and landscape OK')
