@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.2.1 · Android UI-first alignment
+
+The layout now follows the Android 0.5.0 Compose screens. Portrait has a fixed 200px instrument, 54px control bar and the remaining space for the map/preparation panel; landscape uses an instrument/control column and a map column. BIKE artwork and ground-contact geometry follow BankAngleDisplay. CAR49's original vector car and isotropic G dial are a selectable **display preview**, with a labeled demo, not a real CAR recorder. Switching vehicles by swiping or settings is allowed only before START. The CAR START control is disabled until the actual CAR estimator is ported.
+
+Settings are grouped in Android's order, including the map/nav/audio/log options. Unsupported features are disabled, not simulated as functioning. The LogViewer has the native-style log selection/management, voice/NAV/map row, replay meter/map area, graph and 1×/4×/16× controls. Replay still uses the time-window graph; the live base map, map-synchronized graph, ZIP/KML and nav are unimplemented. ECO changes the map panel and screen wake-lock policy; browser background sensing cannot be guaranteed. Night is independent.
+
+The application continues to use the previous BIKE estimator and log format. `node test-ui.cjs` tests DOM wiring and guardrails with simulated elements; actual rendered mobile-browser validation is still necessary.
+
 ## 0.2.0 · Android BIKE session parity
 
 Android internal release 0.5.0 at `790b8e82eb632426a0acf20d54e47274ca88029f` is the reference, not a new Web-specific product specification. See [ANDROID_PARITY.md](ANDROID_PARITY.md) for the source-to-Web mapping, tests, and remaining differences.

@@ -1,6 +1,6 @@
 const prefix='bike-logger-web:'+self.registration.scope
-const nameOfCache=prefix+'0.2.0'
-const files=['index.html','attitude.js','android-bank.js','android-session.js','detail-store.js','ride.js','offline.js','app.webmanifest']
+const nameOfCache=prefix+'0.2.1'
+const files=['index.html','attitude.js','android-bank.js','android-session.js','ui.js','ui.css','tire-outline.js','detail-store.js','ride.js','offline.js','app.webmanifest']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(nameOfCache).then(cache=>cache.addAll(urls.map(url=>new Request(url,{cache:'reload'}))))
