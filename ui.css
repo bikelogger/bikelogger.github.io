@@ -109,3 +109,9 @@ body.eco #liveMap{display:none!important}body.eco #mapSurface.has-map{padding:8p
 .replayMapControls .mapNorth{position:static;min-width:34px;color:#bb342c}
 #viewerTirePanel,#viewerFile,#viewerMapLabel{pointer-events:none}
 body.dark .geoMap{background:#131b1d}
+
+/* Keep dialog scrolling local instead of triggering browser pull-to-refresh. */
+html,body{overscroll-behavior-y:none}
+.fullDialog,.settingsBody,.viewerLayout{overscroll-behavior-y:contain}
+.mapFoot .updateLink{min-height:28px;padding:0 9px;border-radius:6px;font-size:11px;background:#295e7c;color:white;flex-shrink:0}
+#updateStatus:empty{display:none}

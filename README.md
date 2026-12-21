@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK or routing server. Basemap tiles are retrieved from OSM or GSI. Navigation is not yet ported.
 
+## 0.2.4 · Safe update path
+
+If an older service worker retains the previous cached UI, open [update.html](https://bikelogger.github.io/update.html). Stop all rides and confirm saving has finished, then select the update button. The network-only recovery page checks for a newly installed worker, activates it explicitly, waits for activation, and opens the app. It does not remove localStorage or IndexedDB ride logs or preferences. Other tabs are not automatically reloaded. New releases also provide the update action in settings and on the map footer when an update is waiting. Pull-to-refresh is not required.
+
+`node test-update.cjs` covers worker messaging, recovery, and active/unsaved-ride guards.
+
 ## 0.2.3 · BIKE map and replay
 
 Opening progresses without a tap; original engine audio starts immediately when autoplay is allowed, otherwise the animation is silent. No developer tap counter is displayed; only the final toggle is confirmed.

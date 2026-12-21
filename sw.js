@@ -1,5 +1,6 @@
 const prefix='bike-logger-web:'+self.registration.scope
-const nameOfCache=prefix+'0.2.3'
+const APP_VERSION='0.2.4'
+const nameOfCache=prefix+APP_VERSION
 const files=['index.html','attitude.js','android-bank.js','android-session.js','ui.js','ui.css','tire-outline.js','detail-store.js','ride.js','offline.js','app.webmanifest','bank-voice.js','voice.js','opening.js','opening.webp','opening-landscape.webp','opening-bike.webp','opening-engine.mp3','radius.js','map.js','map-ui.js','replay-graph.js','map-bike-0.webp','map-bike-1.webp']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil(
@@ -19,4 +20,13 @@ self.addEventListener('fetch',event=>{
   if(urls.includes(target))event.respondWith(
     caches.open(nameOfCache).then(async cache=>(await cache.match(target))||fetch(event.request))
   )
+})
+
+// A waiting worker can be activated on an explicit parked-user request.
+// Other open tabs are never reloaded by the worker; logs are not touched.
+self.addEventListener('message',event=>{
+  if(event.data?.type==='BIKELOGGER_VERSION')event.ports?.[0]?.postMessage({version:APP_VERSION})
+  if(event.data?.type==='BIKELOGGER_ACTIVATE_UPDATE'){
+    event.waitUntil(self.skipWaiting())
+  }
 })
