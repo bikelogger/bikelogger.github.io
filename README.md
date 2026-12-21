@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.1.6 · Three-axis tilt and drift correction
+
+DeviceMotion rotation rates are mapped as alpha=X, beta=Y, gamma=Z (distinct from DeviceOrientation Euler angles). The tilt filter tracks the 3-D gravity direction using exact incremental rotations, initialized by a stationary three-axis gyro bias measurement. A gentle acceleration-based correction is enabled only below 7 km/h with a fresh GPS speed; stronger correction is permitted after a stationary interval. Without a recent GPS fix, rest correction is permitted only before detected departure. At normal riding speed, the estimate remains gyro-based to avoid treating cornering acceleration as gravity. Long rides can still accumulate drift; GPS-assisted straight-line correction is not yet implemented.
+
+詳細ログは開発者モード（設定一番下のバージョンを7回タップ）から利用できます。0.1.6では補正中の生データ、3軸バイアス、推定重力方向、補正モードも記録します。既存の列順を維持し、末尾に新しい列を追加しました。生のraw_gyro_alpha/beta/gammaはブラウザの値です。gyro_x/y/zは画面に合わせたXYZ軸、従来のgyro_alpha/beta/gamma列は従来の想定上の軸(Z/X/Y)の順で出力します。
+
+Offline validation: `node test.cjs` includes three-axis, pitch change, vertical-axis rotation, bank recovery, and normal-speed cornering cases. To replay a detailed CSV without uploading it, run `node replay-detail.cjs path/to/detail.csv`. The older 0.1.5 CSV lacks full calibration bias and GPS freshness, so its replay is approximate. Actual phone and ride validation remains necessary.
+
 ## 0.1.4 · Landscape and fullscreen
 
 For upside-down portrait phones that stay locked upright, enable 上下逆取付 in settings before measurement. This setting persists on this browser. Native 180° rotation is handled once.

@@ -16,8 +16,8 @@ function peakArc(id,side,amount){
 }
 const clock=s=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(n=>String(n).padStart(2,'0')).join(':')
 let r=null,cal,last=0,bias=0,base=0,gyro=false,bank=null,watch=null,prev=null,fix=0,speed=null,rate=null,events=[],trace=[],timer,wake,gpsText='',saved=true,phase='',rest=0
-let preview=false,forward=null,standPose=null,stable=[],departed=false,movingSince=0
-const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m'
+let preview=false,forward=null,standPose=null,stable=[],departed=false,movingSince=0,attitude=null
+const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain'
 let devEnabled=false,devTaps=0,devLast=0
 try{devEnabled=localStorage.getItem('bikelogger-dev')==='1'}catch{}
 function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase;if($('devNotice'))put('devNotice',devEnabled?'開発者モード有効':'')}
@@ -28,7 +28,7 @@ function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
  if(!r?.detail||r.detail.length>=36000)return
  const p=prev
  const f=x=>finite(x)?Number(x).toFixed(6):''
- r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.alpha),f(w?.beta),f(w?.gamma),f(base),f(r.pitch),f(bias),f(angle-base),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc)].join(','))
+ r.detail.push([new Date().toISOString(),f((t-r.idTime)/1000),f(dt),phase,f(raw.x),f(raw.y),f(raw.z),f(rot?.alpha),f(rot?.beta),f(rot?.gamma),r.frame,r.polarity,f(g.x),f(g.y),f(g.z),f(w?.z),f(w?.x),f(w?.y),f(base),f(r.pitch),f(bias),f(finite(base)?angle-base:null),f(integrated),f(bank),f(rest),f(correction),f(speed),f(p?.lat),f(p?.lon),f(p?.acc),'0.1.6',f(w?.x),f(w?.y),f(w?.z),f(attitude?.bias.x),f(attitude?.bias.y),f(attitude?.bias.z),f(attitude?.g.x),f(attitude?.g.y),f(attitude?.g.z),attitude?.mode||phase,f(attitude?.gain)].join(','))
 }
 function downloadDetail(x){if(!x.detail?.length)return;const url=URL.createObjectURL(new Blob(['\ufeff'+detailHeader+'\r\n'+x.detail.join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='BikeLoggerWeb_Detail_'+x.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function setForward(value){
@@ -64,18 +64,21 @@ function vehicleMotion(t,g,w,ok,dt,angle,gravityAngle){
  const eligible=fix && t-fix<3000 && speed!=null && speed<3 && ok &&
   change>=5 && change<=32 && Math.abs(angle)<4 && Math.abs(bank-change)<5 &&
   Math.abs(gravityAngle-r.pitch)<.12 && Math.abs(Math.hypot(g.x,g.y,g.z)-9.81)<.7 &&
-  Math.hypot(w.alpha,w.beta,w.gamma)<4
+  Math.hypot(w.x,w.y,w.z)<4
  if(!eligible){stable=[];return}
- stable.push({t,angle,y:g.y,z:g.z,a:w.alpha,h:w.gamma})
+ stable.push({t,angle,x:g.x,y:g.y,z:g.z,wx:w.x,wy:w.y,wz:w.z})
  if(t-stable[0].t<1000||stable.length<8)return
  cal=stable
  calibrate(true)
 }
 function calibrate(lifted){
  const mean=k=>cal.reduce((s,v)=>s+v[k],0)/cal.length
- base=mean('angle');r.pitch=Math.atan2(mean('z'),mean('y'))
- gyro=cal.every(v=>v.a!=null)
- bias=gyro?mean('h')*Math.sin(r.pitch)-mean('a')*Math.cos(r.pitch):0
+ const gravity={x:mean('x'),y:mean('y'),z:mean('z')}
+ r.pitch=Math.atan2(gravity.z,gravity.y)
+ gyro=cal.every(v=>v.wx!=null)
+ attitude=Tilt.create(gravity,gyro?{x:mean('wx'),y:mean('wy'),z:mean('wz')}:{x:0,y:0,z:0})
+ base=attitude.base
+ bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
  bank=0;rest=0;phase='live';$('zero').disabled=false
  standPose=!lifted && !departed && gyro && $('stand')?.checked && base<=-6 ? {angle:base}:null
  stable=[];cal=[];forward=0
@@ -121,11 +124,11 @@ function render(){
 function reset(){
  r.polarity=0
  forward=null;standPose=null;stable=[];movingSince=0
- cal=[];last=0;bank=null;gyro=false;rest=0;rate=null;events=[];phase='cal'
+ cal=[];last=0;bank=null;gyro=false;rest=0;rate=null;events=[];attitude=null;base=bias=null;r.pitch=null;phase='cal'
  put('note','直立のまま約1秒静止してください');$('zero').disabled=true
 }
 // DeviceMotion axes follow the device, even when CSS is in landscape.
-// Screen angle is counter-clockwise. beta is X, gamma is Y and alpha is Z.
+// Screen angle is counter-clockwise. Tilt.rates maps raw XYZ to screen axes.
 function systemAngle(){
  const a=window.screen?.orientation?.angle
  const deg=finite(a)?a:finite(window.orientation)?window.orientation:0
@@ -178,23 +181,20 @@ function motion(e){
  const g={x:x*sign,y:y*sign,z:raw.z*sign}
  if(Math.hypot(g.x,g.y,g.z)<2)return
  const ok=rot&&[rot.alpha,rot.beta,rot.gamma].every(finite)
- let w=null
- if(ok){
-  const [beta,gamma]=screenAxes(rot.beta,rot.gamma,r.frame)
-  w={alpha:rot.alpha,beta,gamma}
- }
+ const w=ok?Tilt.rates(rot,r.frame):null
  const dt=last?(t-last)/1000:0;last=t
  events.push(t);r.samples++;r.first??=t;r.latest=t
  if(dt>.1)r.gaps++
  r.gap=Math.max(r.gap,dt*1000)
- const angle=Math.atan2(-g.x,Math.hypot(g.y,g.z))/rad
+ const angle=Tilt.angle(g)
  if(phase==='cal'||phase==='waiting'){
   phase='cal'
-  if(g.y<4||Math.abs(angle)>20||Math.abs(Math.hypot(g.x,g.y,g.z)-9.81)>1||(ok&&Math.hypot(w.alpha,w.beta,w.gamma)>5)){
+  captureDetail(t,dt,raw,rot,g,w,angle,null,null)
+  if(g.y<4||Math.abs(angle)>20||Math.abs(Math.hypot(g.x,g.y,g.z)-9.81)>1||(ok&&Math.hypot(w.x,w.y,w.z)>5)){
    cal=[];put('note','画面を手前に向け、端末を立てて1秒静止');return
   }
   r.polarity=sign
-  if(dt>.25)cal=[];cal.push({t,angle,y:g.y,z:g.z,a:ok?w.alpha:null,h:ok?w.gamma:null})
+  if(dt>.25)cal=[];cal.push({t,angle,x:g.x,y:g.y,z:g.z,wx:w?.x,wy:w?.y,wz:w?.z})
   const elapsed=t-cal[0].t
   put('note','基準姿勢を測定中　'+Math.max(0,Math.ceil((1000-elapsed)/1000))+' 秒')
   if(elapsed<1000||cal.length<8)return
@@ -203,13 +203,11 @@ function motion(e){
   if(dt>.25||(gyro&&!ok)){phase='lost';bank=forward=null;put('note','計測が途切れました。停車して 0° 補正してください');return}
   const acc=angle-base
   if(gyro){
-   const roll=w.gamma*Math.sin(r.pitch)-w.alpha*Math.cos(r.pitch)-bias
-   bank+=roll*dt
-   // Only trim near rest. Cornering acceleration is not a gravity reference.
-   rest=Math.hypot(w.alpha,w.beta,w.gamma)<1.6&&Math.abs(Math.hypot(g.x,g.y,g.z)-9.81)<.32&&(speed??0)<3?rest+dt:0
-   const integrated=bank
-   if(rest>.45)bank+=(acc-bank)*(1-Math.exp(-dt/.45))
-   captureDetail(t,dt,raw,rot,g,w,angle,integrated,bank-integrated)
+   const freshSpeed=fix&&t-fix<3000?speed:null
+   const estimate=Tilt.step(attitude,g,w,dt,freshSpeed,!departed)
+   bank=estimate.bank;rest=attitude.rest
+   bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
+   captureDetail(t,dt,raw,rot,g,w,angle,estimate.integrated,estimate.correction)
   }else{bank+=(acc-bank)*(1-Math.exp(-dt/.12));captureDetail(t,dt,raw,rot,g,w,angle,bank,0)}
   vehicleMotion(t,g,w,ok,dt,angle,Math.atan2(g.z,g.y))
   if(Math.abs(bank)>90){phase='lost';bank=forward=null;put('note','推定範囲外です。停車して 0° 補正してください')}

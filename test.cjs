@@ -3,10 +3,11 @@ let t=1
 const noop=()=>{},el={style:{},getContext:()=>new Proxy({},{get:()=>noop}),classList:{add:noop,toggle:noop,remove:noop},setAttribute:noop,append:noop,replaceChildren:noop}
 const scope={performance:{now:()=>t},document:{getElementById:()=>el,createElement:()=>({...el}),createTextNode:noop,addEventListener:noop},window:{addEventListener:noop,removeEventListener:noop},navigator:{},localStorage:{setItem:noop},setInterval:noop,clearInterval:noop}
 const run=s=>vm.runInNewContext(s,scope)
+run(require('fs').readFileSync('attitude.js','utf8'))
 run(require('fs').readFileSync('ride.js','utf8'))
 for(const polarity of [-1,1])for(const hz of [20,60,200]){
  run('begin(false)')
- function send(a,n){for(let i=0;i<n;i++){t+=1000/hz;scope.event={rotationRate:{alpha:a,beta:0,gamma:0},accelerationIncludingGravity:{x:0,y:polarity*9.81,z:0}};run('motion(event)')}}
+ function send(a,n){for(let i=0;i<n;i++){t+=1000/hz;scope.event={rotationRate:{alpha:0,beta:0,gamma:a},accelerationIncludingGravity:{x:0,y:polarity*9.81,z:0}};run('motion(event)')}}
  send(0,Math.floor(.8*hz));assert.equal(run('phase'),'cal')
  send(0,Math.ceil(.4*hz));assert.equal(run('phase'),'live')
  send(-30,hz);send(50,hz);run('tick()')
@@ -18,7 +19,7 @@ for(const polarity of [-1,1])for(const hz of [20,60,200]){
 el.checked=true
 function lean(deg,n,rotation=0,acc=0){
  const a=deg*Math.PI/180
- scope.event={rotationRate:{alpha:rotation,beta:0,gamma:0},accelerationIncludingGravity:{x:-9.81*Math.sin(a),y:9.81*Math.cos(a),z:-9.81*acc}}
+ scope.event={rotationRate:{alpha:0,beta:0,gamma:rotation},accelerationIncludingGravity:{x:-9.81*Math.sin(a),y:9.81*Math.cos(a),z:-9.81*acc}}
  for(let i=0;i<n;i++){t+=1000/60;run('motion(event)')}
 }
 function gps(v){
@@ -49,7 +50,7 @@ for(const degrees of [0,90,180,270,-90])for(const sign of [1,-1]){
  scope.window.screen={orientation:{angle:degrees}}
  function motionAt(a,n){
   const vertical=sign*9.81*Math.cos(tilt)
-  scope.event={rotationRate:{alpha:-a*Math.cos(tilt),beta:a*Math.sin(tilt)*Math.sin(rad),gamma:a*Math.sin(tilt)*Math.cos(rad)},
+  scope.event={rotationRate:{alpha:a*Math.sin(tilt)*Math.sin(rad),beta:a*Math.sin(tilt)*Math.cos(rad),gamma:-a*Math.cos(tilt)},
     accelerationIncludingGravity:{x:vertical*Math.sin(rad),y:vertical*Math.cos(rad),z:sign*9.81*Math.sin(tilt)}}
   for(let j=0;j<n;j++){t+=1000/60;run('motion(event)')}
  }
@@ -79,3 +80,40 @@ for(const angle of [0,180]){
  run('stop("reverse")')
 }
 console.log('Reverse mount with 0 and 180 degree OS orientations OK')
+
+// Physically consistent three-axis attitude, independent of the UI.
+// Pitch about X, then rotate about the new gravity direction (yaw),
+// then roll about the inclined forward axis. A fixed roll-axis integral
+// cannot in general reproduce this sequence.
+const Tilt=require('./attitude.js'), G=9.80665, deg=Math.PI/180
+const vector=(x,y,z)=>({x,y,z})
+const gravity=(roll,pitch)=>vector(-G*Math.sin(roll*deg),G*Math.cos(roll*deg)*Math.cos(pitch*deg),G*Math.cos(roll*deg)*Math.sin(pitch*deg))
+const near=(actual,expected,tolerance,label)=>assert.ok(Math.abs(actual-expected)<tolerance,label+': '+actual+' expected '+expected)
+for(const hz of [20,60,200]){
+ const dt=1/hz,initial=40
+ const g0=gravity(0,initial),state=Tilt.create(g0,vector(.3,-.2,.5))
+ const advance=(a,w,speed)=>Tilt.step(state,a,vector(w.x+.3,w.y-.2,w.z+.5),dt,speed)
+ let result
+ for(let j=1;j<=hz;j++)result=advance(gravity(0,initial-25*j/hz),vector(25,0,0),40)
+ near(result.bank,0,.0001,'pitch alone')
+ // Gravity is now at pitch 15°. Rotation about the world vertical
+ // must leave the bank unchanged.
+ for(let j=0;j<hz;j++)result=advance(gravity(0,15),vector(0,60*Math.cos(15*deg),60*Math.sin(15*deg)),40)
+ near(result.bank,0,.0001,'yaw alone')
+ for(let j=1;j<=hz;j++)result=advance(gravity(30*j/hz,15),vector(0,30*Math.sin(15*deg),-30*Math.cos(15*deg)),40)
+ near(result.bank,30,.0001,'bank at changed pitch')
+ // At normal speed even apparently vertical accelerometer readings must
+ // not pull an actual lean toward zero (coordinated motorcycle corner).
+ for(let j=0;j<hz*15;j++)result=advance(gravity(0,15),vector(0,0,0),40)
+ near(result.bank,30,.0001,'no moving gravity correction')
+ assert.equal(state.mode,'gyro')
+ for(let j=1;j<=hz;j++)result=advance(gravity(30-30*j/hz,15),vector(0,-30*Math.sin(15*deg),30*Math.cos(15*deg)),40)
+ near(result.bank,0,.0001,'return to upright')
+ // Inject a 12° error, then hold the device still with fresh GPS.
+ for(let j=0;j<hz;j++)result=advance(gravity(0,15),vector(0,12*Math.sin(15*deg),-12*Math.cos(15*deg)),40)
+ near(result.bank,12,.0001,'injected drift')
+ for(let j=0;j<hz*2;j++)result=advance(gravity(0,15),vector(0,0,0),0)
+ near(result.bank,0,.1,'rest recovery')
+ assert.equal(state.mode,'rest')
+}
+console.log('3D pitch, yaw, roll, high-speed corner hold and rest recovery OK')
