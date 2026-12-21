@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.2.0 · Android BIKE session parity
+
+Android internal release 0.5.0 at `790b8e82eb632426a0acf20d54e47274ca88029f` is the reference, not a new Web-specific product specification. See [ANDROID_PARITY.md](ANDROID_PARITY.md) for the source-to-Web mapping, tests, and remaining differences.
+
+START records before a physically accepted ZERO. The first valid gravity is provisional, one-second stillness updates ZERO before departure, two credible GPS fixes at 3 km/h or one at 10 km/h freeze it, and T07 may establish a provisional reference from straight riding. Manual ZERO requires a fresh stable window and safe parked conditions. Trusted MAX requires verified BANK and fresh GPS at 15 km/h or higher, as in Android. A missing or delayed gyro callback is logged and a subsequent valid callback resumes estimation without a forced ZERO or STOP. A hidden page does not STOP; browser suspension can prevent sensor delivery, and it cannot emulate Android's foreground service.
+
+Normal and diagnostic logs are separated in local IndexedDB, with 30-second checkpoint/flush and additional bounded chunk writes. The normal combined CSV retains the old leading 16 columns and adds ZERO status, count, freeze and visibility. Non-debug BANK records follow the native 1-second/0.5-degree change/10 Hz cadence; stop thinning follows 3 stationary fixes and 2 moving fixes or 10 km/h. Old summaries remain readable. This is not the Android multi-CSV ZIP format. Browser storage errors and gaps remain visible. Do not interpret a resumed record as continuous sensor data across a background suspension.
+
 ## 0.1.9 · Long diagnostic sessions
 
 Removed the silent 36,000-sample session cutoff (about ten minutes at 60 Hz). Diagnostic samples are written in chunks to IndexedDB, also flushed approximately every five seconds and on STOP. The screen shows captured and saved counts, and warns if browser storage fails or the 36,000-row *unwritten* safety buffer fills. Completed diagnostic CSVs can be downloaded after reloading, while browser storage is retained. No sensor data leaves the device.
@@ -67,11 +75,11 @@ Tap the tire while stationary to recalibrate. Use MAP for the night theme and th
 2. While parked, hold the phone upright in portrait or landscape with the screen facing you. Tap START, grant motion and optional location access, then stay still for one second.
 3. Tilt the top right and check that the right peak increases. Check the left side too. Tap STOP and open 走行ログ to export CSV.
 
-Keep the app visible. Hiding it ends recording. Estimates can drift and have not been validated on an iPhone or for riding decisions. Operate only while parked. The app stores logs locally in browser storage, which can be cleared or run out of space. CSV may include precise coordinates. Keep a backup and remove location data before sharing.
+Keep the app visible. From 0.2.0, hiding it does not end the session, but the browser may suspend motion/GPS delivery. Estimates can drift and have not been validated on an iPhone or for riding decisions. Operate only while parked. The app stores logs locally in browser storage, which can be cleared or run out of space. CSV may include precise coordinates. Keep a backup and remove location data before sharing.
 
 ## 日本語
 
-停車中に縦向きか横向きで固定し、START を押してモーションと必要に応じて位置情報を許可します。約1秒静止し、左右に傾けて最大値の方向を確認してください。画面を隠すと記録が終了します。走行中の判断には使えません。ログはブラウザ内に保存し、アプリから送信しません。大事な記録は「走行ログ」から CSV に保存してください。iPhone 実機の検証はこれからです。
+停車中に縦向きか横向きで固定し、START を押してモーションと必要に応じて位置情報を許可します。約1秒静止し、左右に傾けて最大値の方向を確認してください。0.2.0以降は画面非表示でも記録を終了しませんが、ブラウザがセンサー/GPSの取得を停止する場合があります。走行中の判断には使えません。ログはブラウザ内に保存し、アプリから送信しません。大事な記録は「走行ログ」から CSV に保存してください。iPhone 実機の検証はこれからです。
 
 ## Contributing
 

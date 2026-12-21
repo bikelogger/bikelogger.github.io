@@ -120,7 +120,7 @@ const AndroidBank = (() => {
  // observer supplies up. Axes are not frozen until verified at >=0.80.
  class AdaptiveAxis {
   constructor(u){
-   this.u=u;this.lateral=horizontal([1,0,0],u);this.axis=null;this.confidence=0
+   this.u=u;this.lateral=horizontal([1,0,0],u);if(norm(this.lateral)<.9)this.lateral=unit(cross(Math.abs(u[2])<.9?[0,0,1]:[1,0,0],u));this.axis=null;this.confidence=0
    this.status='AXIS_LEARNING';this.signLocked=false;this.frozen=false;this.pendingFlip=false
    this.candidates=[];this.signSamples=[];this.lastSample=null;this.lastSignSample=null
    this.lastVote=null;this.firstVote=null;this.votes=0;this.left=0;this.right=0;this.evidence=0
@@ -335,6 +335,10 @@ const AndroidBank = (() => {
    this.source='T04';this.transition=null;this.lastBank=0;this.rideSince=null;this.lostSince=null
    this.status='WAIT_GPS';this.straightSec=0;this.headingSpan=NaN;this.updates=0
   }
+  resetBias(){
+   this.fixes=[];this.bias={T04:0,RIDE:0};this.applied={T04:0,RIDE:0};this.count={T04:0,RIDE:0}
+   this.lastOutput=null;this.transition=null;this.lastBank=0;this.status='ZERO_CHANGED';this.updates=0
+  }
   onUp(t,u){if(norm(u)>.9){this.up=unit(u);this.lastUp=t}}
   onGyro(t,w){
    if(this.lastGyro!=null&&t<=this.lastGyro)return
@@ -432,6 +436,15 @@ const AndroidBank = (() => {
   const corr=xy/Math.sqrt(xx*yy),slope=xy/xx
   if(Math.abs(corr)>=.58&&inRange(Math.abs(slope),.35,2))s.forwardSign=corr>0?1:-1
  }
+ function rezero(s,gravity,t){
+  const u=unit(vec(gravity));if(norm(u)<.99)return false
+  s.base=Math.atan2(-u[0],Math.hypot(u[1],u[2]))/R
+  s.g=obj(u);s.model.up=u
+  s.axis=new AdaptiveAxis(u);s.ride=new RideAxis(u);s.fusion.resetBias()
+  if(s.gps)s.axis.onGps(s.gps)
+  s.lastOutput=null;s.rest=0
+  return true
+ }
  function gps(s,fix){
   if(s.gps&&fix.t<=s.gps.t)return
   const old=s.gps,dt=old?fix.t-old.t:NaN
@@ -474,7 +487,7 @@ const AndroidBank = (() => {
   }
   // Web angular-rate offset from one-second calibration; conservative
   // stationary trimming is retained for browser raw sensor variance.
-  if(known&&speed<1&&s.rest>1){
+  if(allowUnknownRest&&known&&speed<1&&s.rest>1){
    const k=1-Math.exp(-dt/8)
    for(const axis of ['x','y','z'])s.bias[axis]+=(w[axis]-s.bias[axis])*k
   }
@@ -498,6 +511,6 @@ const AndroidBank = (() => {
   if(!inRange(dt,.4,3)||!finite(current.accuracy)||!finite(previous.accuracy)||Math.hypot(dx,dy)<Math.max(5,1.5*Math.max(current.accuracy,previous.accuracy)))return {value:null,source:'none'}
   return {value:(Math.atan2(dx,dy)/R+360)%360,source:'gps_segment'}
  }
- return {create,step,gps,orientation,heading,MotionGravity,AdaptiveAxis,RideAxis,Fusion}
+ return {create,rezero,step,gps,orientation,heading,MotionGravity,AdaptiveAxis,RideAxis,Fusion}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=AndroidBank

@@ -1,0 +1,72 @@
+'use strict'
+const assert=require('node:assert/strict'),A=require('./android-session')
+const G=9.80665,zero={x:0,y:0,z:0},pose=deg=>({x:-G*Math.sin(deg*Math.PI/180),y:G*Math.cos(deg*Math.PI/180),z:0})
+const gps=(t,speed,heading=0,accuracy=4)=>({t,speed,heading,headingSource:'gps_heading',accuracy})
+for(const hz of [20,60,200]){
+ const z=new A.PreRideZero()
+ let p=null;let t=1
+ for(let j=0;j<Math.ceil(1.5*hz);j++,t+=1/hz){z.add(t,pose(-12),zero);p=z.poll(t)||p}
+ assert.equal(!!p,hz>=35)
+ if(p)assert.ok(Math.abs(p.x-pose(-12).x)<1e-8)
+ console.log('Static ZERO at',hz,'Hz',p?'accepted':'provisional (native minimum sample count)')
+}
+{
+ const s=new A.RideSession()
+ let t=1,staticCount=0
+ const feed=(seconds,a=pose(0),w=zero)=>{for(let i=0;i<Math.round(seconds*60);i++,t+=1/60){const p=s.add(t,a,w);if(p)staticCount++}}
+ feed(1.5,pose(-12));assert.ok(s.zeroCount>0)
+ const initial=s.zeroCount
+ feed(.5,pose(-6),{x:0,y:0,z:-24});feed(1.5)
+ assert.ok(s.zeroCount>initial)
+ s.fix(gps(t,4));assert.equal(s.frozen,false)
+ s.fix(gps(t+.01,0));assert.equal(s.frozen,false)
+ s.fix(gps(t+.02,4));s.fix(gps(t+.03,4));assert.equal(s.frozen,true)
+ t+=.04
+ const count=s.zeroCount;feed(2,pose(15));assert.equal(s.zeroCount,count)
+ assert.equal(s.arm(t),false)
+ s.fix(gps(t,0));assert.equal(s.arm(t),true)
+ feed(1.5);assert.equal(s.status,'TAP_STILL_ZERO')
+ console.log('Pre-ride repeat ZERO, two-fix departure, freeze, stationary tap OK')
+}
+{
+ const s=new A.RideSession()
+ s.fix(gps(1,40))
+ assert.ok(s.frozen);assert.equal(s.zeroCount,0)
+ let c=null
+ for(let j=1;j<=360;j++){
+  const t=1+j/60;s.add(t,pose(5),zero)
+  if(j%60===0)c=s.fix(gps(t,40))||c
+ }
+ assert.ok(c);assert.equal(c.origin,'T07_STRAIGHT_PROVISIONAL_ZERO')
+ assert.ok(s.straightAccepted)
+ console.log('T07 ride-first: straight GPS provisional ZERO without parked ZERO OK')
+}
+{
+ const s=new A.RideSession()
+ s.fix(gps(1,40))
+ let c=null
+ for(let j=1;j<=360;j++){
+  const t=1+j/60;s.add(t,pose(10),{x:0,y:12,z:0})
+  if(j%60===0)c=s.fix(gps(t,40,j/15))||c
+ }
+ assert.equal(c,null);assert.equal(s.zeroCount,0)
+ s.fix(gps(8,0));let p=null
+ for(let j=0;j<90;j++)p=s.add(8+j/60,pose(0),zero)||p
+ assert.equal(p.origin,'T07_LATE_STOPPED_ZERO')
+ console.log('T07 turn rejection and late stationary ZERO OK')
+}
+{
+ const s=new A.RideSession()
+ for(const t of [1,2,3])s.fix(gps(t,0))
+ assert.equal(s.stopConfirmed,true)
+ s.fix(gps(4,3));assert.equal(s.stopConfirmed,true)
+ s.fix(gps(5,3));assert.equal(s.stopConfirmed,false)
+ console.log('Native three-fix stop thinning and two-fix resume OK')
+}
+{
+ const z=new A.PreRideZero()
+ let p=null
+ for(let j=0;j<100;j++){const t=1+j/60+(j>40?.3:0);z.add(t,pose(0),null);p=z.poll(t)||p}
+ assert.equal(p,null)
+ console.log('Missing gyro rejected, no fabricated static ZERO')
+}

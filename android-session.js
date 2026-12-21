@@ -1,0 +1,137 @@
+'use strict'
+// Direct port of BikeLoggerPreRideZero.kt, BikeLoggerRideFirstZero.kt and the
+// associated MainActivity BIKE session gates, Android release 790b8e82.
+// Web timestamps are monotonic seconds and gyro input is degrees/s; convert
+// to rad/s at the boundary. Fixed 20 ms buckets prevent 60 Hz browser events
+// from aliasing to 30 Hz with the native minimum-interval decimator.
+const AndroidSession=(()=>{
+ const R=Math.PI/180,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+ const norm=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+ const avg=vs=>[0,1,2].map(i=>vs.reduce((s,v)=>s+v[i],0)/vs.length)
+ const span=vs=>Math.max(...vs)-Math.min(...vs),wrap=d=>((d+540)%360+360)%360-180
+ const variation=(vs,m)=>Math.sqrt(vs.reduce((s,v)=>s+v.reduce((n,x,i)=>n+(x-m[i])**2,0),0)/vs.length)
+ const trim=(a,t,n)=>{while(a.length&&t-a[0].t>n)a.shift()}
+ const arr=o=>[o.x,o.y,o.z],obj=v=>({x:v[0],y:v[1],z:v[2]})
+ class PreRideZero {
+  constructor(){this.reset()}
+  reset(){this.acc=[];this.gyro=[];this.lastCheck=null;this.lastPose=null}
+  add(t,a,w){
+   const bucket=Math.floor(t/.020+1e-8)
+   if(this.acc.at(-1)?.bucket!==bucket)this.acc.push({t,bucket,v:arr(a)})
+   if(w&&this.gyro.at(-1)?.bucket!==bucket)this.gyro.push({t,bucket,v:arr(w).map(x=>x*R)})
+   trim(this.acc,t,1.3);trim(this.gyro,t,1.3)
+  }
+  poll(t){
+   if(this.lastCheck!=null&&t-this.lastCheck<.2-1e-8)return null
+   this.lastCheck=t
+   if(this.lastPose!=null&&t-this.lastPose<1-1e-8)return null
+   const a=this.acc.filter(x=>t-x.t<=1+1e-8),g=this.gyro.filter(x=>t-x.t<=1+1e-8)
+   if(a.length<35||g.length<35||a.at(-1).t-a[0].t<.9||g.at(-1).t-g[0].t<.9)return null
+   // Do not manufacture a still pose over missing browser callbacks.
+   if([a,g].some(v=>v.some((s,i)=>i&&s.t-v[i-1].t>.1)))return null
+   const m=avg(a.map(x=>x.v)),n=norm(m)
+   let qw=1,qx=0,qy=0,qz=0,max=0
+   for(let i=1;i<g.length;i++){
+    const p=g[i-1],s=g[i],dt=clamp(s.t-p.t,0,.06),v=avg([p.v,s.v]),omega=norm(v),theta=omega*dt
+    if(theta<1e-12)continue
+    const k=Math.sin(theta/2)/omega,dw=Math.cos(theta/2),[dx,dy,dz]=v.map(x=>x*k)
+    ;[qw,qx,qy,qz]=[qw*dw-qx*dx-qy*dy-qz*dz,qw*dx+qx*dw+qy*dz-qz*dy,qw*dy-qx*dz+qy*dw+qz*dx,qw*dz+qx*dy-qy*dx+qz*dw]
+    max=Math.max(max,2*Math.acos(clamp(Math.abs(qw),0,1)))
+   }
+   const net=2*Math.acos(clamp(Math.abs(qw),0,1))
+   if(n<8||n>11.5||max/R>=1.2||net/R>=.85)return null
+   this.lastPose=t
+   return {t,...obj(m),accelStd:variation(a.map(x=>x.v),m),gyroRms:Math.sqrt(g.reduce((s,v)=>s+norm(v.v)**2,0)/g.length)}
+  }
+ }
+ class RideFirstZero {
+  constructor(){this.reset()}
+  reset(){this.gps=[];this.bins=[];this.binStart=null;this.samples=[];this.smooth=[0,0,0];this.lastGyro=null;this.lastAcc=null;this.lastGps=null;this.delivered=false}
+  add(t,a,w){
+   if(this.delivered)return
+   if(w&&(this.lastGyro==null||t>this.lastGyro)){
+    const dt=this.lastGyro==null?0:t-this.lastGyro,k=dt<=0||dt>.25?1:1-Math.exp(-dt/.2)
+    this.smooth=this.smooth.map((x,i)=>x+k*(arr(w)[i]*R-x));this.lastGyro=t
+   }
+   if(this.lastAcc!=null&&t<=this.lastAcc)return
+   if(this.lastAcc!=null&&t-this.lastAcc>.25){this.binStart=null;this.samples=[];this.bins=[]}
+   this.lastAcc=t
+   this.binStart??=t;this.samples.push(arr(a))
+   if(t-this.binStart<.190-1e-8)return
+   if(this.samples.length>=3&&this.lastGyro!=null&&t-this.lastGyro<=.25){
+    this.bins.push({t,v:avg(this.samples),gyroRate:norm(this.smooth)});trim(this.bins,t,5)
+   }
+   this.binStart=null;this.samples=[]
+  }
+  fix(f){
+   const t=f.t
+   if(this.delivered||this.lastGps!=null&&t<=this.lastGps)return null
+   this.lastGps=t
+   if(!finite(f.speed)||!finite(f.accuracy)||f.accuracy>8||f.speed<25||!finite(f.heading)||f.headingSource!=='gps_heading'){this.gps=[];return null}
+   this.gps.push(f);trim(this.gps,t,4.5)
+   if(this.gps.length<4||t-this.gps[0].t<2.8)return null
+   const headingSpan=span(this.gps.map(x=>wrap(x.heading-this.gps[0].heading))),speedSpan=span(this.gps.map(x=>x.speed))
+   if(headingSpan>2.5||speedSpan>4.5)return null
+   const b=this.bins.filter(x=>t-x.t>=0&&t-x.t<=3.6)
+   if(b.length<10||b.at(-1).t-b[0].t<2.3)return null
+   const m=avg(b.map(x=>x.v)),n=norm(m),std=variation(b.map(x=>x.v),m),gyro=b.reduce((s,x)=>s+x.gyroRate,0)/b.length
+   if(n<9.1||n>10.5||std>.85||gyro>.16||b.some(x=>norm(x.v)<8.8||norm(x.v)>10.8||Math.acos(clamp(dot(x.v,m)/(norm(x.v)*n),-1,1))>5*R))return null
+   this.delivered=true
+   return {t,...obj(m),headingSpan,speedSpan,accelVariationMps2:std,meanGyroRateRadSec:gyro}
+  }
+ }
+ class RideSession {
+  constructor(){this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0}
+  fix(f){
+   if(this.lastFix&&f.t<=this.lastFix.t)return null
+   this.lastFix=f
+   // Browser Geolocation does not expose speed accuracy; require a valid
+   // speed plus usable horizontal accuracy instead of inventing a value.
+   const credible=finite(f.speed)&&finite(f.accuracy)&&f.accuracy<=35
+   if(!this.stopConfirmed){
+    this.stopFixes=credible&&f.speed<=1.5?this.stopFixes+1:0
+    if(this.stopFixes>=3){this.stopConfirmed=true;this.resumeFixes=0}
+   }else if(credible&&f.speed>=3){
+    this.resumeFixes++
+    if(f.speed>=10||this.resumeFixes>=2){this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0}
+   }else this.resumeFixes=0
+   if(!this.frozen){
+    this.movingFixes=credible&&f.speed>=3?this.movingFixes+1:0
+    if(credible&&(f.speed>=10||this.movingFixes>=2)){this.frozen=true;this.status=this.zeroCount?'FROZEN':'RIDE_FIRST'}
+   }
+   if(this.frozen&&!this.zeroCount&&!this.straightAccepted){
+    const p=this.straight.fix(f)
+    if(p){this.zeroCount++;this.straightAccepted=true;this.status='GPS_STRAIGHT_PROVISIONAL';return {...p,origin:'T07_STRAIGHT_PROVISIONAL_ZERO'}}
+   }
+   return null
+  }
+  parked(t){const f=this.lastFix;return !!f&&t-f.t>=0&&t-f.t<=4&&finite(f.speed)&&f.speed<2&&finite(f.accuracy)&&f.accuracy<=35}
+  arm(t){
+   if((this.lastFix&&finite(this.lastFix.speed)&&this.lastFix.speed>=2)||(this.frozen&&!this.parked(t)))return false
+   this.tap=t;this.still.reset();return true
+  }
+  add(t,a,w){
+   this.straight.add(t,a,w)
+   if(this.tap!=null&&t-this.tap>10)this.tap=null
+   if(this.frozen&&this.zeroCount&&this.tap==null)return null
+   this.still.add(t,a,w)
+   const p=this.still.poll(t);if(!p)return null
+   const fresh=this.lastFix&&t-this.lastFix.t>=0&&t-this.lastFix.t<4
+   const moving=fresh&&finite(this.lastFix.speed)&&this.lastFix.speed>=1
+   if(!this.frozen&&!moving){
+    this.zeroCount++;this.tap=null;this.status='PRE_RIDE_1S'
+    return {...p,origin:'PRE_RIDE_1S'}
+   }
+   if(this.frozen&&!this.zeroCount&&!this.straightAccepted&&this.parked(t)&&this.lastFix.speed<1){
+    this.zeroCount++;this.tap=null;this.status='LATE_STOPPED_ZERO'
+    return {...p,origin:'T07_LATE_STOPPED_ZERO'}
+   }
+   if(this.frozen&&this.tap!=null&&t-this.tap>=.9&&this.parked(t)){
+    this.tap=null;this.status='TAP_STILL_ZERO';return {...p,origin:'MANUAL_TAP_ZERO'}
+   }
+   return null
+  }
+ }
+ return {PreRideZero,RideFirstZero,RideSession}
+})()
+if(typeof module!=='undefined'&&module.exports)module.exports=AndroidSession

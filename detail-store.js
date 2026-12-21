@@ -48,6 +48,7 @@
      try{
       await this.storage.put(this.id,this.seq,rows)
       this.seq++;this.persisted+=rows.length;this.rows.splice(0,rows.length)
+      try{this.onCommitted?.()}catch{}
      }catch(error){this.error='詳細ログの端末保存に失敗しました（未保存分はメモリのみ）'}
     }
    })()

@@ -1,0 +1,29 @@
+# Android reference and parity contract
+
+Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
+
+| Area | Android source | Web 0.2.0 | Status |
+| --- | --- | --- | --- |
+| T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
+| T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths; Android legacy C/T02 fallback and full platform correction still missing |
+| Provisional start, static ZERO | MainActivity.kt savePreRideZero, BikeLoggerPreRideZero.kt | android-session.js, ride.js | Same integrated excursion/net, norm, 1 s/35 samples; browser 20 ms buckets instead of minimum-interval decimation; at low rate stays provisional |
+| Departure | MainActivity.kt onGpsForDeparture | android-session.js RideSession.fix | 2 fixes at >=3 km/h or 1 >=10 km/h; browser speed accuracy unavailable, horizontal accuracy <=35 m substitute |
+| T07 moving-start ZERO | BikeLoggerRideFirstZero.kt | android-session.js | Same binning, window, GPS and turn rejection; require true device GPS heading |
+| Manual ZERO | MainActivity.kt armBikeZeroTap, sensor callback | AndroidSession.RideSession | Same fresh parked gate, 1 s pose, 10 s expiry |
+| Stand-up | MainActivity.kt savePreRideZero | repeated pre-departure 1 s pose | Normal automatic still-pose ZERO; stand-axis diagnostic and prompt state machine not yet ported |
+| IMU gap | BikeLoggerMotionGravity.kt onGyro | android-bank.js, ride.js | Skip long integration; record gap, auto resume; cannot fill absent measurements |
+| Display/peaks | MainActivity.kt updateMaxBank, BANK/G UI | ride.js | 10 Hz BANK display, trusted GPS>=15 km/h MAX; G filter 0.8/0.2, 0.08 m/s² deadband and ±4 m/s² clamp; T04 axis used instead of independent T02 Android G axis |
+| Normal/debug logging | MainActivity.kt recordBankEstimate, writeGpsWithStoppedThinning, flushCsvIfNeeded | ride.js, detail-store.js | 1 s or >=0.5° change at 10 Hz, stopped 3-fix/2-fix gating, detail raw callback data, 30 s flush with bounded chunk writes. Combined CSV is not native ZIP schema; separate native peak event streams and GPS fix stream not yet ported |
+| Activity hidden/destroy | MainActivity.kt onStop/onDestroy, BikeLoggerRecordingService | ride.js visibility/pagehide, wake lock | Hidden does not STOP; resume on return; destroyed page cannot continue, persisted chunks recoverable; Android foreground service/200 Hz cannot be guaranteed |
+| CAR, navigation, weather, audio, ECO, native ZIP export | Android app | — | Not ported in this BIKE measurement/session revision |
+
+The Web app is *not* a full identical Android port. For numerical parity beyond the listed paths, the remaining native fallback and orientation models need translation or a shared Kotlin/JS core, followed by identical timestamped sensor/GPS replay on both platforms. No Android app source or actual ride logs are included in this public repository.
+
+Regression commands:
+
+    node test-android-bank.cjs
+    node test-android-session.cjs
+    node test-detail-store.cjs
+    node test.cjs
+
+Real Android/iPhone browser tests remain mandatory. The JavaScript tests use simulated IMU/GPS and storage, not the real OS sensor rate, process lifetime or storage quota.

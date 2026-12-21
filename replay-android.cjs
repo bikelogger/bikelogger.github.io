@@ -11,13 +11,19 @@ const rows=lines.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[keys[i
 const R=Math.PI/180,finite=Number.isFinite
 let s=null,lastBase,lastPitch,lastFrame,lastGps=null,previousFix=null,departed=false
 const series=[],modes={},status={},axisMode={}
+let pendingZero=null
 for(const r of rows){
+ if(r.record_event){
+  if(r.record_event==='zero'&&[r.ax,r.ay,r.az].every(finite))pendingZero=r
+  continue
+ }
  if(r.phase!=='live'||!finite(r.base_deg)||!finite(r.pitch_rad)||![r.raw_gyro_alpha,r.raw_gyro_beta,r.raw_gyro_gamma].every(finite))continue
  const t=r.elapsed_s
- if(!s||r.base_deg!==lastBase||r.pitch_rad!==lastPitch||r.frame_deg!==lastFrame){
+ const nativeSession=r.filter_version==='android-t04-t05-t07-2'
+ if(!s||r.frame_deg!==lastFrame||(!nativeSession&&(r.base_deg!==lastBase||r.pitch_rad!==lastPitch))){
   const b=r.base_deg*R,p=r.pitch_rad,legacy=r.bias_deg_s??0
   const bias=finite(r.bias_x)?{x:r.bias_x,y:r.bias_y,z:r.bias_z}:{x:-legacy*Math.cos(p),y:0,z:legacy*Math.sin(p)}
-  s=B.create({x:-Math.sin(b)*9.80665,y:Math.cos(b)*Math.cos(p)*9.80665,z:Math.cos(b)*Math.sin(p)*9.80665},bias,t-r.dt_s)
+  s=B.create(nativeSession&&pendingZero?{x:pendingZero.ax,y:pendingZero.ay,z:pendingZero.az}:{x:-Math.sin(b)*9.80665,y:Math.cos(b)*Math.cos(p)*9.80665,z:Math.cos(b)*Math.sin(p)*9.80665},bias,t-(r.dt_s??0))
   lastBase=r.base_deg;lastPitch=r.pitch_rad;lastFrame=r.frame_deg;lastGps=null;previousFix=null
  }
  const fix={t:finite(r.gps_fix_age_s)?t-r.gps_fix_age_s:t,lat:r.gps_lat,lon:r.gps_lon,speed:r.gps_fix_speed_kmh??r.speed_kmh,accuracy:r.gps_fix_accuracy_m??r.gps_accuracy_m,heading:r.gps_heading_deg}
@@ -30,9 +36,11 @@ for(const r of rows){
  if(r.frame_deg===1)[x,y]=[-y,x];else if(r.frame_deg===2)[x,y]=[-x,-y];else if(r.frame_deg===3)[x,y]=[y,-x]
  if([r.platform_up_x,r.platform_up_y,r.platform_up_z].every(finite)&&finite(r.platform_up_age_s)&&r.platform_up_age_s<=.3)
   B.orientation(s,t-r.platform_up_age_s,{x:r.platform_up_x,y:r.platform_up_y,z:r.platform_up_z})
- const est=B.step(s,{x:r.ax,y:r.ay,z:r.az},{x,y,z:r.raw_gyro_gamma},t,r.dt_s,!departed)
+ const dt=r.dt_s??0
+ const est=B.step(s,{x:r.ax,y:r.ay,z:r.az},{x,y,z:r.raw_gyro_gamma},t,nativeSession&&dt>.1?0:dt,!nativeSession&&!departed)
+ if(nativeSession&&pendingZero&&pendingZero.elapsed_s<=t+1e-5){B.rezero(s,{x:pendingZero.ax,y:pendingZero.ay,z:pendingZero.az},t);pendingZero=null;est.bank=0}
  if(!finite(est.bank))throw Error('Non-finite tilt at '+t)
- const o=s.lastOutput
+ const o=s.lastOutput||{status:'ZERO_CHANGED',primary:{mode:'AXIS_LEARNING'},verified:false,source:'T04',offset:0}
  modes[s.mode]=(modes[s.mode]??0)+1;status[o.status]=(status[o.status]??0)+1;axisMode[o.primary.mode]=(axisMode[o.primary.mode]??0)+1
  series.push({t,old:r.display_bank_deg,new:est.bank,gravity:r.gravity_bank_deg,speed:r.speed_kmh,mode:s.mode,axis:o.primary.mode,verified:o.verified,offset:o.offset,source:o.source})
 }
