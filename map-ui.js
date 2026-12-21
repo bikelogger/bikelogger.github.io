@@ -8,6 +8,7 @@ const RideMap=(()=>{
  const state={liveCourse:null,track:[],idle:null,token:0,viewerPoint:null,graphWidth:500}
  const live=new BikeMap.View({canvas:$m('liveCanvas'),credits:$m('liveCredits'),status:$m('liveMapStatus'),north:$m('mapNorth'),
   active:()=>!document.hidden&&!$m('liveMap').hidden&&!document.body.classList.contains('eco')&&!$m('viewer').open&&!$m('navSearchDialog')?.open&&typeof vehicle!=='undefined'&&vehicle==='bike',
+  onLongPress:p=>{if(typeof NavUI!=='undefined')NavUI.selectFromMainMap(p)},canLongPress:()=>!phase&&vehicle==='bike',
   headingUp:get('headingUp','true')==='true',source:get('base','osm'),zoom:Math.max(4,Math.min(19,+get('zoom',16)||16))})
  const replayView=new BikeMap.View({canvas:$m('replayCanvas'),credits:$m('replayCredits'),status:$m('replayMapStatus'),north:$m('replayNorth'),
   active:()=>!document.hidden&&$m('viewer').open&&!$m('replayMap').hidden,headingUp:false,source:get('replay','osm'),zoom:16,

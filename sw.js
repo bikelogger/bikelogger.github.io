@@ -1,5 +1,5 @@
 const prefix='bike-logger-web:'+self.registration.scope
-const APP_VERSION='0.2.5'
+const APP_VERSION='0.2.6'
 const nameOfCache=prefix+APP_VERSION
 const files=['index.html','attitude.js','android-bank.js','android-session.js','ui.js','ui.css','tire-outline.js','detail-store.js','ride.js','offline.js','app.webmanifest','bank-voice.js','voice.js','opening.js','opening.webp','opening-landscape.webp','opening-bike.webp','opening-engine.mp3','radius.js','map.js','map-ui.js','replay-graph.js','map-bike-0.webp','map-bike-1.webp','nav-core.js','nav-ui.js']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)

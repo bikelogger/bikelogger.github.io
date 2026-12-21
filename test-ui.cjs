@@ -4,13 +4,13 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const html=fs.readFileSync('index.html','utf8'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
 assert.equal(new Set(ids).size,ids.length,'unique IDs')
-let t=1,w=360,h=200
+let t=1,w=360,h=200,pressTimers=new Map(),timerId=0
 const noop=()=>{}
 function element(){
  const attrs={},classes=new Set(),handlers={}
  return {attrs,handlers,style:{},dataset:{},hidden:false,checked:false,disabled:false,textContent:'',innerHTML:'',
   classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle(c,b){if(b===undefined)b=!classes.has(c);if(b)classes.add(c);else classes.delete(c);return b}},
-  getContext:()=>new Proxy({},{get:()=>noop}),getBoundingClientRect:()=>({width:w,height:h}),
+  getContext:()=>new Proxy({},{get:()=>noop}),getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
   setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],addEventListener:(k,f)=>handlers[k]=f,
   append:noop,replaceChildren:noop,showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
 }
@@ -23,7 +23,7 @@ const art=element();art.setAttribute('href','data:image/webp;base64,abc')
 const body=element(),theme=element(),store={},spoken=[]
 const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-JP',localService:true}]}}
 function Utterance(text){this.text=text}
-const scope={performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:f=>f(),alert:noop}
+const scope={AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
 for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','nav-core.js','nav-ui.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
@@ -72,10 +72,27 @@ assert.equal(els.replayMap.hidden,false);assert.equal(els.seek.hidden,true);asse
 rates[2].onclick();assert.equal(run('factor'),16);assert.equal(els.play.disabled,false)
 els.replayStop.onclick();assert.equal(run('replay.t'),0)
 els.viewer.close();assert.equal(els.play.disabled,true)
+// Long-press on pre-START main map opens the same destination selection.
+function mapHold(el,x,y){
+ const e={button:0,pointerId:1,clientX:x,clientY:y}
+ el.handlers.pointerdown(e)
+ for(const [id,fn] of [...pressTimers]){pressTimers.delete(id);fn()}
+ el.handlers.pointerup(e)
+}
+if(body.classList.contains('eco'))els.ecoToggle.onclick()
+run('RideMap.live.setPoint({lat:35.7,lon:139.7},0,true);RideMap.sync()')
+mapHold(els.liveCanvas,w*.7,h*.4)
+assert.ok(els.navSearchDialog.open);assert.equal(els.navSelected.hidden,false);assert.equal(els.navPlace.textContent,'地図で指定した地点')
+els.navClose.onclick()
+assert.ok(!els.navSearchDialog.open)
+run('begin(false)')
+mapHold(els.liveCanvas,w*.7,h*.4)
+assert.ok(!els.navSearchDialog.open)
+run('stop("USER_BUTTON")')
 // Navigation editing and reserved START do not depend on network or GPS.
 els.gps.checked=false;els.gps.onchange()
 els.routeEdit.onclick();assert.ok(els.routeEditor.open);els.routeAdd.onclick();assert.ok(els.navSearchDialog.open)
-els.navMapPick.onclick();assert.equal(els.navSelected.hidden,false);els.navAddVia.onclick();assert.equal(els.navViaCount.textContent,'経由地 1')
+mapHold(els.navCanvas,w*.7,h*.4);assert.equal(els.navSelected.hidden,false);assert.equal(els.navPlace.textContent,'地図で指定した地点');els.navAddVia.onclick();assert.equal(els.navViaCount.textContent,'経由地 1')
 els.navMapPick.onclick();els.navStart.onclick();assert.ok(run('NavUI.active'));assert.equal(run('NavUI.plan.via.length'),1);assert.equal(run('phase'),'waiting');assert.equal(els.start.textContent,'STOP')
 run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(run('NavUI.plan.goal'),null);assert.equal(run('phase'),'');assert.ok(JSON.parse(store['blnav:recent']).length===1)
 console.log('UI markup, both vehicle layouts, CAR preview guard, START/STOP, ECO/night, map expand and LogViewer controls OK')

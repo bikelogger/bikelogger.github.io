@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.5 | Status |
+| Area | Android source | Web 0.2.6 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths; Android legacy C/T02 fallback and full platform correction still missing |
@@ -23,7 +23,7 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Speech and bank summary | MainActivity.kt guide, BikeLoggerBankSectionVoice.kt | voice.js, bank-voice.js, ride.js | Japanese START, departure ZERO, manual ZERO, verified axis, saving/actual result, GPS-corroborated max bank; browser TTS and audio routing replace Android engine. No invented bank result while stationary; original Kotlin detector tests ported. Speed/bearing accuracy unavailable on Web |
 | Live/replay map | BikeLoggerLiveNativeMap.kt, BikeLoggerMapSources.kt, BikeLoggerReplayDistanceWindow.kt, BikeLoggerReplayGraph.kt | map.js, map-ui.js, replay-graph.js | GPS marker, heading/north-up, OSM/GSI maps, replay photo/graph; browser tile cache; no offline tile preload |
 | Passive BIKE R | BikeLoggerPassiveCurveRadius.kt, BikeLoggerBankSectionVoice.kt | radius.js, voice.js, bank-voice.js | Native BIKE model, corroborated voice, separate toggles; not used by BANK estimator |
-| Route planning | BikeLoggerDestinationSearchActivity.kt, BikeLoggerRouteMode.kt, BikeLoggerRouteConditions.kt, BikeLoggerNavRouteStore.kt, BikeLoggerValhallaRouter.kt | nav-core.js, nav-ui.js | Photon explicit search/ranking, manual map selection, nine stops, tap order, recent/named routes/memory points, same motorcycle profiles and Valhalla route legs; Overpass supplement not ported |
+| Route planning | BikeLoggerDestinationSearchActivity.kt, BikeLoggerRouteMode.kt, BikeLoggerRouteConditions.kt, BikeLoggerNavRouteStore.kt, BikeLoggerValhallaRouter.kt | nav-core.js, nav-ui.js | Photon explicit search/ranking, manual map selection by crosshair or long press (also on the pre-START live map), nine stops, tap order, recent/named routes/memory points, same motorcycle profiles and Valhalla route legs; Overpass supplement not ported |
 | Inline BIKE guidance | BikeLoggerInlineNavigator.kt, BikeLoggerGoalArrival.kt, BikeLoggerRoadWaypointArrival.kt, BikeLoggerTurnAngles.kt, BikeLoggerTurnFinalCue.kt | nav-core.js, nav-ui.js, voice.js | Route shape diagram, voice and ETA, segment projection (rather than nearest vertex), GPS stop/arrival/reroute gates; no real OSM side-road/goal block lookup, route-based R/braking, nav replay or platform-specific audio cue |
 | CAR measurement, weather, traffic regulations, route R/braking, native ZIP export | Android app | — | UI positions visible, behavior not yet ported. CAR live START disabled |
 

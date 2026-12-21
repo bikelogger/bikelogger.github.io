@@ -22,3 +22,40 @@ assert.equal(new Timeline([{...a,t:0},{...a,t:10}],map).usable,false)
 assert.equal(new Timeline([{...a,t:0},{...foreign,t:25}],map).usable,false)
 assert.equal(map.components([{...a,t:0},{...foreign,t:25}]).length,2)
 console.log('Map projection, rotated viewport, provider fallback, CSV, KML, distance graph and GPS gap tests passed')
+
+// Long-press selection uses CSS coordinates, including rotated/180° mounting.
+// Timers and pointer events are deterministic; no browser/network is needed.
+{
+ const before={setTimeout:global.setTimeout,clearTimeout:global.clearTimeout,document:global.document}
+ let timers=new Map(),next=0,handlers={},picked=[],allowed=true,visible=true,inverted=false
+ global.setTimeout=(fn,ms)=>{assert.equal(ms,550);timers.set(++next,fn);return next}
+ global.clearTimeout=id=>timers.delete(id)
+ global.document={body:{classList:{contains:c=>c==='inverted'&&inverted}}}
+ const canvas={getContext:()=>({}),getBoundingClientRect:()=>({left:20,top:40,width:300,height:200}),addEventListener:(k,f)=>handlers[k]=f,setPointerCapture(){}}
+ const view=new map.View({canvas,active:()=>visible,onLongPress:p=>picked.push(p),canLongPress:()=>allowed,headingUp:false})
+ view.center={...a};view.schedule=()=>{}
+ const fire=(key,x=170,y=140,id=1)=>handlers[key]({pointerId:id,clientX:x,clientY:y,button:0,preventDefault(){}})
+ const expire=()=>{for(const [id,f] of [...timers]){timers.delete(id);f()}}
+ const close=(x,y)=>assert.ok(map.distance(x,y)<.01)
+ const release=()=>fire('pointerup')
+ try{
+  close(view.pointAt(170,140),a)
+  const expected=view.pointAt(230,140)
+  assert.ok(expected.lon>a.lon)
+  fire('pointerdown',230,140);fire('pointermove',234,143);expire();assert.equal(picked.length,1);close(picked[0],expected)
+  fire('pointermove',250,160);close(view.center,a);release()
+  // Short tap, natural drag including accumulated jitter, and pinch do not select.
+  fire('pointerdown');release();expire();assert.equal(picked.length,1)
+  fire('pointerdown');fire('pointermove',175,143);fire('pointermove',195,140);expire();release();assert.equal(picked.length,1);assert.ok(view.center.lon<a.lon)
+  view.center={...a};fire('pointerdown');fire('pointerdown',220,140,2);fire('pointermove',265,140,2);expire();fire('pointerup',265,140,2);release();assert.equal(picked.length,1)
+  for(const event of ['pointercancel','lostpointercapture']){fire('pointerdown');fire(event);expire();assert.equal(picked.length,1)}
+  allowed=false;fire('pointerdown');expire();release();assert.equal(picked.length,1);allowed=true
+  fire('pointerdown');visible=false;expire();release();assert.equal(picked.length,1);visible=true
+  fire('pointerdown');view.center=b;expire();release();assert.equal(picked.length,1)
+  view.center={...a};view.angle=90
+  assert.ok(view.pointAt(230,140).lat<a.lat)
+  inverted=true;assert.ok(view.pointAt(230,140).lat>a.lat)
+  fire('pointerdown',230,140);expire();release();assert.equal(picked.length,2);close(picked.at(-1),view.pointAt(230,140))
+ }finally{Object.assign(global,before)}
+ console.log('Map long press: exact coordinate, rotation, inverted mount, jitter, tap, drag, pinch, cancel and safety guard OK')
+}

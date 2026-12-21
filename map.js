@@ -81,8 +81,8 @@
   return item
  }
  class View{
-  constructor({canvas,credits,status,north,active,headingUp=true,source='osm',zoom=16,onWidth=()=>{},onInteract=()=>{}}){
-   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
+  constructor({canvas,credits,status,north,active,headingUp=true,source='osm',zoom=16,onWidth=()=>{},onInteract=()=>{},onLongPress=null,canLongPress=()=>true}){
+   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,onLongPress,canLongPress,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
    views.add(this);this.ctx=canvas.getContext('2d')
    this.updateNorth();this.bind()
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
@@ -109,19 +109,52 @@
    }
    this.updateNorth();this.schedule()
   }
-  reset(){this.center=null;this.point=null;this.course=null;this.route=[];this.routeParts=[];this.routeDirty=false;this.follow=true;this.schedule()}
+  reset(){this.cancelLongPress?.();this.center=null;this.point=null;this.course=null;this.route=[];this.routeParts=[];this.routeDirty=false;this.follow=true;this.schedule()}
   recenter(){this.follow=true;if(this.point)this.center={lat:this.point.lat,lon:this.point.lon};this.schedule()}
   setZoom(z){const next=clamp(Math.round(z),4,19);if(next===this.zoom)return;this.zoom=next;this.schedule()}
   updateNorth(){if(!this.north)return;this.north.classList.toggle('round',this.headingUp);this.north.classList.toggle('square',!this.headingUp);this.north.setAttribute('aria-label',this.headingUp?'進行方向を上に表示（北固定に切替）':'北を上に表示（進行方向に切替）');this.north.setAttribute('aria-pressed',String(this.headingUp))}
   toggleNorth(){this.headingUp=!this.headingUp;this.updateNorth();this.schedule()}
   schedule(){if(this.scheduled||!this.active())return;this.scheduled=true;root.requestAnimationFrame(()=>{this.scheduled=false;if(this.active())this.draw()})}
+  // Convert CSS viewport coordinates back through the map rotation (and the
+  // optional GoldWing 180-degree whole-screen rotation) into geographic space.
+  pointAt(clientX,clientY){
+   if(!valid(this.center))return null
+   const r=this.canvas.getBoundingClientRect()
+   if(!r.width||!r.height)return null
+   const inverted=typeof document!=='undefined'&&document.body.classList.contains('inverted')?-1:1
+   const d=rot((clientX-r.left-r.width/2)*inverted,(clientY-r.top-r.height/2)*inverted,this.angle*R)
+   const q=project(this.center,this.zoom)
+   return unproject(q.x+d.x,q.y+d.y,this.zoom)
+  }
   bind(){
-   const fingers=new Map();let lastPinch=0,accumulated=0
+   const fingers=new Map();let lastPinch=0,accumulated=0,press=null,held=null
    const c=this.canvas
-   c.addEventListener('pointerdown',e=>{c.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){const [a,b]=fingers.values();lastPinch=Math.hypot(a.x-b.x,a.y-b.y);accumulated=0}})
+   const cancel=()=>{if(press){clearTimeout(press.timer);press=null}}
+   this.cancelLongPress=cancel
+   c.addEventListener('pointerdown',e=>{
+    if(e.button!==0&&e.button!==undefined)return
+    c.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(fingers.size!==1){cancel();if(fingers.size===2){const [a,b]=fingers.values();lastPinch=Math.hypot(a.x-b.x,a.y-b.y);accumulated=0}return}
+    if(!this.onLongPress||!this.canLongPress()||!this.active()||!this.center)return
+    const p=this.pointAt(e.clientX,e.clientY);if(!p)return
+    const q=press={id:e.pointerId,x:e.clientX,y:e.clientY,p,timer:null}
+    q.timer=setTimeout(()=>{
+     if(press!==q||fingers.size!==1||!this.active()||!this.canLongPress()){cancel();return}
+     // GPS, a zoom button or a layout change must not silently move the
+     // selected point away from the point initially touched.
+     const current=this.pointAt(q.x,q.y)
+     if(!current||distance(current,q.p)>mpp(q.p.lat,this.zoom)*2){cancel();return}
+     press=null;held=q.id;this.onLongPress(q.p)
+    },550)
+   })
    c.addEventListener('pointermove',e=>{
     if(!fingers.has(e.pointerId)||!this.center)return
-    const previous=fingers.get(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    let previous=fingers.get(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(held===e.pointerId)return
+    if(press?.id===e.pointerId){
+     if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<=10)return
+     previous={x:press.x,y:press.y};cancel()
+    }
     if(fingers.size===2){const [a,b]=fingers.values(),d=Math.hypot(a.x-b.x,a.y-b.y)
      if(lastPinch>0&&d>0){accumulated+=Math.log2(d/lastPinch);if(Math.abs(accumulated)>=.55){this.onInteract();this.setZoom(this.zoom+Math.sign(accumulated));accumulated=0}}lastPinch=d
     }else if(fingers.size===1){
@@ -131,9 +164,10 @@
      this.center=unproject(q.x-p.x,q.y-p.y,this.zoom);this.follow=false;this.schedule()
     }
    })
-   const up=e=>{fingers.delete(e.pointerId);lastPinch=0;accumulated=0}
+   const up=e=>{if(press?.id===e.pointerId)cancel();if(held===e.pointerId)held=null;fingers.delete(e.pointerId);lastPinch=0;accumulated=0}
    c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('lostpointercapture',up)
-   c.addEventListener('wheel',e=>{e.preventDefault();this.onInteract();this.setZoom(this.zoom+(e.deltaY<0?1:-1))},{passive:false})
+   if(this.onLongPress)c.addEventListener('contextmenu',e=>e.preventDefault())
+   c.addEventListener('wheel',e=>{e.preventDefault();cancel();this.onInteract();this.setZoom(this.zoom+(e.deltaY<0?1:-1))},{passive:false})
   }
   draw(){
    const rect=this.canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<1||h<1||!this.center)return

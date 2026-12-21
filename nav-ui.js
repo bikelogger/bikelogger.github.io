@@ -21,7 +21,8 @@ const NavUI=(()=>{
   ...(p.goal?[{...p.goal,label:'G',color:'#d33739'}]:[])
  ]
  const navView=new BikeMap.View({canvas:$n('navCanvas'),credits:$n('navCredits'),status:$n('navMapStatus'),
-  active:()=>searchDialog.open&&!document.hidden,headingUp:false,source:RideMap.live.source,zoom:15})
+  active:()=>searchDialog.open&&!document.hidden,headingUp:false,source:RideMap.live.source,zoom:15,
+  onLongPress:selectMapPoint,canLongPress:()=>canEdit()&&searchDialog.open})
  function previewMap(p,route=null,fit=true){
   const origin=fresh()?lastFix:null,all=pins(p,route,origin),shape=route?.points||[]
   navView.setPlan(shape,all);if(origin)navView.setPoint(origin,lastCourse)
@@ -74,15 +75,25 @@ const NavUI=(()=>{
   $n('navQuery').value=query;navView.setSource(RideMap.live.source);navView.reset();navView.setPlan()
   if(fresh()){navView.setPoint(lastFix,lastCourse,true);navView.setZoom(15)}
   else {navView.center={lat:36,lon:138};navView.setZoom(5);navView.schedule()}
-  previewMap(draft,null,false);say('navSearchStatus','地名・施設名を検索するか、地図中央を指定してください。')
+  previewMap(draft,null,false);say('navSearchStatus','地名・施設名を検索するか、赤い十字または地図の長押しで指定してください。')
   if($n('gps').checked)RideMap.resumeIdle(true)
   if(draft.goal){selected=draft.goal;displaySelection();previewRoute()}else if(query.trim())runSearch()
  }
- function closeSearch(){invalidatePreview();invalidateSearch();searchDialog.close();RideMap.live.schedule()}
+ function closeSearch(){navView.cancelLongPress();invalidatePreview();invalidateSearch();searchDialog.close();RideMap.live.schedule()}
  function displaySelection(){
   show('navSelected',!!selected);if(!selected)return
   say('navPlace',selected.name);say('navAddress',selected.address);say('navSearchStatus','');updateVia();resultList()
   previewMap({...draft,goal:selected});say('navRouteStatus','道路ルートを準備中…')
+ }
+ function selectMapPoint(p){
+  if(!canEdit()||!searchDialog.open||!BikeMap.valid(p))return
+  invalidateSearch()
+  select({...p,name:'地図で指定した地点',address:p.lat.toFixed(5)+', '+p.lon.toFixed(5)})
+ }
+ function selectFromMainMap(p){
+  if(!canEdit()||!BikeMap.valid(p))return
+  openSearch(true)
+  selectMapPoint(p)
  }
  function select(x){if(!canEdit())return;invalidatePreview();selected=x;displaySelection();previewRoute()}
  async function runSearch(){
@@ -249,12 +260,12 @@ const NavUI=(()=>{
  $n('mainDestination').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();openSearch(false,$n('mainDestination').value)}})
  $n('navSearchForm').addEventListener('submit',e=>{e.preventDefault();runSearch()})
  $n('navClose').onclick=closeSearch
- searchDialog.addEventListener('close',()=>{invalidatePreview();invalidateSearch();RideMap.live.schedule()})
+ searchDialog.addEventListener('close',()=>{navView.cancelLongPress();invalidatePreview();invalidateSearch();RideMap.live.schedule()})
  $n('navMode').onchange=()=>{preferences();selectPreferences();if(selected)previewRoute()}
  for(const id of ['navTolls','navFerries','navLiving'])$n(id).onchange=()=>{preferences();if(selected)previewRoute()}
  $n('navMinus').onclick=()=>navView.setZoom(navView.zoom-1);$n('navPlus').onclick=()=>navView.setZoom(navView.zoom+1)
  $n('navCenter').onclick=()=>{navView.recenter();RideMap.resumeIdle(true)}
- $n('navMapPick').onclick=()=>{if(navView.center)select({...navView.center,name:'地図で指定した地点',address:navView.center.lat.toFixed(5)+', '+navView.center.lon.toFixed(5)})}
+ $n('navMapPick').onclick=()=>selectMapPoint(navView.center)
  $n('navViaCount').onclick=()=>openOrder(true)
  $n('navAddVia').onclick=()=>{if(!selected||draft.via.length>=9||!canEdit())return;draft.via.push(point(selected));selected=null;draft.goal=null;invalidatePreview();results=[];resultList();show('navSelected',false);updateVia();$n('navQuery').value='';say('navSearchStatus','経由地に追加しました。次の目的地を検索してください。');previewMap(draft)}
  $n('navSavePoint').onclick=()=>savePoint(point(selected));$n('navSetGoal').onclick=()=>commit(false);$n('navStart').onclick=()=>commit(true)
@@ -267,5 +278,5 @@ const NavUI=(()=>{
  $n('navFinish').onclick=()=>{if(active&&parked()&&lastFix.acc<=35&&BikeMap.distance(lastFix,ridePlan.goal)<=500&&confirm('案内だけ終了します。記録はSTOPまで継続します。')){$n('navActionDialog').close();arrive('ゴール付近で案内を終了しました。記録は継続します。')}}
  if(plan.goal){livePlan(plan);summary(plan.goal.name,'STARTで案内開始')}
  sync()
- return {fix,start,stop,sync,get active(){return active},get plan(){return clean(plan)}}
+ return {fix,start,stop,sync,selectFromMainMap,get active(){return active},get plan(){return clean(plan)}}
 })()

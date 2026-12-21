@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.6 · Two map destination selection methods
+
+Keep the red center crosshair and its existing button. A 550 ms long press also selects the exact touched map coordinate, with the same destination/waypoint controls. The pre-START live BIKE map opens the search dialog on long press, matching the native map entry point. Drag, pinch, canceled pointers and active recording do not select a destination. Screen coordinate conversion accounts for heading-up and inverted mounting. No change to sensor or logging logic.
+
 ## 0.2.5 · BIKE route planning and basic navigation
 
 Ported the native route profiles, avoidance options, explicit Photon query (q only), route search candidate ranking, Valhalla motorcycle route request and polyline6 decoding, at most nine waypoints, route order by tap, recent destinations, named routes and memory points. A route can be previewed before START or recording can begin while waiting for GPS/routing. Actual road geometry only; no straight-line substitute. The route list and preferences remain local. STOP clears the current plan while saved routes/history are retained.
