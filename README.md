@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account, tracking SDK, map API or routing server. Navigation is outside this first release.
 
+## 0.2.2 · Android startup and voice flow
+
+The identical Android portrait and landscape opening assets, bike pose #2 and engine MP3 are bundled for offline use. The bike crosses the screen in 2954 ms. If browser autoplay is blocked, tap once on the opening to start the audio and animation. Engine sound credit: u_xg7ssi08yr / Pixabay (same attribution as Android).
+
+Seven version taps switch developer mode both ON and OFF; the detail-log choice is retained. STOP stays on the driving screen and LogViewer opens only when explicitly selected. Japanese speech and matching notices cover START, final departure ZERO, post-departure manual ZERO, verified roll axis, STOP and actual save outcome. Max BANK voice ports the native winding-section detector with independent GPS-course corroboration; stationary tilting does not trigger it. Speech uses the browser/OS Japanese TTS, volume and enable toggle; voice availability, Bluetooth routing and autoplay depend on the browser. Native navigation/R/weather speech, language selection and audio focus/ducking are not yet ported.
+
 ## 0.2.1 · Android UI-first alignment
 
 The layout now follows the Android 0.5.0 Compose screens. Portrait has a fixed 200px instrument, 54px control bar and the remaining space for the map/preparation panel; landscape uses an instrument/control column and a map column. BIKE artwork and ground-contact geometry follow BankAngleDisplay. CAR49's original vector car and isotropic G dial are a selectable **display preview**, with a labeled demo, not a real CAR recorder. Switching vehicles by swiping or settings is allowed only before START. The CAR START control is disabled until the actual CAR estimator is ported.

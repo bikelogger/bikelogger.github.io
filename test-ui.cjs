@@ -20,10 +20,12 @@ const bike=element(),car=element();bike.dataset.vehicle='bike';car.dataset.vehic
 const rates=[1,4,16].map(v=>{const e=element();e.dataset.rate=String(v);return e})
 const ranges=[.25,.5,1].map(v=>{const e=element();e.value=String(v);return e})
 const art=element();art.setAttribute('href','data:image/webp;base64,abc')
-const body=element(),theme=element(),store={}
-const scope={performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:noop,requestAnimationFrame:f=>f(),alert:noop}
+const body=element(),theme=element(),store={},spoken=[]
+const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-JP',localService:true}]}}
+function Utterance(text){this.text=text}
+const scope={performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:noop,clearTimeout:noop,requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','ride.js','tire-outline.js','ui.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','voice.js','ride.js','tire-outline.js','ui.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
@@ -33,8 +35,29 @@ run('begin(true)');assert.equal(run('phase'),'demo');assert.equal(els.start.disa
 t+=1000;run('tick()');assert.match(els.carForward.textContent,/G$/);assert.equal(els.start.textContent,'STOP')
 run('stop("test")');assert.equal(els.start.disabled,true);assert.ok(!car.disabled)
 bike.onclick();assert.equal(els.start.disabled,false)
+for(let i=0;i<7;i++)els.versionTap.onclick()
+assert.equal(els.developerOptions.hidden,false)
+els.detailEnabled.checked=true;els.detailEnabled.onchange()
+for(let i=0;i<7;i++)els.versionTap.onclick()
+assert.equal(els.developerOptions.hidden,true);assert.equal(els.detailEnabled.checked,true)
+for(let i=0;i<7;i++)els.versionTap.onclick()
+assert.equal(els.developerOptions.hidden,false);assert.ok(els.detailEnabled.checked)
+assert.equal(els.developerOff,undefined)
+els.detailEnabled.checked=false;els.detailEnabled.onchange()
 run('begin(false)');assert.ok(bike.disabled&&car.disabled);assert.equal(els.start.textContent,'STOP')
+assert.equal(spoken.at(-1).text,'記録を開始しました。')
+for(let i=0;i<7;i++)els.versionTap.onclick()
+assert.equal(els.developerOptions.hidden,false);assert.match(els.devNotice.textContent,/STOP/)
+spoken.at(-1).onend()
+run('r.samples=1; stop("USER_BUTTON")')
+assert.equal(spoken.at(-1).text,'記録を保存します。');assert.ok(!els.viewer.open)
+run('begin(false)')
 run('stop("test empty")');assert.ok(!bike.disabled&&!car.disabled);assert.equal(els.settingsStart.textContent,'START')
+assert.equal(spoken.at(-1).text,'保存に失敗しました。');assert.ok(!els.viewer.open)
+els.voiceEnabled.checked=false;els.voiceEnabled.onchange();const n=spoken.length
+run('begin(false);stop("USER_BUTTON")');assert.equal(spoken.length,n)
+els.voiceEnabled.checked=true;els.voiceEnabled.onchange();assert.equal(spoken.at(-1).text,'音声案内を有効にしました。')
+els.voiceVolume.value='35';els.voiceVolume.oninput();assert.equal(els.voiceVolumeValue.textContent,'35%')
 els.ecoToggle.onclick();assert.ok(body.classList.contains('eco'));assert.equal(els.displayButton.textContent,'ECO')
 els.nightToggle.onclick();assert.ok(body.classList.contains('dark'))
 els.mapExpand.onclick();assert.ok(els.app.classList.contains('map-expanded'));els.mapExpand.onclick();assert.ok(!els.app.classList.contains('map-expanded'))

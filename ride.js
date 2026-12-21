@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.1',FILTER_VERSION='android-t04-t05-t07-2'
+const APP_VERSION='0.2.2',FILTER_VERSION='android-t04-t05-t07-2'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -21,12 +21,20 @@ let previousId=0
 function rideId(){return previousId=Math.max(Date.now(),previousId+1)}
 let preview=false,forward=null,departed=false,attitude=null,bankFix=null,gpsFixId=0,platformSample=null,session=null,imuGap=false,lastGyroT=0,wakePending=false,normalMode='',lastLogTime=-Infinity,lastLogBank=null,lastLogAxis='',lastGTime=0,lastGUi=0,gFilter=0,gProvisional=true
 const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain,app_version,gps_fix_id,gps_heading_deg,gps_heading_source,gps_fix_age_s,gps_fix_accuracy_m,gps_fix_speed_kmh,platform_up_x,platform_up_y,platform_up_z,platform_up_age_s,bank_source,axis_mode,axis_confidence,axis_verified,axis_x,axis_y,axis_z,axis_sign_votes,t05_status,t05_window_s,t05_votes,t05_verified,t05_concentration,straight_status,straight_seconds,heading_span_deg,straight_offset_left_deg,forward_sign,gravity_bins,gravity_rms_mps2,gravity_halves_deg,record_event,event_reason,zero_status,zero_updates,zero_frozen,bank_max_trusted'
-let devEnabled=false,devTaps=0,devLast=0
-try{devEnabled=localStorage.getItem('bikelogger-dev')==='1'}catch{}
-function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase;if($('devNotice'))put('devNotice',devEnabled?'開発者モード有効':'')}
-if($('versionTap'))$('versionTap').onclick=()=>{const t=now();devTaps=t-devLast<2500?devTaps+1:1;devLast=t;if(devTaps>=7){devEnabled=true;try{localStorage.setItem('bikelogger-dev','1')}catch{};devTaps=0;refreshDev()}else put('devNotice','あと'+(7-devTaps)+'回で開発者モード')}
-if($('developerOff'))$('developerOff').onclick=()=>{devEnabled=false;devTaps=0;if($('detailEnabled'))$('detailEnabled').checked=false;try{localStorage.removeItem('bikelogger-dev')}catch{};refreshDev()}
+let devEnabled=false,devTaps=0
+try{devEnabled=localStorage.getItem('bikelogger-dev')==='1';if($('detailEnabled'))$('detailEnabled').checked=localStorage.getItem('bikelogger-detail')==='1'}catch{}
+function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase}
+if($('versionTap'))$('versionTap').onclick=()=>{
+ if(phase){put('devNotice','開発者モードの切替はSTOP後に行ってください');return}
+ if(++devTaps<7)return
+ devTaps=0;devEnabled=!devEnabled
+ try{localStorage.setItem('bikelogger-dev',devEnabled?'1':'0')}catch{}
+ refreshDev();put('devNotice',devEnabled?'開発者モード ON':'開発者モード OFF')
+}
+if($('detailEnabled'))$('detailEnabled').onchange=()=>{try{localStorage.setItem('bikelogger-detail',$('detailEnabled').checked?'1':'0')}catch{}}
 refreshDev()
+const rideVoice=()=>typeof Voice!=='undefined'&&!preview&&!r?.demo?Voice:null
+
 function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
  if(!r?.detail)return
  const p=prev
@@ -128,6 +136,7 @@ function applyZero(p){
  bank=0;rest=0
  if(p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'){r.left=r.right=0;r.valid=false}
  detailEvent('zero',p.origin,p.t*1000,null,p)
+ if(p.origin==='MANUAL_TAP_ZERO')rideVoice()?.show('基準姿勢を更新しました。')
  put('note',p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'?'直線から仮ZEROを更新':p.origin==='MANUAL_TAP_ZERO'?'基準姿勢を再設定しました':'静止姿勢でZEROを更新しました（発進前は自動更新）')
 }
 function trustedBank(t){
@@ -174,7 +183,7 @@ function render(){
  if(typeof uiSync==='function')uiSync()
 }
 function reset(){
- r.polarity=0;r.frame=null
+ r.polarity=0;r.frame=null;r.rollAxisAnnounced=false
  forward=null;departed=false;session=new AndroidSession.RideSession()
  last=0;lastGyroT=0;bank=null;gyro=false;rest=0;rate=null;events=[];attitude=null;platformSample=null;base=bias=null;r.pitch=null;phase='waiting';imuGap=false
  lastGTime=lastGUi=0;gFilter=0;gProvisional=true
@@ -270,6 +279,12 @@ function motion(e){
  bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
  captureDetail(t,dt,raw,rot,g,w,angle,estimate.integrated,estimate.correction)
  vehicleMotion(t,g);peaks(t)
+ const voice=rideVoice()
+ if(voice){
+  const out=attitude.lastOutput
+  if(!r.rollAxisAnnounced&&out?.verified&&out.confidence>=.60){r.rollAxisAnnounced=true;voice.show('ロール軸を設定しました。')}
+  voice.bankResult(voice.detector.onBank(t,bank,!!(out?.verified&&out.confidence>=.70&&speed>=15)))
+ }
 }
 function peaks(t=now()){
  if(bank==null||(!r.demo&&!trustedBank(t)))return
@@ -286,8 +301,9 @@ function position(p){
  gps.heading=h.value;gps.headingSource=h.source
  bankFix=gps
  if(attitude)AndroidBank.gps(attitude,gps)
+ const voice=rideVoice();if(voice)voice.bankResult(voice.detector.onGps(gps.t*1000,v,course,finite(v)&&finite(course)&&finite(acc)&&acc<=25&&received-gps.t*1000<=2000))
  const stoppedBefore=session.stopConfirmed
- if(received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
+ if(received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);if(session.zeroCount)rideVoice()?.show('基準姿勢を設定しました。');put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
  if(!finite(acc)||acc>50){gpsText='GPS 精度不足';speed=null;return}
  const point={lat,lon,acc,t:p.timestamp}
  if(prev&&!preview){
@@ -306,8 +322,8 @@ function save(x=r){
   const {detail,normal,rows,...summary}=x
   if(normal){summary.normalLog=true;summary.rowCount=normal.count;summary.rowPersisted=normal.persisted;summary.rowDropped=normal.dropped}else summary.rows=rows||[]
   if(detail){summary.detailEnabled=true;summary.detailCount=detail.count;summary.detailPersisted=detail.persisted;summary.detailDropped=detail.dropped;summary.detailHeader=detailHeader}
-  localStorage.setItem(prefix+x.id,JSON.stringify(summary));if(x===r)saved=true
- }catch{if(x===r)saved=false}
+  localStorage.setItem(prefix+x.id,JSON.stringify(summary));if(x===r)saved=true;return true
+ }catch{if(x===r)saved=false;return false}
 }
 function tick(force=false,event='',reason=''){
  if(!phase)return
@@ -346,7 +362,7 @@ async function begin(demo,checking=false){
  r={id,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
  for(const d of [r.detail,r.normal])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save()}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start()}
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
@@ -387,19 +403,22 @@ function stop(reason){
  if(r.demo||preview){preview=false;forward=null;r=null;put('note','端末を固定し START');bank=speed=rate=null;trace=[];render();put('time','00:00:00');put('imu','IMU　未測定');put('stats','直近30秒の傾き　／　上が右、下が左');put('state','● 待機中');put('note','計測準備でセンサー確認 ／ START で記録');if(typeof uiSync==='function')uiSync();return}
  r.reason=reason==='USER_BUTTON'?'停止':reason
  const ended=r
- if(!r.samples&&!r.points){put('state','● データなし');put('note','センサー・GPS とも未取得のため保存しませんでした');try{localStorage.removeItem(prefix+r.id)}catch{};ended.deleted=true;detailRecorders.delete(ended.id);ended.detail?.remove().catch(()=>{});normalRecorders.delete(ended.id);ended.normal?.remove().catch(()=>{});if(typeof uiSync==='function')uiSync();return}
- save();put('state','● 記録終了');put('note',(reason==='USER_BUTTON'?'停止':reason)+(saved?'　／　走行ログに保存しました':'　／　保存できません。今すぐ CSV を取得してください')+(ended.detail?.error?'　／　詳細CSVを今すぐ取得してください':''))
+ if(!r.samples&&!r.points){put('state','● データなし');put('note','センサー・GPS とも未取得のため保存しませんでした');try{localStorage.removeItem(prefix+r.id)}catch{};ended.deleted=true;rideVoice()?.clear();rideVoice()?.show('保存に失敗しました。');detailRecorders.delete(ended.id);ended.detail?.remove().catch(()=>{});normalRecorders.delete(ended.id);ended.normal?.remove().catch(()=>{});if(typeof uiSync==='function')uiSync();return}
+ rideVoice()?.stop();save();put('state','● 記録終了');put('note',(reason==='USER_BUTTON'?'停止':reason)+(saved?'　／　記録を保存しています':'　／　保存できません。今すぐ CSV を取得してください')+(ended.detail?.error?'　／　詳細CSVを今すぐ取得してください':''))
  Promise.all([ended.normal?.flush(),ended.detail?.flush()]).then(()=>{
   if(ended.deleted||ended.detail?.deleted||ended.normal?.deleted)return
-  save(ended)
+  const metadataSaved=save(ended)
   if(ended.detail&&!ended.detail.error&&!ended.detail.rows.length)detailRecorders.delete(ended.id)
   if(ended.normal&&!ended.normal.error&&!ended.normal.rows.length)normalRecorders.delete(ended.id)
-  if(r===ended&&!phase){put('stats',(normalStatus(ended.normal)+detailStatus(ended.detail)).trim());historyList()}
+  if(r===ended&&!phase){
+   const ok=metadataSaved&&[ended.normal,ended.detail].filter(Boolean).every(d=>!d.error&&!d.dropped&&!d.rows.length&&d.persisted===d.count)
+   rideVoice()?.show(ok?'記録を保存しました。':'保存に失敗しました。')
+   put('note',ok?'記録を保存しました。':'保存に失敗しました。ログ診断で確認してください。')
+   put('stats',(normalStatus(ended.normal)+detailStatus(ended.detail)).trim());historyList()
+  }
  })
  if(typeof uiSync==='function')uiSync()
- historyList();if($('viewer')?.showModal){
-  if(!document.hidden && !document.querySelector('dialog[open]')){if(typeof uiOpenViewer==='function')uiOpenViewer();else $('viewer').showModal()}
- }else if($('history'))$('history').open=true
+ historyList()
 }
 function historyList(){
  const list=$('logs');list.replaceChildren()
@@ -456,7 +475,7 @@ function startLogging(){
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');save()
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start()
  refreshDev()
  $('prepare').disabled=true;put('prepare','計測準備')
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')
