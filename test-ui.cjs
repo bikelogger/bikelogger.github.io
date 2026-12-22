@@ -90,7 +90,8 @@ run('stop("test battery");batteryInfo=null')
 els.ecoToggle.onclick();assert.ok(body.classList.contains('eco'));assert.equal(els.displayButton.textContent,'ECO')
 els.nightToggle.onclick();assert.ok(body.classList.contains('dark'))
 els.mapExpand.onclick();assert.ok(els.app.classList.contains('map-expanded'));els.mapExpand.onclick();assert.ok(!els.app.classList.contains('map-expanded'))
-run('uiOpenViewer()');assert.ok(els.viewer.open);assert.equal(els.logListPanel.hidden,false)
+run('uiOpenViewer()');assert.ok(els.viewer.open);assert.equal(els.logListPanel.hidden,true)
+let filePicks=0;els.logFileInput.click=()=>filePicks++;els.selectLog.onclick();assert.equal(filePicks,1);assert.ok(els.logListPanel.hidden)
 run('openReplay({id:12,rows:["2026-12-21,0,live,10,12,0,,,,60,1,1,0,0,0,.2","2026-12-21,1,live,-20,12,0,,,,60,2,1,0,0,0,.2"]})')
 assert.equal(els.viewerBank.textContent,'-10.0°');assert.ok(els.replayNav.disabled)
 els.play.onclick();assert.equal(els.play.textContent,'一時停止');t+=500;intervals.get(run('playTimer')).fn();assert.equal(run('replay.t'),.5);els.play.onclick();assert.equal(els.play.textContent,'▶ 再生');assert.equal(run('replay.t'),.5);els.play.onclick();t+=500;intervals.get(run('playTimer')).fn();assert.equal(run('replay.t'),1);assert.equal(run('playTimer'),null);els.play.onclick();assert.equal(run('replay.t'),0);els.replayStop.onclick();assert.equal(run('playTimer'),null);
@@ -105,7 +106,7 @@ assert.equal(run('replayTireGeometry(134,168,null).label'),'ZERO待')
 assert.match(fs.readFileSync('ui.css','utf8'),/#viewerTireGround\{position:absolute;inset:84% 0 0;/)
 assert.ok(!els.viewerTirePanel.hidden);assert.equal(els.logListPanel.hidden,true);assert.ok(els.replayMap.hidden);assert.equal(els.seek.hidden,false)
 run('openReplay({id:13,rows:["2026-12-21,0,live,10,25,0,35.7,139.7,4,60,1,1,0,0,0,.2","2026-12-21,5,live,-20,30,44,35.7004,139.7,4,60,2,1,0,0,0,.2"]})')
-assert.equal(els.replayMap.hidden,false);assert.equal(els.seek.hidden,true);assert.match(els.graphAxis.textContent,/表示幅/);els.replayPlus.onclick();els.viewerMapSource.onclick();assert.match(els.viewerMapSource.textContent,/地理院/);run('drawReplay(5)')
+assert.equal(els.replayMap.hidden,false);assert.equal(els.seek.hidden,true);assert.match(els.graphAxis.textContent,/表示幅/);els.replayPlus.onclick();els.viewerMapSource.onclick();assert.ok(els.replayLayers.open);els.layerStd.onclick();assert.match(els.viewerMapSource.textContent,/地理院/);run('drawReplay(5)')
 rates[2].onclick();assert.equal(run('factor'),16);assert.equal(els.play.disabled,false)
 els.replayStop.onclick();assert.equal(run('replay.t'),0)
 els.viewer.close();assert.equal(els.play.disabled,true)
@@ -249,8 +250,8 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  await els.logFileInput.onchange({target:{files:[{name:'BikeLogger_test.zip',size:archive.length,arrayBuffer:async()=>archive.buffer.slice(archive.byteOffset,archive.byteOffset+archive.byteLength)}],value:'archive'}})
  assert.equal(els.viewerFile.textContent,'BikeLogger_test.zip');assert.equal(els.viewerBank.textContent,'12.0°');assert.equal(run('replay.points.length'),3);assert.equal(run('replay.bankPoints.length'),2);assert.equal(run('phase'),'')
  rates[0].onclick();els.play.onclick();t+=500;intervals.get(run('playTimer')).fn();assert.equal(els.viewerBank.textContent,'-25.0°');assert.equal(run('RideMap.replayView.point.lat'),34.7);els.play.onclick();assert.equal(run('playTimer'),null)
- run('drawReplay(3)');assert.equal(els.viewerBank.textContent,'—')
- els.selectLog.onclick()
+ run('drawReplay(3)');assert.equal(els.viewerBank.textContent,'ZERO待')
+ els.manageLog.onclick()
  const bad=new Uint8Array([80,75,0])
  await els.logFileInput.onchange({target:{files:[{name:'bad.zip',size:bad.length,arrayBuffer:async()=>bad.buffer}],value:'bad'}})
  assert.match(els.logImportStatus.textContent,/読込失敗/);assert.equal(els.viewerFile.textContent,'BikeLogger_test.zip');assert.equal(run('replay.points.length'),3)
@@ -294,7 +295,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  els.viewer.close();delete scope.window.DeviceMotionEvent;delete scope.navigator.geolocation
  bike.onclick();assert.equal(els.brakeGuideEnabled.disabled,false);assert.equal(run('RideMap.live.vehicle'),'bike')
  // Normal log list reads both legacy localStorage rows and IndexedDB chunks.
- const testId=1790000000000,legacyId=testId-10000,carId=testId-20000,testRows=['2026-12-21,0,live,0,12,0,,,,60,1,1,0,0,0,.2','2026-12-21,4,live,20,15,0,,,,60,2,1,0,0,0,.3']
+ const testId=4090000000000,legacyId=testId-10000,carId=testId-20000,testRows=['2026-12-21,0,live,0,12,0,,,,60,1,1,0,0,0,.2','2026-12-21,4,live,20,15,0,,,,60,2,1,0,0,0,.3']
  const carRows=['2026-12-21,0,CAR GPS,,36,0,35.7,139.7,4','2026-12-21,4,CAR GPS,,40,44,35.7004,139.7,4']
  for(const info of [{id:testId,seconds:4,normalLog:true,rowCount:2,points:8,vehicle:'bike',detailEnabled:true,detailCount:2,detailHeader:'elapsed_s,raw_ax'},{id:legacyId,seconds:4,rows:testRows,points:0,vehicle:'bike'},{id:carId,seconds:4,normalLog:true,rowCount:2,points:2,vehicle:'car'}]){
   const key='blweb1:'+info.id;scope.localStorage[key]=store[key]=JSON.stringify(info)
@@ -302,8 +303,9 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  scope.testChunks=[{text:testRows.join('\r\n')+'\r\n',count:2}]
  scope.testCarChunks=[{text:carRows.join('\r\n')+'\r\n',count:2}]
  scope.testDetailChunks=[{text:'0,9.81\r\n4,9.73\r\n',count:2}]
- run('DetailStore.driver.read=async id=>id===-1790000000000?testChunks:id===-1789999980000?testCarChunks:id===1790000000000?testDetailChunks:[]')
+ run('DetailStore.driver.read=async id=>id===-4090000000000?testChunks:id===-4089999980000?testCarChunks:id===4090000000000?testDetailChunks:[]')
  els.viewerOpen.onclick()
+ await wait();assert.equal(run("replay?.end"),4);assert.ok(els.logListPanel.hidden);els.manageLog.onclick();assert.ok(!els.logListPanel.hidden)
  const findRow=(id)=>els.logs.children.find(e=>e.children[0]?.textContent.startsWith(new Date(id).toLocaleString('ja-JP'))&&e.children[0]?.children.some(b=>b.textContent==='再生'))
  for(const id of [testId,legacyId,carId]){
   // Locate the actual log-list button by its displayed timestamp.
@@ -311,7 +313,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
   await btn.onclick();assert.equal(run('replay.end'),4);assert.equal(els.logListPanel.hidden,true);assert.equal(run('replay.vehicle'),id===carId?'car':'bike')
   rates[0].onclick();els.play.onclick();t+=1000;intervals.get(run('playTimer')).fn()
   assert.equal(els.elapsed.textContent,'00:00:01');assert.equal(run('replay.t'),1)
-  els.replayStop.onclick();els.selectLog.onclick()
+  els.replayStop.onclick();els.manageLog.onclick()
   const actions=findRow(id).children[0].children
   assert.ok(!actions.some(b=>/CSV/.test(b.textContent)))
   const zip=actions.find(b=>b.textContent.startsWith('ZIP'));assert.ok(zip)

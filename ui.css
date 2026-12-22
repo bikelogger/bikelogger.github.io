@@ -277,3 +277,75 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
  #app.guiding #mapSurface #liveCredits{left:3px;bottom:53px}
  #app.guiding #mapSurface #liveMapStatus{bottom:71px}
 }
+
+/* Pre-START: let the GPS map continue behind the two button groups. */
+#app.before-start #mapPanel{padding:0;gap:0;container-type:inline-size}
+.before-start .mapTop{position:absolute;z-index:6;top:6px;left:6px;right:6px;pointer-events:none}
+.before-start .mapTop button{pointer-events:auto;box-shadow:0 1px 4px #14294240}
+.before-start #mapExpand{background:#fffc}
+.before-start #mapSurface{border-radius:0}
+.before-start #mapNorth{top:56px}
+.before-start #mapSurface:not(.has-map){padding-top:55px}
+.before-start #mapSurface.has-map .prepPanel{top:54px}
+.before-start #mapSearch{padding:6px}
+@container (max-width:382px){
+ .before-start .mapTop,.before-start .mapActions,.before-start .mapZoom{gap:3px}
+ .before-start .mapActions button{padding:0 6px;font-size:12px}
+ .before-start .mapZoom button{width:33px;padding:0}
+}
+@container (max-width:300px){
+ .before-start #mapNorth{top:94px}
+ .before-start #mapSurface:not(.has-map){padding-top:95px}
+}
+
+/* LogViewer: match the 0.5.0 playback surface and Material controls. */
+#viewer{--primary:#6750a4;--surface:#fff7ff;--ink:#49454f;--line:#cac4d0;background:var(--surface);color:var(--ink);accent-color:var(--primary)}
+#viewer button{font-weight:500}
+#viewer .iconButton{color:var(--primary);width:56px;font-weight:700}
+#viewer .outlineButton,#viewer .chip{border-color:#cac4d0;color:#49454f}
+#viewer .viewerHeader{min-height:48px}
+#viewer .viewerHeader button{min-height:40px}
+#viewer .viewerOptions{min-height:36px;gap:12px}
+#viewer .viewerOptions label,#viewerMapSource{font-size:11px}
+#viewer .viewerOptions input[type=checkbox]:not(#replayNav){width:20px;height:20px;margin:0 4px 0 8px;accent-color:#6750a4}
+#viewer #replayNav{width:50px;height:32px;background:#e7e0ec;border-color:#79747e;border-radius:18px}
+#viewer #replayNav:before{top:4px;left:4px;width:20px;height:20px;background:#79747e}
+#viewer #replayNav:checked{background:#6750a4}
+#viewer #replayNav:checked:before{left:22px;background:white}
+#viewer .viewerMap{border-radius:0;min-height:0}
+#viewerFile{top:5px;padding:5px;white-space:normal;overflow-wrap:anywhere;line-height:1.25;max-height:3.5em;text-align:right;color:#1d1b20;background:#fff7ffdf}
+#viewerTirePanel{border-radius:8px 8px 0 0}
+#viewerMapLabel{left:auto;right:8px;top:48px}
+#viewer .replayMapControls{top:min(135px,40%);transform:translateY(-50%);right:0;bottom:auto}
+#replayMinus,#replayPlus,#replayFollow{display:none}
+#viewer #replayNorth{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#19374e;width:58px;height:60px;font-size:13px;font-weight:700;gap:2px}
+#northNeedle{width:14px;height:17px;background:#dc413a;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%)}
+#northMode{font-size:9px}
+#viewer #replayCredits{left:3px;right:auto;bottom:12px}
+#viewer #playback{background:#f5f8fa;padding:0;border-radius:0}
+#viewer #playback canvas{height:min(238px,32dvh);touch-action:none}
+#viewer #playback .row,#viewer #values{display:none}
+#viewer #seek{display:block}
+#viewer .viewerControls{min-height:48px}
+#viewer .viewerControls .chips{gap:6px;margin-left:0}
+#viewer .viewerControls .chip{width:47px;padding:0;height:32px;min-height:32px}
+#viewer .chip.selected{background:#e8def8;border-color:transparent;color:#1d192b}
+#viewer #play{min-width:96px}
+#viewer #replayStop{min-width:78px}
+#viewer .logListPanel{top:98px;bottom:58px}
+#logImportStatus{font-size:12px;color:#55338e}
+#replayLayers [aria-pressed=true]{background:#e8def8;color:#381e72}
+@media(max-width:370px){
+ #viewer .iconButton{width:34px}
+ #viewer .viewerControls .chip{width:38px}
+ #viewer #play{min-width:74px}
+ #viewer #replayStop{min-width:54px}
+}
+@media(orientation:landscape) and (min-width:520px){
+ #viewer #playback canvas{height:min(116px,30dvh)}
+ #viewer .viewerHeader,#viewer .viewerOptions,#viewer .viewerControls{min-height:32px}
+ #viewer .viewerHeader button,#viewer .viewerControls button{min-height:32px}
+ #viewer .logListPanel{top:82px;bottom:42px}
+ #viewer #replayNorth{height:46px;width:46px;top:0;gap:0}
+ #viewer .replayMapControls{top:58%}
+}

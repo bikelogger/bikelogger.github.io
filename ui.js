@@ -80,7 +80,7 @@ function uiSync(){
  syncIdleTilt()
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
  checkBatteryEco(recording)
- uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
+ uiGet('app').classList.toggle('before-start',!recording);uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
  uiShow('carUnavailable',car&&!demo)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
@@ -141,10 +141,10 @@ function syncNight(){document.body.classList.toggle('dark',night);uiText('nightT
 function uiViewer(active){
  uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active&&replay?.vehicle!=='car')
  uiDisable('play',!active);uiDisable('replayStop',!active)
- if(!active)uiShow('logListPanel',true)
+ if(!active){uiShow('logListPanel',false);uiDisable('viewerMapSource',true)}
  if(typeof LogImport!=='undefined')LogImport.sync()
 }
-function uiOpenReplay(log){uiViewer(true);uiShow('logListPanel',false);uiText('viewerFile',log.name||('BikeLoggerWeb_'+log.id+'.csv'))}
+function uiOpenReplay(log){uiShow('logImportStatus',false);uiViewer(true);uiShow('logListPanel',false);uiText('viewerFile',log.name||('BikeLoggerWeb_'+log.id+'.zip'))}
 // Native replay renderer: Android log angle is left-positive; Web is right-positive.
 function replayTireGeometry(w,h,bankRight){
  const ready=finite(bankRight),angle=ready?Math.max(-55,Math.min(55,bankRight)):0
@@ -161,13 +161,15 @@ function uiReplay(p){
  const img=uiGet('viewerTire')
  for(const k of ['left','top','width','height'])img.style[k]=geom[k]+'px'
  img.style.transform='rotate('+geom.angle+'deg)'
- uiText('viewerBank',replay?.bankPoints&&!finite(p.bank)?'—':geom.label)
+ uiText('viewerBank',geom.label)
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>uiReplay({bank:replayBankSample})).observe(uiGet('viewerTirePanel'))
 function uiOpenViewer(){
  if(typeof LogImport!=='undefined')LogImport.sync()
  if(!uiGet('viewer').open)uiGet('viewer').showModal()
- historyList();uiShow('logListPanel',true)
+ const latest=historyList().find(x=>x.rows?.length||x.normal?.count||(x.normalLog&&x.rowCount!==0))
+ uiShow('logListPanel',false)
+ if(latest&&!replay&&!phase)loadStoredRide(latest,true)
 }
 function initializeUI(){
  uiGet('viewerTire').src=document.querySelector('#bikeInstrument image').getAttribute('href')
@@ -188,8 +190,12 @@ function initializeUI(){
  gauge.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();suppressClick=false}},true)
  uiGet('settingsStart').onclick=()=>{uiGet('preferences').close();startLogging()}
  uiGet('viewerOpen').onclick=uiOpenViewer
- uiGet('selectLog').onclick=()=>{if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}
- uiGet('manageLog').onclick=()=>{if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}
+ uiGet('selectLog').onclick=()=>{
+  if(phase)return
+  pauseReplay();uiShow('logListPanel',false)
+  LogImport.sync();uiGet('openLogFile').onclick()
+ }
+ uiGet('manageLog').onclick=()=>{++logRequest;pauseReplay();if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}
  uiGet('hideLogList').onclick=()=>uiShow('logListPanel',false)
  uiGet('replayStop').onclick=()=>{if(!replay)return;pauseReplay();if(typeof ReplayNav!=='undefined')ReplayNav.reset();drawReplay(0)}
  document.querySelectorAll('[data-rate]').forEach(b=>{b.onclick=()=>{

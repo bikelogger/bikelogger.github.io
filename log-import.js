@@ -5,12 +5,14 @@ const LogImport=(()=>{
  let serial=0,busy=false
  function sync(){
   open.disabled=busy||!!phase;input.disabled=open.disabled
+  $l('selectLog').disabled=open.disabled;$l('manageLog').disabled=busy
   kml.hidden=!replay?.external||!replay.points.some(BikeMap.valid)
  }
  function progress(text){status.textContent=text;status.hidden=!text}
  open.onclick=()=>{if(!phase&&!busy)input.click()}
  input.onchange=async e=>{
   const file=e.target.files?.[0];e.target.value='';if(!file||busy||phase)return
+  ++logRequest;pauseReplay();$l('logListPanel').hidden=true
   const generation=++serial;busy=true;sync();progress('ログを読み込み中…')
   try{
    const result=await RideZip.readFile(file)

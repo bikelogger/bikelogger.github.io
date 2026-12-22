@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.24 · Standby map and LogViewer
+
+Before START, the controls overlay the current-location map. LogViewer opens the latest saved browser ride paused. ログ選択 opens the system file picker directly. KML・管理 lists browser rides for replay, export and deletion. The browser controls the starting folder. Use the map button to select a layer, pinch to zoom and double-click to recenter.
+
 ## 0.2.23 · Android navigation placement
 
 During guidance, the map fills the panel. Controls overlay the map, with a two-line remaining distance and ETA at bottom left. The tracked vehicle sits at 30% of the map width. The route overview button fits the route, and ◎ restores GPS tracking. Normal non-navigation tracking is unchanged.

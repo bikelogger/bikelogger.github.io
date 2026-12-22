@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.23',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.24',FILTER_VERSION='android-t04-t05-t07-5'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -481,6 +481,20 @@ function stop(reason){
  if(typeof uiSync==='function')uiSync()
  historyList()
 }
+let logRequest=0
+async function loadStoredRide(x,automatic=false){
+ const ticket=++logRequest
+ try{
+  const data=await normalData(x)
+  if(ticket!==logRequest||!$('viewer').open)return
+  if(!data.count)throw Error()
+  openReplay({...x,rows:data.parts.join('').trimEnd().split(/\r?\n/)})
+ }catch{
+  if(ticket!==logRequest||!$('viewer').open)return
+  if(automatic)$('logListPanel').hidden=false
+  else alert('走行ログを読み出せませんでした。')
+ }
+}
 function historyList(){
  const list=$('logs');list.replaceChildren()
  let all=[]
@@ -493,7 +507,7 @@ function historyList(){
   row.textContent=new Date(x.id).toLocaleString('ja-JP')+'　'+clock(x.seconds)+(x.vehicle==='car'?'　CAR GPS':'')
   if($('playback')&&(x.rows?.length||x.normal||x.normalLog)){
    const replay=document.createElement('button')
-   replay.textContent='再生';replay.onclick=async()=>{try{const data=await normalData(x);if(!data.count){alert('保存された走行ログがありません。');return}openReplay({...x,rows:data.parts.join('').trimEnd().split(/\r?\n/)})}catch{alert('走行ログを読み出せませんでした。')}}
+   replay.textContent='再生';replay.onclick=()=>loadStoredRide(x)
    row.append(replay)
   }
   const detailCount=x.detail?.count??x.detailCount??0
@@ -506,7 +520,7 @@ function historyList(){
     if(name==='削除'){
      if(r?.id===x.id&&phase){alert('記録終了後に削除してください。');return}
      if(!confirm('このログを削除しますか？'))return
-     if($('playback'))closeReplay()
+     if($('playback')){closeReplay();$('logListPanel').hidden=false}
      try{localStorage.removeItem(prefix+x.id)}catch{}
      if(r?.id===x.id){r.deleted=true;saved=true}
      const d=detailRecorders.get(x.id);if(d)d.deleted=true;detailRecorders.delete(x.id)
@@ -532,6 +546,7 @@ function historyList(){
   }
   el.append(row,document.createTextNode((x.reason||'中断')+'　'+(x.vehicle==='car'?'GPS記録':x.valid?'左 '+Math.round(x.left)+'°　右 '+Math.round(x.right)+'°':'最大角未確定')+'　'+(x.avg??'—')+' Hz　'+(x.m/1000).toFixed(2)+' km'));list.append(el)
  }
+ return all
 }
 function startLogging(){
  if(!preview)return phase?stop('USER_BUTTON'):begin(false)
@@ -577,6 +592,7 @@ window.addEventListener('pagehide',e=>{if(!e.persisted)stop('ページ終了');e
 window.addEventListener('pageshow',e=>{if(e.persisted)visibility()})
 let replay=null,playTimer=null,factor=1
 function closeReplay(){
+ ++logRequest
  clearInterval(playTimer);playTimer=null;replay=null
  if(typeof ReplayNav!=='undefined')ReplayNav.close()
  $('playback').hidden=true
@@ -589,6 +605,7 @@ function pauseReplay(){
  if(typeof ReplayNav!=='undefined')ReplayNav.pause()
 }
 function openReplay(log){
+ ++logRequest
  // Saved Web ride summaries use points for the GPS fix COUNT (including 0).
  // Only imported native ZIPs supply an array of actual replay points.
  const rows=Array.isArray(log.rows)?log.rows:[]
@@ -678,7 +695,7 @@ if($('playback')&&$('viewer')?.addEventListener){
  }
  chart.onpointermove=e=>{
   if(drag&&replay){
-   const fraction=drag.sign*(drag.x-e.clientX)/Math.max(1,chart.clientWidth)
+   const fraction=drag.sign*(drag.x-e.clientX)/Math.max(1,chart.clientWidth-60)
    const width=typeof RideMap!=='undefined'?RideMap.graphWidth:500
    drawReplay(replay.timeline?.usable?replay.timeline.timeAt(drag.distance+fraction*width):drag.time+fraction*60)
   }

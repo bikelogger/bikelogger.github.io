@@ -24,7 +24,23 @@ const RideMap=(()=>{
  function chooseLive(source){if(!['osm','gsi_std'].includes(source))return;live.setSource(source);store('base',source);radio('baseMap',source,chooseLive)}
  function chooseReplay(source){if(!['osm','gsi_std','gsi_photo'].includes(source))return;replayView.setSource(source);store('replay',source);radio('replayMapSource',source,chooseReplay);$m('viewerMapSource').textContent='地図 '+({osm:'OSM',gsi_std:'地理院',gsi_photo:'写真'}[source])}
  chooseLive(live.source);chooseReplay(replayView.source)
- $m('viewerMapSource').onclick=()=>{chooseReplay(({osm:'gsi_std',gsi_std:'gsi_photo',gsi_photo:'osm'})[replayView.source])}
+ const layers=$m('replayLayers')
+ const choices={layerOsm:'osm',layerStd:'gsi_std',layerPhoto:'gsi_photo'}
+ $m('viewerMapSource').onclick=()=>{
+  for(const [id,key] of Object.entries(choices)){
+   const b=$m(id);b.disabled=key!=='osm'&&!state.japanese
+   b.setAttribute('aria-pressed',String(key===replayView.source))
+  }
+  layers.showModal()
+ }
+ $m('closeLayers').onclick=()=>layers.close()
+ for(const [id,key] of Object.entries(choices))$m(id).onclick=()=>{chooseReplay(key);layers.close()}
+ $m('replayCanvas').addEventListener('dblclick',()=>replayView.recenter())
+ function compass(){
+  $m('northMode').textContent=replayView.headingUp?'進行方向':'北固定'
+  $m('northNeedle').style.transform='rotate('+(replayView.headingUp?-(replayView.course||0):0)+'deg)'
+ }
+ $m('replayNorth').onclick=()=>{replayView.toggleNorth();compass()}
  function sync(){
   const active=$m('gps').checked&&BikeMap.valid(live.point)&&phase!=='demo'
   shown('liveMap',active);shown('mapUnavailable',!active)
@@ -76,6 +92,11 @@ const RideMap=(()=>{
   replayView.reset();replayView.setVehicle(replay?.vehicle??'bike');replayView.headingUp=false;replayView.updateNorth()
   state.viewerPoint=null
   const first=points.find(BikeMap.valid);shown('replayMap',!!first);shown('viewerMapLabel',!first)
+  $m('viewerMapSource').disabled=!first
+  state.japanese=!!first&&BikeMap.japan(first)
+  const preferred=get('replay','osm')
+  if(state.japanese)chooseReplay(preferred)
+  else{replayView.setSource('osm');$m('viewerMapSource').textContent='地図 OSM'}
   if(first){replayView.setRoute(points);replayView.setPoint(first,first.heading,true)}
  }
  function replayFrame(p,points,index){
@@ -86,7 +107,7 @@ const RideMap=(()=>{
   const changed=!state.viewerPoint||state.viewerPoint.lat!==fix.lat||state.viewerPoint.lon!==fix.lon||state.viewerPoint.heading!==fix.heading
   replayView.follow=!!playTimer||changed
   if(changed){replayView.setPoint(fix,fix.heading,true);state.viewerPoint=fix}
-  replayView.setLean(p.bank)
+  compass();replayView.setLean(p.bank)
  }
  function closeReplayMap(){shown('replayMap',false);replayView.reset();state.viewerPoint=null;live.schedule()}
  $m('gps').onchange=()=>{if(!$m('gps').checked)stopIdle();else resumeIdle();sync()}
