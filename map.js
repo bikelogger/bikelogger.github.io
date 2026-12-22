@@ -131,13 +131,21 @@
   schedule(){if(this.scheduled||!this.active())return;this.scheduled=true;root.requestAnimationFrame(()=>{this.scheduled=false;if(this.active())this.draw()})}
   // Convert CSS viewport coordinates back through the map rotation (and the
   // optional GoldWing 180-degree whole-screen rotation) into geographic space.
+  // Android recenterOnGps: the rider stays 20% of the viewport left
+  // of center even as course, orientation, dimensions or zoom change.
+  viewportCenter(width,angle){
+   const c=project(this.center,this.zoom)
+   if(!this.guidance||!this.follow)return c
+   const d=rot(width*.20,0,angle*R)
+   return {x:c.x+d.x,y:c.y+d.y}
+  }
   pointAt(clientX,clientY){
    if(!valid(this.center))return null
    const r=this.canvas.getBoundingClientRect()
    if(!r.width||!r.height)return null
    const inverted=typeof document!=='undefined'&&document.body.classList.contains('inverted')?-1:1
    const d=rot((clientX-r.left-r.width/2)*inverted,(clientY-r.top-r.height/2)*inverted,this.angle*R)
-   const q=project(this.center,this.zoom)
+   const q=this.viewportCenter(r.width,this.angle)
    return unproject(q.x+d.x,q.y+d.y,this.zoom)
   }
   bind(){
@@ -174,7 +182,7 @@
     }else if(fingers.size===1){
      const dx=e.clientX-previous.x,dy=e.clientY-previous.y;if(!dx&&!dy)return
      this.onInteract();const inverted=typeof document!=='undefined'&&document.body.classList.contains('inverted')?-1:1
-     const p=rot(dx*inverted,dy*inverted,this.angle*R),q=project(this.center,this.zoom)
+     const p=rot(dx*inverted,dy*inverted,this.angle*R),q=this.viewportCenter(c.getBoundingClientRect().width,this.angle)
      this.center=unproject(q.x-p.x,q.y-p.y,this.zoom);this.follow=false;this.schedule()
     }
    })
@@ -187,7 +195,8 @@
    const rect=this.canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<1||h<1||!this.center)return
    const ratio=Math.min(root.devicePixelRatio||1,2),ctx=this.ctx
    if(this.canvas.width!==Math.round(w*ratio)||this.canvas.height!==Math.round(h*ratio)){this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio)}
-   const c=project(this.center,this.zoom),n=world(this.zoom),a=this.angle=this.headingUp&&finite(this.course)?this.course:0
+   const a=this.angle=this.headingUp&&finite(this.course)?this.course:0
+   const c=this.viewportCenter(w,a),n=world(this.zoom)
    const requested=effective(this.source,this.center,this.zoom),tiles=visibleTiles(c.x,c.y,w,h,this.zoom,a)
    const night=typeof document!=='undefined'&&document.body.classList.contains('dark')
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle=night?'#131b1d':'#e9f0ed';ctx.fillRect(0,0,w,h)

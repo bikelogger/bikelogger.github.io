@@ -235,3 +235,45 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
  #app.roadbook-open #mapSurface.has-map #compactBank{font-size:15px}
  #app.roadbook-open #mapSurface.has-map #compactSpeed{font-size:11px}
 }
+
+/* Android 0.5.0 MapPanel: controls, progress and insets share one map. */
+#app.guiding #mapPanel{padding:0;gap:0;--inset:min(56%,240px);--action-left:8px}
+#app.guiding #mapSurface{border-radius:0}
+.guiding .mapTop,.guiding .mapZoom{display:contents}
+#app.guiding .mapZoom button{position:absolute;z-index:6;width:60px;height:48px;padding:0;background:var(--primary);color:white;border:0;font-size:27px}
+.guiding #mapExpand{top:8px;left:9px}
+.guiding #mapMinus{top:8px;right:134px}
+.guiding #mapPlus{top:8px;right:71px}
+.guiding #mapFollow{top:8px;right:8px}
+#app.guiding #navActions{bottom:160px;left:var(--action-left);height:40px;width:auto;padding:0 12px;font-size:13px}
+#app.guiding #mapOverview{bottom:102px;left:8px;width:64px;height:44px;font-size:13px}
+#app.guiding #mapNorth{left:auto;right:0;top:min(135px,40%);transform:translateY(-50%);width:56px;height:56px;z-index:3}
+#app.guiding #navSummary{position:absolute;z-index:5;top:65px;left:76px;right:80px;border-radius:8px;background:#fffffff0;color:#123d54;padding:7px 10px;pointer-events:none}
+#app.guiding #navSummary.progressBox{top:auto;right:auto;left:8px;bottom:43px;max-width:max(105px,calc(100% - var(--inset) - 18px));background:#f4faf4ea;border-radius:7px;padding:5px 7px}
+#app.guiding .progressBox #navRemaining{white-space:pre;font-size:12px;font-weight:bold;line-height:1.35}
+#app.guiding #mapSurface.has-map .prepPanel{top:64px;left:8px;right:8px;z-index:4}
+#app.guiding:not(.map-expanded) #mapSurface #junctionHost{width:var(--inset);height:min(260px,calc(50% - 11px));right:2px;bottom:8px}
+#app.guiding:not(.map-expanded) #mapSurface #curveCard{width:var(--inset);height:min(260px,calc(50% - 11px));top:auto;bottom:min(274px,calc(50% + 3px));right:2px}
+#app.guiding #mapSurface .mapCredits{left:2px;right:auto;max-width:40%;font-size:9px}
+#app.guiding.map-expanded #navSummary.progressBox{display:none}
+#app.guiding.map-expanded #mapMinus{top:auto;bottom:145px;right:8px}
+#app.guiding.map-expanded #mapPlus{top:auto;bottom:94px;right:8px}
+#app.guiding.map-expanded #mapFollow{top:auto;bottom:43px;right:8px}
+#app.guiding.map-expanded #mapOverview{bottom:43px}
+@media(orientation:landscape) and (min-width:520px){
+ #app.guiding #mapPanel{--inset:min(56%,220px)}
+ #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapPanel{--action-left:80px}
+ #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapNorth{left:6px;right:auto}
+ #app.guiding:not(.map-expanded) #navActions{bottom:95px}
+ #app.guiding:not(.map-expanded) #mapOverview{left:calc(var(--action-left) + 104px);bottom:95px}
+ #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapOverview{left:178px}
+ #app.guiding #navSummary.progressBox{bottom:8px}
+ #app.guiding:not(.map-expanded) #mapSurface #curveCard{max-height:240px;bottom:min(254px,calc(50% + 3px))}
+}
+#app.guiding #mapSurface #liveMapStatus{bottom:20px;left:4px;right:auto}
+#app.guiding.map-expanded #guideBanner{display:none}
+#app.guiding #trafficSpeed{left:6px;top:calc(50% - 24px)}
+@media(orientation:landscape) and (min-width:520px){
+ #app.guiding #mapSurface #liveCredits{left:3px;bottom:53px}
+ #app.guiding #mapSurface #liveMapStatus{bottom:71px}
+}

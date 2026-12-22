@@ -58,6 +58,9 @@ const NavUI=(()=>{
   setRoadbookPage(!roadbookPreferences[vehicle]);return true
  }
  function syncRoadbook(){
+  $n('app').classList.toggle('guiding',active)
+  if(RideMap.live.guidance!==active){RideMap.live.guidance=active;RideMap.live.schedule()}
+  show('mapOverview',active&&!!tracker?.route?.points?.length)
   const enabled=(active||roadbookData?.traffic)&&!eco&&JunctionMap.hasCard(roadbookData)&&!$n('viewer').open
   const primary=!!(enabled&&roadbookPreferences[vehicle]&&!$n('app').classList.contains('map-expanded'))
   if(primary!==roadbookPrimary){
@@ -74,7 +77,7 @@ const NavUI=(()=>{
   show('bikeInstrument',vehicle==='bike'&&!primary);show('carInstrument',vehicle==='car'&&!primary)
   $n('mapSurface').classList.toggle('with-junction',roadbookVisible)
   $n('junctionSwap').setAttribute('aria-label',primary?(vehicle==='car'?'車両表示に戻す':'バンク角表示に戻す'):'交差点案内図をメイン表示')
-  show('navInstruction',!roadbookVisible)
+  show('navInstruction',!roadbookVisible&&!$n('navSummary').classList.contains('progressBox'))
   if(primary&&vehicle==='car')say('compactCarSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'— km/h')
   if(primary&&vehicle==='bike'){
    const angle=Number.isFinite(bank)?bank:0
@@ -87,6 +90,7 @@ const NavUI=(()=>{
   syncRoadbook.previousPrimary=primary
  }
  function summary(text,sub='',data=null){
+  $n('navSummary').classList.toggle('progressBox',active&&Number.isFinite(data?.remaining))
   show('navSummary',!!text);say('navInstruction',text);say('navRemaining',sub)
   baseRoadbook=data
   const decorated=TrafficUI.decorate(data,active)
@@ -288,8 +292,8 @@ const NavUI=(()=>{
    else{reroutes.push(time);requestRide(p,course,'offroute');return}
   }
   if(!tracker.off&&tracker.stable>=5){pauseUntil=0}
-  const route=tracker.route,eta=Number.isFinite(data.seconds)?' / 到着 '+new Date(Date.now()+data.seconds*1000).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):''
-  summary(tracker.off&&time<pauseUntil?'地図と道路が一致しない可能性があります':data.instruction,'残り '+NavCore.distLabel(data.remaining)+eta,tracker.off?null:data)
+  const route=tracker.route,eta=Number.isFinite(data.seconds)?'到着 '+new Date(Date.now()+data.seconds*1000).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}):'到着 --:--'
+  summary(tracker.off&&time<pauseUntil?'地図と道路が一致しない可能性があります':data.instruction,'残り '+(data.remaining<1000?Math.max(0,Math.round(data.remaining))+'m':NavCore.distLabel(data.remaining))+'\n'+eta,tracker.off?null:data)
   livePlan(ridePlan,route,data.progress||0,ridePlan.reached)
  }
  function fix(p,course,record){
@@ -336,6 +340,11 @@ const NavUI=(()=>{
  $n('routeEdit').onclick=openEditor;$n('routeClose').onclick=()=>editor.close();$n('routeAdd').onclick=()=>openSearch(true,'');$n('routeOrder').onclick=()=>openOrder(false)
  $n('routeHistory').onclick=openHistory;$n('routeSave').onclick=saveNamed;$n('routeClear').onclick=()=>{if(canEdit()){clearPlan();updateEditor()}}
  $n('routeListClose').onclick=()=>listDialog.close();$n('routeListReset').onclick=()=>{if(order){order.picked=[];drawOrder()}};$n('routeListConfirm').onclick=confirmOrder
+ $n('mapOverview').onclick=()=>{
+  if(!active||!tracker?.route?.points?.length)return
+  const view=RideMap.live
+  view.fit(tracker.route.points.concat(view.planPins,view.point||[]))
+ }
  $n('navActions').onclick=navigationActions;$n('navActionClose').onclick=()=>$n('navActionDialog').close()
  $n('navRetry').onclick=()=>{if(active&&parked()){$n('navActionDialog').close();pauseUntil=0;requestRide(lastFix,lastCourse,'manual')}}
  $n('navSkip').onclick=()=>{if(active&&!pending&&parked()&&ridePlan.via.length&&confirm('次の経由地を今回だけ飛ばしますか？')){$n('navActionDialog').close();ridePlan.via.shift();ridePlan.reached++;requestRide(lastFix,lastCourse,'skip')}}

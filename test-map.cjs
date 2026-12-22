@@ -59,3 +59,18 @@ console.log('Map projection, rotated viewport, provider fallback, CSV, KML, dist
  }finally{Object.assign(global,before)}
  console.log('Map long press: exact coordinate, rotation, inverted mount, jitter, tap, drag, pinch, cancel and safety guard OK')
 }
+
+// Android guidance follows the rider at 30% across, including heading-up.
+// The same screen-to-map projection is used for touches and the first pan.
+{
+ const v=Object.create(map.View.prototype)
+ Object.assign(v,{canvas:{getBoundingClientRect:()=>({width:400,height:450,left:0,top:0})},center:a,zoom:16,follow:true,guidance:true})
+ for(const angle of [0,90,137,180,270]){
+  v.angle=angle
+  assert.ok(map.distance(v.pointAt(120,225),a)<.01)
+ }
+ v.follow=false
+ assert.ok(map.distance(v.pointAt(200,225),a)<.01)
+ v.follow=true;v.guidance=false
+ assert.ok(map.distance(v.pointAt(200,225),a)<.01)
+}

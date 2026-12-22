@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.23 · Android navigation placement
+
+During guidance, the map fills the panel. Controls overlay the map, with a two-line remaining distance and ETA at bottom left. The tracked vehicle sits at 30% of the map width. The route overview button fits the route, and ◎ restores GPS tracking. Normal non-navigation tracking is unchanged.
+
 ## 0.2.22 · Departure weather
 
 Optional Japanese departure forecast for BIKE and CAR, off by default. When enabled with GPS, the first usable start fix within 65 seconds sends latitude and longitude rounded to two decimals once to [Open-Meteo](https://open-meteo.com/). No track, account or device ID is included. The settings panel shows the summary. Low priority speech waits for departure, BIKE ZERO and a gap in navigation guidance. No forecast is fetched by idle, preview, demo or replay. No retries on network failure.
