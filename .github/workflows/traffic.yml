@@ -1,0 +1,36 @@
+name: Refresh Japan traffic
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/traffic.yml', 'tools/traffic_feed.py']
+permissions:
+  contents: write
+concurrency: japan-traffic-feed
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build a complete release on the data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/feed"
+          if git ls-remote --exit-code --heads origin traffic-feed; then
+            git fetch --depth=1 origin refs/heads/traffic-feed
+            git worktree add --detach "$dir" FETCH_HEAD
+          else
+            git worktree add --orphan -b traffic-feed "$dir"
+          fi
+          python3 tools/traffic_feed.py "$dir"
+          cd "$dir"
+          echo '出典：「交通規制情報」（公益財団法人日本道路交通情報センター）https://www.jartic.or.jp/service/opendata/ をBikeLoggerが加工。対象月は current.json の month。' > README.md
+          git add --all .
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh regional traffic data"
+            git push origin HEAD:refs/heads/traffic-feed
+          fi
