@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.17 · Larger WEB launcher badge
+
+The blue motorcycle icon now has a much larger WEB word positioned within the circular icon safe area. The manifest and Apple home-screen title use BikeLogger, without the truncated Web suffix. Updated resource paths avoid reusing the original icon URLs; installation start URL, scope and local ride data are unchanged. Installed launcher labels and artwork may update asynchronously under OS/browser control. Do not clear site storage or uninstall before backing up rides.
+
 ## 0.2.16 · One compressed ZIP per ride
 
 The LogViewer log list has a single ZIP export (ZIP（詳細） when diagnostics were recorded), KML and delete; standalone CSV and detail CSV buttons are removed. A lossless ZIP contains info.csv, GPS/BANK compatibility streams, the original Web combined normal log as web.csv and, when enabled, Web raw diagnostic data as detail.csv. No detail rows are changed or thinned. GPS-free stationary BIKE tests and Web CAR GPS logs can be exported; native Android BIKE replay requires recorded GPS and only the supported native columns. No CAR G is fabricated. Current Play-production Android minimal archives contain only info/GPS/BANK (and CAR G for CAR), so Web detail.csv is explicitly a Web diagnostic member. Existing stored rides and old CSV imports remain compatible.
