@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.25 · Traffic display and voice guidance
+
+In Settings → 交通規制（試験）, load a processed Japanese regulation pack (BLTR1, including approach traces for non-navigation use). It stays on the device. This version does not download prefecture ZIPs. The speed sign and two voice switches are independent. The first confirmed speed is silent. A changed limit needs two agreeing fixes. No default legal limit is inferred.
+
+The Android 0.5.2 stop/rail alert uses speed, the configured deceleration bounded to 0.05–0.20 G, a one-second lead, and an accuracy allowance. Route lookahead is 250 m. Outside navigation, two matching inbound fixes are needed. Voice starts only after a match and may be late or absent. BIKE brake learning uses sustained peaks in at least three minutes of the last twenty minutes and applies only on STOP. Always follow actual signs, signals and conditions. This experimental feature cannot determine a safe braking point.
+
 ## 0.2.24 · Standby map and LogViewer
 
 Before START, the controls overlay the current-location map. LogViewer opens the latest saved browser ride paused. ログ選択 opens the system file picker directly. KML・管理 lists browser rides for replay, export and deletion. The browser controls the starting folder. Use the map button to select a layer, pinch to zoom and double-click to recenter.

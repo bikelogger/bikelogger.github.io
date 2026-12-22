@@ -1,4 +1,4 @@
-// Port of Android TrafficIndex.kt (790b8e82). Input data stays separate
+// Android 0.5.2 traffic matching and speech windows (dae4bbf9). Input data stays separate
 // from the app. All distances are metres; route coordinates are WGS84.
 (function(root){
 'use strict'
@@ -30,25 +30,28 @@ class Index{
   const out=[];for(const s of this.near(this.stops,center,2)){const [sx,sy]=screen(center,h,s.point);if(sx<0||sx>1||sy<0||sy>1)continue;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.1*.44/120)continue;const along=((sx-a[0])*dx+(sy-a[1])*dy)/len;if(along< -1e-6||along>len+1e-6)continue;if(Math.abs((sx-a[0])*dy-(sy-a[1])*dx)/len>(s.rail?6:4)*.44/120)continue;if(!s.rail&&diff(h+Math.atan2(dx,-dy)/rad,s.h)>25)continue;out.push({x:sx,y:sy,rail:s.rail});break}}
   return out
  }
- notice(p,route,progress){
-  if(!valid(p)||!Number.isInteger(progress)||progress<0||progress>=route.length-1)return null
+ notice(p,route,progress){return this.notices(p,route,progress)[0]??null}
+ notices(p,route,progress){
+  if(!valid(p)||!Number.isInteger(progress)||progress<0||route.length<2||progress>=route.length)return []
   let start=progress,best=Infinity,fraction=0
   for(let i=Math.max(0,progress-2);i<=Math.min(progress+3,route.length-2);i++){const q=project(route[i],route[i+1],p,true);if(q&&q.gap<best){start=i;best=q.gap;fraction=q.f}}
-  if(best>12)return null
-  let walked=-fraction*distance(route[start],route[start+1]),found=null
-  for(let i=start;i<route.length-1&&walked<=120;i++){
-   const a=route[i],b=route[i+1],len=distance(a,b);if(len>350&&i!==start)break;if(len<.1)continue
-   // Query only the 120m look-ahead portion, not the entirety of a sparse leg.
-   const loF=Math.max(0,Math.min(1,-walked/len)),hiF=Math.max(0,Math.min(1,(120-walked)/len))
+  if(best>12)return []
+  let walked=-fraction*distance(route[start],route[start+1]),found=new Map()
+  for(let i=start;i<route.length-1&&walked<=250;i++){
+   const a=route[i],b=route[i+1],len=distance(a,b);if(len<.1)continue
+   // Query only the 250m look-ahead portion, not the entirety of a sparse leg.
+   const loF=Math.max(0,Math.min(1,-walked/len)),hiF=Math.max(0,Math.min(1,(250-walked)/len))
    const pos=f=>({lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f})
    const startP=pos(loF),endP=pos(hiF),seen=new Set()
    for(const q of [startP,endP])for(const s of this.near(this.stops,q,2)){
     if(seen.has(s))continue;seen.add(s);const f=project(a,b,s.point);if(!f)continue;const rem=walked+f.f*len
-    if(f.f< -1e-6/len||f.f>1+1e-6/len||rem<0||rem>120||rem>=(found?.meters??121)||f.gap>(s.rail?6:4)||(!s.rail&&diff(f.heading,s.h)>25))continue
+    if(f.f< -1e-6/len||f.f>1+1e-6/len||rem<0||rem>250||f.gap>(s.rail?6:4)||(!s.rail&&diff(f.heading,s.h)>25))continue
     let lo=i,hi=i+1;while(lo>0&&distance(s.point,route[lo])<125)lo--;while(hi<route.length-1&&distance(s.point,route[hi])<125)hi++
-    found={point:s.point,rail:s.rail,meters:Math.round(rem),heading:(f.heading+360)%360,shape:route.slice(lo,hi+1).map(r=>screen(s.point,f.heading,r)),vehicle:screen(s.point,f.heading,p)}
+    const id=signKey(s)
+    if(found.has(id)&&found.get(id).meters<=Math.round(rem))continue
+    found.set(id,{point:s.point,rail:s.rail,meters:Math.round(rem),heading:(f.heading+360)%360,shape:route.slice(lo,hi+1).map(r=>screen(s.point,f.heading,r)),vehicle:screen(s.point,f.heading,p)})
    }walked+=len
-  }return found
+  }return [...found.values()].sort((a,b)=>a.meters-b.meters)
  }
  passive(p,h){let best=null,gap=6;for(const row of this.near(this.approaches,p)){if(distance(p,row[0])>126)continue;for(let k=1;k<row.length;k++){const a=project(row[k],row[k-1],p);if(!a||diff(a.heading,h)>25||a.f<0||a.f>1||a.gap>gap)continue;const hit=this.notice(p,row.slice(0,k+1).reverse(),0);if(!hit||!same(hit.point,row[0]))continue;if(a.gap<gap||hit.meters<(best?.meters??121)){gap=a.gap;best=hit}}}return best}
 }
@@ -75,27 +78,60 @@ function splitBundle(b){
  return {primary:b.slice(13,13+a),approaches:b.slice(13+a)}
 }
 const signKey=s=>s?JSON.stringify([s.point.lat,s.point.lon,s.rail]):''
+function warningMeters(kmh,accuracy,decelG){
+ const v=kmh/3.6,g=Math.min(.2,Math.max(.05,finite(decelG)?decelG:.2))
+ return Math.max(30,Math.min(250,Math.floor(v*v/(2*9.80665*g)+v+accuracy+5)))
+}
+class BrakeLearner{
+ constructor(){this.buckets=new Map();this.last=-Infinity;this.start=null}
+ observe(ms,g){
+  if(ms<this.last||ms-this.last>250)this.start=null
+  this.last=ms
+  if(!finite(g)||g<.05||g>1.5||ms<0){this.start=null;return}
+  this.start??=ms
+  if(ms-this.start<300)return
+  const minute=Math.floor(ms/60000)
+  this.buckets.set(minute,Math.max(g,this.buckets.get(minute)||0))
+  if(this.buckets.size>20)this.buckets.delete(this.buckets.keys().next().value)
+ }
+ finish(ms,current){
+  if(ms<1200000)return null
+  const last=Math.ceil(ms/60000)-1
+  const samples=[...this.buckets].filter(([k])=>k>=last-19&&k<=last)
+  if(samples.length<3)return null
+  return Math.max(.05,Math.min(.4,(current+samples.reduce((s,[,v])=>s+v,0)/samples.length)/2))
+ }
+}
 class Monitor{
  constructor(){this.reset()}
- reset(){this.speed=null;this.candidate=null;this.speedPoint=null;this.passive=null;this.notice=null;this.spoken=null;this.last=-Infinity}
+ clear(){this.speed=this.candidate=this.notice=this.passive=this.change=null;this.upcoming=[];this.misses=0}
+ reset(){this.clear();this.stable=null;this.heard=new Map();this.last=-Infinity}
  update(index,p,h,nav,settings,now){
-  if(!index||!valid(p)||!finite(p.acc)||p.acc<0||p.acc>12||now-p.t>3.5||now<p.t){this.speed=null;this.candidate=null;this.notice=null;this.passive=null;return null}
-  const freshFix=p.t>this.last;this.last=Math.max(this.last,p.t);const bearingOk=finite(h)&&finite(p.speed)&&p.speed>=7.2
-  const candidate=settings.speed&&bearingOk&&p.acc<=9?index.speed(p,h):null
-  if(freshFix){if(!settings.speed){this.speed=null;this.speedPoint=null}else if(candidate!=null){this.speed=candidate===this.candidate?candidate:null;if(this.speed!=null)this.speedPoint=p}
-  // Keep the last confirmed sign while stopped at the same place. Never
-  // preserve a limit when moving with uncertain heading or after GPS loss.
-  else if(!(finite(p.speed)&&p.speed<=3&&this.speedPoint&&distance(p,this.speedPoint)<=20&&p.acc<=9)){this.speed=null;this.speedPoint=null}
-  this.candidate=candidate}
-  const before=this.passive;if(freshFix)this.passive=!nav.active&&!nav.arrived&&settings.diagrams&&bearingOk&&p.acc<=9?index.passive(p,h):null
-  this.notice=nav.arrived?null:nav.active?(nav.route?index.notice(p,nav.route,nav.progress):null):(freshFix&&this.passive&&before&&same(this.passive.point,before.point)&&this.passive.meters<=before.meters+1?this.passive:null)
-  if(this.spoken&&distance(this.spoken.point,p)>160)this.spoken=null
-  const hit=this.notice;if(!hit||!bearingOk||hit.meters<12||hit.meters>Math.max(35,Math.min(105,Math.floor(p.speed/3.6*5.5)))||nav.active&&nav.turnMeters>=0&&nav.turnMeters<=20)return null
-  if(this.spoken&&this.spoken.rail===hit.rail&&distance(this.spoken.point,hit.point)<(hit.rail?55:15))return null
+  this.change=null
+  if(!index||!valid(p)||!finite(p.acc)||p.acc<0||p.acc>12||now-p.t>3.5||now<p.t){this.clear();return null}
+  if(!(p.t>this.last))return null
+  if(p.t-this.last>3.5)this.clear()
+  this.last=p.t
+  const moving=finite(p.speed)&&p.speed>=7.2,bearingOk=finite(h)&&moving
+  const candidate=(settings.speed||settings.speedVoice)&&bearingOk&&p.acc<=9?index.speed(p,h):null
+  if(candidate!=null&&candidate===this.candidate){
+   if(this.stable!=null&&candidate!==this.stable&&settings.speedVoice)this.change=candidate
+   this.stable=candidate;this.speed=settings.speed?candidate:null;this.misses=0
+  }else if(bearingOk&&candidate==null&&++this.misses>=2)this.speed=null
+  this.candidate=candidate
+  const before=this.passive
+  this.passive=!nav.active&&!nav.arrived&&(settings.diagrams||settings.stopVoice)&&bearingOk&&p.acc<=9?index.passive(p,h):null
+  const confirmed=this.passive&&before&&same(this.passive.point,before.point)&&this.passive.meters<=before.meters+1
+  this.upcoming=nav.arrived?[]:nav.active?(nav.route?index.notices(p,nav.route,nav.progress):[]):confirmed?[this.passive]:[]
+  this.notice=this.upcoming[0]??null
+  for(const [id,q] of this.heard)if(distance(p,q)>280)this.heard.delete(id)
+  if(!bearingOk||settings.stopVoice===false)return null
+  const hit=this.upcoming.find(q=>q.meters>0&&!(q.meters<=5&&this.heard.has(signKey(q))))
+  if(!hit||this.heard.has(signKey(hit))||hit.meters>warningMeters(p.speed,p.acc,settings.decelG))return null
   return hit
  }
- mark(hit){this.spoken=hit}
+ mark(hit){this.heard.set(signKey(hit),hit.point)}
 }
-const api={Index,Monitor,decode,splitBundle,distance,diff,valid,inJapan,screen,signKey}
+const api={Index,Monitor,warningMeters,BrakeLearner,decode,splitBundle,distance,diff,valid,inJapan,screen,signKey}
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TrafficCore=api
 })(typeof globalThis!=='undefined'?globalThis:this)

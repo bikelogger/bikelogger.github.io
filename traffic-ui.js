@@ -7,7 +7,7 @@ const TrafficUI=(()=>{
  const write=(k,v)=>{try{localStorage.setItem(key+k,String(v))}catch{}}
  const monitor=new core.Monitor()
  let jp=null,raw=null,approachRaw=null,foreign=null,foreignCenter=null,foreignAt=-Infinity,requestedAt=-Infinity,pending=null,epoch=0,activeIndex=null,source='',lastStatus='',busy=false,restoreAgain=false,restoring=false
- let settings={speed:read('speed','true')==='true',diagrams:read('diagrams','true')==='true',overseas:read('overseas','true')==='true'}
+ let settings={learn:read('learn','true')==='true',speedVoice:read('speedVoice','true')==='true',stopVoice:read('stopVoice','true')==='true',speed:read('speed','true')==='true',diagrams:read('diagrams','true')==='true',overseas:read('overseas','true')==='true'}
  const status=s=>{if(s!==lastStatus){lastStatus=s;$t('trafficDataStatus').textContent=s}}
  const speedLabel=()=>{
   const v=monitor.speed,el=$t('trafficSpeed')
@@ -15,7 +15,7 @@ const TrafficUI=(()=>{
   el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
  }
  function reset(){monitor.reset();activeIndex=null;source='';speedLabel()}
- function clearNotice(){monitor.notice=null;monitor.passive=null}
+ function clearNotice(){monitor.notice=null;monitor.passive=null;monitor.upcoming=[]}
  function db(){return new Promise((resolve,reject)=>{if(typeof indexedDB==='undefined'){reject(Error('端末保存を利用できません'));return}const r=indexedDB.open('BikeLoggerTraffic',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
  async function persisted(value,put=false){
   const d=await db();try{return await new Promise((resolve,reject)=>{const t=d.transaction('data',put?'readwrite':'readonly'),s=t.objectStore('data'),q=put?s.put(value,'japan'):s.get('japan');t.oncomplete=()=>resolve(q.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}finally{d.close()}
@@ -69,39 +69,58 @@ const TrafficUI=(()=>{
   if(!record||!phase||phase==='demo'||!$t('gps').checked){reset();return null}
   let idx=null
   if(core.inJapan(p)){if(pending)cancel();idx=jp;source='JARTIC';}
-  else if(settings.overseas&&(settings.speed||settings.diagrams)){
+  else if(settings.overseas&&(settings.speed||settings.diagrams||settings.speedVoice||settings.stopVoice)){
    const t=performance.now()/1000
    if(p.acc<=12&&t-p.t>=0&&t-p.t<=3.5)request(p)
    if(foreign&&foreignCenter&&core.distance(p,foreignCenter)<=1700&&t-foreignAt<=900)idx=foreign
    source='OSM'
   }
   if(idx!==activeIndex){monitor.reset();activeIndex=idx}
-  const hit=monitor.update(idx,p,h,nav,settings,performance.now()/1000);speedLabel();return hit
+  settings.decelG=CurveUI.settings().decelG
+  const hit=monitor.update(idx,p,h,nav,settings,performance.now()/1000)
+  speedLabel();return hit
  }
+ function fresh(){return !!phase&&phase!=='demo'&&performance.now()/1000-monitor.last<=3.5}
  function speak(hit){
-  if(!hit||!Voice.enabled)return
-  monitor.mark(hit)
-  Voice.navigation(hit.rail?'この先、踏切です':'この先、一時停止の可能性があります',()=>!!phase&&phase!=='demo'&&core.signKey(monitor.notice)===core.signKey(hit)&&monitor.notice.meters>=12&&performance.now()/1000-monitor.last<=3.5)
+  if(!Voice.enabled)return
+  if(hit){
+   const key=core.signKey(hit)
+   Voice.restriction(hit.rail?'この先、踏切です':'とまれ',key,
+    ()=>fresh()&&settings.stopVoice&&monitor.upcoming.some(q=>core.signKey(q)===key&&q.meters>0),
+    ()=>monitor.mark(hit),hit.rail?'この先、踏切です':'一時停止に注意')
+  }
+  const limit=monitor.change
+  if(limit!=null)Voice.navigation('制限速度が'+limit+'キロに変わりました',
+    ()=>fresh()&&settings.speedVoice&&monitor.stable===limit&&monitor.misses<2)
+ }
+ function symbols(diagram){
+  const {center,heading,line}=diagram
+  const out=activeIndex.symbols(center,heading,line)
+  for(const q of monitor.upcoming){
+   const [x,y]=core.screen(center,heading,q.point)
+   if(x>=0&&x<=1&&y>=0&&y<=1&&!out.some(s=>Math.hypot(s.x-x,s.y-y)<.001))out.push({x,y,rail:q.rail})
+  }
+  return out
  }
  function decorate(data,navActive){
   if(!activeIndex||performance.now()/1000-monitor.last>3.5)return data
   const hit=monitor.notice,atTurn=navActive&&hit&&data?.turnMeters>=0&&Math.abs(hit.meters-data.turnMeters)<=22&&!data.finalApproach
   const mid=hit&&settings.diagrams&&!atTurn&&(!navActive||data?.turnMeters==null||data.turnMeters<0||hit.meters<data.turnMeters)
-  if(mid)return {...data,turnMeters:hit.meters,turnAngle:null,turnDirection:hit.rail?'踏切':'止まれ（推定）',finalApproach:false,traffic:true,diagram:{center:hit.point,heading:hit.heading,line:hit.shape,marker:hit.vehicle,markerHeading:0},trafficSigns:[{x:.5,y:.5,rail:hit.rail}]}
-  if(data?.diagram&&navActive)return {...data,trafficSigns:activeIndex.symbols(data.diagram.center,data.diagram.heading,data.diagram.line)}
+  if(mid)return {...data,turnMeters:hit.meters,turnAngle:null,turnDirection:hit.rail?'踏切':'止まれ（推定）',finalApproach:false,traffic:true,diagram:{center:hit.point,heading:hit.heading,line:hit.shape,marker:hit.vehicle,markerHeading:0},trafficSigns:symbols({center:hit.point,heading:hit.heading,line:hit.shape})}
+  if(data?.diagram&&navActive&&settings.diagrams)return {...data,trafficSigns:symbols(data.diagram)}
   return data
  }
  function sync(){
-  const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficSpeedEnabled','trafficDiagramEnabled','trafficOverseasEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
+  const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficLearn','trafficSpeedVoice','trafficStopVoice','trafficSpeedEnabled','trafficDiagramEnabled','trafficOverseasEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
   if(!phase||phase==='demo'||!$t('gps').checked){if(pending)cancel();reset()}
-  else if(performance.now()/1000-monitor.last>3.5){monitor.speed=null;monitor.notice=null;monitor.passive=null;monitor.candidate=null;speedLabel()}
+  else if(performance.now()/1000-monitor.last>3.5){monitor.clear();speedLabel()}
   else speedLabel()
  }
- for(const [prop,id] of [['speed','trafficSpeedEnabled'],['diagrams','trafficDiagramEnabled'],['overseas','trafficOverseasEnabled']]){
+ for(const [prop,id] of [['learn','trafficLearn'],['speedVoice','trafficSpeedVoice'],['stopVoice','trafficStopVoice'],['speed','trafficSpeedEnabled'],['diagrams','trafficDiagramEnabled'],['overseas','trafficOverseasEnabled']]){
   const el=$t(id);el.checked=settings[prop];el.onchange=()=>{settings[prop]=el.checked;write(prop,el.checked);if(prop==='overseas'&&!el.checked)cancel();reset()}
  }
  $t('trafficImport').onchange=e=>importFile(e,false);$t('trafficApproachImport').onchange=e=>importFile(e,true)
  $t('trafficRemove').onclick=async()=>{if(phase||busy)return;jp=null;raw=null;approachRaw=null;restoreAgain=false;reset();try{await persisted(null,true)}catch{}status('日本データ：未読込')}
  status('日本データ：未読込');restore()
- return {update,speak,decorate,sync,reset,clearNotice,get validData(){return !!activeIndex&&performance.now()/1000-monitor.last<=3.5},get notice(){return monitor.notice},get speed(){return monitor.speed}}
+ return {get learn(){return settings.learn},update,speak,decorate,sync,reset,clearNotice,get validData(){return !!activeIndex&&performance.now()/1000-monitor.last<=3.5},get notice(){return monitor.notice},get speed(){return monitor.speed}}
 })()

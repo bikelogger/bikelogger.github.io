@@ -54,5 +54,9 @@ const CurveUI=(()=>{
  const live=new Card('curveCard','curveCanvas'),viewer=new Card('replayCurve','replayCurveCanvas')
  function liveFrame(d){live.set(d)}
  function replayFrame(d){viewer.set(d)}
- return {settings,liveFrame,replayFrame,live,viewer}
+ function learnedBrake(decelG){
+  if(!Number.isFinite(decelG))return
+  params=RouteCurves.config({...params,decelG});save('params',params)
+ }
+ return {settings,learnedBrake,liveFrame,replayFrame,live,viewer}
 })()

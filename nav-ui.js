@@ -284,8 +284,8 @@ const NavUI=(()=>{
   if(data.event==='arrived'){arrive();return}
   if(data.event==='waypoint'){TrafficUI.clearNotice();ridePlan.via.shift();ridePlan.reached++;displayTurn=null;summary('経由地を通過','次の目的地を計算中');requestRide(p,course,'waypoint');return}
   displayTurn=data.turnIndex??null;curveData=data.curve??null
-  const priority=data.events.some(v=>v.kind==='brake'||v.urgent);if(traffic&&!priority)TrafficUI.speak(traffic)
-  for(const v of data.events.filter(v=>!traffic||priority||v.kind!=='radius'))speak(v.text,()=>active&&fresh()&&performance.now()/1000-lastFix.t<=6&&(v.turnIndex==null||v.turnIndex===displayTurn)&&(v.curveId==null||(v.curveId===curveData?.id&&curveData.allowAnnouncement&&(v.kind==="brake"?CurveUI.settings().brake&&!!curveData.brakePoint:CurveUI.settings().voice&&!curveData.brakePoint)))&&!!phase,v.urgent)
+  TrafficUI.speak(traffic)
+  for(const v of data.events.filter(v=>!traffic||v.kind!=='radius'))speak(v.text,()=>active&&fresh()&&performance.now()/1000-lastFix.t<=6&&(v.turnIndex==null||v.turnIndex===displayTurn)&&(v.curveId==null||(v.curveId===curveData?.id&&curveData.allowAnnouncement&&(v.kind==="brake"?CurveUI.settings().brake&&!!curveData.brakePoint:CurveUI.settings().voice&&!curveData.brakePoint)))&&!!phase,v.urgent)
   if(data.event==='offroute'&&time-lastRequest>=20000&&time>=pauseUntil){
    reroutes=reroutes.filter(t=>time-t<180000)
    if(reroutes.length>=3){pauseUntil=time+300000;speak('地図と道路が一致しません。案内を一時停止します')}
@@ -300,7 +300,7 @@ const NavUI=(()=>{
   const duplicate=lastFix&&p.t<=lastFix.t
   if(!duplicate){lastFix=p;lastCourse=course}
   if(searchDialog.open&&!phase&&!duplicate){if(!navView.point)navView.setPoint(p,course);if(previewAwaitFix&&selected)previewRoute()}
-  if(record&&active&&!duplicate){if(!Number.isFinite(p.acc)||p.acc>50)return;staleShown=false;if(!tracker||pending)TrafficUI.update(p,course,{active:true,arrived:false,route:null},record);progress(p,course)}
+  if(record&&active&&!duplicate){if(!Number.isFinite(p.acc)||p.acc>50)return;staleShown=false;if(!tracker||pending)TrafficUI.speak(TrafficUI.update(p,course,{active:true,arrived:false,route:null},record));progress(p,course)}
   else if(!duplicate){const hit=TrafficUI.update(p,course,{active:false,arrived},record);TrafficUI.speak(hit);if(phase&&!arrived&&!active)summary('','',null)}
  }
  function refreshCurveSettings(){

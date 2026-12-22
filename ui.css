@@ -272,7 +272,6 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 }
 #app.guiding #mapSurface #liveMapStatus{bottom:20px;left:4px;right:auto}
 #app.guiding.map-expanded #guideBanner{display:none}
-#app.guiding #trafficSpeed{left:6px;top:calc(50% - 24px)}
 @media(orientation:landscape) and (min-width:520px){
  #app.guiding #mapSurface #liveCredits{left:3px;bottom:53px}
  #app.guiding #mapSurface #liveMapStatus{bottom:71px}
@@ -348,4 +347,14 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
  #viewer .logListPanel{top:82px;bottom:42px}
  #viewer #replayNorth{height:46px;width:46px;top:0;gap:0}
  #viewer .replayMapControls{top:58%}
+}
+
+/* Keep the sign in the bottom left, clear of the ETA and attribution. */
+#app #trafficSpeed{left:8px;top:auto;bottom:36px;z-index:5}
+#app.guiding #trafficSpeed{top:auto;bottom:101px;left:8px}
+@media(orientation:portrait),(max-width:519px){#app.guiding:has(#trafficSpeed:not([hidden])) #mapOverview{left:62px}}
+#app.guiding.map-expanded #trafficSpeed{left:8px;bottom:96px}
+@media(orientation:landscape) and (min-width:520px){
+ #app.guiding:not(.map-expanded) #trafficSpeed{left:8px;bottom:73px}
+ #app.guiding:not(.map-expanded):has(#trafficSpeed:not([hidden])) #mapPanel{--action-left:68px}
 }

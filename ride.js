@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.24',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.25',FILTER_VERSION='android-t04-t05-t07-5'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -138,6 +138,7 @@ function vehicleMotion(t,g){
  lastGUi=t
  if(trust&&gProvisional){r.accel=r.brake=0;gFilter=0}
  gProvisional=!trust
+ if(brakeLearner&&trust&&speed>=15&&fix&&t-fix<=3500)brakeLearner.observe(t-r.idTime,-gFilter/9.80665)
  setForward((Math.abs(gFilter)<.08?0:gFilter)/9.80665)
 }
 function seed(g,t){
@@ -420,7 +421,7 @@ async function begin(demo,checking=false){
  r={id,vehicle:carMode?'car':'bike',normalHeader,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
  for(const d of [r.detail,r.normal])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficUI!=='undefined'&&TrafficUI.learn)brakeLearner=new TrafficCore.BrakeLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
@@ -446,8 +447,13 @@ async function begin(demo,checking=false){
   else gpsText='GPS 非対応'
  }
 }
+let brakeLearner=null
 function stop(reason){
  if(!phase)return
+ if(brakeLearner){
+  CurveUI.learnedBrake(brakeLearner.finish(now()-r.idTime,CurveUI.settings().decelG))
+  brakeLearner=null
+ }
  forecast?.stop()
  clearInterval(timer);tick(true,'stop',reason);detailEvent('stop',reason);phase=''
  if(!r.demo&&!preview&&typeof NavUI!=='undefined')try{NavUI.stop()}catch(e){console.warn('nav stop:',e)}
@@ -558,7 +564,7 @@ function startLogging(){
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficUI!=='undefined'&&TrafficUI.learn)brakeLearner=new TrafficCore.BrakeLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
  $('prepare').disabled=true;put('prepare','計測準備')
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')

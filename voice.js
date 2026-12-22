@@ -37,12 +37,21 @@ const Voice=(()=>{
   if(queue.some(x=>x.text===text)||active?.text===text)return
   queue.push({text,valid});next()
  }
+ function restriction(text,id,valid,onStart,label){
+  if(!enabled||!valid())return
+  if(!synth()||!window.SpeechSynthesisUtterance){visual(label);return}
+  if(active?.id===id||queue.some(q=>q.id===id))return
+  if(active&&!active.restriction){
+   const pending=queue;clearSpeech();queue=pending
+  }
+  queue.unshift({text,id,valid,onStart,label,restriction:true});next()
+ }
  function next(){
   if(active||!enabled)return
   let item;while(queue.length){const x=queue.shift();if(x.valid()){item=x;break}}
   if(!item)return
   const generation=epoch
-  active=item;if(!item.weather)visual(item.text)
+  active=item;if(!item.weather)visual(item.label||item.text)
   function finish(error){
    if(generation!==epoch||active!==item)return
    clearTimeout(watchdog);watchdog=null;active=null
@@ -53,14 +62,14 @@ const Voice=(()=>{
    const u=new window.SpeechSynthesisUtterance(item.text);u.lang='ja-JP';u.volume=volume
    const voices=synth().getVoices?.()||[],ja=voices.find(v=>v.lang.toLowerCase()==='ja-jp'&&v.localService)||voices.find(v=>v.lang.toLowerCase().startsWith('ja'))
    if(ja)u.voice=ja
-   u.onstart=()=>{if(generation===epoch&&active===item)status('')}
+   u.onstart=()=>{if(generation===epoch&&active===item){status('');item.onStart?.()}}
    u.onend=()=>finish();u.onerror=e=>finish(e.error||'再生失敗')
    watchdog=setTimeout(()=>{if(active===item&&generation===epoch){epoch++;active=null;try{synth().cancel()}catch{};status('音声の応答がありません');next()}},Math.max(15000,item.text.length*450))
    synth().speak(u)
   }catch{finish('再生失敗')}
  }
  function clearSpeech(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};visual('')}
- function navigation(text,valid,urgent=false){if(!valid())return;if(urgent)clearSpeech();show(text,valid)}
+ function navigation(text,valid,urgent=false){if(!valid())return;if(urgent&&!active?.restriction)clearSpeech();show(text,valid)}
  function clear(){clearSpeech();detector.reset();resetRadius()}
  function start(){clear();show('記録を開始しました。')}
  function stop(){clear();show('記録を保存します。')}
@@ -77,6 +86,6 @@ const Voice=(()=>{
   if(rv){rv.checked=radiusVoice;rv.onchange=()=>{radiusVoice=rv.checked;set('radiusVoice',radiusVoice)}}
   sync();if(enabled&&(!synth()||!window.SpeechSynthesisUtterance))status('音声合成を利用できません')
  }
- return {show,weather,clear,start,stop,setup,detector,bankResult,radiusFix,navigation,get enabled(){return enabled},get volume(){return volume}}
+ return {restriction,show,weather,clear,start,stop,setup,detector,bankResult,radiusFix,navigation,get enabled(){return enabled},get volume(){return volume}}
 })()
 Voice.setup()
