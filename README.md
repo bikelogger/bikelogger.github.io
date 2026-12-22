@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.14 · Web launcher artwork
+
+Web has its own blue voxel motorcycle icon with a WEB badge. Both Android and iOS home-screen icon resources and the browser favicon are now provided as local PNG files, including a maskable icon. The visible installation name is BikeLogger Web; the existing start URL, scope, display mode and stored rides are unchanged. Existing launcher shortcuts may retain their previous icon until their host updates it. Back up logs before removing or clearing an installed app.
+
 ## 0.2.13 · CAR navigation and GPS logging
 
 Select Car in Settings. The native Valhalla automobile profile (auto) is used for preview, START, reroute, waypoint and CAR CSV replay; the motorcycle-only curvy option is unavailable in CAR and falls back to standard. A vehicle switch discards the other profile's cached shape, retains the destination and recalculates with the correct profile. Both vehicles share search, crosshair and long press, route/history editing, map, junction/route-centreline R cards, ETA, turn/arrival speech and optional traffic-data reference cues. CAR has an independent junction-primary preference (default ON, matching Android); the compact car panel shows measured GPS speed and a G-unavailable label. The generic car marker is Canvas artwork, not a leaned motorcycle. The CAR B experiment and passive BANK/G-dependent radius/voice remain unavailable.
