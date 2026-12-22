@@ -123,14 +123,32 @@ console.log('Browser heading adapter OK')
    const f=fix(t,28,accuracy,heading)
    a.onGps(f);a.onGps(f)
    assert.ok(a.votes<=t)
-   if(t<=10)assert.ok(!a.signLocked)
+   if(t<=9)assert.ok(!a.signLocked)
   }
   return a
  }
  const axis=trial()
- assert.ok(axis.frozen&&axis.signLocked&&axis.left===2&&axis.right===7)
+ assert.ok(axis.frozen&&axis.signLocked&&axis.left===2&&axis.right===8)
  assert.equal(trial(-1).votes,0)
  assert.equal(trial(1,12).votes,0)
  const mirrored=trial(1,4,-1)
  assert.ok(mirrored.pendingFlip&&!mirrored.signLocked)
+}
+
+// One short turn in a single GPS interval. A gap, a sign reversal or
+// a large disagreement with GPS must not produce a first-interval vote.
+{
+ const bend=(rate=15,skip=()=>false)=>{
+  const a=new B.AdaptiveAxis([0,0,1])
+  a.axis=[0,-1,0];a.confidence=.9;a.lastFit=0;a.status='AXIS_SIGN_PENDING'
+  a.onGps(fix(0,40,4,50))
+  const g=[Math.sin(14*R),0,Math.cos(14*R)]
+  for(let i=0;i<20;i++)if(!skip(i))a.onGyro(i/20,g.map(x=>x*rate*R),g)
+  a.onGps(fix(1,40,4,42))
+  return a.left
+ }
+ assert.equal(bend(),1)
+ assert.equal(bend(-15),0)
+ assert.equal(bend(21),0)
+ assert.equal(bend(15,i=>i>=9&&i<=11),0)
 }

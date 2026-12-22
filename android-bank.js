@@ -162,11 +162,24 @@ const AndroidBank = (() => {
     const turn=matched.reduce((sum,s)=>sum+s.turn,0)/matched.length
     const expected=Math.atan(f.speed/3.6*Math.abs(turn)*R/G)/R
     const yaw=this.yaw/R
+    const gpsLean=Math.atan(f.speed/3.6*Math.abs(yaw)*R/G)/R
+    // A short bend may end before the second GPS fix in that direction.
+    // Require sustained same-direction yaw and bank together in the IMU
+    // samples, with no interruption or large gap in the supporting run.
+    let since=null,last=null,sustained=false
+    for(const [i,sample] of matched.entries()){
+     const b=banks[i]
+     if(sample.turn*Math.sign(yaw)<4||b*Math.sign(mb)<4){since=null;continue}
+     if(since==null||sample.t-last>.12)since=sample.t
+     last=sample.t
+     if(last-since>=.65)sustained=true
+    }
+    const steady=this.changeT!=null&&f.t-this.changeT>=.8&&inRange(turn/yaw,.6,1.5)
+    const shortBend=sustained&&inRange(turn/yaw,.5,2)&&inRange(Math.abs(mb)/gpsLean,.55,1.8)
     const corroborated=this.status==='AXIS_SIGN_PENDING'&&this.confidence>=.77&&inRange(f.t-this.lastFit,-.5,15)&&
      this.previousGood&&f.speed>=25&&f.accuracy<=6&&inRange(Math.abs(yaw),5,35)&&
-     inRange(turn/yaw,.6,1.5)&&inRange(Math.abs(mb)/expected,.55,1.8)&&
-     inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.8&&
-     this.changeT!=null&&f.t-this.changeT>=.8
+     (steady||shortBend)&&inRange(Math.abs(mb)/expected,.55,1.8)&&
+     inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.8
     if(corroborated||afterFit&&f.speed>=30&&f.accuracy<=6&&inRange(Math.abs(this.yaw)/R,2,18)&&inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.80&&this.changeT!=null&&this.yawT-this.changeT>=2){
      this.lastVote=this.yawT
      if(this.firstVote==null)this.firstVote=this.yawT

@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.19 · Short bends
+
+A single GPS interval can now support a sign vote when the gyro and bank sustain the turn for at least 0.65 s, with consistent lean estimates from both GPS and gyro yaw. The existing minimum vote counts, direction balance and observation time still apply.
+
 ## 0.2.18 · Roll axis and battery
 
 BIKE with or without a route can now use steady bends for sign verification. A recent coherent roll axis, matching GPS and gyro yaw, stable bank and plausible speed/lean are required for the extra votes. Minimum six votes spanning eight seconds with two in each direction remain required. The diagnostics display counts accepted intervals, not distinct bends. Straight or one-sided rides may still finish unverified.
