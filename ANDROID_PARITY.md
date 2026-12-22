@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.15 | Status |
+| Area | Android source | Web 0.2.16 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths; Android legacy C/T02 fallback and full platform correction still missing |
@@ -13,7 +13,7 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Stand-up | MainActivity.kt savePreRideZero | repeated pre-departure 1 s pose | Normal automatic still-pose ZERO; stand-axis diagnostic and prompt state machine not yet ported |
 | IMU gap | BikeLoggerMotionGravity.kt onGyro | android-bank.js, ride.js | Skip long integration; record gap, auto resume; cannot fill absent measurements |
 | Display/peaks | MainActivity.kt updateMaxBank, BANK/G UI | ride.js | 10 Hz BANK display, trusted GPS>=15 km/h MAX; G filter 0.8/0.2, 0.08 m/s² deadband and ±4 m/s² clamp; T04 axis used instead of independent T02 Android G axis |
-| Normal/debug logging | MainActivity.kt recordBankEstimate, writeGpsWithStoppedThinning, flushCsvIfNeeded | ride.js, detail-store.js | 1 s or >=0.5° change at 10 Hz, stopped 3-fix/2-fix gating, detail raw callback data, 30 s flush with bounded chunk writes. Combined CSV retained; GPS fix ID/time/heading/speed and BANK confidence appended, plus Android-compatible ZIP conversion from available rows. Not a complete independent native GPS/peak stream. |
+| Normal/debug logging | MainActivity.kt recordBankEstimate, writeGpsWithStoppedThinning, flushCsvIfNeeded | ride.js, detail-store.js | 1 s or >=0.5° change at 10 Hz, stopped 3-fix/2-fix gating, detail raw callback data, 30 s flush with bounded chunk writes. Combined CSV retained inside one exported ZIP; optional raw Web detail.csv in the same archive; GPS fix ID/time/heading/speed and BANK confidence appended, plus native-compatible BIKE streams from available rows. Not a complete independent native GPS/peak stream. |
 | Activity hidden/destroy | MainActivity.kt onStop/onDestroy, BikeLoggerRecordingService | ride.js visibility/pagehide, wake lock | Hidden does not STOP; resume on return; destroyed page cannot continue, persisted chunks recoverable; Android foreground service/200 Hz cannot be guaranteed |
 | Main UI, vehicle switch, CAR artwork | BikeLoggerDrivingScreen.kt, MainActivity.kt BankAngleDisplay, BikeLoggerCarDisplay.kt, BikeLoggerCarArtwork.kt, BikeLoggerRideControls.kt | index.html, ui.css, ui.js, tire-outline.js | 200px portrait instrument, two columns landscape, fixed controls; CAR GPS/navigation and display demo; real G still unported. Native scenery animation not ported |
 | Settings | MainActivity.kt, BikeLoggerModeStrip.kt | index.html, ui.js | Android grouping and vehicle selector; unsupported controls disabled; 7 taps ON/OFF, detail setting retained; disabled while recording |
@@ -28,7 +28,7 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Inline BIKE/CAR guidance | BikeLoggerInlineNavigator.kt, BikeLoggerGoalArrival.kt, BikeLoggerRoadWaypointArrival.kt, BikeLoggerTurnAngles.kt, BikeLoggerTurnFinalCue.kt | nav-core.js, nav-ui.js, voice.js | Roadbook, voice and ETA, segment projection (rather than nearest vertex), GPS stop/arrival/reroute gates; no supplemental OSM vector-road/goal block lookup, platform-specific audio cue |
 | Route R and provisional B | BikeLoggerRouteCurves.kt, BikeLoggerInlineNavigator.kt, BikeLoggerNavVoicePolicy.kt, BikeLoggerBrakeCountdown.kt | route-curves.js, curve-ui.js | Native centreline R, 5s separate card, 2.5s first-bend voice, B anchor/100/50 m, junction/GPS priority, replay; no safe speed, style learner, road-width data, developer speed voice or traffic-specific B. |
 | Traffic regulations (trial) | TrafficIndex.kt, MainActivity.updateTraffic, DrivingScreen, IntersectionMiniMap | traffic-core.js, traffic-ui.js, traffic-osm.js | Native binary reader, direction/route/approach matching, cautious stop/rail speech and diagram, speed sign; stationary hold added. Japan Shizuoka data import only, no automatic JARTIC or road-width speed inference; overseas OSM only in native foreign coverage area; no traffic-specific B or replay. |
-| BIKE ZIP exchange | BikeLoggerGpsReplayLog.kt, MainActivity.kt minimal ZIP members | ride-zip.js, log-import.js, replay-graph.js | Offline read-only native ZIP/Web CSV import; native BANK confidence and clock alignment, Android-compatible export from recorded Web rows; old GPS time approximate with consent, original Web CSV included. |
+| BIKE ZIP exchange | BikeLoggerGpsReplayLog.kt, MainActivity.kt minimal ZIP members | ride-zip.js, log-import.js, replay-graph.js | Offline read-only native ZIP/Web CSV import; native BANK confidence and clock alignment, Native-compatible BIKE export from recorded Web rows where sufficient GPS is available; old GPS time approximate and flagged in info.csv, original Web CSV and optional raw detail included. GPS-free and CAR Web archives retain replay data. Large ZIP import ignores diagnostic members. |
 | CAR G measurement, weather, CAR ZIP replay | Android app | — | UI positions visible, behavior not yet ported. CAR GPS-only START, auto route, roadbook and GPS CSV now enabled; measured CAR G, native CAR ZIP and weather remain unported |
 
 The Web app is *not* a full identical Android port. For numerical parity beyond the listed paths, the remaining native fallback and orientation models need translation or a shared Kotlin/JS core, followed by identical timestamped sensor/GPS replay on both platforms. No Android app source or actual ride logs are included in this public repository.
@@ -38,6 +38,7 @@ Regression commands:
     node test-android-bank.cjs
     node test-android-session.cjs
     node test-detail-store.cjs
+    node test-detail-zip.cjs
     node test.cjs
     node test-ui.cjs
     node test-bank-voice.cjs

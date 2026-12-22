@@ -131,6 +131,48 @@ function read(input){
  if(b.length>MAX_TEXT)throw Error('CSVは32MB以下にしてください')
  return {rows:webRows(decoder.decode(b)),kind:'web'}
 }
+// For large diagnostic ZIPs, do not allocate or inflate detail.csv for replay.
+// Read only the central directory and replay-member slices; pass the compact
+// equivalent archive to the same strict CRC/size-checked reader.
+async function readFile(file){
+ if(file.size<=MAX_ZIP)return read(await file.arrayBuffer())
+ if(file.size>0xffffffff||typeof file.slice!=='function')throw Error('ZIP32のサイズ上限を超えました')
+ const at=async(offset,length)=>{
+  if(!Number.isSafeInteger(offset)||offset<0||length<0||offset+length>file.size)throw Error('ZIP項目の位置が不正です')
+  return new Uint8Array(await file.slice(offset,offset+length).arrayBuffer())
+ }
+ const first=await at(0,4);if(first[0]!==0x50||first[1]!==0x4b)throw Error('CSVは32MB以下にしてください')
+ const window=Math.min(file.size,65557),tail=await at(file.size-window,window),tv=new DataView(tail.buffer)
+ let end=-1;for(let i=tail.length-22;i>=0;i--)if(tv.getUint32(i,true)===0x06054b50&&i+22+tv.getUint16(i+20,true)===tail.length){end=i;break}
+ if(end<0)throw Error('ZIPの終端が見つかりません')
+ const count=tv.getUint16(end+10,true),size=tv.getUint32(end+12,true),off=tv.getUint32(end+16,true)
+ if(tv.getUint16(end+4,true)||tv.getUint16(end+6,true)||tv.getUint16(end+8,true)!==count||count>128||off+size!==file.size-window+end||size>2*1024*1024)throw Error('分割ZIP・ZIP64または不正なZIPは未対応です')
+ const dir=await at(off,size),dv=new DataView(dir.buffer),wanted=['gps.csv','bank.csv','car_g.csv','info.csv','web.csv']
+ const parts=[],entries=[],seen=new Set();let p=0,pos=0,centralSize=0,rawTotal=0
+ for(let i=0;i<count;i++){
+  if(p+46>size||dv.getUint32(p,true)!==0x02014b50)throw Error('ZIPの項目が不正です')
+  const nameLen=dv.getUint16(p+28,true),extra=dv.getUint16(p+30,true),comment=dv.getUint16(p+32,true),next=p+46+nameLen+extra+comment
+  if(next>size)throw Error('ZIPの項目長が不正です')
+  const name=decoder.decode(dir.subarray(p+46,p+46+nameLen)).split('/').at(-1).toLowerCase()
+  if(wanted.includes(name)){
+   if(seen.has(name))throw Error('ZIP項目が重複しています: '+name)
+   seen.add(name)
+   const compressed=dv.getUint32(p+20,true),length=dv.getUint32(p+24,true),offset=dv.getUint32(p+42,true)
+   rawTotal+=length;if(rawTotal>MAX_TEXT||compressed>MAX_ZIP||offset+30>off)throw Error('再生データのサイズ上限を超えました')
+   const h=await at(offset,30),hv=new DataView(h.buffer)
+   if(hv.getUint32(0,true)!==0x04034b50)throw Error('ZIPローカルヘッダーが不正です')
+   const total=30+hv.getUint16(26,true)+hv.getUint16(28,true)+compressed
+   if(offset+total>off||pos+total+centralSize+next-p+22>MAX_ZIP)throw Error('再生データのサイズ上限を超えました')
+   const entry=dir.slice(p,next);new DataView(entry.buffer).setUint32(42,pos,true)
+   parts.push(file.slice(offset,offset+total));entries.push(entry);pos+=total;centralSize+=entry.length
+  }
+  p=next
+ }
+ if(p!==size)throw Error('ZIPディレクトリが不正です')
+ const e=new Uint8Array(22),v=new DataView(e.buffer)
+ v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,pos,true)
+ return read(await new root.Blob([...parts,...entries,e]).arrayBuffer())
+}
 // ZIP32 store (uncompressed). Native ZIP readers accept stored entries.
 // CRC checked on every member in regression tests. No timestamp-dependent paths.
 function pack(files){
@@ -144,7 +186,7 @@ function pack(files){
  w32(p,0x06054b50);w16(p+8,entries.length);w16(p+10,entries.length);w32(p+12,centralSize);w32(p+16,pos)
  return out
 }
-function exportWeb(rows,id,version,filter){
+function webMembers(rows,id,version,filter,{vehicle="bike",allowIncomplete=false,normal=true}={}){
  const gps=['time_ms,lat,lon,speed_kmh,accuracy_m,bearing_deg,speed_accuracy_mps,elapsed_us'],bank=['time_us,bank_deg,axis_mode,axis_confidence,event']
  let lastGps=-Infinity,lastId=null,lastPos=null,lastBank=-Infinity,approx=false
  for(const line of rows){
@@ -162,10 +204,79 @@ function exportWeb(rows,id,version,filter){
   lastGps=ms;lastId=fid;lastPos=point
   gps.push([ms,point.lat,point.lon,(actual?num(c[25]):num(c[4]))??'NaN',num(c[8])??'NaN',actual?num(c[24])??'NaN':'NaN','NaN',Math.round((actual?ft:t)*1e6)].join(','))
  }
- if(gps.length<3)throw Error('Android互換ZIPにはGPSが2点以上必要です。CSVは保存できます。')
- const meta=['key,value','format,BikeLogger ZIP v1','source,BikeLoggerWeb','app_version,'+version,'algorithm_version,'+filter,'log_mode,WEB_CONVERTED','car_mode,false','vehicle_mode,BIKE','start_unix_ms,'+id,'gps_time_reconstructed,'+approx,'bank_samples,WEB_NORMAL_LOG'].join('\n')+'\n'
- return {data:pack({'info.csv':meta,'gps.csv':gps.join('\n')+'\n','bank.csv':bank.join('\n')+'\n','web.csv':extendedHeader+'\n'+rows.join('\n')+'\n'}),approx}
+ if(!allowIncomplete&&gps.length<3)throw Error('Android互換ZIPにはGPSが2点以上必要です。CSVは保存できます。')
+ const meta=['key,value','format,BikeLogger ZIP v1','source,BikeLoggerWeb','app_version,'+version,'algorithm_version,'+filter,'log_mode,WEB_CONVERTED','car_mode,'+(vehicle==='car'),'vehicle_mode,'+vehicle.toUpperCase(),'start_unix_ms,'+id,'gps_time_reconstructed,'+approx,'bank_samples,WEB_NORMAL_LOG'].join('\n')+'\n'
+ const files={'info.csv':meta,'gps.csv':gps.join('\n')+'\n','bank.csv':bank.join('\n')+'\n'}
+ if(normal)files['web.csv']=extendedHeader+'\n'+rows.join('\n')+'\n'
+ return {files,approx,gpsCount:gps.length-1,banks:bank.length-1}
 }
-const api={read,extract,pack,readGps,readBank,nativeRide,bankAt,webRows,exportWeb,baseHeader,extendedHeader,crc,MAX_ZIP}
+function exportWeb(rows,id,version,filter){
+ const result=webMembers(rows,id,version,filter)
+ return {data:pack(result.files),approx:result.approx}
+}
+// Actual ZIP export: DEFLATE member by member. Never join the high-rate
+// detail CSV or create a second giant Uint8Array just to build the archive.
+// CompressionStream("deflate") is a zlib-wrapped fallback for browsers
+// that do not implement deflate-raw. No preset dictionary is used.
+async function archiveMember(name,source){
+ if(!/^[a-z_]+\.csv$/.test(name))throw Error('不正なZIP項目名')
+ const parts=Array.isArray(source)?source:[source],n=encoder.encode(name)
+ let length=0,checksum=0xffffffff,index=0,codec=null,wrapped=false
+ if(typeof root.CompressionStream==='function'&&typeof root.ReadableStream==='function'){
+  try{codec=new root.CompressionStream('deflate-raw')}catch{try{codec=new root.CompressionStream('deflate');wrapped=true}catch{}}
+ }
+ const next=()=>{
+  if(index>=parts.length)return null
+  const bytes=encoder.encode(parts[index++])
+  length+=bytes.length;if(length>0xffffffff)throw Error('ZIP32の項目サイズ上限を超えました')
+  for(let i=0;i<bytes.length;i++)checksum=(checksum>>>8)^table[(checksum^bytes[i])&255]
+  return bytes
+ }
+ let payload,method=0
+ if(codec){
+  const stream=new root.ReadableStream({pull(controller){const chunk=next();if(chunk)controller.enqueue(chunk);else controller.close()}})
+  const reader=stream.pipeThrough(codec).getReader(),chunks=[]
+  try{for(;;){const {value,done}=await reader.read();if(done)break;chunks.push(value)}}finally{reader.releaseLock()}
+  payload=new root.Blob(chunks)
+  if(wrapped){if(payload.size<6)throw Error('ZIP圧縮に失敗しました');payload=payload.slice(2,payload.size-4)}
+  method=8
+ }else{
+  while(next()!==null){}
+  payload=new root.Blob(parts)
+ }
+ if(payload.size>0xffffffff)throw Error('ZIP32の圧縮サイズ上限を超えました')
+ return {n,payload,length,method,c:(checksum^0xffffffff)>>>0}
+}
+async function packArchive(files){
+ const output=[],central=[];let offset=0,centralSize=0,compressed=true
+ for(const [name,source] of Object.entries(files)){
+  const e=await archiveMember(name,source)
+  const h=new Uint8Array(30+e.n.length),d=new DataView(h.buffer)
+  d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint16(6,0x800,true);d.setUint16(8,e.method,true);d.setUint16(12,33,true)
+  d.setUint32(14,e.c,true);d.setUint32(18,e.payload.size,true);d.setUint32(22,e.length,true);d.setUint16(26,e.n.length,true);h.set(e.n,30)
+  const ch=new Uint8Array(46+e.n.length),cd=new DataView(ch.buffer)
+  cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x800,true);cd.setUint16(10,e.method,true);cd.setUint16(14,33,true)
+  cd.setUint32(16,e.c,true);cd.setUint32(20,e.payload.size,true);cd.setUint32(24,e.length,true);cd.setUint16(28,e.n.length,true);cd.setUint32(42,offset,true);ch.set(e.n,46)
+  output.push(h,e.payload);central.push(ch);offset+=h.length+e.payload.size;centralSize+=ch.length
+  if(offset+centralSize+22>=0xffffffff)throw Error('ZIP32のサイズ上限を超えました')
+  if(e.method!==8)compressed=false
+ }
+ if(!central.length||central.length>128)throw Error('ZIP項目数が不正です')
+ const end=new Uint8Array(22),v=new DataView(end.buffer)
+ v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true)
+ return {blob:new root.Blob([...output,...central,end],{type:'application/zip'}),compressed}
+}
+async function archiveWeb({id,version,filter,vehicle='bike',normal,detail,normalHeader=extendedHeader,detailHeader=''}){
+ if(!normal?.count&&!detail?.count)throw Error('保存された走行データがありません')
+ const rows=normal?.count?normal.parts.join('').trimEnd().split(/\r?\n/):[]
+ const result=webMembers(rows,id,version,filter,{vehicle,allowIncomplete:true,normal:false})
+ const files=result.files
+ files['info.csv']+=['normal_rows,'+(normal?.count??0),'normal_expected,'+(normal?.expected??normal?.count??0),'normal_dropped,'+(normal?.dropped??0),'detail_rows,'+(detail?.count??0),'detail_expected,'+(detail?.expected??detail?.count??0),'detail_dropped,'+(detail?.dropped??0),'detail_format,WEB_DETAIL_CSV','native_replay_compatible,'+(vehicle==='bike'&&result.gpsCount>=2),'car_g_available,false'].join('\n')+'\n'
+ if(normal?.count)files['web.csv']=['\ufeff'+normalHeader+'\r\n',...normal.parts]
+ // Keep the actual Web sensor format, not a fabricated native imu.csv.
+ if(detail?.count)files['detail.csv']=['\ufeff'+detailHeader+'\r\n',...detail.parts]
+ return packArchive(files)
+}
+const api={read,readFile,extract,pack,readGps,readBank,nativeRide,bankAt,webRows,exportWeb,archiveWeb,packArchive,baseHeader,extendedHeader,crc,MAX_ZIP}
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RideZip=api
 })(typeof globalThis!=='undefined'?globalThis:this)

@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.16 · One compressed ZIP per ride
+
+The LogViewer log list has a single ZIP export (ZIP（詳細） when diagnostics were recorded), KML and delete; standalone CSV and detail CSV buttons are removed. A lossless ZIP contains info.csv, GPS/BANK compatibility streams, the original Web combined normal log as web.csv and, when enabled, Web raw diagnostic data as detail.csv. No detail rows are changed or thinned. GPS-free stationary BIKE tests and Web CAR GPS logs can be exported; native Android BIKE replay requires recorded GPS and only the supported native columns. No CAR G is fabricated. Current Play-production Android minimal archives contain only info/GPS/BANK (and CAR G for CAR), so Web detail.csv is explicitly a Web diagnostic member. Existing stored rides and old CSV imports remain compatible.
+
+Compression uses local DEFLATE where provided by the browser, stored ZIP fallback otherwise; no network upload, no independent diagnostic file and no automatic deletion of stored logs. The recording still checkpoints IndexedDB chunks, and creates the ZIP on explicit export after STOP. Large ZIP imports read only selected GPS/BANK/Web replay members, not the high-rate detail stream. The existing replay-data size limits remain. A synthetic 216,000-row, 60 Hz / 60-minute diagnostic archive (over 32 MiB uncompressed), CRC, legacy codec fallback, zero-GPS BIKE, CAR, existing-log export and re-import are regression-tested; actual device duration, quota and memory depend on the browser.
+
 ## 0.2.15 · Saved LogViewer replay fix
 
 Saved Web ride summaries contain a numeric GPS fix count named points, while imported Android ZIP logs supply an array named points. The replay loader now distinguishes the two and parses the saved CSV rows for Web rides, including those with zero GPS fixes. No stored data or recording format changes. Regression tests exercise the actual log-list and playback buttons for saved BIKE and CAR logs, legacy rows, native ZIPs, pause/resume, restart and stop.
@@ -173,13 +179,13 @@ Tap the tire while stationary to recalibrate. Use MAP for the night theme and th
 
 1. Open in Safari on iPhone or Chrome on Android over HTTPS. If installing on the home screen, launch from that icon online once. Wait for **圏外起動の準備完了** before testing offline.
 2. While parked, hold the phone upright in portrait or landscape with the screen facing you. Tap START, grant motion and optional location access, then stay still for one second.
-3. Tilt the top right and check that the right peak increases. Check the left side too. Tap STOP and open 走行ログ to export CSV.
+3. Tilt the top right and check that the right peak increases. Check the left side too. Tap STOP and open 走行ログ to export ZIP.
 
-Keep the app visible. From 0.2.0, hiding it does not end the session, but the browser may suspend motion/GPS delivery. Estimates can drift and have not been validated on an iPhone or for riding decisions. Operate only while parked. The app stores logs locally in browser storage, which can be cleared or run out of space. CSV may include precise coordinates. Keep a backup and remove location data before sharing.
+Keep the app visible. From 0.2.0, hiding it does not end the session, but the browser may suspend motion/GPS delivery. Estimates can drift and have not been validated on an iPhone or for riding decisions. Operate only while parked. The app stores logs locally in browser storage, which can be cleared or run out of space. CSV may include precise coordinates. Keep a ZIP backup and remove location data before sharing.
 
 ## 日本語
 
-停車中に縦向きか横向きで固定し、START を押してモーションと必要に応じて位置情報を許可します。約1秒静止し、左右に傾けて最大値の方向を確認してください。0.2.0以降は画面非表示でも記録を終了しませんが、ブラウザがセンサー/GPSの取得を停止する場合があります。走行中の判断には使えません。ログはブラウザ内に保存し、アプリから送信しません。大事な記録は「走行ログ」から CSV に保存してください。iPhone 実機の検証はこれからです。
+停車中に縦向きか横向きで固定し、START を押してモーションと必要に応じて位置情報を許可します。約1秒静止し、左右に傾けて最大値の方向を確認してください。0.2.0以降は画面非表示でも記録を終了しませんが、ブラウザがセンサー/GPSの取得を停止する場合があります。走行中の判断には使えません。ログはブラウザ内に保存し、アプリから送信しません。大事な記録は「走行ログ」から ZIP に保存してください。iPhone 実機の検証はこれからです。
 
 ## Contributing
 

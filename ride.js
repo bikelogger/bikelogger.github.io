@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.15',FILTER_VERSION='android-t04-t05-t07-3'
+const APP_VERSION='0.2.16',FILTER_VERSION='android-t04-t05-t07-3'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -71,17 +71,32 @@ function detailEvent(event,reason,t=now(),dt=null,zeroPose=null){
 function normalStatus(d){return d?.error||d?.dropped?'\n⚠ 通常ログの保存異常 '+(d.error||'')+(d.dropped?'／欠落 '+d.dropped+' 件':''):''}
 function detailStatus(d){
  if(!d)return ''
- return '\n詳細ログ '+d.count.toLocaleString('ja-JP')+' 件（保存済 '+d.persisted.toLocaleString('ja-JP')+' 件）'+(d.error?'\n⚠ '+d.error+'。終了後にCSVを取得してください。':'')+(d.dropped?'\n⚠ 詳細ログ欠落 '+d.dropped.toLocaleString('ja-JP')+' 件（保存バッファ上限）':'')
+ return '\n詳細ログ '+d.count.toLocaleString('ja-JP')+' 件（保存済 '+d.persisted.toLocaleString('ja-JP')+' 件）'+(d.error?'\n⚠ '+d.error+'。終了後にZIPを取得してください。':'')+(d.dropped?'\n⚠ 詳細ログ欠落 '+d.dropped.toLocaleString('ja-JP')+' 件（保存バッファ上限）':'')
 }
-async function downloadDetail(x){
+function detailData(x){
+ const d=detailRecorders.get(x.id)
+ if(d)return d.parts()
+ if(x.detailEnabled||x.detailCount||x.detail)return DetailStore.driver.read(x.id).then(chunks=>({parts:chunks.map(c=>c.text),count:chunks.reduce((n,c)=>n+c.count,0)}))
+ return Promise.resolve({parts:[],count:0})
+}
+async function downloadRideZip(x,button){
+ if(phase){alert('記録終了後にZIPを保存してください。');return}
+ if(button.disabled)return
+ const label=button.textContent;button.disabled=true;button.textContent='ZIP作成中…'
  try{
-  const d=detailRecorders.get(x.id)
-  const data=d?await d.parts():await DetailStore.driver.read(x.id).then(chunks=>({parts:chunks.map(c=>c.text),count:chunks.reduce((n,c)=>n+c.count,0)}))
-  if(!data.count){alert('保存済みの詳細データがありません。');return}
-  if(data.count<(d?.count??x.detailCount??0)||(d?.dropped??x.detailDropped??0))alert('この詳細ログには未保存または欠落したデータがあります。取得可能な部分をダウンロードします。')
-  const url=URL.createObjectURL(new Blob(['\ufeff'+(x.detailHeader||detailHeader)+'\r\n',...data.parts],{type:'text/csv;charset=utf-8'}))
-  const a=document.createElement('a');a.href=url;a.download='BikeLoggerWeb_Detail_'+x.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
- }catch{alert('詳細ログを読み出せませんでした。ブラウザの保存領域を確認してください。')}
+  const n=normalRecorders.get(x.id),d=detailRecorders.get(x.id)
+  const normalMeta={expected:n?.count??x.normal?.count??x.rowCount??x.rows?.length??0,dropped:n?.dropped??x.normal?.dropped??x.rowDropped??0}
+  const detailMeta={expected:d?.count??x.detail?.count??x.detailCount??0,dropped:d?.dropped??x.detail?.dropped??x.detailDropped??0}
+  const results=await Promise.allSettled([normalData(x),detailData(x)])
+  const data=results.map((r,i)=>({...(r.status==='fulfilled'?r.value:{parts:[],count:0}),...(i===0?normalMeta:detailMeta)}))
+  if(!data.some(r=>r.count)){alert('保存された走行データがありません。');return}
+  if(results.some(r=>r.status==='rejected')||data.some(r=>r.count<r.expected||r.dropped)){
+   if(!confirm('一部のログが未保存・欠落、または読み出せません。取得できたデータでZIPを保存しますか？'))return
+  }
+  const result=await RideZip.archiveWeb({id:x.id,version:APP_VERSION,filter:FILTER_VERSION,vehicle:x.vehicle||'bike',normal:data[0],detail:data[1],normalHeader:x.normalHeader||baseNormalHeader,detailHeader:x.detailHeader||detailHeader})
+  const url=URL.createObjectURL(result.blob),a=document.createElement('a');a.href=url;a.download='BikeLoggerWeb_'+x.id+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }catch(e){alert('ZIPを作成できませんでした。ログは削除していません。 '+(e?.message||''))}
+ finally{button.textContent=label;button.disabled=false}
 }
 function setForward(value){
  forward=value
@@ -355,7 +370,7 @@ function tick(force=false,event='',reason=''){
  const mode=r.demo?'デモ':isCarRide()?'CAR GPS':imuGap?'センサー更新待ち':phase==='live'?(gyro?'加速度＋ジャイロ':'ジャイロ未取得'):'未取得'
  put('imu',(isCarRide()?'GPS専用／G計測未移植':'IMU　'+mode)+(session?' ／ ZERO '+(session.frozen?(session.zeroCount?'固定':'仮'):'自動更新'):'')+(r.frame==null?'':' ／ '+(r.frame%2?'横':r.frame===2?'縦180°':'縦'))+(!r.demo&&gyro&&phase==='live'?(attitude?.lastOutput?.verified?' ／ 軸確定 '+attitude.lastOutput.source:' ／ 軸学習中（仮）'):''))
  r.avg=r.latest>r.first?((r.samples-1)*1000/(r.latest-r.first)).toFixed(1):null
- put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+(isCarRide()?'\nGPS記録 '+r.points+' 件':'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回')+(saved?'':'\n保存不可。停止後に CSV をダウンロードしてください。')+normalStatus(r.normal)+detailStatus(r.detail))
+ put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+(isCarRide()?'\nGPS記録 '+r.points+' 件':'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回')+(saved?'':'\n保存不可。停止後に ZIP をダウンロードしてください。')+normalStatus(r.normal)+detailStatus(r.detail))
  trace.push([t,bank]);while(trace.length&&trace[0][0]<t-30000)trace.shift()
  render()
  const logAxis=attitude?.lastOutput?.source+':'+attitude?.lastOutput?.primary.mode
@@ -423,7 +438,7 @@ function stop(reason){
  r.reason=reason==='USER_BUTTON'?'停止':reason
  const ended=r
  if(!r.samples&&!r.points){put('state','● データなし');put('note','センサー・GPS とも未取得のため保存しませんでした');try{localStorage.removeItem(prefix+r.id)}catch{};ended.deleted=true;rideVoice()?.clear();rideVoice()?.show('保存に失敗しました。');detailRecorders.delete(ended.id);ended.detail?.remove().catch(()=>{});normalRecorders.delete(ended.id);ended.normal?.remove().catch(()=>{});if(typeof uiSync==='function')uiSync();return}
- rideVoice()?.stop();save();put('state','● 記録終了');put('note',(reason==='USER_BUTTON'?'停止':reason)+(saved?'　／　記録を保存しています':'　／　保存できません。今すぐ CSV を取得してください')+(ended.detail?.error?'　／　詳細CSVを今すぐ取得してください':''))
+ rideVoice()?.stop();save();put('state','● 記録終了');put('note',(reason==='USER_BUTTON'?'停止':reason)+(saved?'　／　記録を保存しています':'　／　保存できません。今すぐ ZIP を取得してください')+(ended.detail?.error?'　／　詳細を含むZIPを今すぐ取得してください':''))
  Promise.all([ended.normal?.flush(),ended.detail?.flush()]).then(()=>{
   if(ended.deleted||ended.detail?.deleted||ended.normal?.deleted)return
   const metadataSaved=save(ended)
@@ -455,8 +470,10 @@ function historyList(){
    row.append(replay)
   }
   const detailCount=x.detail?.count??x.detailCount??0
-  if(detailCount||x.detail||x.detailEnabled){const b=document.createElement('button');b.textContent='詳細CSV ('+detailCount+')';b.onclick=()=>downloadDetail(x);row.append(b)}
-  for(const name of ['CSV',...(typeof RideZip!=='undefined'&&x.vehicle!=='car'?['ZIP']:[]),...(typeof BikeMap!=='undefined'?['KML']:[]),'削除']){
+  if(typeof RideZip!=='undefined'&&(x.rows?.length||x.normal||x.normalLog||detailCount||x.detail||x.detailEnabled)){
+   const b=document.createElement('button');b.textContent=detailCount||x.detail||x.detailEnabled?'ZIP（詳細）':'ZIP';b.onclick=()=>downloadRideZip(x,b);row.append(b)
+  }
+  for(const name of [...(typeof BikeMap!=='undefined'?['KML']:[]),'削除']){
    const b=document.createElement('button');b.textContent=name
    b.onclick=async()=>{
     if(name==='削除'){
@@ -472,16 +489,9 @@ function historyList(){
      historyList();return
     }
     try{
-     if(name==='ZIP'&&phase){alert('記録終了後にZIPを保存してください。');return}
      const data=await normalData(x)
      if(!data.count){alert('保存された走行ログがありません。');return}
      if(data.count<(x.normal?.count??x.rowCount??0)||(x.normal?.dropped??x.rowDropped??0))alert('一部の走行データが欠落しています。取得可能な部分を保存します。')
-     if(name==='ZIP'){
-      const rows=data.parts.join('').trimEnd().split(/\r?\n/)
-      let result;try{result=RideZip.exportWeb(rows,x.id,APP_VERSION,FILTER_VERSION)}catch(e){alert(e.message);return}
-      if(result.approx&&!confirm('旧ログのGPS時刻は通常CSVの記録時刻から近似します。Android互換ZIPを保存しますか？'))return
-      const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([result.data],{type:'application/zip'}));link.download='BikeLoggerWeb_'+x.id+'.zip';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return
-     }
      if(name==='KML'){
       const points=BikeMap.csvPoints(data.parts.join('').trimEnd().split(/\r?\n/))
       if(!points.some(BikeMap.valid)){alert('GPS位置が記録されていません。');return}
@@ -489,9 +499,7 @@ function historyList(){
       link.href=URL.createObjectURL(new Blob([BikeMap.kml(points,filename)],{type:'application/vnd.google-earth.kml+xml'}))
       link.download=filename+'.kml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return
      }
-     const link=document.createElement('a')
-     link.href=URL.createObjectURL(new Blob(['\ufeff'+(x.normalHeader||baseNormalHeader)+'\r\n',...data.parts],{type:'text/csv;charset=utf-8'}))
-     link.download='BikeLoggerWeb_'+x.id+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+
     }catch{alert('走行ログを読み出せませんでした。')}
    };row.append(b)
   }

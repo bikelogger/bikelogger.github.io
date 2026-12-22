@@ -13,10 +13,7 @@ const LogImport=(()=>{
   const file=e.target.files?.[0];e.target.value='';if(!file||busy||phase)return
   const generation=++serial;busy=true;sync();progress('ログを読み込み中…')
   try{
-   if(file.size>RideZip.MAX_ZIP)throw Error('ファイルは64MB以下にしてください')
-   const buffer=await file.arrayBuffer()
-   if(generation!==serial||!viewer.open||phase)return
-   const result=RideZip.read(buffer)
+   const result=await RideZip.readFile(file)
    if(generation!==serial||!viewer.open||phase)return
    openReplay({...result,id:result.startTime??Date.now(),name:String(file.name||'選択ログ').slice(0,200),external:true})
    progress('');sync()
