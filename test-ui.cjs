@@ -4,15 +4,15 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const html=fs.readFileSync('index.html','utf8'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
 assert.equal(new Set(ids).size,ids.length,'unique IDs')
-let t=1,w=360,h=200,pressTimers=new Map(),timerId=0
+let t=1,w=360,h=200,pressTimers=new Map(),intervals=new Map(),timerId=0
 const noop=()=>{}
 function element(){
- const attrs={},classes=new Set(),handlers={}
- return {attrs,handlers,style:{},dataset:{},hidden:false,checked:false,disabled:false,textContent:'',innerHTML:'',
+ const attrs={},classes=new Set(),handlers={},children=[]
+ return {attrs,handlers,children,style:{},dataset:{},hidden:false,checked:false,disabled:false,textContent:'',innerHTML:'',
   classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle(c,b){if(b===undefined)b=!classes.has(c);if(b)classes.add(c);else classes.delete(c);return b}},
   getContext:()=>new Proxy({},{get:()=>noop}),getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
   setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],addEventListener:(k,f)=>{const prior=handlers[k];handlers[k]=prior?(...args)=>{prior(...args);f(...args)}:f},
-  append(...nodes){for(const child of nodes){if(child&&typeof child==='object')child.parentNode=this}},replaceChildren:noop,showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
+  append(...nodes){for(const child of nodes){children.push(child);if(child&&typeof child==='object')child.parentNode=this}},replaceChildren(...nodes){children.length=0;this.append(...nodes)},showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]))
 els.gps.checked=els.keepScreen.checked=true
@@ -23,7 +23,7 @@ const art=element();art.setAttribute('href','data:image/webp;base64,abc')
 const body=element(),theme=element(),store={},spoken=[]
 const synth={speak(u){spoken.push(u)},cancel(){},getVoices(){return [{lang:'ja-JP',localService:true}]}}
 function Utterance(text){this.text=text}
-const scope={TextDecoder,TextEncoder,AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:noop,clearInterval:noop,setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
+const scope={TextDecoder,TextEncoder,AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:element,createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:(fn,ms)=>{intervals.set(++timerId,{fn,ms});return timerId},clearInterval:id=>intervals.delete(id),setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop}
 const run=s=>vm.runInNewContext(s,scope)
 for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
@@ -69,6 +69,7 @@ els.mapExpand.onclick();assert.ok(els.app.classList.contains('map-expanded'));el
 run('uiOpenViewer()');assert.ok(els.viewer.open);assert.equal(els.logListPanel.hidden,false)
 run('openReplay({id:12,rows:["2026-12-21,0,live,10,12,0,,,,60,1,1,0,0,0,.2","2026-12-21,1,live,-20,12,0,,,,60,2,1,0,0,0,.2"]})')
 assert.equal(els.viewerBank.textContent,'-10.0°');assert.ok(els.replayNav.disabled)
+els.play.onclick();assert.equal(els.play.textContent,'一時停止');t+=500;intervals.get(run('playTimer')).fn();assert.equal(run('replay.t'),.5);els.play.onclick();assert.equal(els.play.textContent,'▶ 再生');assert.equal(run('replay.t'),.5);els.play.onclick();t+=500;intervals.get(run('playTimer')).fn();assert.equal(run('replay.t'),1);assert.equal(run('playTimer'),null);els.play.onclick();assert.equal(run('replay.t'),0);els.replayStop.onclick();assert.equal(run('playTimer'),null);
 for(const [w,h] of [[134,168],[108,134],[80,90]])for(const bank of [-80,-55,-30,0,30,55,80,null]){
  const q=run(`replayTireGeometry(${w},${h},${bank})`)
  const rx=q.width/2,ry=q.height/2,a=q.angle*Math.PI/180,projection=Math.hypot(rx*Math.sin(a),ry*Math.cos(a))
@@ -217,7 +218,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  const archive=run(`RideZip.pack({'gps.csv':'time_ms,lat,lon,speed_kmh,accuracy_m,bearing_deg,elapsed_us\\n0,34.7,137.7,30,4,0,5000000\\n1000,34.7001,137.7,40,4,0,6000000\\n3000,34.7002,137.7,30,4,0,8000000\\n','bank.csv':'time_us,bank_deg,axis_mode,axis_confidence,event\\n5000000,12,A,.8,SAMPLE\\n5500000,-25,A,.8,SAMPLE\\n'})`)
  await els.logFileInput.onchange({target:{files:[{name:'BikeLogger_test.zip',size:archive.length,arrayBuffer:async()=>archive.buffer.slice(archive.byteOffset,archive.byteOffset+archive.byteLength)}],value:'archive'}})
  assert.equal(els.viewerFile.textContent,'BikeLogger_test.zip');assert.equal(els.viewerBank.textContent,'12.0°');assert.equal(run('replay.points.length'),3);assert.equal(run('replay.bankPoints.length'),2);assert.equal(run('phase'),'')
- run('drawReplay(.5)');assert.equal(els.viewerBank.textContent,'-25.0°');assert.equal(run('RideMap.replayView.point.lat'),34.7)
+ rates[0].onclick();els.play.onclick();t+=500;intervals.get(run('playTimer')).fn();assert.equal(els.viewerBank.textContent,'-25.0°');assert.equal(run('RideMap.replayView.point.lat'),34.7);els.play.onclick();assert.equal(run('playTimer'),null)
  run('drawReplay(3)');assert.equal(els.viewerBank.textContent,'—')
  els.selectLog.onclick()
  const bad=new Uint8Array([80,75,0])
@@ -259,9 +260,31 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  run(`uiOpenViewer();openReplay({id:16,rows:testLine.map((p,i)=>['2026-12-21',i*10,'CAR GPS','',36,0,p.lat,p.lon,4].join(','))})`)
  assert.equal(run('replay.vehicle'),'car');assert.ok(els.viewerTirePanel.hidden);assert.match(els.values.textContent,/CAR GPS/)
  assert.equal(run('RideMap.replayView.vehicle'),'car')
- els.replayNav.checked=true;els.replayNav.onchange();await wait();assert.equal(run('carRequests.at(-1)'),'car')
+ els.replayNav.checked=true;els.replayNav.onchange();await wait();assert.equal(run('carRequests.at(-1)'),'car');rates[0].onclick();els.play.onclick();t+=12000;intervals.get(run('playTimer')).fn();assert.equal(run('replay.t'),12);assert.equal(els.elapsed.textContent,'00:00:12');els.replayStop.onclick();assert.equal(run('replay.t'),0)
  els.viewer.close();delete scope.window.DeviceMotionEvent;delete scope.navigator.geolocation
  bike.onclick();assert.equal(els.brakeGuideEnabled.disabled,false);assert.equal(run('RideMap.live.vehicle'),'bike')
+ // Normal log list reads both legacy localStorage rows and IndexedDB chunks.
+ const testId=1790000000000,legacyId=testId-10000,carId=testId-20000,testRows=['2026-12-21,0,live,0,12,0,,,,60,1,1,0,0,0,.2','2026-12-21,4,live,20,15,0,,,,60,2,1,0,0,0,.3']
+ const carRows=['2026-12-21,0,CAR GPS,,36,0,35.7,139.7,4','2026-12-21,4,CAR GPS,,40,44,35.7004,139.7,4']
+ for(const info of [{id:testId,seconds:4,normalLog:true,rowCount:2,points:8,vehicle:'bike'},{id:legacyId,seconds:4,rows:testRows,points:0,vehicle:'bike'},{id:carId,seconds:4,normalLog:true,rowCount:2,points:2,vehicle:'car'}]){
+  const key='blweb1:'+info.id;scope.localStorage[key]=store[key]=JSON.stringify(info)
+ }
+ scope.testChunks=[{text:testRows.join('\r\n')+'\r\n',count:2}]
+ scope.testCarChunks=[{text:carRows.join('\r\n')+'\r\n',count:2}]
+ run('DetailStore.driver.read=async id=>id===-1790000000000?testChunks:id===-1789999980000?testCarChunks:[]')
+ els.viewerOpen.onclick()
+ const findRow=(id)=>els.logs.children.find(e=>e.children[0]?.textContent.startsWith(new Date(id).toLocaleString('ja-JP'))&&e.children[0]?.children.some(b=>b.textContent==='再生'))
+ for(const id of [testId,legacyId,carId]){
+  // Locate the actual log-list button by its displayed timestamp.
+  const btn=findRow(id).children[0].children.find(b=>b.textContent==='再生')
+  await btn.onclick();assert.equal(run('replay.end'),4);assert.equal(els.logListPanel.hidden,true);assert.equal(run('replay.vehicle'),id===carId?'car':'bike')
+  rates[0].onclick();els.play.onclick();t+=1000;intervals.get(run('playTimer')).fn()
+  assert.equal(els.elapsed.textContent,'00:00:01');assert.equal(run('replay.t'),1)
+  els.replayStop.onclick();els.selectLog.onclick()
+ }
+ assert.throws(()=>run('openReplay({id:1,points:3,rows:[]})'),/有効な走行データがありません/)
+ els.viewer.close()
+ console.log('Log list buttons: saved IndexedDB and legacy rows replayed with an actual interval')
  console.log('CAR: vehicle-specific route cache, GPS-only START, arrival without STOP, independent roadbook, CSV replay and BIKE switch passed')
  console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
  })().catch(e=>{console.error(e);process.exitCode=1})

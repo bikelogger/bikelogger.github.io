@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.15 · Saved LogViewer replay fix
+
+Saved Web ride summaries contain a numeric GPS fix count named points, while imported Android ZIP logs supply an array named points. The replay loader now distinguishes the two and parses the saved CSV rows for Web rides, including those with zero GPS fixes. No stored data or recording format changes. Regression tests exercise the actual log-list and playback buttons for saved BIKE and CAR logs, legacy rows, native ZIPs, pause/resume, restart and stop.
+
 ## 0.2.14 · Web launcher artwork
 
 Web has its own blue voxel motorcycle icon with a WEB badge. Both Android and iOS home-screen icon resources and the browser favicon are now provided as local PNG files, including a maskable icon. The visible installation name is BikeLogger Web; the existing start URL, scope, display mode and stored rides are unchanged. Existing launcher shortcuts may retain their previous icon until their host updates it. Back up logs before removing or clearing an installed app.

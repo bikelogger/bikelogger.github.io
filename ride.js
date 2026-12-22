@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.14',FILTER_VERSION='android-t04-t05-t07-3'
+const APP_VERSION='0.2.15',FILTER_VERSION='android-t04-t05-t07-3'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -554,13 +554,16 @@ function pauseReplay(){
  if(typeof ReplayNav!=='undefined')ReplayNav.pause()
 }
 function openReplay(log){
- pauseReplay()
- const points=log.points??(typeof BikeMap!=='undefined'?BikeMap.csvPoints(log.rows):log.rows.map(line=>{
+ // Saved Web ride summaries use points for the GPS fix COUNT (including 0).
+ // Only imported native ZIPs supply an array of actual replay points.
+ const rows=Array.isArray(log.rows)?log.rows:[]
+ const points=Array.isArray(log.points)?log.points:(typeof BikeMap!=='undefined'?BikeMap.csvPoints(rows):rows.map(line=>{
   const col=line.split(',')
   const number=i=>col[i]?.trim()&&finite(+col[i])?+col[i]:null
   return {t:number(1),bank:number(3),speed:number(4),g:number(15)}
  }).filter(p=>p.t!=null))
- if(!points.length)return
+ if(!points.length)throw Error('有効な走行データがありません')
+ pauseReplay()
  replay={points,vehicle:log.vehicle==='car'||points.some(p=>p.vehicle==='car')?'car':'bike',bankPoints:log.bankPoints??null,external:!!log.external,name:log.name??null,t:0,end:points.at(-1).t,timeline:typeof ReplayGraph!=='undefined'?new ReplayGraph.Timeline(points,BikeMap):null}
  $('seek').max=replay.end;$('seek').step=.1;$('seek').hidden=!!replay.timeline?.usable
  $('playback').hidden=false;$('viewer').scrollTop=0
