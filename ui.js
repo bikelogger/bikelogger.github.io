@@ -97,6 +97,7 @@ function uiSync(){
  for(const id of ['start','settingsStart']){
   const e=uiGet(id);e.disabled=false;e.textContent=recording||demo?'STOP':'START';e.classList.toggle('stop',recording||demo)
  }
+ uiDisable('weatherEnabled',recording)
  uiDisable('prepare',car||recording||demo)
  document.querySelectorAll('[data-vehicle]').forEach(e=>e.disabled=active)
  if(car)carPreview();else drawAndroidBike()

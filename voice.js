@@ -26,7 +26,12 @@ const Voice=(()=>{
  const synth=()=>window.speechSynthesis
  function status(message){if(el('voiceStatus'))el('voiceStatus').textContent=message}
  function visual(message){const e=el('guideBanner');if(!e)return;e.textContent=message;e.hidden=!message;clearTimeout(noticeTimer);if(message)noticeTimer=setTimeout(()=>{e.hidden=true},Math.max(3000,1000+message.length*130))}
+ function weather(text){
+  if(!enabled||active||queue.length||!synth()||!window.SpeechSynthesisUtterance)return false
+  queue.push({text,valid:()=>true,weather:true});next();return true
+ }
  function show(text,valid=()=>true){
+  if(active?.weather&&valid())clearSpeech()
   if(!valid())return
   if(!enabled||!synth()||!window.SpeechSynthesisUtterance){visual(text);if(enabled)status('音声合成を利用できません');return}
   if(queue.some(x=>x.text===text)||active?.text===text)return
@@ -37,7 +42,7 @@ const Voice=(()=>{
   let item;while(queue.length){const x=queue.shift();if(x.valid()){item=x;break}}
   if(!item)return
   const generation=epoch
-  active=item;visual(item.text)
+  active=item;if(!item.weather)visual(item.text)
   function finish(error){
    if(generation!==epoch||active!==item)return
    clearTimeout(watchdog);watchdog=null;active=null
@@ -72,6 +77,6 @@ const Voice=(()=>{
   if(rv){rv.checked=radiusVoice;rv.onchange=()=>{radiusVoice=rv.checked;set('radiusVoice',radiusVoice)}}
   sync();if(enabled&&(!synth()||!window.SpeechSynthesisUtterance))status('音声合成を利用できません')
  }
- return {show,clear,start,stop,setup,detector,bankResult,radiusFix,navigation,get enabled(){return enabled},get volume(){return volume}}
+ return {show,weather,clear,start,stop,setup,detector,bankResult,radiusFix,navigation,get enabled(){return enabled},get volume(){return volume}}
 })()
 Voice.setup()

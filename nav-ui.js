@@ -352,5 +352,5 @@ const NavUI=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)junction.schedule()})
  if(plan.goal){livePlan(plan);summary(plan.goal.name,'STARTで案内開始')}
  sync()
- return {fix,start,stop,sync,refreshCurveSettings,selectFromMainMap,toggleRoadbookPage,get active(){return active},get plan(){return clean(plan)}}
+ return {fix,start,stop,sync,refreshCurveSettings,selectFromMainMap,toggleRoadbookPage,get active(){return active},get weatherBlocked(){return active&&(!fresh()||pending||!tracker||!Number.isFinite(baseRoadbook?.turnMeters)||baseRoadbook.turnMeters<=900)},get plan(){return clean(plan)}}
 })()

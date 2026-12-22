@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.22 · Departure weather
+
+Optional Japanese departure forecast for BIKE and CAR, off by default. When enabled with GPS, the first usable start fix within 65 seconds sends latitude and longitude rounded to two decimals once to [Open-Meteo](https://open-meteo.com/). No track, account or device ID is included. The settings panel shows the summary. Low priority speech waits for departure, BIKE ZERO and a gap in navigation guidance. No forecast is fetched by idle, preview, demo or replay. No retries on network failure.
+
+Weather data by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), summarized into Japanese from numeric current and hourly data. The public endpoint is for non-commercial use.
+
 ## 0.2.21 · Clear the map
 
 Measurement details now live exclusively in diagnostics. Version, offline status and update controls are in settings. Navigation distance, ETA and attribution remain visible.

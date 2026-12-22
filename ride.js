@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.21',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.22',FILTER_VERSION='android-t04-t05-t07-5'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -317,6 +317,19 @@ function peaks(t=now()){
  if(bank==null||(!r.demo&&!trustedBank(t)))return
  r.valid=true;r.left=Math.max(r.left,-bank);r.right=Math.max(r.right,bank)
 }
+const forecast=typeof DepartureWeather==='undefined'?null:DepartureWeather.controller({
+ request:(url,options)=>fetch(url,options),
+ report:text=>{put('weatherStatus',text);$('weatherStatus').hidden=!text},
+ speak:text=>Voice.weather(text)
+})
+if(forecast){
+ const box=$('weatherEnabled')
+ try{box.checked=localStorage.getItem('blvoice:weather')==='true'}catch{}
+ box.onchange=()=>{
+  try{localStorage.setItem('blvoice:weather',String(box.checked))}catch{}
+  if(!box.checked){forecast.stop();$('weatherStatus').hidden=true}
+ }
+}
 function position(p){
  const {latitude:lat,longitude:lon,accuracy:acc,speed:v,heading:course}=p.coords
  if(bankFix&&finite(p.timestamp)&&finite(bankFix.timestamp)&&p.timestamp<=bankFix.timestamp)return
@@ -338,6 +351,7 @@ function position(p){
  if(typeof RideMap!=='undefined')try{RideMap.fix(gps,course,!preview)}catch(e){console.warn('map display:',e)}
  const stoppedBefore=session?.stopConfirmed
  if(session&&received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);if(session.zeroCount)rideVoice()?.show('基準姿勢を設定しました。');put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
+ if(forecast&&!preview&&!r.demo)forecast.fix(gps,received/1000)
  if(!finite(acc)||acc>50){gpsText='GPS 精度不足';speed=null;return}
  const point={lat,lon,acc,t:p.timestamp,gpsId:gps.id,gpsElapsed:gps.t-r.idTime/1000,gpsHeading:finite(course)?course:null,gpsSpeed:gps.speed}
  if(prev&&!preview){
@@ -364,6 +378,11 @@ function tick(force=false,event='',reason=''){
  if(!phase)return
  const t=now(),s=(t-r.idTime)/1000
  r.seconds=s;put('time',clock(s))
+ forecast?.expire(t/1000)
+ if(forecast&&!preview&&!r.demo&&bankFix&&!document.hidden&&t/1000-bankFix.t<=4){
+  const ready=isCarRide()?bankFix.speed>=10&&bankFix.accuracy<=25:departed&&session?.zeroCount>0
+  forecast.deliver(ready&&!NavUI.weatherBlocked)
+ }
  if(r.demo){
   bank=33*Math.sin(s*1.02)*Math.cos(s*.29);speed=48+12*Math.sin(.8*s);r.m+=speed*(t-r.tick)/3600;r.points=1;setForward(.22*Math.sin(s*1.7));peaks()
  }else{
@@ -401,7 +420,7 @@ async function begin(demo,checking=false){
  r={id,vehicle:carMode?'car':'bike',normalHeader,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
  for(const d of [r.detail,r.normal])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}}
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
@@ -429,6 +448,7 @@ async function begin(demo,checking=false){
 }
 function stop(reason){
  if(!phase)return
+ forecast?.stop()
  clearInterval(timer);tick(true,'stop',reason);detailEvent('stop',reason);phase=''
  if(!r.demo&&!preview&&typeof NavUI!=='undefined')try{NavUI.stop()}catch(e){console.warn('nav stop:',e)}
  window.removeEventListener('devicemotion',motion)
@@ -523,7 +543,7 @@ function startLogging(){
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start();if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
  $('prepare').disabled=true;put('prepare','計測準備')
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')

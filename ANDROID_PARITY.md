@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.21 | Status |
+| Area | Android source | Web 0.2.22 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths with Web steady and short bend sign votes (see README); Android legacy C/T02 fallback and full platform correction still missing |
@@ -29,7 +29,8 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Route R and provisional B | BikeLoggerRouteCurves.kt, BikeLoggerInlineNavigator.kt, BikeLoggerNavVoicePolicy.kt, BikeLoggerBrakeCountdown.kt | route-curves.js, curve-ui.js | Native centreline R, 5s separate card, 2.5s first-bend voice, B anchor/100/50 m, junction/GPS priority, replay; no safe speed, style learner, road-width data, developer speed voice or traffic-specific B. |
 | Traffic regulations (trial) | TrafficIndex.kt, MainActivity.updateTraffic, DrivingScreen, IntersectionMiniMap | traffic-core.js, traffic-ui.js, traffic-osm.js | Native binary reader, direction/route/approach matching, cautious stop/rail speech and diagram, speed sign; stationary hold added. Japan Shizuoka data import only, no automatic JARTIC or road-width speed inference; overseas OSM only in native foreign coverage area; no traffic-specific B or replay. |
 | BIKE ZIP exchange | BikeLoggerGpsReplayLog.kt, MainActivity.kt minimal ZIP members | ride-zip.js, log-import.js, replay-graph.js | Offline read-only native ZIP/Web CSV import; native BANK confidence and clock alignment, Native-compatible BIKE export from recorded Web rows where sufficient GPS is available; old GPS time approximate and flagged in info.csv, original Web CSV and optional raw detail included. GPS-free and CAR Web archives retain replay data. Large ZIP import ignores diagnostic members. |
-| CAR G measurement, weather, CAR ZIP replay | Android app | — | UI positions visible, behavior not yet ported. CAR GPS-only START, auto route, roadbook and GPS CSV now enabled; measured CAR G, native CAR ZIP and weather remain unported |
+| Departure forecast | BikeLoggerDepartureWeather.kt, MainActivity.kt | weather.js, ride.js, voice.js | Optional Japanese speech and settings summary. CAR relies on GPS departure as the Web G calibration is unavailable. |
+| CAR G measurement, CAR ZIP replay | Android app | — | UI positions visible, behavior not yet ported. CAR GPS-only START, auto route, roadbook and GPS CSV now enabled; measured CAR G, native CAR ZIP remain unported |
 
 The Web app is *not* a full identical Android port. For numerical parity beyond the listed paths, the remaining native fallback and orientation models need translation or a shared Kotlin/JS core, followed by identical timestamped sensor/GPS replay on both platforms. No Android app source or actual ride logs are included in this public repository.
 
