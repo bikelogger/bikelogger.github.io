@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.19',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.20',FILTER_VERSION='android-t04-t05-t07-5'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -376,6 +376,7 @@ function tick(force=false,event='',reason=''){
  r.tick=t
  const mode=r.demo?'デモ':isCarRide()?'CAR GPS':imuGap?'センサー更新待ち':phase==='live'?(gyro?'加速度＋ジャイロ':'ジャイロ未取得'):'未取得'
  put('imu',(isCarRide()?'GPS専用／G計測未移植':'IMU　'+mode)+(session?' ／ ZERO '+(session.frozen?(session.zeroCount?'固定':'仮'):'自動更新'):'')+(r.frame==null?'':' ／ '+(r.frame%2?'横':r.frame===2?'縦180°':'縦'))+(!r.demo&&gyro&&phase==='live'?(attitude?.lastOutput?.verified?' ／ 軸確定 '+attitude.lastOutput.source:' ／ '+axisProgress()+'（仮）'):''))
+ if($('sensorSummary'))put('sensorSummary',[$('time').textContent,$('distance').textContent+' km',$('hz').textContent+' Hz',$('imu').textContent].join(' ／ '))
  r.avg=r.latest>r.first?((r.samples-1)*1000/(r.latest-r.first)).toFixed(1):null
  put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+(isCarRide()?'\nGPS記録 '+r.points+' 件':'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回')+(saved?'':'\n保存不可。停止後に ZIP をダウンロードしてください。')+normalStatus(r.normal)+detailStatus(r.detail))
  trace.push([t,bank]);while(trace.length&&trace[0][0]<t-30000)trace.shift()

@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.20 · Idle tilt and roadbook layout
+
+The idle BIKE instrument uses screen-aligned gravity for visual feedback only. Existing idle GPS follows the current position with permission. Recording and ZERO still start separately. In portrait the primary roadbook and controls share the top half. During guidance with the roadbook visible the map keeps the tracked marker centered and places the inset clear of it. Measurement details remain in diagnostics.
+
 ## 0.2.19 · Short bends
 
 A single GPS interval can now support a sign vote when the gyro and bank sustain the turn for at least 0.65 s, with consistent lean estimates from both GPS and gyro yaw. The existing minimum vote counts, direction balance and observation time still apply.

@@ -48,7 +48,7 @@ const RideMap=(()=>{
     state.track.push({...p});live.setRoute(state.track)
    }else last.t=p.t
   }
-  live.setPoint(p,state.liveCourse);sync()
+  live.setPoint(p,state.liveCourse,live.follow&&$m('mapSurface').classList.contains('with-junction'));sync()
   if(typeof NavUI!=='undefined')try{NavUI.fix(p,course,record)}catch(e){console.warn("nav display:",e)}
  }
  function fix(gps,course,record){

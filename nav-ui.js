@@ -63,7 +63,10 @@ const NavUI=(()=>{
   if(primary!==roadbookPrimary){
    roadbookPrimary=primary;(primary?$n('gauge'):$n('junctionHost')).append($n('junctionCard'))
   }
+  $n('app').classList.toggle('roadbook-primary',primary)
+  $n('app').classList.toggle('roadbook-open',!!enabled)
   const changed=roadbookVisible!==!!enabled;roadbookVisible=!!enabled
+  if(changed&&roadbookVisible&&RideMap.live.follow)RideMap.live.recenter()
   const curveVisible=active&&!eco&&!$n('viewer').open&&CurveUI.settings().display&&curveData?.visible&&curveData.shape?.length>=2
   $n('mapSurface').classList.toggle('with-curve',!!curveVisible)
   CurveUI.liveFrame(curveVisible?curveData:null)

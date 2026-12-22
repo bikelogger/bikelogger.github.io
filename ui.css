@@ -217,3 +217,25 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 .carGpsOnly{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,5.6cqh,13px);font-weight:700;color:var(--muted);background:var(--surface);padding:1px 5px;border-radius:4px}
 #compactCar{position:absolute;inset:0;border:2px solid #2a719e;border-radius:10px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 7px #0004}
 #compactCar strong{font-size:clamp(18px,18cqw,37px)}#compactCar small{font-size:clamp(10px,8cqw,15px);color:var(--muted)}
+
+#tiltAccess{position:absolute;z-index:2;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;min-height:34px;background:#164964;color:white}
+#sensorSummary{font-size:14px;line-height:1.5;padding:6px}
+/* Android PrimaryPanel and Controls share the upper half in portrait. */
+@media(orientation:portrait){
+ #app.roadbook-primary:not(.map-expanded){grid-template-rows:max(80px,calc(50% - 54px)) 54px minmax(0,1fr)}
+}
+#app.roadbook-open #recordDetails,#app.roadbook-open .mapFoot{display:none}
+#app.roadbook-open #mapSurface .mapCredits{right:auto;left:2px;max-width:40%;font-size:9px}
+#app.roadbook-open #mapSurface #junctionHost{bottom:8px;right:2px;height:min(260px,calc(50% - 52px))}
+#app.roadbook-open:not(.map-expanded) #mapSurface #curveCard{top:6px;bottom:auto;height:min(260px,calc(50% - 50px))}
+#app.roadbook-open #mapSurface .mapTileStatus{bottom:33px;max-width:38%}
+@media(orientation:landscape){
+ #app.roadbook-open #mapSurface #junctionHost{max-height:240px}
+}
+/* On short maps clear the marker horizontally, leaving the tire readable. */
+#app.roadbook-open #mapSurface.has-map{container-type:size}
+@container (max-height:250px){
+ #app.roadbook-open #mapSurface.has-map #junctionHost{width:calc(50% - 46px);height:calc(50% - 11px)}
+ #app.roadbook-open #mapSurface.has-map #compactBank{font-size:15px}
+ #app.roadbook-open #mapSurface.has-map #compactSpeed{font-size:11px}
+}

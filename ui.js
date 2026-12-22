@@ -3,6 +3,33 @@
 // BankAngleDisplay, BikeLoggerCarDisplay, RideControls, DrivingScreen,
 // PreparationPanel, ModeStrip and GpsReplayActivity. Recording and display
 // state remain separate. CAR uses GPS-only navigation until CarG is ported.
+// Display only. Do not seed ZERO, axis learning, peaks, GPS or a recorder.
+const idleTilt={value:null,frame:null,last:-Infinity,listening:false,denied:false}
+function idleMotion(event){
+ if(phase||vehicle!=='bike'||document.hidden||uiGet('viewer').open)return
+ const raw=event.accelerationIncludingGravity,t=now()
+ if(!raw||![raw.x,raw.y,raw.z].every(finite)||t-idleTilt.last<32)return
+ const q=frameAngle(),[x,y]=screenAxes(raw.x,raw.y,q)
+ if(Math.hypot(x,y)<1.5||Math.abs(y)<.25)return
+ const target=Math.atan2(-x*Math.sign(y),Math.abs(y))/rad
+ const dt=t-idleTilt.last
+ const k=idleTilt.frame!==q||dt>300?1:1-Math.exp(-dt/75)
+ idleTilt.value=(1-k)*(idleTilt.value??0)+k*target
+ idleTilt.frame=q;idleTilt.last=t
+ uiShow('tiltAccess',false)
+ drawAndroidBike()
+}
+function syncIdleTilt(){
+ const on=!phase&&vehicle==='bike'&&!document.hidden&&!uiGet('viewer').open
+ uiShow('tiltAccess',on&&!idleTilt.denied&&idleTilt.value==null&&!!window.DeviceMotionEvent?.requestPermission)
+ if(on===idleTilt.listening)return
+ idleTilt.listening=on
+ if(on)window.addEventListener('devicemotion',idleMotion)
+ else{
+  window.removeEventListener('devicemotion',idleMotion)
+  idleTilt.value=null;idleTilt.last=-Infinity
+ }
+}
 let vehicle='bike',gRange=.5,eco=false,night=false,carTrace=[],carMaxF=0,carMaxR=0,carDemoT=-1
 const uiGet=id=>document.getElementById(id)
 const uiStore=(k,v)=>{try{localStorage.setItem('blui:'+k,String(v))}catch{}}
@@ -50,6 +77,7 @@ function carPreview(){
  uiText('carRangeLabel','±'+gRange.toFixed(2)+'G')
 }
 function uiSync(){
+ syncIdleTilt()
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
  checkBatteryEco(recording)
  uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
@@ -190,7 +218,9 @@ function drawAndroidBike(){
  const rect=uiGet('gauge').getBoundingClientRect(),w=rect.width,h=rect.height
  if(w<=0||h<=0)return
  const c=w/2,baseY=h*.78,th=Math.min(h*(h<225?.59:.72),224*.72,w*.54/.75),tw=th*.75,x0=c-tw/2,y0=baseY-th
- const angle=-Math.max(-90,Math.min(90,bank??0)),radians=angle*Math.PI/180,ca=Math.cos(radians),sa=Math.sin(radians)
+ const shown=!phase&&idleTilt.value!=null?idleTilt.value:bank
+ uiText('angle',finite(shown)?Math.abs(shown).toFixed(1)+'°':'—')
+ const angle=-Math.max(-90,Math.min(90,shown??0)),radians=angle*Math.PI/180,ca=Math.cos(radians),sa=Math.sin(radians)
  let touchX=c,touchY=baseY,best=-Infinity
  for(const [x,y] of TireOutline){
   const px=x0+x*tw,py=y0+y*th,support=py*ca-(px-c)*sa
@@ -232,3 +262,14 @@ function drawAndroidBike(){
  uiText('left',(r?.left??0).toFixed(1)+'°');uiText('right',(r?.right??0).toFixed(1)+'°')
 }
 drawAndroidBike()
+
+uiGet('tiltAccess').onclick=async()=>{
+ try{
+  if(await window.DeviceMotionEvent.requestPermission()!=='granted')throw Error()
+  uiShow('tiltAccess',false)
+ }catch{idleTilt.denied=true;uiShow('tiltAccess',false)}
+}
+document.addEventListener('visibilitychange',syncIdleTilt)
+uiGet('viewer').addEventListener('close',syncIdleTilt)
+if(typeof MutationObserver==='function')new MutationObserver(syncIdleTilt).observe(uiGet('viewer'),{attributes:true,attributeFilter:['open']})
+syncIdleTilt()

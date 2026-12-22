@@ -28,6 +28,18 @@ const run=s=>vm.runInNewContext(s,scope)
 for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
+// Pre-START preview has no ride state and leaves the live GPS map alone.
+run('RideMap.fix({lat:35,lon:139,accuracy:4,speed:0,t:now()/1000},0,false)')
+const idlePoint=run('RideMap.live.point')
+for(const [degrees,x,y] of [[0,-4.9,8.487],[90,8.487,4.9],[180,4.9,-8.487],[270,-8.487,-4.9]]){
+ scope.window.screen.orientation.angle=degrees;t+=350
+ run('idleMotion({accelerationIncludingGravity:{x:'+x+',y:'+y+',z:0}})')
+ assert.equal(els.angle.textContent,'30.0°')
+ assert.ok(run("phase===''&&bank===null&&r===null"))
+ assert.equal(run('RideMap.live.point'),idlePoint)
+ assert.equal(els.liveMap.hidden,false)
+}
+scope.window.screen.orientation.angle=0
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
 car.onclick();assert.equal(els.start.disabled,false);assert.ok(!els.carInstrument.hidden);assert.ok(els.bikeInstrument.hidden)
 run('startLogging()');assert.equal(run('phase'),'waiting');assert.ok(run('isCarRide()'));assert.equal(run('session'),null)
@@ -134,7 +146,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.equal(run('NavUI.active'),true)
  assert.equal(els.junctionCard.hidden,false);assert.equal(els.junctionDistance.textContent,'250m');assert.equal(els.junctionAngle.textContent,'90°')
  assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.compactBike.hidden,true);assert.equal(els.navInstruction.hidden,true)
- els.junctionSwap.onclick();assert.equal(els.junctionCard.parentNode,els.gauge);assert.equal(els.bikeInstrument.hidden,true);assert.equal(els.compactBike.hidden,false)
+ els.junctionSwap.onclick();assert.ok(els.app.classList.contains('roadbook-primary'));assert.equal(els.junctionCard.parentNode,els.gauge);assert.equal(els.bikeInstrument.hidden,true);assert.equal(els.compactBike.hidden,false)
  els.gauge.handlers.pointerdown({clientX:150,clientY:100});els.gauge.handlers.pointerup({clientX:30,clientY:100})
  assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.equal(els.bikeInstrument.hidden,false)
  els.navBikeJunction.onclick();assert.equal(els.compactBike.hidden,false);assert.equal(JSON.parse(store['blnav:roadbookPrimary']),true)
