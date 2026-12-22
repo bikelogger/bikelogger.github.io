@@ -42,6 +42,22 @@ async function test(){
  const idx=await J.read(key,{},false);assert.ok(idx.count)
  global.fetch=async()=>{throw Error('offline')}
  assert.equal((await J.read(key,{},false)).count,idx.count)
+ const text=await cache.values().next().value.clone().text()
+ const hash=require('node:crypto').createHash('sha256').update(text).digest('hex')
+ const catalog={schema:1,month:'202611',release:'20270101',count:[...J.keys].filter(x=>x<10000000||x>=20000000).length,revision:hash,removed:[],changes:{[key]:hash}}
+ const allowed=()=>true
+ global.fetch=async()=>Response.json(catalog)
+ assert.equal(await J.refresh(()=>false,true),undefined)
+ assert.equal(await J.refresh(allowed,true),true)
+ assert.equal(J.edition,'202611')
+ global.fetch=async()=>new Response('invalid')
+ assert.equal((await J.read(key,{},false)).previousEdition,true)
+ global.fetch=async()=>new Response(text)
+ assert.equal((await J.read(key,{},false)).count,idx.count)
+ global.fetch=async()=>{throw Error('offline')}
+ assert.equal((await J.read(key,{},false)).previousEdition,undefined)
+ assert.equal(await J.refresh(allowed,true),false)
+ assert.equal(J.edition,'202611')
  console.log('Japan: regional lookup, route changes, stop cancellation, passive direction, offline reuse passed')
 }
 test().catch(err=>{console.error(err);process.exitCode=1})

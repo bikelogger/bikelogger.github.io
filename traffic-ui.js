@@ -11,6 +11,19 @@ const TrafficUI=(()=>{
  const status=s=>{if(s!==lastStatus){lastStatus=s;$t('trafficDataStatus').textContent=s}}
  const autoStatus=s=>{$t('trafficAutoStatus').textContent=s}
  const domestic=new TrafficJapan.Loader(autoStatus)
+ function edition(){
+  const m=TrafficJapan.edition
+  $t('trafficEdition').textContent=m.slice(0,4)+'年'+Number(m.slice(4))+'月分'
+ }
+ async function refreshData(force=false){
+  const allowed=()=>settings.auto&&!phase&&!document.hidden&&navigator.onLine!==false
+  const ok=await TrafficJapan.refresh(allowed,force)
+  if(!allowed())return
+  edition()
+  if(ok===false)autoStatus('日本：更新を確認できません。保存済みのデータを利用します')
+  if(ok===true)autoStatus('日本：更新確認済み・STARTで周辺を取得')
+ }
+ edition()
  const enabled=()=>settings.speed||settings.diagrams||settings.stopVoice||settings.speedVoice
  function prepare(p,nav){
   if(!phase||phase==='demo'||!$t('gps').checked||!core.valid(p)||!core.inJapan(p)||!enabled()||!settings.auto)return jp
@@ -143,5 +156,5 @@ const TrafficUI=(()=>{
  $t('trafficImport').onchange=e=>importFile(e,false);$t('trafficApproachImport').onchange=e=>importFile(e,true)
  $t('trafficRemove').onclick=async()=>{if(phase||busy)return;jp=null;raw=null;approachRaw=null;restoreAgain=false;reset();await domestic.remove();foreign=null;foreignCenter=null;requestedAt=-Infinity;try{await persisted(null,true)}catch{}status('日本データ：未読込')}
  status('手動データ：未読込');if(!settings.auto)autoStatus('日本：自動取得OFF');restore()
- return {prepare,get learn(){return settings.learn},update,speak,decorate,sync,reset,clearNotice,get validData(){return !!activeIndex&&performance.now()/1000-monitor.last<=3.5},get notice(){return monitor.notice},get speed(){return monitor.speed}}
+ return {refreshData,prepare,get learn(){return settings.learn},update,speak,decorate,sync,reset,clearNotice,get validData(){return !!activeIndex&&performance.now()/1000-monitor.last<=3.5},get notice(){return monitor.notice},get speed(){return monitor.speed}}
 })()

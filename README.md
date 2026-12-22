@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.27 · Automatic updates
+
+The installed app checks at launch, on return to the foreground, on reconnect and every 30 minutes in the foreground. App activation and reload wait until the page is idle, with no active ride, pending log writes, open dialogs or destination input. The manual recovery page remains available.
+
+The daily Japan traffic workflow checks the official JARTIC catalog and publishes regional changes on the traffic-feed branch after processing all 47 archives. Devices check the small catalog when idle, up to once per six hours per session, and verify changed files on demand. Unchanged regions keep their cache keys. The October 2026 snapshot remains the baseline. The OSM supplement and manual imports are independent of the JARTIC feed. Previously saved tiles can be used when offline, subject to browser storage limits.
+
 ## 0.2.26 · Automatic traffic coverage in Japan
 
 START loads regional files for the current location and prefetches the active route, including border crossings. Rerouting changes the queue. A 2 km search window selects intersecting 1/8-degree grid files, so a download can include roads outside the search area. Up to 128 files are reused via Cache Storage when available. The automatic downloads contain no ride logs. A saved manual pack is optional. The settings include controls to disable downloads and clear traffic data.

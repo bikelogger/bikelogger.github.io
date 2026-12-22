@@ -11,11 +11,29 @@ async function enableOffline(){
     }
     return false
   }
+  let activeChanged=false,activating=null,reloading=false,quietUntil=0
+  function idle(){
+    return !document.hidden&&!busy()&&!document.querySelector('dialog[open]')&&
+      !document.getElementById('mainDestination')?.value&&Date.now()>=quietUntil
+  }
+  function applyWhenIdle(){
+    if(reloading||checking||!registration||!idle())return
+    if(activeChanged){
+      reloading=true
+      location.reload()
+      return
+    }
+    const worker=registration.waiting
+    if(worker&&worker!==activating&&!registration.installing){
+      activating=worker
+      try{worker.postMessage({type:'BIKELOGGER_ACTIVATE_UPDATE'})}catch{activating=null}
+    }
+  }
   function update(){
     if(!registration?.waiting)return false
-    status.textContent='更新あり'
+    status.textContent='自動更新待ち'
     if(available)available.hidden=false
-    if(notice)notice.textContent='新しいバージョンがあります。STOP・ログ保存後に更新できます。'
+    if(notice)notice.textContent='新しいバージョンを準備しました。操作終了・ログ保存後に自動更新します。'
     return true
   }
   function openUpdater(){
@@ -28,6 +46,7 @@ async function enableOffline(){
   if(available)available.onclick=openUpdater
   if(manual)manual.onclick=async()=>{
     if(busy()){if(notice)notice.textContent='STOP・ログ保存後に更新してください。';return}
+    if(typeof TrafficUI!=='undefined')TrafficUI.refreshData(true)
     if(!registration){openUpdater();return}
     if(update()){openUpdater();return}
     if(checking)return
@@ -43,9 +62,18 @@ async function enableOffline(){
     }catch{if(notice)notice.textContent='確認できませんでした。通信を確認してください。'}
     finally{checking=false;manual.disabled=false;lastCheck=Date.now()}
   }
-  if(!('serviceWorker' in navigator)){status.textContent='圏外起動は未対応';return}
+  if(!('serviceWorker' in navigator)){if(typeof TrafficUI!=='undefined')TrafficUI.refreshData();status.textContent='圏外起動は未対応';return}
   try{
-    const initialController=navigator.serviceWorker.controller
+    let hadController=!!navigator.serviceWorker.controller
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      // Claiming the first installation does not require a reload.
+      if(!hadController&&!activating){hadController=true;return}
+      activeChanged=true
+      status.textContent='更新済み・待機中'
+      applyWhenIdle()
+    })
+    for(const event of ['pointerdown','pointerup','keydown','input','wheel'])
+      document.addEventListener(event,()=>{quietUntil=Date.now()+12000},{passive:true,capture:true})
     registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})
     function watch(worker){
       if(!worker)return
@@ -56,19 +84,19 @@ async function enableOffline(){
     await navigator.serviceWorker.ready
     status.textContent='圏外起動の準備完了'
     update()
-    // Check after returning to the app, without reloading or interfering with rides.
-    document.addEventListener('visibilitychange',()=>{
-      if(document.hidden||navigator.onLine===false||checking||Date.now()-lastCheck<15000)return
-      if(update())return
-      lastCheck=Date.now();registration.update().catch(()=>{})
-    })
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{
-      // Another tab may have activated a newer worker. Keep this page and
-      // all active sensor callbacks alive until the user elects to leave.
-      if(!initialController)return
-      if(available){available.hidden=false;available.textContent='更新ページへ'}
-      status.textContent='更新済み・再起動可能'
-    })
+    function check(){
+      if(document.hidden||checking||navigator.onLine===false)return
+      if(typeof TrafficUI!=='undefined')TrafficUI.refreshData()
+      if(Date.now()-lastCheck<60000)return
+      lastCheck=Date.now()
+      registration.update().then(update).catch(()=>{})
+    }
+    document.addEventListener('visibilitychange',check)
+    window.addEventListener('online',check)
+    setInterval(check,30*60*1000)
+    setInterval(()=>{if(activeChanged||registration.waiting)applyWhenIdle()},2500)
+    check()
+    applyWhenIdle()
   }catch{status.textContent='圏外起動の準備ができませんでした'}
 }
 enableOffline()
