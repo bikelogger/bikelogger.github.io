@@ -4,6 +4,16 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.26 · Automatic traffic coverage in Japan
+
+START loads regional files for the current location and prefetches the active route, including border crossings. Rerouting changes the queue. A 2 km search window selects intersecting 1/8-degree grid files, so a download can include roads outside the search area. Up to 128 files are reused via Cache Storage when available. The automatic downloads contain no ride logs. A saved manual pack is optional. The settings include controls to disable downloads and clear traffic data.
+
+Source for jp202610 and jpref202610: BikeLogger processed all 47 prefecture archives of [交通規制情報, October 2026](https://www.jartic.or.jp/service/opendata/) from 公益財団法人日本道路交通情報センター. Only selected k_2.1 records with supported conditions and geometry are included. Missing inbound directions, vehicle exclusions and time conditions limit coverage. In jpref202610, additional vehicle conditions are advisory only, displayed in gray and announced as reference values. The files are snapshots. Updates require a data release.
+
+The separate [osm202612](osm202612) collection supplements gaps in Chubu and Tohoku. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), processed from [Geofabrik](https://download.geofabrik.de/asia/japan.html) extracts by BikeLogger. This derived database is made available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) in the repository. It includes selected speed lines, crossings and directed stops. Both collections use base64-encoded gzip files of big-endian records decoded in traffic-core.js. Optional live Overpass supplementation in Japan is off by default.
+
+Coverage and position matching are incomplete. A missing indicator does not mean unrestricted travel. Obey actual signs and signals.
+
 ## 0.2.25 · Traffic display and voice guidance
 
 In Settings → 交通規制（試験）, load a processed Japanese regulation pack (BLTR1, including approach traces for non-navigation use). It stays on the device. This version does not download prefecture ZIPs. The speed sign and two voice switches are independent. The first confirmed speed is silent. A changed limit needs two agreeing fixes. No default legal limit is inferred.

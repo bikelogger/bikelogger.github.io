@@ -358,3 +358,6 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
  #app.guiding:not(.map-expanded) #trafficSpeed{left:8px;bottom:73px}
  #app.guiding:not(.map-expanded):has(#trafficSpeed:not([hidden])) #mapPanel{--action-left:68px}
 }
+
+#trafficSpeed.conditional{background:#fff;border:2px solid #526170;border-radius:8px;color:#344454;font-size:19px;padding-bottom:13px}
+#trafficSpeed.conditional::after{position:absolute;bottom:3px;content:"参考";font-size:11px}

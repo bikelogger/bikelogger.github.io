@@ -7,14 +7,21 @@ const TrafficUI=(()=>{
  const write=(k,v)=>{try{localStorage.setItem(key+k,String(v))}catch{}}
  const monitor=new core.Monitor()
  let jp=null,raw=null,approachRaw=null,foreign=null,foreignCenter=null,foreignAt=-Infinity,requestedAt=-Infinity,pending=null,epoch=0,activeIndex=null,source='',lastStatus='',busy=false,restoreAgain=false,restoring=false
- let settings={learn:read('learn','true')==='true',speedVoice:read('speedVoice','true')==='true',stopVoice:read('stopVoice','true')==='true',speed:read('speed','true')==='true',diagrams:read('diagrams','true')==='true',overseas:read('overseas','true')==='true'}
+ let settings={auto:read('auto','true')==='true',supplement:read('supplement','false')==='true',learn:read('learn','true')==='true',speedVoice:read('speedVoice','true')==='true',stopVoice:read('stopVoice','true')==='true',speed:read('speed','true')==='true',diagrams:read('diagrams','true')==='true',overseas:read('overseas','true')==='true'}
  const status=s=>{if(s!==lastStatus){lastStatus=s;$t('trafficDataStatus').textContent=s}}
+ const autoStatus=s=>{$t('trafficAutoStatus').textContent=s}
+ const domestic=new TrafficJapan.Loader(autoStatus)
+ const enabled=()=>settings.speed||settings.diagrams||settings.stopVoice||settings.speedVoice
+ function prepare(p,nav){
+  if(!phase||phase==='demo'||!$t('gps').checked||!core.valid(p)||!core.inJapan(p)||!enabled()||!settings.auto)return jp
+  return domestic.update(p,nav,jp)
+ }
  const speedLabel=()=>{
   const v=monitor.speed,el=$t('trafficSpeed')
   el.hidden=v==null||eco||!$t('gps').checked||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
-  el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
+  el.classList.toggle('conditional',monitor.reference);el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
  }
- function reset(){monitor.reset();activeIndex=null;source='';speedLabel()}
+ function reset(){if(domestic.abort||domestic.near.length||domestic.route||domestic.index.parts.length)domestic.reset();monitor.reset();activeIndex=null;source='';speedLabel()}
  function clearNotice(){monitor.notice=null;monitor.passive=null;monitor.upcoming=[]}
  function db(){return new Promise((resolve,reject)=>{if(typeof indexedDB==='undefined'){reject(Error('端末保存を利用できません'));return}const r=indexedDB.open('BikeLoggerTraffic',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
  async function persisted(value,put=false){
@@ -53,7 +60,7 @@ const TrafficUI=(()=>{
   }catch(err){status('読込失敗：'+err.message)}finally{busy=false;sync()}
  }
  function cancel(){epoch++;pending?.abort();pending=null}
- function request(p){
+ function request(p,japan=false){
   const t=performance.now()/1000
   if(pending||t-requestedAt<60||foreignCenter&&core.distance(p,foreignCenter)<1000&&t-foreignAt<900)return
   requestedAt=t;const generation=++epoch,controller=new AbortController();pending=controller
@@ -61,14 +68,28 @@ const TrafficUI=(()=>{
   // Explicit in settings; current location only, no recorded history.
   fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(TrafficOSM.query(p)),{signal:controller.signal,cache:'no-store'})
    .then(r=>{if(!r.ok)throw Error('OSM '+r.status);return r.json()})
-   .then(data=>{if(generation!==epoch||controller.signal.aborted)return;foreign=TrafficOSM.index(data.elements,p);foreignCenter={lat:p.lat,lon:p.lon};foreignAt=performance.now()/1000;status('海外OSM規制：取得済み（参考）')})
-   .catch(()=>{if(generation===epoch)status('海外OSM規制：取得できません')})
+   .then(data=>{if(generation!==epoch||controller.signal.aborted)return;foreign=TrafficOSM.index(data.elements,p);foreignCenter={lat:p.lat,lon:p.lon};foreignAt=performance.now()/1000;if(japan)autoStatus('日本：OSM補完データ取得済み');else status('海外OSM規制：取得済み（参考）')})
+   .catch(()=>{if(generation===epoch){if(japan)autoStatus('日本：OSM補完データ取得失敗');else status('海外OSM規制：取得できません')}})
    .finally(()=>{clearTimeout(timer);if(generation===epoch)pending=null})
  }
  function update(p,h,nav,record){
   if(!record||!phase||phase==='demo'||!$t('gps').checked){reset();return null}
   let idx=null
-  if(core.inJapan(p)){if(pending)cancel();idx=jp;source='JARTIC';}
+  if(core.inJapan(p)){
+   const t=performance.now()/1000
+   idx=prepare(p,nav);source=settings.auto&&domestic.usingOsm?'JARTIC / OSM':'JARTIC'
+   if(settings.auto&&settings.supplement&&enabled()&&p.acc<=12&&t>=p.t&&t-p.t<=3.5){
+    const local=domestic.index
+    const needSpeed=(settings.speed||settings.speedVoice)&&!local.zones.some(z=>core.inside(p,z.ring))&&local.near(local.speeds,p,10).next().done
+    const needStops=(settings.stopVoice||settings.diagrams)&&local.near(local.stops,p,10).next().done
+    if((needSpeed||needStops)&&(!domestic.abort||domestic.prefetch)){
+     request({lat:+p.lat.toFixed(2),lon:+p.lon.toFixed(2)},true)
+     if(foreign&&foreignCenter&&core.distance(p,foreignCenter)<1700&&t-foreignAt<900){
+      local.supplement(foreign,needSpeed,needStops);idx=local;source='JARTIC / OSM'
+     }
+    }
+   }
+  }
   else if(settings.overseas&&(settings.speed||settings.diagrams||settings.speedVoice||settings.stopVoice)){
    const t=performance.now()/1000
    if(p.acc<=12&&t-p.t>=0&&t-p.t<=3.5)request(p)
@@ -90,7 +111,7 @@ const TrafficUI=(()=>{
     ()=>monitor.mark(hit),hit.rail?'この先、踏切です':'一時停止に注意')
   }
   const limit=monitor.change
-  if(limit!=null)Voice.navigation('制限速度が'+limit+'キロに変わりました',
+  if(limit!=null)Voice.navigation(monitor.reference?'参考、規制情報は'+limit+'キロです':'制限速度が'+limit+'キロに変わりました',
     ()=>fresh()&&settings.speedVoice&&monitor.stable===limit&&monitor.misses<2)
  }
  function symbols(diagram){
@@ -111,16 +132,16 @@ const TrafficUI=(()=>{
   return data
  }
  function sync(){
-  const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficLearn','trafficSpeedVoice','trafficStopVoice','trafficSpeedEnabled','trafficDiagramEnabled','trafficOverseasEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
+  const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficJapanAuto','trafficJapanOsm','trafficLearn','trafficSpeedVoice','trafficStopVoice','trafficSpeedEnabled','trafficDiagramEnabled','trafficOverseasEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
   if(!phase||phase==='demo'||!$t('gps').checked){if(pending)cancel();reset()}
   else if(performance.now()/1000-monitor.last>3.5){monitor.clear();speedLabel()}
   else speedLabel()
  }
- for(const [prop,id] of [['learn','trafficLearn'],['speedVoice','trafficSpeedVoice'],['stopVoice','trafficStopVoice'],['speed','trafficSpeedEnabled'],['diagrams','trafficDiagramEnabled'],['overseas','trafficOverseasEnabled']]){
-  const el=$t(id);el.checked=settings[prop];el.onchange=()=>{settings[prop]=el.checked;write(prop,el.checked);if(prop==='overseas'&&!el.checked)cancel();reset()}
+ for(const [prop,id] of [['auto','trafficJapanAuto'],['supplement','trafficJapanOsm'],['learn','trafficLearn'],['speedVoice','trafficSpeedVoice'],['stopVoice','trafficStopVoice'],['speed','trafficSpeedEnabled'],['diagrams','trafficDiagramEnabled'],['overseas','trafficOverseasEnabled']]){
+  const el=$t(id);el.checked=settings[prop];el.onchange=()=>{settings[prop]=el.checked;write(prop,el.checked);if(prop==='auto')autoStatus(el.checked?'日本：STARTで自動取得':'日本：自動取得OFF');if(!el.checked)cancel();reset()}
  }
  $t('trafficImport').onchange=e=>importFile(e,false);$t('trafficApproachImport').onchange=e=>importFile(e,true)
- $t('trafficRemove').onclick=async()=>{if(phase||busy)return;jp=null;raw=null;approachRaw=null;restoreAgain=false;reset();try{await persisted(null,true)}catch{}status('日本データ：未読込')}
- status('日本データ：未読込');restore()
- return {get learn(){return settings.learn},update,speak,decorate,sync,reset,clearNotice,get validData(){return !!activeIndex&&performance.now()/1000-monitor.last<=3.5},get notice(){return monitor.notice},get speed(){return monitor.speed}}
+ $t('trafficRemove').onclick=async()=>{if(phase||busy)return;jp=null;raw=null;approachRaw=null;restoreAgain=false;reset();await domestic.remove();foreign=null;foreignCenter=null;requestedAt=-Infinity;try{await persisted(null,true)}catch{}status('日本データ：未読込')}
+ status('手動データ：未読込');if(!settings.auto)autoStatus('日本：自動取得OFF');restore()
+ return {prepare,get learn(){return settings.learn},update,speak,decorate,sync,reset,clearNotice,get validData(){return !!activeIndex&&performance.now()/1000-monitor.last<=3.5},get notice(){return monitor.notice},get speed(){return monitor.speed}}
 })()

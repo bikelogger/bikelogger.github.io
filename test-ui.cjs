@@ -28,7 +28,7 @@ const markup=require('node:fs').readFileSync('index.html','utf8')
 assert.doesNotMatch(markup.split('<main id="app">')[1].split('</main>')[0],/id="recordDetails"|class="mapFoot"|id="imu"/)
 assert.match(markup.split('<dialog id="diagnostics">')[1].split('</dialog>')[0],/id="recordDetails"/)
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','map.js','replay-graph.js','tire-outline.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-japan.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 // Pre-START preview has no ride state and leaves the live GPS map alone.

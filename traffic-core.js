@@ -21,10 +21,11 @@ class Index{
  add(map,x,y,item){const k=key(x,y);if(!map.has(k))map.set(k,[]);map.get(k).push(item)}
  *near(map,p,r=1){for(let x=tile(p.lat)-r;x<=tile(p.lat)+r;x++)for(let y=tile(p.lon)-r;y<=tile(p.lon)+r;y++)yield*(map.get(key(x,y))||[])}
  line(a,b,value){if(!valid(a)||!valid(b)||!Number.isInteger(value)||value<5||value>199||Math.abs(a.lon-b.lon)>.25)return;const d=distance(a,b);if(d<.3||d>2000)return;const row={a,b,value};for(let x=tile(Math.min(a.lat,b.lat));x<=tile(Math.max(a.lat,b.lat));x++)for(let y=tile(Math.min(a.lon,b.lon));y<=tile(Math.max(a.lon,b.lon));y++)this.add(this.speeds,x,y,row);this.count++}
- stop(p,h){if(!valid(p)||!Number.isInteger(h)||h< -1||h>360)return;this.add(this.stops,tile(p.lat),tile(p.lon),{point:p,h,rail:h<0});this.count++}
+ stop(p,h,inbound=null){if(!valid(p)||!Number.isInteger(h)||h< -1||h>360)return;this.add(this.stops,tile(p.lat),tile(p.lon),{point:p,h,rail:h<0,inbound});this.count++}
  zone(ring,v){if(ring.length>=3&&ring.every(valid)&&Number.isInteger(v)&&v>=5&&v<200){this.zones.push({ring,v});this.count++}}
  approach(row){if(row.length>=2&&row.every(valid)&&row.slice(1).every(p=>distance(p,row[0])<=250))this.add(this.approaches,tile(row[0].lat),tile(row[0].lon),row)}
- speed(p,bearing){if(!valid(p)||!finite(bearing))return null;const values=new Set();for(const l of this.near(this.speeds,p)){const a=project(l.a,l.b,p);if(!a)continue;const d=diff(a.heading,bearing);if(d>=24&&d<=156)continue;if(a.f>=0&&a.f<=1&&a.gap<7)values.add(l.value)}for(const z of this.zones)if(inside(p,z.ring))values.add(z.v);return values.size===1?[...values][0]:null}
+ speed(p,bearing){const values=this.limits(p,bearing);return values.size===1?[...values][0]:null}
+ limits(p,bearing){if(!valid(p)||!finite(bearing))return new Set();const values=new Set();for(const l of this.near(this.speeds,p)){const a=project(l.a,l.b,p);if(!a)continue;const d=diff(a.heading,bearing);if(d>=24&&d<=156)continue;if(a.f>=0&&a.f<=1&&a.gap<7)values.add(l.value)}for(const z of this.zones)if(inside(p,z.ring))values.add(z.v);return values}
  symbols(center,h,line){
   if(!valid(center)||!finite(h)||line?.length<2)return []
   const out=[];for(const s of this.near(this.stops,center,2)){const [sx,sy]=screen(center,h,s.point);if(sx<0||sx>1||sy<0||sy>1)continue;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.1*.44/120)continue;const along=((sx-a[0])*dx+(sy-a[1])*dy)/len;if(along< -1e-6||along>len+1e-6)continue;if(Math.abs((sx-a[0])*dy-(sy-a[1])*dx)/len>(s.rail?6:4)*.44/120)continue;if(!s.rail&&diff(h+Math.atan2(dx,-dy)/rad,s.h)>25)continue;out.push({x:sx,y:sy,rail:s.rail});break}}
@@ -53,7 +54,18 @@ class Index{
    }walked+=len
   }return [...found.values()].sort((a,b)=>a.meters-b.meters)
  }
- passive(p,h){let best=null,gap=6;for(const row of this.near(this.approaches,p)){if(distance(p,row[0])>126)continue;for(let k=1;k<row.length;k++){const a=project(row[k],row[k-1],p);if(!a||diff(a.heading,h)>25||a.f<0||a.f>1||a.gap>gap)continue;const hit=this.notice(p,row.slice(0,k+1).reverse(),0);if(!hit||!same(hit.point,row[0]))continue;if(a.gap<gap||hit.meters<(best?.meters??121)){gap=a.gap;best=hit}}}return best}
+ passive(p,h){let best=null,gap=6;for(const row of this.near(this.approaches,p)){if(distance(p,row[0])>126)continue;for(let k=1;k<row.length;k++){const a=project(row[k],row[k-1],p);if(!a||diff(a.heading,h)>25||a.f<0||a.f>1||a.gap>gap)continue;const hit=this.notice(p,row.slice(0,k+1).reverse(),0);if(!hit||!same(hit.point,row[0]))continue;if(a.gap<gap||hit.meters<(best?.meters??121)){gap=a.gap;best=hit}}}
+  if(best)return best
+  // Match only a narrow straight approach corroborated by official direction.
+  for(const s of this.near(this.stops,p,3)){
+   if(!s.inbound||diff(s.h,h)>15||diff(heading(p,s.point),h)>15)continue
+   const a=s.h*rad,x=e(p,s.point),y=n(p,s.point)
+   const along=x*Math.sin(a)+y*Math.cos(a)
+   if(along<5||along>250||Math.abs(x*Math.cos(a)-y*Math.sin(a))>4||along>=(best?.meters??251))continue
+   best={point:s.point,rail:false,heading:s.h,meters:Math.round(along),shape:[],vehicle:screen(s.point,s.h,p)}
+  }
+  return best
+ }
 }
 // Native signed short code, unsigned short count, integer WGS84 microdegrees.
 // Strict EOF/size checks reject malformed imports without replacing a good index.
@@ -62,8 +74,8 @@ function decode(buffer,index=new Index(),approaches=false){
  const u8=()=>{need(1);return d.getUint8(off++)},u16=()=>{need(2);const v=d.getUint16(off);off+=2;return v},i16=()=>{need(2);const v=d.getInt16(off);off+=2;return v}
  const point=()=>{need(8);const p={lat:d.getInt32(off)/1e6,lon:d.getInt32(off+4)/1e6};off+=8;if(!valid(p))throw Error('座標が不正です');return p}
  while(true){const code=approaches?u8():i16();if(!code)break;const size=approaches?code:u16();if(size<1||size>20000||++rows>2000000)throw Error('データ形式が不正です');const pts=Array.from({length:size},point)
-  if(approaches)index.approach(pts)
-  else if(code===-1||code>=400&&code<=760)index.stop(pts[0],code===-1?-1:code-400)
+  if(approaches||code===801)index.approach(pts)
+  else if(code===-1||code>=400&&code<=760)index.stop(pts[0],code===-1?-1:code-400,pts[1])
   else if(code>=200&&code<400)index.zone(pts,code-200)
   else if(code>=5&&code<200)for(let i=1;i<pts.length;i++)index.line(pts[i-1],pts[i],code)
   else throw Error('未対応の交通規制コード')
@@ -104,7 +116,7 @@ class BrakeLearner{
 }
 class Monitor{
  constructor(){this.reset()}
- clear(){this.speed=this.candidate=this.notice=this.passive=this.change=null;this.upcoming=[];this.misses=0}
+ clear(){this.reference=this.wasRef=false;this.speed=this.candidate=this.notice=this.passive=this.change=null;this.upcoming=[];this.misses=0}
  reset(){this.clear();this.stable=null;this.heard=new Map();this.last=-Infinity}
  update(index,p,h,nav,settings,now){
   this.change=null
@@ -114,11 +126,13 @@ class Monitor{
   this.last=p.t
   const moving=finite(p.speed)&&p.speed>=7.2,bearingOk=finite(h)&&moving
   const candidate=(settings.speed||settings.speedVoice)&&bearingOk&&p.acc<=9?index.speed(p,h):null
-  if(candidate!=null&&candidate===this.candidate){
+  const ref=!!index.reference
+  if(candidate!=null&&candidate===this.candidate&&this.wasRef===ref){
+   this.reference=ref
    if(this.stable!=null&&candidate!==this.stable&&settings.speedVoice)this.change=candidate
    this.stable=candidate;this.speed=settings.speed?candidate:null;this.misses=0
   }else if(bearingOk&&candidate==null&&++this.misses>=2)this.speed=null
-  this.candidate=candidate
+  this.candidate=candidate;this.wasRef=ref
   const before=this.passive
   this.passive=!nav.active&&!nav.arrived&&(settings.diagrams||settings.stopVoice)&&bearingOk&&p.acc<=9?index.passive(p,h):null
   const confirmed=this.passive&&before&&same(this.passive.point,before.point)&&this.passive.meters<=before.meters+1
@@ -132,6 +146,6 @@ class Monitor{
  }
  mark(hit){this.heard.set(signKey(hit),hit.point)}
 }
-const api={Index,Monitor,warningMeters,BrakeLearner,decode,splitBundle,distance,diff,valid,inJapan,screen,signKey}
+const api={Index,Monitor,warningMeters,BrakeLearner,inside,decode,splitBundle,distance,diff,valid,inJapan,screen,signKey}
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TrafficCore=api
 })(typeof globalThis!=='undefined'?globalThis:this)

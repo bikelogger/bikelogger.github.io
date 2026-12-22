@@ -240,6 +240,7 @@ const NavUI=(()=>{
  // A ride owns its independent copy. STOP clears the active selection but not history.
  function start(){
   TrafficUI.reset()
+  if(fresh())TrafficUI.prepare(lastFix,{active:false})
   if(!plan.goal)return
   active=true;arrived=false;staleShown=false;ridePlan={...clean(plan),vehicle,mode:NavCore.modeForVehicle(plan.mode,vehicle),reached:0};tracker=null;pending=false;lastRequest=-Infinity;headCorrect=true;reroutes=[];pauseUntil=0;displayTurn=null
   show('navActions',true);summary('予約START済み・GPS測位待ち',plan.goal.name);livePlan(ridePlan)
@@ -269,7 +270,7 @@ const NavUI=(()=>{
   try{
    const route=await routeRequest([p,...ridePlan.via,ridePlan.goal],ridePlan,heading,controller.signal)
    if(serial!==rideSerial||!active)return
-   pending=false;tracker=new NavCore.Tracker(route,ridePlan.goal,ridePlan.via.length);livePlan(ridePlan,route,0,ridePlan.reached);summary('ルート取得完了',routeSummary(route))
+   pending=false;TrafficUI.prepare(lastFix||p,{active:true,route:route.points,progress:0});tracker=new NavCore.Tracker(route,ridePlan.goal,ridePlan.via.length);livePlan(ridePlan,route,0,ridePlan.reached);summary('ルート取得完了',routeSummary(route))
    if(reason==='offroute')speak('新しいルートで案内します')
    if(fresh())progress(lastFix,lastCourse)
   }catch(e){if(serial!==rideSerial||!active)return;pending=false;tracker=null;summary('経路が見つかりません',e.message+' / 記録継続中')}
