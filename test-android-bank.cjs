@@ -108,3 +108,29 @@ console.log('Browser heading adapter OK')
  assert.ok(guard.up[0]>.08)
  console.log('Startup protection: stale GPS zero, actual acceleration, normal observer restored after departure')
 }
+
+// A fitted axis, steady lean and yaw with no further roll excitation.
+{
+ const trial=(gyroScale=1,accuracy=4,mirror=1)=>{
+  const a=new B.AdaptiveAxis([0,0,1])
+  a.axis=[0,-1,0];a.confidence=.84;a.lastFit=0;a.status='AXIS_SIGN_PENDING'
+  let heading=100
+  a.onGps(fix(0,28,accuracy,heading))
+  for(let t=1;t<=11;t++){
+   const dir=t<=8?1:-1,lean=-dir*mirror*12*R,g=[Math.sin(lean),0,Math.cos(lean)]
+   for(let i=0;i<20;i++)a.onGyro(t-1+i/20,g.map(x=>-x*dir*15*R*gyroScale),g)
+   heading+=dir*15
+   const f=fix(t,28,accuracy,heading)
+   a.onGps(f);a.onGps(f)
+   assert.ok(a.votes<=t)
+   if(t<=10)assert.ok(!a.signLocked)
+  }
+  return a
+ }
+ const axis=trial()
+ assert.ok(axis.frozen&&axis.signLocked&&axis.left===2&&axis.right===7)
+ assert.equal(trial(-1).votes,0)
+ assert.equal(trial(1,12).votes,0)
+ const mirrored=trial(1,4,-1)
+ assert.ok(mirrored.pendingFlip&&!mirrored.signLocked)
+}

@@ -51,13 +51,14 @@ function carPreview(){
 }
 function uiSync(){
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
+ checkBatteryEco(recording)
  uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
  uiShow('carUnavailable',car&&!demo)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
  uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car)
  uiFlag('referenceState',!car&&isReady,car?'未移植':isReady?(session.frozen?'固定済':'取得済'):active?'自動学習中':'待機')
- uiFlag('axisState',!car&&axisReady,car?'未移植':axisReady?'確定済':active?'学習中':'待機')
+ uiFlag('axisState',!car&&axisReady,car?'未移植':axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
  const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
  uiFlag('gpsState',fresh&&!demo,demo?'デモ':!uiGet('gps').checked?'OFF':fresh?'受信中':'待機')
  uiFlag('recordState',recording,demo?'デモ':recording?'記録中':preview?'準備中':'待機')
@@ -74,11 +75,34 @@ function uiSync(){
  if(typeof RideMap!=='undefined')try{RideMap.sync()}catch(e){console.warn('map display:',e)}
  if(typeof NavUI!=='undefined')try{NavUI.sync()}catch(e){console.warn('nav display:',e)}
 }
+let batteryInfo=null,automaticEco=false,ecoOverride=null
+function checkBatteryEco(recording=!!phase&&!preview&&!r?.demo){
+ if(!batteryInfo)return
+ const low=recording&&uiGet('autoEco').checked&&!batteryInfo.charging&&batteryInfo.level<=.30
+ if(!low)ecoOverride=null
+ if(low&&!eco&&ecoOverride!==r){automaticEco=true;eco=true;syncEco()}
+ else if(!low&&automaticEco){automaticEco=false;eco=false;syncEco()}
+}
+async function setupBatteryEco(){
+ if(!navigator.getBattery)return
+ try{
+  const battery=await navigator.getBattery()
+  const box=uiGet('autoEco')
+  if(!box||!Number.isFinite(battery.level))return
+  batteryInfo=battery
+  box.checked=uiLoad('autoEco','false')==='true'
+  box.onchange=()=>{uiStore('autoEco',box.checked);checkBatteryEco()}
+  for(const event of ['levelchange','chargingchange'])battery.addEventListener(event,()=>checkBatteryEco())
+  uiShow('batteryRow',true)
+  uiText('batteryHint','自動ECOでは画面維持を解除します。画面消灯で記録が中断する場合があります。')
+  checkBatteryEco()
+ }catch{/* Battery access can be blocked by the browser. */}
+}
 async function syncEco(){
  document.body.classList.toggle('eco',eco)
  for(const id of ['displayButton','settingsMap']){uiText(id,eco?'ECO':'MAP');uiGet(id).classList.toggle('active',eco)}
  uiText('ecoToggle',eco?'ECO：ON（画面消灯可）':'ECO：OFF（画面維持）')
- uiStore('eco',eco)
+ if(!automaticEco)uiStore('eco',eco)
  if(eco||!uiGet('keepScreen').checked){const lock=wake;wake=null;try{await lock?.release()}catch{}}
  else requestWake()
  if(typeof RideMap!=='undefined')RideMap.redraw()
@@ -150,9 +174,9 @@ function initializeUI(){
  }
  uiGet('keepScreen').checked=uiLoad('keepScreen','true')==='true'
  uiGet('keepScreen').onchange=()=>{uiStore('keepScreen',uiGet('keepScreen').checked);syncEco()}
- uiGet('ecoToggle').onclick=()=>{eco=!eco;syncEco();uiGet('displayMenu').close()}
+ uiGet('ecoToggle').onclick=()=>{if(automaticEco)ecoOverride=r;automaticEco=false;eco=!eco;syncEco();uiGet('displayMenu').close()}
  uiGet('nightToggle').onclick=()=>{night=!night;syncNight();uiGet('displayMenu').close()}
- eco=uiLoad('eco','false')==='true';night=uiLoad('night','false')==='true';syncNight();syncEco()
+ eco=uiLoad('eco','false')==='true';night=uiLoad('night','false')==='true';syncNight();syncEco();setupBatteryEco()
  // Return from settings to the instrument when a sensor or demo is requested.
  for(const id of ['prepare','demo']){const e=uiGet(id),original=e.onclick;e.onclick=()=>{if(vehicle==='car'&&id==='prepare')return;uiGet('preferences').close();original();uiSync()}}
  chooseVehicle(remembered==='car'?'car':'bike');uiViewer(false)

@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.18 · Roll axis and battery
+
+BIKE with or without a route can now use steady bends for sign verification. A recent coherent roll axis, matching GPS and gyro yaw, stable bank and plausible speed/lean are required for the extra votes. Minimum six votes spanning eight seconds with two in each direction remain required. The diagnostics display counts accepted intervals, not distinct bends. Straight or one-sided rides may still finish unverified.
+
+Optional automatic ECO releases the screen wake lock during recording on supported devices at or below 30% while unplugged. Charging or ending recording restores the manual mode. The default is off because browsers may suspend recording with the display off.
+
 ## 0.2.17 · Larger WEB launcher badge
 
 The blue motorcycle icon now has a much larger WEB word positioned within the circular icon safe area. The manifest and Apple home-screen title use BikeLogger, without the truncated Web suffix. Updated resource paths avoid reusing the original icon URLs; installation start URL, scope and local ride data are unchanged. Installed launcher labels and artwork may update asynchronously under OS/browser control. Do not clear site storage or uninstall before backing up rides.

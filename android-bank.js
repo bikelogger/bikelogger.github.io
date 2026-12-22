@@ -145,6 +145,40 @@ const AndroidBank = (() => {
     const dir=this.yaw>R?1:this.yaw< -R?-1:0
     if(dir&&dir!==this.direction){this.direction=dir;this.changeT=f.t}
    }else{this.yaw=NaN;this.yawT=null}
+   this.previousGood=old&&old.speed>=20&&finite(old.accuracy)&&old.accuracy<=8
+   if(this.yawT!=null)this.vote(f,false)
+  }
+  vote(f,afterFit){
+   if(this.axis&&!this.signLocked&&!this.pendingFlip&&this.yawT!==this.lastVote){
+    const matched=this.signSamples.filter(s=>s.t>=this.intervalStart&&s.t<=this.yawT)
+    const l=unit(cross(this.u,this.axis)),banks=matched.map(s=>bank(this.u,l,s.v))
+    const mb=banks.length?banks.reduce((s,x)=>s+x,0)/banks.length:0
+    const stable=banks.length?banks.filter(x=>Math.abs(x)>=3&&x*mb>0).length/banks.length:0
+    const duration=matched.length>1?matched.at(-1).t-matched[0].t:0
+    // Steady bends can have almost zero roll rate. At GPS arrival require
+    // independent gyro yaw over the SAME interval and plausible lean.
+    // Keep the original post-PCA vote as a fallback, once per fix.
+    if(!matched.length)return
+    const turn=matched.reduce((sum,s)=>sum+s.turn,0)/matched.length
+    const expected=Math.atan(f.speed/3.6*Math.abs(turn)*R/G)/R
+    const yaw=this.yaw/R
+    const corroborated=this.status==='AXIS_SIGN_PENDING'&&this.confidence>=.77&&inRange(f.t-this.lastFit,-.5,15)&&
+     this.previousGood&&f.speed>=25&&f.accuracy<=6&&inRange(Math.abs(yaw),5,35)&&
+     inRange(turn/yaw,.6,1.5)&&inRange(Math.abs(mb)/expected,.55,1.8)&&
+     inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.8&&
+     this.changeT!=null&&f.t-this.changeT>=.8
+    if(corroborated||afterFit&&f.speed>=30&&f.accuracy<=6&&inRange(Math.abs(this.yaw)/R,2,18)&&inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.80&&this.changeT!=null&&this.yawT-this.changeT>=2){
+     this.lastVote=this.yawT
+     if(this.firstVote==null)this.firstVote=this.yawT
+     if(this.yaw>0)this.right++;else this.left++
+     this.evidence+=mb*this.yaw<0?1:-1;this.votes++
+     if(this.votes>=6&&this.left>=2&&this.right>=2&&this.yawT-this.firstVote>=8){
+      if(this.evidence<=-4){this.pendingFlip=true;this.status='AXIS_SIGN_WAIT_UPRIGHT'}
+      else if(this.evidence>=4){this.signLocked=true;this.status='AXIS_AUTO';this.freezeIfReady()}
+      else if(this.votes>=30){this.votes=this.evidence=this.left=this.right=0;this.firstVote=null}
+     }
+    }
+   }
   }
   estimate(g,t){
    const l=this.axis?unit(cross(this.u,this.axis)):this.lateral
@@ -154,7 +188,7 @@ const AndroidBank = (() => {
    const dt=this.lastGyro==null?0:t-this.lastGyro;this.lastGyro=t
    if(inRange(dt,.00001,.1)){const k=1-Math.exp(-dt/.30);this.slow=add(mul(this.slow,1-k),mul(w,k))}
    if(!this.frozen&&(this.lastSignSample==null||t-this.lastSignSample>=.05-1e-9)){
-    this.lastSignSample=t;this.signSamples.push({t,v:g});trim(this.signSamples,t,5)
+    this.lastSignSample=t;this.signSamples.push({t,v:g,turn:-dot(w,g)/R});trim(this.signSamples,t,5)
    }
    if(this.pendingFlip&&this.axis){
     const quiet=age(t,this.yawT,2.5)&&Math.abs(this.yaw)<2*R
@@ -184,24 +218,11 @@ const AndroidBank = (() => {
    else this.axis=e
    this.confidence=clamp(coherence*Math.min(1,trace/.4),0,1)
    this.status=this.signLocked?'AXIS_AUTO':this.pendingFlip?'AXIS_SIGN_WAIT_UPRIGHT':'AXIS_SIGN_PENDING'
-   if(!this.signLocked&&!this.pendingFlip&&this.yawT!==this.lastVote){
-    this.lastVote=this.yawT
-    const matched=this.signSamples.filter(s=>s.t>=this.intervalStart&&s.t<=this.yawT)
-    const l=unit(cross(this.u,this.axis)),banks=matched.map(s=>bank(this.u,l,s.v))
-    const mb=banks.length?banks.reduce((s,x)=>s+x,0)/banks.length:0
-    const stable=banks.length?banks.filter(x=>Math.abs(x)>=3&&x*mb>0).length/banks.length:0
-    const duration=matched.length>1?matched.at(-1).t-matched[0].t:0
-    if(f.speed>=30&&f.accuracy<=6&&inRange(Math.abs(this.yaw)/R,2,18)&&inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.80&&this.changeT!=null&&this.yawT-this.changeT>=2){
-     if(this.firstVote==null)this.firstVote=this.yawT
-     if(this.yaw>0)this.right++;else this.left++
-     this.evidence+=mb*this.yaw<0?1:-1;this.votes++
-     if(this.votes>=6&&this.left>=2&&this.right>=2&&this.yawT-this.firstVote>=8){
-      if(this.evidence<=-4){this.pendingFlip=true;this.status='AXIS_SIGN_WAIT_UPRIGHT'}
-      else if(this.evidence>=4){this.signLocked=true;this.status='AXIS_AUTO'}
-      else if(this.votes>=30){this.votes=this.evidence=this.left=this.right=0;this.firstVote=null}
-     }
-    }
-   }
+   this.lastFit=t
+   this.vote(f,true)
+   this.freezeIfReady()
+  }
+  freezeIfReady(){
    if(this.signLocked&&this.confidence>=.80){this.frozen=true;this.candidates=[];this.status='AXIS_AUTO'}
   }
  }
