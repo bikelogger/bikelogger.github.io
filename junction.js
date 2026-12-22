@@ -38,7 +38,7 @@
  }
  class View{
   constructor({canvas,credits,status,active,onRedraw=()=>{}}){
-   Object.assign(this,{canvas,credits,status,active,onRedraw,source:'osm',data:null,bank:0,scheduled:false,markerPose:0})
+   Object.assign(this,{canvas,credits,status,active,onRedraw,source:'osm',vehicle:'bike',data:null,bank:0,scheduled:false,markerPose:0})
    this.ctx=canvas.getContext('2d')
    this.sprites=[]
    if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','opening-bike.webp']){
@@ -47,6 +47,7 @@
    map.onTiles(()=>this.schedule())
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
   }
+  setVehicle(mode){if(this.vehicle!==mode){this.vehicle=mode;this.schedule()}}
   setSource(s){if(this.source!==s){this.source=s;this.schedule()}}
   set(data){this.data=data;this.schedule()}
   lean(bank){const next=map.poseIndex(bank)*Math.sign(bank||0);if(this.markerPose!==next){this.markerPose=next;this.bank=bank;this.schedule()}}
@@ -95,7 +96,7 @@
      if(x>=size*.35&&x<=w-size*.35&&y>=size*.35&&y<=h-size*.35){
       ctx.save();ctx.translate(x,y);ctx.rotate((diagram.markerHeading||0)*R)
       const sprite=this.sprites[Math.abs(this.markerPose)]
-      if(sprite?.complete&&sprite.naturalWidth){if(this.markerPose<0)ctx.scale(-1,1);ctx.drawImage(sprite,-size/2,-size/2,size,size)}
+      if(this.vehicle==='car')map.drawCarMarker(ctx,size,true);else if(sprite?.complete&&sprite.naturalWidth){if(this.markerPose<0)ctx.scale(-1,1);ctx.drawImage(sprite,-size/2,-size/2,size,size)}
       else {ctx.fillStyle='#254a77';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-size*.36);ctx.lineTo(size*.22,size*.24);ctx.lineTo(0,size*.12);ctx.lineTo(-size*.22,size*.24);ctx.closePath();ctx.fill();ctx.stroke()}
       ctx.restore()
      }

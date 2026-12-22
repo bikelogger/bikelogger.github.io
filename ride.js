@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.12',FILTER_VERSION='android-t04-t05-t07-3'
+const APP_VERSION='0.2.13',FILTER_VERSION='android-t04-t05-t07-3'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -24,7 +24,7 @@ const baseNormalHeader='utc,elapsed_s,mode,bank_right_deg,speed_kmh,distance_m,l
 const detailHeader='utc,elapsed_s,dt_s,phase,raw_ax,raw_ay,raw_az,raw_gyro_alpha,raw_gyro_beta,raw_gyro_gamma,frame_deg,polarity,ax,ay,az,gyro_alpha,gyro_beta,gyro_gamma,base_deg,pitch_rad,bias_deg_s,gravity_bank_deg,integrated_bank_deg,display_bank_deg,rest_s,correction_deg,speed_kmh,gps_lat,gps_lon,gps_accuracy_m,filter_version,gyro_x,gyro_y,gyro_z,bias_x,bias_y,bias_z,estimated_gravity_x,estimated_gravity_y,estimated_gravity_z,correction_mode,correction_gain,app_version,gps_fix_id,gps_heading_deg,gps_heading_source,gps_fix_age_s,gps_fix_accuracy_m,gps_fix_speed_kmh,platform_up_x,platform_up_y,platform_up_z,platform_up_age_s,bank_source,axis_mode,axis_confidence,axis_verified,axis_x,axis_y,axis_z,axis_sign_votes,t05_status,t05_window_s,t05_votes,t05_verified,t05_concentration,straight_status,straight_seconds,heading_span_deg,straight_offset_left_deg,forward_sign,gravity_bins,gravity_rms_mps2,gravity_halves_deg,record_event,event_reason,zero_status,zero_updates,zero_frozen,bank_max_trusted'
 let devEnabled=false,devTaps=0,devNoticeTimer
 try{devEnabled=localStorage.getItem('bikelogger-dev')==='1';if($('detailEnabled'))$('detailEnabled').checked=localStorage.getItem('bikelogger-detail')==='1'}catch{}
-function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase}
+function refreshDev(){if($('developerOptions'))$('developerOptions').hidden=!devEnabled;if($('detailEnabled'))$('detailEnabled').disabled=!!phase||(typeof vehicle!=='undefined'&&vehicle==='car')}
 function devNotice(text){put('devNotice',text);if(typeof clearTimeout!=='undefined')clearTimeout(devNoticeTimer);if(typeof setTimeout!=='undefined')devNoticeTimer=setTimeout(()=>put('devNotice',''),1800)}
 if($('versionTap'))$('versionTap').onclick=()=>{
  if(phase){devNotice('開発者モードの切替はSTOP後に行ってください');return}
@@ -35,6 +35,7 @@ if($('versionTap'))$('versionTap').onclick=()=>{
 }
 if($('detailEnabled'))$('detailEnabled').onchange=()=>{try{localStorage.setItem('bikelogger-detail',$('detailEnabled').checked?'1':'0')}catch{}}
 refreshDev()
+const isCarRide=()=>r?.vehicle==='car'&&!r.demo
 const rideVoice=()=>typeof Voice!=='undefined'&&!preview&&!r?.demo?Voice:null
 
 function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
@@ -235,7 +236,7 @@ function screenAxes(x,y,q){
 // DeviceOrientation Z-X-Y Euler angles => physical up in phone coordinates.
 // Used only for independent yaw removal in T05, never as a bank measurement.
 function orientationSample(e){
- if(!r||r.demo||!phase||r.frame==null||![e.beta,e.gamma].every(finite))return
+ if(!r||r.demo||isCarRide()||!phase||r.frame==null||![e.beta,e.gamma].every(finite))return
  const b=e.beta*rad,h=e.gamma*rad
  const [x,y]=screenAxes(-Math.sin(h)*Math.cos(b),Math.sin(b),r.frame)
  const up={x,y,z:Math.cos(h)*Math.cos(b)},t=now()/1000
@@ -243,7 +244,7 @@ function orientationSample(e){
  if(gyro&&attitude&&phase==='live')AndroidBank.orientation(attitude,t,up)
 }
 function motion(e){
- if(!r||r.demo||!phase)return
+ if(!r||r.demo||isCarRide()||!phase)return
  const t=now(),raw=e.accelerationIncludingGravity,rot=e.rotationRate
  if(!raw||![raw.x,raw.y,raw.z].every(finite))return
  const q=frameAngle()
@@ -306,15 +307,15 @@ function position(p){
  bankFix=gps
  if(attitude)AndroidBank.gps(attitude,gps)
  const voice=rideVoice()
- if(voice){
+ if(voice&&!isCarRide()){
   const spoken=voice.detector.onGps(gps.t*1000,v,course,finite(v)&&finite(course)&&finite(acc)&&acc<=25&&received-gps.t*1000<=2000)
   const out=attitude?.lastOutput
   try{voice.radiusFix(gps,bank,!!(out?.verified&&out.confidence>=.70&&out.primary?.fresh&&speed>=15&&received-gps.t*1000<=2000))}catch(e){console.warn("radius display:",e)}
   voice.bankResult(spoken)
  }
  if(typeof RideMap!=='undefined')try{RideMap.fix(gps,course,!preview)}catch(e){console.warn('map display:',e)}
- const stoppedBefore=session.stopConfirmed
- if(received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);if(session.zeroCount)rideVoice()?.show('基準姿勢を設定しました。');put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
+ const stoppedBefore=session?.stopConfirmed
+ if(session&&received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);if(session.zeroCount)rideVoice()?.show('基準姿勢を設定しました。');put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
  if(!finite(acc)||acc>50){gpsText='GPS 精度不足';speed=null;return}
  const point={lat,lon,acc,t:p.timestamp,gpsId:gps.id,gpsElapsed:gps.t-r.idTime/1000,gpsHeading:finite(course)?course:null,gpsSpeed:gps.speed}
  if(prev&&!preview){
@@ -324,7 +325,8 @@ function position(p){
   else if(dt<=15&&d<=Math.max(2,acc*.4)&&speed==null){fix=now();return}
  }
  prev=point;fix=received;r.points++;gpsText='GPS ±'+Math.round(acc)+' m'
- if(!preview&&stoppedBefore!==session.stopConfirmed){detailEvent('gps_stop',session.stopConfirmed?'STOP_START':'STOP_END');tick(true,'gps_stop',session.stopConfirmed?'STOP_START':'STOP_END')}
+ if(isCarRide()&&phase==='waiting'){phase='live';put('note','GPS記録中／G計測未移植')}
+ if(!preview&&session&&stoppedBefore!==session.stopConfirmed){detailEvent('gps_stop',session.stopConfirmed?'STOP_START':'STOP_END');tick(true,'gps_stop',session.stopConfirmed?'STOP_START':'STOP_END')}
 }
 const prefix='blweb1:'
 function save(x=r){
@@ -343,17 +345,17 @@ function tick(force=false,event='',reason=''){
  if(r.demo){
   bank=33*Math.sin(s*1.02)*Math.cos(s*.29);speed=48+12*Math.sin(.8*s);r.m+=speed*(t-r.tick)/3600;r.points=1;setForward(.22*Math.sin(s*1.7));peaks()
  }else{
-  if(s>5&&!last){put('note','モーション未取得。ブラウザのセンサー権限を確認してください')}
-  if(last&&t-last>1000&&!imuGap){imuGap=true;bank=forward=null;detailEvent('gap','sensor_timeout',t,(t-last)/1000);put('note','センサー更新待ち／記録継続・自動再開')}
+  if(!isCarRide()&&s>5&&!last){put('note','モーション未取得。ブラウザのセンサー権限を確認してください')}
+  if(!isCarRide()&&last&&t-last>1000&&!imuGap){imuGap=true;bank=forward=null;detailEvent('gap','sensor_timeout',t,(t-last)/1000);put('note','センサー更新待ち／記録継続・自動再開')}
   while(events.length&&events[0]<t-2000)events.shift()
   rate=events.length>1?Math.round((events.length-1)*1000/(events.at(-1)-events[0])):null
   if(fix&&t-fix>6000){speed=null;gpsText='GPS 更新待ち';if(session)session.stopConfirmed=false}
  }
  r.tick=t
- const mode=r.demo?'デモ':imuGap?'センサー更新待ち':phase==='live'?(gyro?'加速度＋ジャイロ':'ジャイロ未取得'):'未取得'
- put('imu','IMU　'+mode+(session?' ／ ZERO '+(session.frozen?(session.zeroCount?'固定':'仮'):'自動更新'):'')+(r.frame==null?'':' ／ '+(r.frame%2?'横':r.frame===2?'縦180°':'縦'))+(!r.demo&&gyro&&phase==='live'?(attitude?.lastOutput?.verified?' ／ 軸確定 '+attitude.lastOutput.source:' ／ 軸学習中（仮）'):''))
+ const mode=r.demo?'デモ':isCarRide()?'CAR GPS':imuGap?'センサー更新待ち':phase==='live'?(gyro?'加速度＋ジャイロ':'ジャイロ未取得'):'未取得'
+ put('imu',(isCarRide()?'GPS専用／G計測未移植':'IMU　'+mode)+(session?' ／ ZERO '+(session.frozen?(session.zeroCount?'固定':'仮'):'自動更新'):'')+(r.frame==null?'':' ／ '+(r.frame%2?'横':r.frame===2?'縦180°':'縦'))+(!r.demo&&gyro&&phase==='live'?(attitude?.lastOutput?.verified?' ／ 軸確定 '+attitude.lastOutput.source:' ／ 軸学習中（仮）'):''))
  r.avg=r.latest>r.first?((r.samples-1)*1000/(r.latest-r.first)).toFixed(1):null
- put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回'+(saved?'':'\n保存不可。停止後に CSV をダウンロードしてください。')+normalStatus(r.normal)+detailStatus(r.detail))
+ put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+(isCarRide()?'\nGPS記録 '+r.points+' 件':'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回')+(saved?'':'\n保存不可。停止後に CSV をダウンロードしてください。')+normalStatus(r.normal)+detailStatus(r.detail))
  trace.push([t,bank]);while(trace.length&&trace[0][0]<t-30000)trace.shift()
  render()
  const logAxis=attitude?.lastOutput?.source+':'+attitude?.lastOutput?.primary.mode
@@ -365,16 +367,19 @@ function tick(force=false,event='',reason=''){
  if(!preview&&!r.demo&&s>=r.flush){r.flush=s+30;r.detail?.flush();r.normal?.flush();save()}
 }
 async function begin(demo,checking=false){
- if(phase||(!demo&&typeof vehicle!=='undefined'&&vehicle==='car'))return
+ if(phase)return
+ const carMode=typeof vehicle!=='undefined'&&vehicle==='car'
+ if(!demo&&carMode&&checking)return
+ if(!demo&&carMode&&!$('gps').checked){alert('CARナビ・GPS記録にはGPSをONにしてください。');return}
  preview=checking;departed=false
  if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
  if($('prepare')){$('prepare').disabled=!checking;put('prepare',checking?'準備終了':'計測準備')}
  if(invertBox)invertBox.disabled=true
  const id=rideId()
- r={id,normalHeader,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
+ r={id,vehicle:carMode?'car':'bike',normalHeader,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
  for(const d of [r.detail,r.normal])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start();if(typeof NavUI!=='undefined')try{NavUI.start()}catch(e){console.warn('nav start:',e)}}
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
@@ -384,7 +389,7 @@ async function begin(demo,checking=false){
  if(demo)return
  const active=()=>r===current&&phase
  requestWake()
- try{
+ if(!isCarRide())try{
   // Both permission requests start from the same user gesture on iOS.
   const motionAccess=window.DeviceMotionEvent?.requestPermission?window.DeviceMotionEvent.requestPermission():null
   let orientationAccess=null
@@ -443,7 +448,7 @@ function historyList(){
  for(const x of all.sort((a,b)=>b.id-a.id)){
   const el=document.createElement('div');el.className='log'
   const row=document.createElement('div');row.className='row'
-  row.textContent=new Date(x.id).toLocaleString('ja-JP')+'　'+clock(x.seconds)
+  row.textContent=new Date(x.id).toLocaleString('ja-JP')+'　'+clock(x.seconds)+(x.vehicle==='car'?'　CAR GPS':'')
   if($('playback')&&(x.rows?.length||x.normal||x.normalLog)){
    const replay=document.createElement('button')
    replay.textContent='再生';replay.onclick=async()=>{try{const data=await normalData(x);if(!data.count){alert('保存された走行ログがありません。');return}openReplay({...x,rows:data.parts.join('').trimEnd().split(/\r?\n/)})}catch{alert('走行ログを読み出せませんでした。')}}
@@ -451,7 +456,7 @@ function historyList(){
   }
   const detailCount=x.detail?.count??x.detailCount??0
   if(detailCount||x.detail||x.detailEnabled){const b=document.createElement('button');b.textContent='詳細CSV ('+detailCount+')';b.onclick=()=>downloadDetail(x);row.append(b)}
-  for(const name of ['CSV',...(typeof RideZip!=='undefined'?['ZIP']:[]),...(typeof BikeMap!=='undefined'?['KML']:[]),'削除']){
+  for(const name of ['CSV',...(typeof RideZip!=='undefined'&&x.vehicle!=='car'?['ZIP']:[]),...(typeof BikeMap!=='undefined'?['KML']:[]),'削除']){
    const b=document.createElement('button');b.textContent=name
    b.onclick=async()=>{
     if(name==='削除'){
@@ -490,11 +495,10 @@ function historyList(){
     }catch{alert('走行ログを読み出せませんでした。')}
    };row.append(b)
   }
-  el.append(row,document.createTextNode((x.reason||'中断')+'　'+(x.valid?'左 '+Math.round(x.left)+'°　右 '+Math.round(x.right)+'°':'最大角未確定')+'　'+(x.avg??'—')+' Hz　'+(x.m/1000).toFixed(2)+' km'));list.append(el)
+  el.append(row,document.createTextNode((x.reason||'中断')+'　'+(x.vehicle==='car'?'GPS記録':x.valid?'左 '+Math.round(x.left)+'°　右 '+Math.round(x.right)+'°':'最大角未確定')+'　'+(x.avg??'—')+' Hz　'+(x.m/1000).toFixed(2)+' km'));list.append(el)
  }
 }
 function startLogging(){
- if(typeof vehicle!=='undefined'&&vehicle==='car'&&phase!=='demo')return
  if(!preview)return phase?stop('USER_BUTTON'):begin(false)
  preview=false
  if(typeof RideMap!=='undefined')try{RideMap.start(true)}catch(e){console.warn('map display:',e)}
@@ -557,7 +561,7 @@ function openReplay(log){
   return {t:number(1),bank:number(3),speed:number(4),g:number(15)}
  }).filter(p=>p.t!=null))
  if(!points.length)return
- replay={points,bankPoints:log.bankPoints??null,external:!!log.external,name:log.name??null,t:0,end:points.at(-1).t,timeline:typeof ReplayGraph!=='undefined'?new ReplayGraph.Timeline(points,BikeMap):null}
+ replay={points,vehicle:log.vehicle==='car'||points.some(p=>p.vehicle==='car')?'car':'bike',bankPoints:log.bankPoints??null,external:!!log.external,name:log.name??null,t:0,end:points.at(-1).t,timeline:typeof ReplayGraph!=='undefined'?new ReplayGraph.Timeline(points,BikeMap):null}
  $('seek').max=replay.end;$('seek').step=.1;$('seek').hidden=!!replay.timeline?.usable
  $('playback').hidden=false;$('viewer').scrollTop=0
  if(typeof uiOpenReplay==='function')uiOpenReplay(log)
@@ -582,11 +586,11 @@ function drawReplay(time){
  if(typeof ReplayNav!=='undefined')ReplayNav.frame(t,p.bank)
  put('elapsed',clock(t))
  const fmt=(v,d)=>!finite(v)?'—':v.toFixed(d)
- put('values',(p.bank==null?'':p.bank<0?'左 ':'右 ')+fmt(p.bank==null?null:Math.abs(p.bank),1)+'°　'+fmt(p.g,2)+' G　'+fmt(p.speed,0)+' km/h')
+ put('values',replay.vehicle==='car'?'CAR GPS　'+fmt(p.speed,0)+' km/h':(p.bank==null?'':p.bank<0?'左 ':'右 ')+fmt(p.bank==null?null:Math.abs(p.bank),1)+'°　'+fmt(p.g,2)+' G　'+fmt(p.speed,0)+' km/h')
  if(typeof ReplayGraph!=='undefined'){
   const width=typeof RideMap!=='undefined'?RideMap.graphWidth:500
   if($('graphAxis'))put('graphAxis',replay.timeline?.usable?'表示幅 '+Math.round(width)+' m':'時間軸（GPS移動なし）')
-  ReplayGraph.render($('chart'),points,t,replay.timeline,width,p,replay.bankPoints);return
+  ReplayGraph.render($('chart'),points,t,replay.timeline,width,p,replay.bankPoints,replay.vehicle);return
  }
  const c=$('chart').getContext('2d')
  c.clearRect(0,0,920,350)

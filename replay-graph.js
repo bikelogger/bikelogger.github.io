@@ -34,13 +34,13 @@
    return a[i].t+(a[j].t-a[i].t)*(dd>0?clamp((d-m[i])/dd,0,1):0)
   }
  }
- function render(canvas,points,t,tl,mapWidth,selected,bankPoints=null){
+ function render(canvas,points,t,tl,mapWidth,selected,bankPoints=null,vehicle='bike'){
   const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height
   if(w<1||h<1)return
   const ratio=Math.min(root.devicePixelRatio||1,2),ctx=canvas.getContext('2d')
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#f5f8fa';ctx.fillRect(0,0,w,h)
-  const left=54,right=6,top=13,gap=6,bottom=19,usable=Math.max(25,h-top-bottom-gap),upper=usable*.51,lowerY=top+upper+gap,lowerH=usable-upper,plotW=Math.max(1,w-left-right)
+  const left=54,right=6,top=13,gap=6,bottom=19,usable=Math.max(25,h-top-bottom-gap),upper=vehicle==='car'?0:usable*.51,lowerY=vehicle==='car'?top:top+upper+gap,lowerH=vehicle==='car'?usable+gap:usable-upper,plotW=Math.max(1,w-left-right)
   const distance=tl?.usable,width=distance?clamp(mapWidth,40,4000):60,position=distance?tl.distanceAt(t):t,d0=position-width/2,d1=position+width/2
   const at=p=>distance?tl.distanceAt(p.t):p.t,x=d=>left+(d-d0)/width*plotW,t0=distance?tl.timeAt(d0):d0,t1=distance?tl.timeAt(d1):d1,cursor=left+plotW/2
   const start=Math.max(0,lower(points,t0,p=>p.t)-1),end=Math.min(points.length,lower(points,t1,p=>p.t)+1)
@@ -50,7 +50,7 @@
   for(let i=0;i<=4;i++){const px=left+plotW*i/4;line(px,top,px,lowerY+lowerH,'#e1e8ee',.6);text(Math.max(0,Math.round(distance?tl.timeAt(d0+width*i/4):d0+width*i/4))+'s',Math.min(px-13,w-26),h-3)}
   let maxSpeed=60;for(let i=start;i<end;i++)if(finite(points[i].speed))maxSpeed=Math.max(maxSpeed,points[i].speed)
   maxSpeed=clamp(Math.ceil(maxSpeed/20)*20,60,240)
-  text('BANK',1,top-2,true);text('+45°',1,top+11);text('0°',13,top+upper/2+3);text('-45°',1,top+upper)
+  if(vehicle!=='car'){text('BANK',1,top-2,true);text('+45°',1,top+11);text('0°',13,top+upper/2+3);text('-45°',1,top+upper)}
   text(maxSpeed+' km/h',1,lowerY+11);text(String(maxSpeed/2),9,lowerY+lowerH/2+3);text('0',20,lowerY+lowerH)
   
   ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,upper+gap+lowerH);ctx.clip()
@@ -58,6 +58,7 @@
    [bankPoints?'graphBank':'bank','#df8425',p=>top+upper/2-clamp(-(bankPoints?p.graphBank:p.bank)/45,-1,1)*upper*.47,bankPoints??points],
    ['speed','#10927d',p=>lowerY+lowerH-clamp(p.speed/maxSpeed,0,1)*lowerH,points]
   ]){
+   if(vehicle==='car'&&k!=='speed')continue
    const first=Math.max(0,lower(series,t0,p=>p.t)-1),last=Math.min(series.length,lower(series,t1,p=>p.t)+1),stride=Math.max(1,Math.floor((last-first)/3200))
    ctx.strokeStyle=color;ctx.lineWidth=1.7;ctx.beginPath();let prev=null
    for(let i=first;i<last;i+=stride){const p=series[i]
@@ -70,7 +71,7 @@
   }
   ctx.restore()
   line(cursor,top,cursor,lowerY+lowerH,'#17364f',2);ctx.fillStyle='#17364f';ctx.beginPath();ctx.arc(cursor,top,3.5,0,Math.PI*2);ctx.fill()
-  text(finite(selected?.bank)?(-selected.bank).toFixed(1)+'°':'—',cursor+5,top+11,true)
+  if(vehicle!=='car')text(finite(selected?.bank)?(-selected.bank).toFixed(1)+'°':'—',cursor+5,top+11,true)
   text(finite(selected?.speed)?Math.round(selected.speed)+' km/h':'—',cursor+5,lowerY+11,true)
  }
  const api={Timeline,render,lower}

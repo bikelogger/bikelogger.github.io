@@ -38,7 +38,7 @@
   let course=null,last=null,lastGpsIndex=-1,index=0
   return rows.map(line=>{
    const c=line.split(','),num=i=>c[i]?.trim()&&finite(+c[i])?+c[i]:null
-   const p={t:num(1),bank:num(3),speed:num(4),distance:num(5),lat:num(6),lon:num(7),acc:num(8),g:num(15),heading:null}
+   const p={vehicle:c[2]==='CAR GPS'?'car':'bike',t:num(1),bank:num(3),speed:num(4),distance:num(5),lat:num(6),lon:num(7),acc:num(8),g:num(15),heading:null}
    if(valid(p)&&(!last||p.lat!==last.lat||p.lon!==last.lon)){
     if(last&&p.t-last.t<=15&&p.speed>=7.2&&p.acc!=null&&p.acc<=25&&distance(last,p)>=Math.max(3,p.acc*.4))course=bearing(last,p)
     last=p
@@ -82,9 +82,19 @@
   item.image.src=address
   return item
  }
+ // Original compact bird's-eye car (adapted from the native generic CAR
+ // artwork). Center and heading use the same coordinates as BIKE.
+ function drawCarMarker(ctx,size,known=true){
+  ctx.save();ctx.scale(size/100,size/100)
+  ctx.fillStyle='#273d4a';for(const x of [-24,16])for(const y of [-32,18])ctx.fillRect(x,y,8,16)
+  ctx.beginPath();ctx.moveTo(-12,-45);ctx.quadraticCurveTo(0,-50,12,-45);ctx.quadraticCurveTo(22,-42,22,-29);ctx.lineTo(22,30);ctx.quadraticCurveTo(20,45,0,45);ctx.quadraticCurveTo(-20,45,-22,30);ctx.lineTo(-22,-29);ctx.quadraticCurveTo(-22,-42,-12,-45);ctx.closePath()
+  ctx.fillStyle=known?'#4ca7df':'#8c9da6';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#294758';ctx.lineWidth=1.5;ctx.stroke()
+  ctx.fillStyle='#24465b';ctx.beginPath();ctx.moveTo(-17,-25);ctx.lineTo(17,-25);ctx.lineTo(13,-7);ctx.lineTo(-13,-7);ctx.closePath();ctx.fill()
+  ctx.fillRect(-13,3,26,15);ctx.fillStyle='#e5f4fc';ctx.fillRect(-17,-39,9,5);ctx.fillRect(8,-39,9,5);ctx.fillStyle='#c64142';ctx.fillRect(-17,33,8,4);ctx.fillRect(9,33,8,4);ctx.restore()
+ }
  class View{
   constructor({canvas,credits,status,north,active,headingUp=true,source='osm',zoom=16,onWidth=()=>{},onInteract=()=>{},onLongPress=null,canLongPress=()=>true}){
-   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,onLongPress,canLongPress,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,brakePoint:null,markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
+   Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,onLongPress,canLongPress,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,brakePoint:null,vehicle:'bike',markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
    views.add(this);this.ctx=canvas.getContext('2d')
    this.updateNorth();this.bind()
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
@@ -101,6 +111,7 @@
    this.center=unproject((x0+x1)/2,(y0+y1)/2,0);this.zoom=clamp(Math.floor(Math.log2(Math.min(w/Math.max(.00001,x1-x0),h/Math.max(.00001,y1-y0)))),4,17)
    this.follow=false;this.schedule()
   }
+  setVehicle(mode){if(this.vehicle!==mode){this.vehicle=mode;this.schedule()}}
   setLean(angle){const i=poseIndex(angle),sign=i?Math.sign(angle):0;if(i!==this.markerIndex||sign!==this.markerSign){this.markerLean=angle;this.markerIndex=i;this.markerSign=sign;this.schedule()}}
   setPoint(p,course,force=false){
    if(!valid(p))return
@@ -223,7 +234,7 @@
    if(valid(this.point)){
     const q=xy(this.point);ctx.save();ctx.translate(q.x,q.y);ctx.rotate((finite(this.course)?this.course:0)*R)
     const sprite=sprites[this.markerIndex],factor=(this.zoom<=11?.72:this.zoom<=14?.88:1)*.82
-    if(sprite?.complete&&sprite.naturalWidth){
+    if(this.vehicle==='car')drawCarMarker(ctx,64*factor,finite(this.course));else if(sprite?.complete&&sprite.naturalWidth){
      ctx.scale(factor,factor);ctx.fillStyle='#f4fafc77';ctx.beginPath();ctx.arc(0,0,30,0,2*Math.PI);ctx.fill()
      // Android BANK is left positive; mirror on Web's negative (left) side.
      if(this.markerIndex&&this.markerSign<0)ctx.scale(-1,1)
@@ -244,6 +255,6 @@
    const width=w*mpp(this.center.lat,this.zoom);if(this.lastWidth==null||Math.abs(this.lastWidth-width)>1){this.lastWidth=width;this.onWidth(width)}
   }
  }
- const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,View,tile,onTiles}
+ const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,drawCarMarker,View,tile,onTiles}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BikeMap=api
 })(typeof globalThis!=='undefined'?globalThis:this)

@@ -50,7 +50,7 @@ const ReplayNav=(()=>{
   // A bank-only redraw must not count as a newly received GPS fix.
   let d
   for(let n=Math.max(0,last+1);n<=i;n++){
-   const p=fixes[n];d=tracker.fix(p,p.t*1000,CurveUI.settings())
+   const p=fixes[n];d=tracker.fix(p,p.t*1000,CurveUI.settings(replay?.vehicle??'bike'))
    if(d?.event==='arrived'){arrived=true;cancelVoice();clearCard();text('ゴール到着・ログ再生は継続');if(playTimer)speak('目的地に到着しました');break}
    if(d&&playTimer&&n===i)for(const e of d.events||[])speak(e.text)
   }
@@ -62,7 +62,7 @@ const ReplayNav=(()=>{
   if(JunctionMap.hasCard(d)){
    show('replayJunction',true);say('replayJunctionDistance',(d.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(d.turnMeters))
    say('replayJunctionAngle',d.finalApproach?'':Number.isFinite(d.turnAngle)?Math.abs(d.turnAngle)+'°':d.turnDirection||'')
-   view.lean(bank);view.set(d)
+   view.setVehicle(replay?.vehicle??'bike');view.lean(bank);view.set(d)
   }else {show('replayJunction',false);view.set(null)}
  }
  async function prepare(){
@@ -72,7 +72,7 @@ const ReplayNav=(()=>{
   const generation=++serial,controller=abort=new AbortController();pending=true
   text('ルート計算中…（記録GPSの再生位置と目的地のみ使用）')
   try{
-   const result=await NavCore.calculate([first,goal],plan.mode,plan.conditions,null,controller.signal)
+   const result=await NavCore.calculate([first,goal],plan.mode,plan.conditions,null,controller.signal,replay?.vehicle??'bike')
    if(generation!==serial||!enabled||!viewer.open)return
    route=result;tracker=new NavCore.Tracker(route,goal,0,true);last=initialIndex-1
    RideMap.replayView.setPlan(route.points)

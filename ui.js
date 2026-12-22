@@ -2,7 +2,7 @@
 // UI structure translated from BikeLogger Android 0.5.0:
 // BankAngleDisplay, BikeLoggerCarDisplay, RideControls, DrivingScreen,
 // PreparationPanel, ModeStrip and GpsReplayActivity. Recording and display
-// state remain separate. CAR is a visual preview until CarG is ported.
+// state remain separate. CAR uses GPS-only navigation until CarG is ported.
 let vehicle='bike',gRange=.5,eco=false,night=false,carTrace=[],carMaxF=0,carMaxR=0,carDemoT=-1
 const uiGet=id=>document.getElementById(id)
 const uiStore=(k,v)=>{try{localStorage.setItem('blui:'+k,String(v))}catch{}}
@@ -17,7 +17,7 @@ function chooseVehicle(mode){
  uiShow('bikeInstrument',mode==='bike');uiShow('carInstrument',mode==='car');uiShow('carSettings',mode==='car')
  uiShow('carUnavailable',mode==='car')
  document.querySelectorAll('[data-vehicle]').forEach(b=>{const selected=b.dataset.vehicle===mode;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))})
- uiSync();render();if(typeof RideMap!=='undefined'){if(mode==='car')RideMap.stopIdle();else RideMap.resumeIdle()}return true
+ uiSync();render();if(typeof RideMap!=='undefined'){RideMap.resumeIdle()}return true
 }
 function carPreview(){
  const rect=uiGet('gauge').getBoundingClientRect(),w=rect.width,h=rect.height
@@ -45,7 +45,8 @@ function carPreview(){
  uiText('carRight',demo?signed(right):'--')
  uiText('carMaxForward',demo?'↕ '+signed(carMaxF):'↕ --')
  uiText('carMaxRight',demo?'↔ '+signed(carMaxR):'↔ --')
- uiText('carSpeed',demo&&finite(speed)?Math.round(speed):0)
+ const idle=typeof RideMap!=='undefined'?RideMap.live.point:null,carSpeed=phase?speed:idle&&now()/1000-idle.t<=6?idle.speed:null
+ uiText('carSpeed',finite(carSpeed)?Math.round(carSpeed):'—');uiShow('carGpsOnly',!demo)
  uiText('carRangeLabel','±'+gRange.toFixed(2)+'G')
 }
 function uiSync(){
@@ -54,10 +55,10 @@ function uiSync(){
  uiShow('carUnavailable',car&&!demo)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
- uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸')
+ uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car)
  uiFlag('referenceState',!car&&isReady,car?'未移植':isReady?(session.frozen?'固定済':'取得済'):active?'自動学習中':'待機')
  uiFlag('axisState',!car&&axisReady,car?'未移植':axisReady?'確定済':active?'学習中':'待機')
- const fresh=active&&!car&&!!fix&&now()-fix<=6000&&finite(speed)
+ const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
  uiFlag('gpsState',fresh&&!demo,demo?'デモ':!uiGet('gps').checked?'OFF':fresh?'受信中':'待機')
  uiFlag('recordState',recording,demo?'デモ':recording?'記録中':preview?'準備中':'待機')
  const status=demo?'● DEMO':recording?'● REC':preview?'● PREP':'●'
@@ -65,7 +66,7 @@ function uiSync(){
   const e=uiGet(id);e.textContent=status;e.classList.toggle('rec',recording||demo);e.classList.toggle('prep',preview)
  }
  for(const id of ['start','settingsStart']){
-  const e=uiGet(id);e.disabled=car&&!demo;e.textContent=recording||demo?'STOP':'START';e.classList.toggle('stop',recording||demo)
+  const e=uiGet(id);e.disabled=false;e.textContent=recording||demo?'STOP':'START';e.classList.toggle('stop',recording||demo)
  }
  uiDisable('prepare',car||recording||demo)
  document.querySelectorAll('[data-vehicle]').forEach(e=>e.disabled=active)
@@ -85,7 +86,7 @@ async function syncEco(){
 }
 function syncNight(){document.body.classList.toggle('dark',night);uiText('nightToggle',night?'表示：夜':'表示：昼');document.querySelector('meta[name="theme-color"]').setAttribute('content',night?'#10202a':'#ffffff');uiStore('night',night);if(typeof RideMap!=='undefined')RideMap.redraw()}
 function uiViewer(active){
- uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active)
+ uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active&&replay?.vehicle!=='car')
  uiDisable('play',!active);uiDisable('replayStop',!active)
  if(!active)uiShow('logListPanel',true)
  if(typeof LogImport!=='undefined')LogImport.sync()
@@ -132,7 +133,7 @@ function initializeUI(){
   }
  })
  gauge.addEventListener('click',e=>{if(suppressClick){e.stopImmediatePropagation();e.preventDefault();suppressClick=false}},true)
- uiGet('settingsStart').onclick=()=>{if(vehicle!=='bike'&&phase!=='demo')return;uiGet('preferences').close();startLogging()}
+ uiGet('settingsStart').onclick=()=>{uiGet('preferences').close();startLogging()}
  uiGet('viewerOpen').onclick=uiOpenViewer
  uiGet('selectLog').onclick=()=>{if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}
  uiGet('manageLog').onclick=()=>{if(typeof LogImport!=='undefined')LogImport.sync();historyList();uiShow('logListPanel',true)}

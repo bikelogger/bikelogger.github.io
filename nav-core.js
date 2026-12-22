@@ -12,14 +12,16 @@
   less_highway:['高速道路を控える',{use_highways:0}],curvy:['カーブの多い道を優先',{use_curvature:1}],
   main_roads:['幹線道路優先（細道を控える）',{use_highways:.65,maneuver_penalty:45,use_living_streets:0,service_penalty:65,service_factor:3}]
  }
- function request(points,mode='normal',conditions={},heading=null){
+ function modeForVehicle(mode,vehicle='bike'){return Object.hasOwn(modes,mode)&&!(vehicle==='car'&&mode==='curvy')?mode:'normal'}
+ function request(points,mode='normal',conditions={},heading=null,vehicle='bike'){
   if(points.length<2||points.length>11||!points.every(valid))throw Error('経由地は最大9件です')
-  if(!Object.hasOwn(modes,mode))mode='normal'
+  mode=modeForVehicle(mode,vehicle)
   const locations=points.map(p=>({lat:p.lat,lon:p.lon,type:'break'}))
   if(finite(heading))Object.assign(locations[0],{heading:(heading%360+360)%360,heading_tolerance:45})
-  const options={use_ferry:1,use_trails:0,...modes[mode][1]}
+  const profile=vehicle==='car'?'auto':'motorcycle'
+  const options={use_ferry:1,...(vehicle==='car'?{}:{use_trails:0}),...modes[mode][1]}
   if(mode!=='short'){if(conditions.tolls)options.use_tolls=0;if(conditions.ferries)options.use_ferry=0;if(conditions.living)options.use_living_streets=0}
-  return {locations,costing:'motorcycle',costing_options:{motorcycle:options},units:'kilometers',directions_options:{units:'kilometers',language:'ja-JP'}}
+  return {locations,costing:profile,costing_options:{[profile]:options},units:'kilometers',directions_options:{units:'kilometers',language:'ja-JP'}}
  }
  function decode(encoded){
   if(typeof encoded!=='string')throw Error('道路形状なし')
@@ -75,7 +77,7 @@
  }
  const search=async(query,origin,signal)=>photonResults(await json('https://photon.komoot.io/api/?q='+encodeURIComponent(query),{method:'GET'},signal,15000),query,origin)
  // Native demo endpoint and identifying header. Deliberately no anonymous fallback.
- const calculate=async(points,mode,conditions,heading,signal)=>parseTrip(await json('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-Client-Id':'robot-jp.com/BikeLogger-Web'},body:JSON.stringify(request(points,mode,conditions,heading))},signal),points.length)
+ const calculate=async(points,mode,conditions,heading,signal,vehicle='bike')=>parseTrip(await json('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-Client-Id':'robot-jp.com/BikeLogger-Web'},body:JSON.stringify(request(points,mode,conditions,heading,vehicle))},signal),points.length)
  function turnDegrees(t){if(t.before==null||t.after==null)return null;const n=(t.after-t.before+540)%360-180;return n===-180&&t.type===12?180:n}
  function direction(t){const d=turnDegrees(t);if(d!=null)return d<=-5?'左':d>=5?'右':'直進';if([9,10,11,12,18,20,23,37].includes(t.type))return '右';if([13,14,15,16,19,21,24,38].includes(t.type))return '左';return '直進'}
  const special=t=>[26,27,28,29].includes(t.type)
@@ -170,6 +172,6 @@
   return {...base,instruction:distLabel(m)+'  '+turnText(t),turnIndex:t.beginIndex,turnMeters:m,turnAngle:turnDegrees(t),turnDirection:dir,diagram}
   }
  }
- const api={valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,Tracker,distLabel}
+ const api={modeForVehicle,valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,Tracker,distLabel}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavCore=api
 })(typeof globalThis!=='undefined'?globalThis:this)

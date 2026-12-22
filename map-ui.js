@@ -7,8 +7,8 @@ const RideMap=(()=>{
  const store=(k,v)=>{try{localStorage.setItem('blmap:'+k,String(v))}catch{}}
  const state={liveCourse:null,track:[],idle:null,token:0,viewerPoint:null,graphWidth:500}
  const live=new BikeMap.View({canvas:$m('liveCanvas'),credits:$m('liveCredits'),status:$m('liveMapStatus'),north:$m('mapNorth'),
-  active:()=>!document.hidden&&!$m('liveMap').hidden&&!document.body.classList.contains('eco')&&!$m('viewer').open&&!$m('navSearchDialog')?.open&&typeof vehicle!=='undefined'&&vehicle==='bike',
-  onLongPress:p=>{if(typeof NavUI!=='undefined')NavUI.selectFromMainMap(p)},canLongPress:()=>!phase&&vehicle==='bike',
+  active:()=>!document.hidden&&!$m('liveMap').hidden&&!document.body.classList.contains('eco')&&!$m('viewer').open&&!$m('navSearchDialog')?.open,
+  onLongPress:p=>{if(typeof NavUI!=='undefined')NavUI.selectFromMainMap(p)},canLongPress:()=>!phase,
   headingUp:get('headingUp','true')==='true',source:get('base','osm'),zoom:Math.max(4,Math.min(19,+get('zoom',16)||16))})
  const replayView=new BikeMap.View({canvas:$m('replayCanvas'),credits:$m('replayCredits'),status:$m('replayMapStatus'),north:$m('replayNorth'),
   active:()=>!document.hidden&&$m('viewer').open&&!$m('replayMap').hidden,headingUp:false,source:get('replay','osm'),zoom:16,
@@ -26,15 +26,16 @@ const RideMap=(()=>{
  chooseLive(live.source);chooseReplay(replayView.source)
  $m('viewerMapSource').onclick=()=>{chooseReplay(({osm:'gsi_std',gsi_std:'gsi_photo',gsi_photo:'osm'})[replayView.source])}
  function sync(){
-  const active=vehicle==='bike'&&$m('gps').checked&&BikeMap.valid(live.point)&&phase!=='demo'
+  const active=$m('gps').checked&&BikeMap.valid(live.point)&&phase!=='demo'
   shown('liveMap',active);shown('mapUnavailable',!active)
   $m('mapSurface').classList.toggle('has-map',active)
-  if(!active)$m('mapUnavailable').textContent=vehicle==='car'?'CARは画面プレビュー':!$m('gps').checked?'GPS OFF':phase==='demo'?'デモ走行':phase?'GPS位置を取得中':'GPS位置未取得'
-  $m('mapFollow').disabled=vehicle==='car'||!$m('gps').checked
+  if(!active)$m('mapUnavailable').textContent=!$m('gps').checked?'GPS OFF':phase==='demo'?'デモ走行':phase?'GPS位置を取得中':'GPS位置未取得'
+  $m('mapFollow').disabled=!$m('gps').checked
   $m('mapMinus').disabled=$m('mapPlus').disabled=!active
-  for(const id of ['radiusDisplayEnabled','radiusVoiceEnabled','bankVoiceEnabled'])$m(id).disabled=!!phase||vehicle==='car'
+  for(const id of ['radiusDisplayEnabled','radiusVoiceEnabled'])$m(id).disabled=!!phase
+  $m('bankVoiceEnabled').disabled=!!phase||vehicle==='car'
   shown('bankVoiceRow',vehicle==='bike')
-  if(active)live.setLean(phase?bank:0)
+  live.setVehicle(vehicle);if(active)live.setLean(vehicle==='bike'&&phase?bank:0)
   if(active!==sync.previous){sync.previous=active;live.schedule()}
  }
  function accept(p,course,record){
@@ -43,19 +44,20 @@ const RideMap=(()=>{
   if(record){
    const last=state.track.at(-1)
    if(!last||last.lat!==p.lat||last.lon!==p.lon){
-    state.track.push(p);live.setRoute(state.track)
+    // Track compaction must not mutate the last fix used by NavUI.
+    state.track.push({...p});live.setRoute(state.track)
    }else last.t=p.t
   }
   live.setPoint(p,state.liveCourse);sync()
   if(typeof NavUI!=='undefined')try{NavUI.fix(p,course,record)}catch(e){console.warn("nav display:",e)}
  }
  function fix(gps,course,record){
-  if(phase==='demo'||vehicle==='car'||now()/1000-gps.t>6)return
+  if(phase==='demo'||now()/1000-gps.t>6)return
   accept({lat:gps.lat,lon:gps.lon,acc:gps.accuracy,speed:gps.speed,t:gps.t},course,record)
  }
  function stopIdle(){state.token++;if(state.idle!=null){navigator.geolocation?.clearWatch(state.idle);state.idle=null}}
  async function resumeIdle(explicit=false){
-  if(phase||document.hidden||vehicle!=='bike'||!$m('gps').checked||state.idle!=null||!navigator.geolocation)return
+  if(phase||document.hidden||!$m('gps').checked||state.idle!=null||!navigator.geolocation)return
   const token=++state.token
   // Do not interrupt opening with an unexpected browser permission dialog.
   // If already granted, mirror the native pre-START GPS map.
@@ -71,7 +73,7 @@ const RideMap=(()=>{
  function start(record){stopIdle();if(record){state.track=[];live.setRoute(state.track);live.follow=true;live.recenter()}sync()}
  function finish(){sync();resumeIdle()}
  function onReplay(points){
-  replayView.reset();replayView.headingUp=false;replayView.updateNorth()
+  replayView.reset();replayView.setVehicle(replay?.vehicle??'bike');replayView.headingUp=false;replayView.updateNorth()
   state.viewerPoint=null
   const first=points.find(BikeMap.valid);shown('replayMap',!!first);shown('viewerMapLabel',!first)
   if(first){replayView.setRoute(points);replayView.setPoint(first,first.heading,true)}

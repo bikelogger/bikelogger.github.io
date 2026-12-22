@@ -212,3 +212,8 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 #junctionNumbers b{white-space:normal;max-width:100%}#junctionNumbers:has(b:not(:empty)){max-width:90%}
 
 .logImportControls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.logImportControls button{font-size:13px}#logImportStatus{display:block;color:#a83232;overflow-wrap:anywhere}#logImportStatus[hidden]{display:none!important}
+
+/* CAR GPS-only navigation: unavailable G is explicit, never simulated. */
+.carGpsOnly{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,5.6cqh,13px);font-weight:700;color:var(--muted);background:var(--surface);padding:1px 5px;border-radius:4px}
+#compactCar{position:absolute;inset:0;border:2px solid #2a719e;border-radius:10px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 7px #0004}
+#compactCar strong{font-size:clamp(18px,18cqw,37px)}#compactCar small{font-size:clamp(10px,8cqw,15px);color:var(--muted)}

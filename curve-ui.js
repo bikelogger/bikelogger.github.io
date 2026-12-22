@@ -5,7 +5,7 @@ const CurveUI=(()=>{
  let params=RouteCurves.config(get('params',{}))
  const brake=el('brakeGuideEnabled'),dialog=el('curveParams')
  brake.checked=get('brake',false)===true;brake.onchange=()=>{save('brake',brake.checked);if(typeof NavUI!=='undefined')NavUI.refreshCurveSettings()}
- function settings(){return {...params,display:el('radiusDisplayEnabled').checked,voice:el('radiusVoiceEnabled').checked,brake:brake.checked}}
+ function settings(mode=vehicle){return {...params,display:el('radiusDisplayEnabled').checked,voice:el('radiusVoiceEnabled').checked,brake:mode!=='car'&&brake.checked}}
  el('curveParamsOpen').onclick=()=>{
   if(phase)return
   for(const [id,k] of [['curveBank','bank'],['curveDecel','decelG'],['curveReaction','reaction'],['curveReserve','reserve']])el(id).value=params[k]

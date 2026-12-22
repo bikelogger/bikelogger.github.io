@@ -36,3 +36,8 @@ const g=new N.Tracker(sparse,p(1000),0);assert.notEqual(g.fix(f(p(980,0),0),1000
 const found=N.photonResults({features:[{geometry:{coordinates:[139,35]},properties:{name:'別の候補'}},{geometry:{coordinates:[140,36]},properties:{name:'目的地 A',city:'市'}}]},'目的地',a)
 assert.equal(found[0].name,'目的地 A');assert.equal(found[0].address,'市');assert.ok(G.valid(found[0]))
 console.log('Native route profiles, polyline6 and leg validation, turn cue, sparse road, GPS arrival and waypoint tests passed')
+
+assert.deepEqual(N.request([a,p(100)],'curvy',{tolls:true,ferries:true,living:true},-10,'car').costing_options,{auto:{use_ferry:0,maneuver_penalty:25,use_tolls:0,use_living_streets:0}})
+assert.equal(N.request([a,p(100)],'time',{},null,'car').costing,'auto')
+assert.deepEqual(N.request([a,p(100)],'short',{tolls:true},null,'car').costing_options,{auto:{use_ferry:1,shortest:true}})
+console.log('Native CAR costing auto, motorcycle-only curvature fallback, separate avoidance options OK')

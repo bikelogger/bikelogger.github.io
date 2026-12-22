@@ -11,7 +11,7 @@ const TrafficUI=(()=>{
  const status=s=>{if(s!==lastStatus){lastStatus=s;$t('trafficDataStatus').textContent=s}}
  const speedLabel=()=>{
   const v=monitor.speed,el=$t('trafficSpeed')
-  el.hidden=v==null||vehicle!=='bike'||eco||!$t('gps').checked||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
+  el.hidden=v==null||eco||!$t('gps').checked||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
   el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
  }
  function reset(){monitor.reset();activeIndex=null;source='';speedLabel()}
@@ -66,7 +66,7 @@ const TrafficUI=(()=>{
    .finally(()=>{clearTimeout(timer);if(generation===epoch)pending=null})
  }
  function update(p,h,nav,record){
-  if(!record||!phase||phase==='demo'||vehicle!=='bike'||!$t('gps').checked){reset();return null}
+  if(!record||!phase||phase==='demo'||!$t('gps').checked){reset();return null}
   let idx=null
   if(core.inJapan(p)){if(pending)cancel();idx=jp;source='JARTIC';}
   else if(settings.overseas&&(settings.speed||settings.diagrams)){
@@ -93,7 +93,7 @@ const TrafficUI=(()=>{
  }
  function sync(){
   const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficSpeedEnabled','trafficDiagramEnabled','trafficOverseasEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
-  if(!phase||phase==='demo'||vehicle!=='bike'||!$t('gps').checked){if(pending)cancel();reset()}
+  if(!phase||phase==='demo'||!$t('gps').checked){if(pending)cancel();reset()}
   else if(performance.now()/1000-monitor.last>3.5){monitor.speed=null;monitor.notice=null;monitor.passive=null;monitor.candidate=null;speedLabel()}
   else speedLabel()
  }
