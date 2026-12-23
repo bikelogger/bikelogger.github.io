@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.41 · 設定の整理
+
+- 開発者向けを除く通常のスイッチは初期値ON。保存済みの選択は維持。画面の向きは自動のみで、位置情報はブラウザの許可に従います。
+- 規制情報が足りない場合は自動補完します。外部サービスに送る情報とヘルプはプライバシーポリシーに掲載。全画面はMAP、規制データの手動管理は開発者モードに移動しました。
+- 設定の翻訳漏れを修正。選択言語で未翻訳の項目には英語を使用します。
+
 ## 0.2.40 · 発進前の向きと設定
 
 - BIKE・CAR共通で、端末の重力方向が約0.9秒安定すると縦・横・上下逆を自動選択。GPS精度20m以内で10km/h以上を1回、または4km/h以上を連続2回検出するとSTOPまで固定。GPSが使えない場合は手動指定も可能。

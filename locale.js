@@ -26,7 +26,28 @@ const BikeLanguage=(()=>{
  function resolve(text,lang=tag){
   const original={text,lang:'ja-JP'}
   if(lang==='ja-JP'||typeof text!=='string')return original
-  const entry=Object.hasOwn(table,text)?table[text]:null
+  const lookup=text==='案内言語'?'言語':text
+  const entry=Object.hasOwn(table,lookup)?table[lookup]:null
+  const english=value=>({text:value,lang:'en-US'})
+  if(/^バージョン [\d.]+$/.test(text))return english(text.replace('バージョン','Version'))
+  if(/^\d{4}年\d+月分$/.test(text))return english(text.replace('年','/').replace('月分',''))
+  if(/（自動保存）$|（再許可が必要）$/.test(text))return english(text.replace('（自動保存）',' (auto-save)').replace('（再許可が必要）',' (permission needed)'))
+  if(text.startsWith('読込失敗：'))return english('Could not import traffic data. Check the file.')
+  if(text.startsWith('直近の走行・一時停止　'))return english(text.replace('直近の走行・一時停止　半径250mの収録方向数（最大）','Last ride: stop approaches within 250 m (max) ').replace('進路一致','matches ').replace('回（GPS更新単位）',' GPS fixes').replace('発声開始 ','voice alerts ').replace('回',''))
+  if(text.startsWith('保存完了　'))return english(text.replace('保存完了　','Saved: '))
+  if(text.startsWith('学習結果（次回から適用）'))return english(text.replace('学習結果（次回から適用）','Learned for next ride:'))
+  if(text.startsWith('音声案内：'))return english('Check your device speech settings.')
+  if(/^(現在地付近の予報は|気温は約|この先12時間の予想|夕方まで、|今夜、)/.test(text)){
+   const sky={'晴れ':'clear','晴れ時々曇り':'partly cloudy','曇り':'cloudy','霧':'fog','霧雨':'drizzle','雨':'rain','雪':'snow','雷雨':'thunderstorms'}
+   return english(text.replace(/現在地付近の予報は(.+?)です。/,(_,k)=>'Local forecast: '+sky[k]+'. ')
+    .replace(/気温は約(-?\d+)度。/,'About $1°C. ')
+    .replace(/この先12時間の予想最高気温は約(-?\d+)度、最低気温は約(-?\d+)度です。/,'Next 12 hours: high $1°C, low $2°C. ')
+    .replace('夕方まで、','Until evening: ').replace('今夜、','Tonight: ')
+    .replace(/(\d+)時ごろには雨の可能性があります。/,'rain possible around $1:00. ')
+    .replace('深夜には雨の可能性があります。','rain possible around midnight. ')
+    .replace('にわか雨の可能性があります。','showers possible. ').replace('雨の可能性は低い予報です。','rain unlikely.')
+    .replace(/各時間帯の降水確率は最大(\d+)パーセントです。/,'Peak rain probability $1%.'))
+  }
   if(entry?.[lang])return {text:entry[lang],lang}
   const key=lang==='zh-TW'?lang:lang.split('-')[0],terms=words[key]||words.en
   const fill=(i,n,other={})=>({text:(terms[i]||words.en[i]).replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:other[k]),lang:terms[i]?lang:'en-US'})
@@ -70,7 +91,7 @@ const BikeLanguage=(()=>{
     if(shown!==node.data){original.set(node,{shown,raw});node.data=shown}
     return
    }
-   if(node.nodeType!==1||node.matches('script,style,svg,canvas,textarea,#language,#viewerFile,#navResults,#navPlace,#zipLabel,#navAddress'))return
+   if(node.nodeType!==1||node.matches('script,style,svg,canvas,textarea,#language,#viewerFile,#navResults,#navPlace,#navAddress'))return
    for(const child of node.childNodes)translate(child)
   }
   function update(){
@@ -83,7 +104,7 @@ const BikeLanguage=(()=>{
    if(tag==='ja-JP')return
    observer=new MutationObserver(changes=>{
     for(const change of changes){
-     if(change.target.parentElement?.closest('svg,canvas,#viewerFile,#zipLabel,#navResults,#navPlace,#navAddress'))continue
+     if(change.target.parentElement?.closest('svg,canvas,#viewerFile,#navResults,#navPlace,#navAddress'))continue
      if(change.type==='characterData')translate(change.target)
      else for(const child of change.addedNodes)translate(child)
     }

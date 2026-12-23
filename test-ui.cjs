@@ -16,7 +16,7 @@ function element(){
   append(...nodes){for(const child of nodes){children.push(child);if(child&&typeof child==='object')child.parentNode=this}},replaceChildren(...nodes){children.length=0;this.append(...nodes)},showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]))
-els.gps.checked=els.keepScreen.checked=true
+els.keepScreen.checked=true
 const bike=element(),car=element();bike.dataset.vehicle='bike';car.dataset.vehicle='car'
 const rates=[1,4,16].map(v=>{const e=element();e.dataset.rate=String(v);return e})
 const ranges=[.25,.5,1].map(v=>{const e=element();e.value=String(v);return e})
@@ -27,10 +27,15 @@ function Utterance(text){this.text=text}
 const scope={TextDecoder,TextEncoder,Blob,ReadableStream,CompressionStream,URL:class extends URL{static createObjectURL(blob){const url="blob:test/"+downloadBlobs.size;downloadBlobs.set(url,blob);return url}static revokeObjectURL(){}},AbortController,fetch:async()=>{throw Error('offline test')},performance:{now:()=>t},document:{hidden:false,body,documentElement:element(),getElementById:id=>els[id]||null,querySelectorAll:q=>q==='[data-vehicle]'?[bike,car]:q==='[data-rate]'?rates:q==='[name=gRange]'?ranges:[],querySelector:q=>q==='#bikeInstrument image'?art:q==='meta[name="theme-color"]'?theme:null,createElement:tag=>{const e=element();if(tag==="a")e.click=()=>downloads.push({name:e.download,blob:downloadBlobs.get(e.href)});return e},createTextNode:noop,addEventListener:noop},window:{speechSynthesis:synth,SpeechSynthesisUtterance:Utterance,addEventListener:noop,removeEventListener:noop,screen:{orientation:{angle:0}}},navigator:{},localStorage:{setItem(k,v){store[k]=v},getItem(k){return store[k]??null}},setInterval:(fn,ms)=>{intervals.set(++timerId,{fn,ms});return timerId},clearInterval:id=>intervals.delete(id),setTimeout:(fn,ms)=>{if(ms===550){pressTimers.set(++timerId,fn);return timerId}},clearTimeout:id=>pressTimers.delete(id),requestAnimationFrame:f=>f(),alert:noop,confirm:()=>true}
 const markup=require('node:fs').readFileSync('index.html','utf8')
 assert.doesNotMatch(markup.split('<main id="app">')[1].split('</main>')[0],/id="recordDetails"|class="mapFoot"|id="imu"/)
-assert.match(markup.split('<dialog id="diagnostics">')[1].split('</dialog>')[0],/id="recordDetails"/)
+assert.match(markup,/<div hidden><div class="recordDetails" id="recordDetails"/)
 const run=s=>vm.runInNewContext(s,scope)
 for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','log-folder.js','map.js','replay-graph.js','tire-outline.js','scenery.js','ui.js','rain.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-japan.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
+for(const id of ['demo','prepare','gps','driveRotation','diagnostics','differences','trafficJapanOsm','roadLookup'])assert.ok(!els[id],id)
+assert.match(markup.split('<dialog id="privacy">')[1].split('</dialog>')[0],/https:\/\/motomak.github.io\/BikeLogger-Public\/guide.html/)
+for(const id of ['weatherEnabled','carReverse','brakeGuideEnabled','voiceEnabled','trafficSpeedEnabled','trafficDiagramEnabled','trafficSpeedVoice','trafficStopVoice','bankVoiceEnabled','radiusVoiceEnabled','radiusDisplayEnabled'])assert.equal(els[id].checked,true,id)
+assert.equal(els.detailEnabled.checked,false)
+assert.equal(els.curveSpeedVoice.checked,false)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 assert.equal(run('BikeScenery.advance(1,0,36,true)'),0)
 assert.equal(run('BikeScenery.advance(1,100,36,true)'),1)
@@ -109,7 +114,7 @@ run(`{
 const drive=(x,y)=>{t+=25;scope.acc={x,y,z:9.80665};run("motion({accelerationIncludingGravity:acc,rotationRate:{alpha:0,beta:0,gamma:0}});tick()")}
 for(let i=0;i<45;i++)drive(0,0)
 assert.equal(els.carForward.textContent,'+0.00G')
-for(let i=0;i<16;i++)drive(-.980665,-1.96133)
+for(let i=0;i<16;i++)drive(.980665,1.96133)
 assert.equal(els.carForward.textContent,'+0.20G')
 assert.equal(els.carRight.textContent,'+0.10G')
 assert.equal(run('r.normal.rows.at(-1).split(",")[27]'),'0.10000')
@@ -215,7 +220,7 @@ mapHold(els.liveCanvas,w*.7,h*.4)
 assert.ok(!els.navSearchDialog.open)
 run('stop("USER_BUTTON")')
 // Navigation editing and reserved START do not depend on network or GPS.
-els.gps.checked=false;els.gps.onchange()
+t+=100000
 els.routeEdit.onclick();assert.ok(els.routeEditor.open);els.routeAdd.onclick();assert.ok(els.navSearchDialog.open)
 mapHold(els.navCanvas,w*.7,h*.4);assert.equal(els.navSelected.hidden,false);assert.equal(els.navPlace.textContent,'地図で指定した地点');els.navAddVia.onclick();assert.equal(els.navViaCount.textContent,'経由地 1')
 els.navMapPick.onclick();els.navStart.onclick();assert.ok(run('NavUI.active'));assert.equal(run('NavUI.plan.via.length'),1);assert.equal(run('phase'),'waiting');assert.equal(els.start.textContent,'STOP')
@@ -224,7 +229,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  // Drive a synthetic, non-networked route through the real navigation
  // controller. This fixture never enters the published app.
  const wait=()=>new Promise(resolve=>setImmediate(resolve))
- t+=100000;els.gps.checked=true;els.gps.onchange()
+ t+=100000
  run(`const testOrigin={lat:35.7,lon:139.7},testP=(x,y)=>({lat:testOrigin.lat+y/111195,lon:testOrigin.lon+x/(111195*Math.cos(testOrigin.lat*Math.PI/180))})
  const testLine=[testP(0,0),testP(0,100),testP(0,200),testP(0,250),testP(100,250),testP(250,250),testP(500,250)]
  const testDistances=[0];for(let i=1;i<testLine.length;i++)testDistances.push(testDistances[i-1]+BikeMap.distance(testLine[i-1],testLine[i]))
@@ -274,7 +279,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.equal(run("CurveUI.settings('car').speedVoice"),false)
  assert.equal(run('CurveUI.settings().speedVoice'),true)
  // Enable optional experimental B switch, verify persistence and default setting.
- assert.equal(els.brakeGuideEnabled.checked,false)
+ assert.equal(els.brakeGuideEnabled.checked,true)
  els.brakeGuideEnabled.checked=true;els.brakeGuideEnabled.onchange();assert.equal(store['blcurve:brake'],'true')
  els.curveParamsOpen.onclick();assert.ok(els.curveParams.open);els.curveBank.value='20';els.curveDecel.value='.2';els.curveReaction.value='1.5';els.curveReserve.value='0';els.curveParamsApply.onclick();assert.ok(!els.curveParams.open)
  els.mainSearch.onclick();els.navMapPick.onclick();await wait();els.navStart.onclick();await wait()
@@ -454,7 +459,7 @@ function holdMount(x,y,z,ms){
  for(let i=0;i<=ms;i+=50){t+=50;run('observeMount({x:'+x+',y:'+y+',z:'+z+'},now())')}
 }
 for(const mode of ['bike','car']){
- run("phase='';vehicle='"+mode+"';preview=false;rotationChoice.value='0';mount.accepted=null;releaseMount()")
+ run("phase='';vehicle='"+mode+"';preview=false;mount.accepted=null;releaseMount()")
  holdMount(0,-9.8,0,850)
  assert.equal(run('frameAngle()'),0)
  holdMount(0,-9.8,0,0)

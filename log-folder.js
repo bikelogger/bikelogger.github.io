@@ -6,6 +6,7 @@ const LogFolder=(()=>{
  const supported=typeof window.showDirectoryPicker==='function'
  let folder=null,permission=false,editing=false,loading=supported,dbPromise
  const writing=new Set()
+ let lastLabel
  const note=text=>get('zipStatus').textContent=text
  function storage(action){
   if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
@@ -30,7 +31,7 @@ const LogFolder=(()=>{
   reset.hidden=!folder
   grant.hidden=!folder||permission
   const label=loading?'確認中…':!folder?'ブラウザ内保存／ZIP出力':folder.name+(permission?'（自動保存）':'（再許可が必要）')
-  if(get('zipLabel').textContent!==label)get('zipLabel').textContent=label
+  if(lastLabel!==label){lastLabel=label;get('zipLabel').textContent=label}
  }
  const ready=(async()=>{
   if(!supported){note('フォルダ指定に非対応です。LogViewerの「ZIP」で取り出せます。');return}

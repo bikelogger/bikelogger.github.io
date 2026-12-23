@@ -4,7 +4,7 @@ const CurveUI=(()=>{
  const el=id=>document.getElementById(id),get=(k,d)=>{try{return JSON.parse(localStorage.getItem('blcurve:'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('blcurve:'+k,JSON.stringify(v))}catch{}}
  let params=RouteCurves.config(get('params',{}))
  const brake=el('brakeGuideEnabled'),dialog=el('curveParams')
- brake.checked=get('brake',false)===true;brake.onchange=()=>{save('brake',brake.checked);if(typeof NavUI!=='undefined')NavUI.refreshCurveSettings()}
+ brake.checked=get('brake',true)===true;brake.onchange=()=>{save('brake',brake.checked);if(typeof NavUI!=='undefined')NavUI.refreshCurveSettings()}
  let learn=get('learn',null)
  if(typeof learn!=='boolean'){
   try{learn=localStorage.getItem('bltraffic:learn')!=='false'}catch{learn=true}

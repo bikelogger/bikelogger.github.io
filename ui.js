@@ -67,7 +67,7 @@ function chooseVehicle(mode){
 }
 function liveSpeed(){
  if(phase)return speed
- const point=typeof RideMap!=='undefined'&&uiGet('gps').checked?RideMap.live.point:null
+ const point=typeof RideMap!=='undefined'?RideMap.live.point:null
  return point&&point.acc<=50&&point.speed>=0&&now()/1000-point.t<=6?point.speed:null
 }
 let historyMeter,historyRevision,historyRange
@@ -139,14 +139,14 @@ function uiSync(){
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
  checkBatteryEco(recording)
  uiGet('app').classList.toggle('before-start',!recording);uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
- uiShow('carUnavailable',false);uiDisable('carReverse',active);uiDisable('driveRotation',active)
+ uiShow('carUnavailable',false);uiDisable('carReverse',active)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
  uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car||!uiGet('logSaving').checked)
  uiFlag('referenceState',car?!!r?.carSample:isReady,car?(r?.carSample?'取得済':'静止待ち'):isReady?(session.frozen?'固定済':r?.liftSeconds!=null?'起こし補正済':session.stand.pending!=null?'静止待ち':'取得済'):active?'自動学習中':'待機')
  uiFlag('axisState',car?!!r?.carSample:axisReady,car?(r?.carSample?'取得済':'静止待ち'):axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
  const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
- uiFlag('gpsState',fresh&&!demo,demo?'デモ':!uiGet('gps').checked?'OFF':fresh?'受信中':'待機')
+ uiFlag('gpsState',fresh&&!demo,demo?'デモ':fresh?'受信中':'待機')
  const noLog=recording&&r?.noLog
  uiFlag('recordState',recording&&!noLog,noLog?'保存なし':demo?'デモ':recording?'記録中':preview?'準備中':'待機')
  const status=noLog?'LOG OFF':demo?'● DEMO':recording?'● REC':preview?'● PREP':'●'
@@ -157,7 +157,6 @@ function uiSync(){
   const e=uiGet(id);e.disabled=false;e.textContent=recording||demo?'STOP':'START';e.classList.toggle('stop',recording||demo)
  }
  uiDisable('weatherEnabled',recording)
- uiDisable('prepare',car||recording||demo)
  document.querySelectorAll('[data-vehicle]').forEach(e=>e.disabled=active)
  if(car)carPreview();else drawAndroidBike()
  if(typeof RideMap!=='undefined')try{RideMap.sync()}catch(e){console.warn('map display:',e)}
@@ -178,7 +177,7 @@ async function setupBatteryEco(){
   const box=uiGet('autoEco')
   if(!box||!Number.isFinite(battery.level))return
   batteryInfo=battery
-  box.checked=uiLoad('autoEco','false')==='true'
+  box.checked=uiLoad('autoEco','true')==='true'
   box.onchange=()=>{uiStore('autoEco',box.checked);checkBatteryEco()}
   for(const event of ['levelchange','chargingchange'])battery.addEventListener(event,()=>checkBatteryEco())
   uiShow('batteryRow',true)
@@ -286,10 +285,8 @@ function initializeUI(){
  uiGet('ecoToggle').onclick=()=>{if(automaticEco)ecoOverride=r;automaticEco=false;eco=!eco;syncEco();uiGet('displayMenu').close()}
  uiGet('nightToggle').onclick=()=>{night=!night;syncNight();uiGet('displayMenu').close()}
  eco=uiLoad('eco','false')==='true';night=uiLoad('night','false')==='true';syncNight();syncEco();setupBatteryEco()
- // Return from settings to the instrument when a sensor or demo is requested.
- for(const id of ['prepare','demo']){const e=uiGet(id),original=e.onclick;e.onclick=()=>{if(vehicle==='car'&&id==='prepare')return;uiGet('preferences').close();original();uiSync()}}
  const reverse=uiGet('carReverse')
- if(reverse){reverse.checked=uiLoad('carReverse','0')==='1';reverse.onchange=()=>uiStore('carReverse',reverse.checked?'1':'0')}
+ if(reverse){reverse.checked=uiLoad('carReverse','1')==='1';reverse.onchange=()=>uiStore('carReverse',reverse.checked?'1':'0')}
  chooseVehicle(remembered==='car'?'car':'bike');uiViewer(false)
 }
 initializeUI()

@@ -136,7 +136,7 @@ const NavUI=(()=>{
   if(fresh()){navView.setPoint(lastFix,lastCourse,true);navView.setZoom(15)}
   else {navView.center={lat:36,lon:138};navView.setZoom(5);navView.schedule()}
   previewMap(draft,null,false);say('navSearchStatus','地名・施設名を検索するか、赤い十字または地図の長押しで指定してください。')
-  if($n('gps').checked)RideMap.resumeIdle(true)
+  RideMap.resumeIdle(true)
   if(draft.goal){selected=draft.goal;displaySelection();previewRoute()}else if(query.trim())runSearch()
  }
  function closeSearch(){navView.cancelLongPress();invalidatePreview();invalidateSearch();searchDialog.close();RideMap.live.schedule()}
@@ -175,7 +175,7 @@ const NavUI=(()=>{
  async function previewRoute(){
   if(!selected||!searchDialog.open||!canEdit())return
   invalidatePreview();preferences();const serial=previewSerial,goal=selected,current={...clean({...draft,goal}),vehicle}
-  if(!fresh()||!$n('gps').checked){previewAwaitFix=$n('gps').checked;say('navRouteStatus',$n('gps').checked?'GPS受信待ち。STARTで先に記録できます。':'GPS OFF。GPSをONにするとルート計算できます。');return}
+  if(!fresh()){previewAwaitFix=true;say('navRouteStatus','GPS受信待ち。STARTで先に記録できます。');return}
   const origin={...lastFix},controller=previewAbort=new AbortController()
   say('navRouteStatus','道路ルートを計算中…')
   try{const route=await routeRequest([origin,...current.via,goal],current,null,controller.signal)
@@ -243,9 +243,7 @@ const NavUI=(()=>{
   if(write('saved',[{title,plan:clean(plan)},...list]))alert('ルートを保存しました');else alert('保存できませんでした')
  }
  // A ride owns its independent copy. STOP clears the active selection but not history.
- const roadsBox=$n('roadLookup')
- roadsBox.checked=read('roads',false)===true
- roadsBox.onchange=()=>write('roads',roadsBox.checked)
+ const useRoads=read('roads',true)===true
  let goalTask=null,sideTask=null,block=null,side=null
  function cancelRoads(){
   goalTask?.abort();sideTask?.abort();goalTask=sideTask=block=side=null
@@ -257,7 +255,7 @@ const NavUI=(()=>{
  }
  function sideRoads(data){
   const d=data.diagram
-  if(!roadsBox.checked||!d?.center||data.turnMeters>320)return
+  if(!useRoads||!d?.center||data.turnMeters>320)return
   if(side?.key!==d.center.lat+','+d.center.lon){
    sideTask?.abort()
    const next=side={key:d.center.lat+','+d.center.lon,ways:[]}
@@ -271,16 +269,16 @@ const NavUI=(()=>{
   if(!plan.goal)return
   active=true;arrived=false;staleShown=false;ridePlan={...clean(plan),vehicle,mode:NavCore.modeForVehicle(plan.mode,vehicle),reached:0};tracker=null;pending=false;lastRequest=-Infinity;headCorrect=true;reroutes=[];pauseUntil=0;displayTurn=null
   cancelRoads()
-  if(roadsBox.checked){
+  if(useRoads){
    const goal=ridePlan.goal
    goalTask=loadRoads(goal,570,ways=>{block=NavCore.streetBlock(goal,ways)})
   }
   show('navActions',true);summary('予約START済み・GPS測位待ち',plan.goal.name);livePlan(ridePlan)
   RideMap.live.recenter()
   const old=activePreview;activePreview=null
-  if($n('gps').checked&&fresh()&&old&&old.vehicle===vehicle&&BikeMap.distance(old.origin,lastFix)<=35){
+  if(fresh()&&old&&old.vehicle===vehicle&&BikeMap.distance(old.origin,lastFix)<=35){
    tracker=new NavCore.Tracker(old.route,ridePlan.goal,ridePlan.via.length);lastRequest=performance.now();livePlan(ridePlan,old.route);summary('ルート取得完了',routeSummary(old.route));progress(lastFix,lastCourse)
-  }else if(fresh()&&$n('gps').checked)requestRide(lastFix,lastCourse,'initial')
+  }else if(fresh())requestRide(lastFix,lastCourse,'initial')
  }
  function stop(){
   cancelRoads();TrafficUI.reset()
@@ -296,7 +294,7 @@ const NavUI=(()=>{
  }
  const usableHeading=(p,heading)=>Number.isFinite(heading)&&p.speed>=7.2&&p.acc<=25?heading:null
  async function requestRide(p,course,reason){
-  if(!active||pending||!ridePlan?.goal||!NavCore.valid(p)||!$n('gps').checked)return
+  if(!active||pending||!ridePlan?.goal||!NavCore.valid(p))return
   const heading=usableHeading(p,course);if(heading!=null)headCorrect=false
   TrafficUI.clearNotice();pending=true;tracker=null;displayTurn=null;const serial=++rideSerial,controller=rideAbort=new AbortController();lastRequest=performance.now()
   livePlan(ridePlan);summary('道路ルートを計算中…','Valhalla')
@@ -360,13 +358,12 @@ const NavUI=(()=>{
  }
  function sync(){
   TrafficUI.sync();if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null;if(roadbookData){say('junctionDistance',roadbookData.event==='arrived'?'到着':JunctionMap.distanceLabel(roadbookData.turnMeters));say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')}junction.set(roadbookData)}
-  roadsBox.disabled=!!phase
   CurveUI.syncSpeed()
   const edit=canEdit();$n('curveParamsOpen').disabled=!edit||vehicle==='car';$n('brakeGuideEnabled').disabled=vehicle==='car'
   for(const id of ['routeEdit','mainSearch','mainDestination'])$n(id).disabled=!edit
   show('navActions',active)
   if(vehicle!==previousVehicle){previousVehicle=vehicle;activePreview=null;updatePageControls();navView.setVehicle(vehicle);if(!phase&&plan.goal){livePlan(plan);summary(plan.goal.name,'STARTで案内開始')}}
-  if(active&&!staleShown&&(!lastFix||performance.now()/1000-lastFix.t>6)){staleShown=true;displayTurn=null;summary($n('gps').checked?'GPS更新待ち':'GPS OFF','記録継続中')}
+  if(active&&!staleShown&&(!lastFix||performance.now()/1000-lastFix.t>6)){staleShown=true;displayTurn=null;summary('GPS更新待ち','記録継続中')}
   syncRoadbook()
  }
  function navigationActions(){

@@ -17,7 +17,7 @@ const RideMap=(()=>{
  const controls=(view,prefix)=>{
   $m(prefix+'Minus').onclick=()=>{view.setZoom(view.zoom-1);if(view===live)store('zoom',view.zoom)}
   $m(prefix+'Plus').onclick=()=>{view.setZoom(view.zoom+1);if(view===live)store('zoom',view.zoom)}
-  $m(prefix+'Follow').onclick=()=>{view.recenter();if(view===live&&!phase&&$m('gps').checked)resumeIdle(true)}
+  $m(prefix+'Follow').onclick=()=>{view.recenter();if(view===live&&!phase)resumeIdle(true)}
   $m(prefix+'North').onclick=()=>{view.toggleNorth();if(view===live)store('headingUp',view.headingUp)}
  }
  controls(live,'map');controls(replayView,'replay')
@@ -43,11 +43,10 @@ const RideMap=(()=>{
  }
  $m('replayNorth').onclick=()=>{replayView.toggleNorth();compass()}
  function sync(){
-  const active=$m('gps').checked&&BikeMap.valid(live.point)&&phase!=='demo'
+  const active=BikeMap.valid(live.point)&&phase!=='demo'
   shown('liveMap',active);shown('mapUnavailable',!active)
   $m('mapSurface').classList.toggle('has-map',active)
-  if(!active)$m('mapUnavailable').textContent=!$m('gps').checked?'GPS OFF':phase==='demo'?'デモ走行':phase?'GPS位置を取得中':'GPS位置未取得'
-  $m('mapFollow').disabled=!$m('gps').checked
+  if(!active)$m('mapUnavailable').textContent=phase==='demo'?'デモ走行':phase?'GPS位置を取得中':'GPS位置未取得'
   $m('mapMinus').disabled=$m('mapPlus').disabled=!active
   for(const id of ['radiusDisplayEnabled','radiusVoiceEnabled'])$m(id).disabled=!!phase
   $m('bankVoiceEnabled').disabled=!!phase||vehicle==='car'
@@ -79,12 +78,12 @@ const RideMap=(()=>{
  }
  function stopIdle(){state.token++;if(state.idle!=null){navigator.geolocation?.clearWatch(state.idle);state.idle=null}}
  async function resumeIdle(explicit=false){
-  if(phase||document.hidden||!$m('gps').checked||state.idle!=null||!navigator.geolocation)return
+  if(phase||document.hidden||state.idle!=null||!navigator.geolocation)return
   const token=++state.token
   // Do not interrupt opening with an unexpected browser permission dialog.
   // If already granted, mirror the native pre-START GPS map.
   if(!explicit){try{if((await navigator.permissions?.query({name:'geolocation'}))?.state!=='granted')return}catch{return}}
-  if(token!==state.token||phase||document.hidden||!$m('gps').checked)return
+  if(token!==state.token||phase||document.hidden)return
   try{state.idle=navigator.geolocation.watchPosition(p=>{
    if(token!==state.token||phase)return
    const q=p.coords
@@ -116,7 +115,6 @@ const RideMap=(()=>{
   compass();replayView.setLean(p.bank)
  }
  function closeReplayMap(){shown('replayMap',false);replayView.reset();state.viewerPoint=null;live.schedule()}
- $m('gps').onchange=()=>{if(!$m('gps').checked)stopIdle();else resumeIdle();sync()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIdle();else{resumeIdle();live.schedule();replayView.schedule()}})
  window.addEventListener('pagehide',stopIdle)
  window.addEventListener('resize',()=>{live.schedule();replayView.schedule()})

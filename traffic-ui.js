@@ -7,7 +7,7 @@ const TrafficUI=(()=>{
  const write=(k,v)=>{try{localStorage.setItem(key+k,String(v))}catch{}}
  const monitor=new core.Monitor()
  let jp=null,raw=null,approachRaw=null,foreign=null,foreignCenter=null,foreignAt=-Infinity,requestedAt=-Infinity,pending=null,epoch=0,activeIndex=null,source='',lastStatus='',busy=false,restoreAgain=false,restoring=false
- let settings={auto:read('auto','true')==='true',supplement:read('supplement','false')==='true',speedVoice:read('speedVoice','true')==='true',stopVoice:read('stopVoice','true')==='true',speed:read('speed','true')==='true',diagrams:read('diagrams','true')==='true',overseas:read('overseas','true')==='true'}
+ let settings={auto:read('auto','true')==='true',speedVoice:read('speedVoice','true')==='true',stopVoice:read('stopVoice','true')==='true',speed:read('speed','true')==='true',diagrams:read('diagrams','true')==='true',overseas:read('overseas','true')==='true'}
  const status=s=>{if(s!==lastStatus){lastStatus=s;$t('trafficDataStatus').textContent=s}}
  const autoStatus=s=>{$t('trafficAutoStatus').textContent=s}
  const domestic=new TrafficJapan.Loader(autoStatus)
@@ -26,15 +26,15 @@ const TrafficUI=(()=>{
  edition()
  const enabled=()=>settings.speed||settings.diagrams||settings.stopVoice||settings.speedVoice
  function prepare(p,nav){
-  if(!phase||phase==='demo'||!$t('gps').checked||!core.valid(p)||!core.inJapan(p)||!enabled()||!settings.auto)return jp
+  if(!phase||phase==='demo'||!core.valid(p)||!core.inJapan(p)||!enabled()||!settings.auto)return jp
   return domestic.update(p,nav,jp)
  }
  const speedLabel=()=>{
   const alert=$t('stopAlert'),q=monitor.notice
-  alert.hidden=!q||q.rail||!settings.diagrams||!fresh()||eco||!$t('gps').checked
+  alert.hidden=!q||q.rail||!settings.diagrams||!fresh()||eco
   alert.textContent=alert.hidden?'':'一時停止 '+q.meters+'m'
   const v=monitor.speed,el=$t('trafficSpeed')
-  el.hidden=v==null||eco||!$t('gps').checked||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
+  el.hidden=v==null||eco||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
   el.classList.toggle('conditional',monitor.reference);el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
  }
  function reset(){if(domestic.abort||domestic.near.length||domestic.route||domestic.index.parts.length)domestic.reset();monitor.reset();activeIndex=null;source='';speedLabel()}
@@ -81,7 +81,7 @@ const TrafficUI=(()=>{
   if(pending||t-requestedAt<60||foreignCenter&&core.distance(p,foreignCenter)<1000&&t-foreignAt<900)return
   requestedAt=t;const generation=++epoch,controller=new AbortController();pending=controller
   const timer=setTimeout(()=>controller.abort(),20000)
-  // Explicit in settings; current location only, no recorded history.
+  // Automatic lookup uses the current area only, never recorded history.
   fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(TrafficOSM.query(p)),{signal:controller.signal,cache:'no-store'})
    .then(r=>{if(!r.ok)throw Error('OSM '+r.status);return r.json()})
    .then(data=>{if(generation!==epoch||controller.signal.aborted)return;foreign=TrafficOSM.index(data.elements,p);foreignCenter={lat:p.lat,lon:p.lon};foreignAt=performance.now()/1000;if(japan)autoStatus('日本：OSM補完データ取得済み');else status('海外OSM規制：取得済み（参考）')})
@@ -107,12 +107,12 @@ const TrafficUI=(()=>{
   label.textContent='直近の走行・一時停止　半径250mの収録方向数（最大）'+review.near+' ／ 進路一致 '+review.match+'回（GPS更新単位） ／ 発声開始 '+review.voice+'回'
  }
  function update(p,h,nav,record){
-  if(!record||!phase||phase==='demo'||!$t('gps').checked){reset();return null}
+  if(!record||!phase||phase==='demo'){reset();return null}
   let idx=null
   if(core.inJapan(p)){
    const t=performance.now()/1000
    idx=prepare(p,nav);source=settings.auto&&domestic.usingOsm?'JARTIC / OSM':'JARTIC'
-   if(settings.auto&&settings.supplement&&enabled()&&p.acc<=12&&t>=p.t&&t-p.t<=3.5){
+   if(settings.auto&&enabled()&&p.acc<=12&&t>=p.t&&t-p.t<=3.5){
     const local=domestic.index
     const needSpeed=(settings.speed||settings.speedVoice)&&!local.zones.some(z=>core.inside(p,z.ring))&&local.near(local.speeds,p,10).next().done
     const needStops=(settings.stopVoice||settings.diagrams)&&local.near(local.stops,p,10).next().done
@@ -166,13 +166,13 @@ const TrafficUI=(()=>{
   return data
  }
  function sync(){
-  const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficJapanAuto','trafficJapanOsm','trafficSpeedVoice','trafficStopVoice','trafficSpeedEnabled','trafficDiagramEnabled','trafficOverseasEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
-  if(!phase||phase==='demo'||!$t('gps').checked){if(pending)cancel();reset()}
+  const running=!!phase;if(!running&&restoreAgain&&!restoring&&!busy)restore();for(const id of ['trafficSpeedVoice','trafficStopVoice','trafficSpeedEnabled','trafficDiagramEnabled','trafficImport','trafficApproachImport','trafficRemove'])$t(id).disabled=running||busy
+  if(!phase||phase==='demo'){if(pending)cancel();reset()}
   else if(performance.now()/1000-monitor.last>3.5){monitor.clear();speedLabel()}
   else speedLabel()
  }
- for(const [prop,id] of [['auto','trafficJapanAuto'],['supplement','trafficJapanOsm'],['speedVoice','trafficSpeedVoice'],['stopVoice','trafficStopVoice'],['speed','trafficSpeedEnabled'],['diagrams','trafficDiagramEnabled'],['overseas','trafficOverseasEnabled']]){
-  const el=$t(id);el.checked=settings[prop];el.onchange=()=>{settings[prop]=el.checked;write(prop,el.checked);if(prop==='auto')autoStatus(el.checked?'日本：STARTで自動取得':'日本：自動取得OFF');if(!el.checked)cancel();reset()}
+ for(const [prop,id] of [['speedVoice','trafficSpeedVoice'],['stopVoice','trafficStopVoice'],['speed','trafficSpeedEnabled'],['diagrams','trafficDiagramEnabled']]){
+  const el=$t(id);el.checked=settings[prop];el.onchange=()=>{settings[prop]=el.checked;write(prop,el.checked);if(!el.checked)cancel();reset()}
  }
  $t('trafficImport').onchange=e=>importFile(e,false);$t('trafficApproachImport').onchange=e=>importFile(e,true)
  $t('trafficRemove').onclick=async()=>{if(phase||busy)return;jp=null;raw=null;approachRaw=null;restoreAgain=false;reset();await domestic.remove();foreign=null;foreignCenter=null;requestedAt=-Infinity;try{await persisted(null,true)}catch{}status('日本データ：未読込')}

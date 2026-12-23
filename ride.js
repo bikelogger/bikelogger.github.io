@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.40',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.41',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -249,16 +249,11 @@ function systemAngle(){
  return (Math.round(deg/90)%4+4)%4
 }
 // Sensor frame is absolute. CSS compensates only for rotation the OS did not apply.
-const rotationChoice=$('driveRotation')
 let displayTurnQ=0
 const mount={accepted:null,locked:null,moving:0,last:null,g:null,candidate:null,since:0}
 const gravitySign=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?-1:1
-function manualMount(){
- const q=Number(rotationChoice?.value)
- return [1,2,3].includes(q)?q:null
-}
 function frameAngle(){
- return mount.locked??manualMount()??mount.accepted??systemAngle()
+ return mount.locked??mount.accepted??systemAngle()
 }
 function refreshMount(){
  if(!document.body)return
@@ -269,7 +264,7 @@ function refreshMount(){
  document.body.classList.toggle('turnLeft',turn===3)
 }
 function observeMount(a,t){
- if(!document.body||mount.locked!=null||manualMount()!=null)return
+ if(!document.body||mount.locked!=null)return
  const dt=mount.last==null?Infinity:t-mount.last
  if(dt<=0)return
  if(dt>1000){mount.g=null;mount.candidate=null}
@@ -302,13 +297,6 @@ function releaseMount(){
  refreshMount()
 }
 if(document.body){
- if(rotationChoice){
-  try{rotationChoice.value=localStorage.getItem('driveRotation')||'0'}catch{}
-  rotationChoice.onchange=()=>{
-   try{localStorage.setItem('driveRotation',rotationChoice.value)}catch{}
-   mount.accepted=null;releaseMount();render()
-  }
- }
  window.screen?.orientation?.addEventListener?.('change',refreshMount)
  window.addEventListener('orientationchange',refreshMount)
  window.addEventListener('resize',refreshMount)
@@ -513,7 +501,7 @@ const forecast=typeof DepartureWeather==='undefined'?null:DepartureWeather.contr
 })
 if(forecast){
  const box=$('weatherEnabled')
- try{box.checked=localStorage.getItem('blvoice:weather')==='true'}catch{}
+ try{box.checked=localStorage.getItem('blvoice:weather')!=='false'}catch{}
  box.onchange=()=>{
   try{localStorage.setItem('blvoice:weather',String(box.checked))}catch{}
   if(!box.checked){forecast.stop();$('weatherStatus').hidden=true}
@@ -612,20 +600,17 @@ async function begin(demo,checking=false){
  if(phase)return
  const carMode=typeof vehicle!=='undefined'&&vehicle==='car'
  if(!demo&&carMode&&checking)return
- if(!demo&&carMode&&!$('gps').checked){alert('CARナビ・GPS記録にはGPSをONにしてください。');return}
  preview=checking;departed=false
  if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
- if($('prepare')){$('prepare').disabled=!checking;put('prepare',checking?'準備終了':'計測準備')}
  mount.moving=0
  const id=rideId(),noLog=!demo&&!checking&&logFolder()?.enabled===false
  r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
  for(const d of [r.detail,r.normal,r.extra])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
- $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
- put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
+ put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
- gpsText=$('gps').checked?'GPS 待機中':'GPS オフ'
+ gpsText='GPS 待機中'
  if(demo){phase='demo';put('note','デモ走行　／　実測するにはデモを終了してください')}
  timer=setInterval(()=>tick(),100);tick(!demo&&!checking,!demo&&!checking?'start':'',!demo&&!checking?'USER_BUTTON':'')
  if(demo)return
@@ -642,10 +627,8 @@ async function begin(demo,checking=false){
   if(orientationAccess)orientationAccess.then(result=>{if(active()&&result==='granted')window.addEventListener('deviceorientation',orientationSample)})
   else if(!carMode)window.addEventListener('deviceorientation',orientationSample)
  }catch{if(!active())return;phase='waiting';if(carMode)r.noMotion=true;put('note','モーション権限なし。GPS のみ利用できます')}
- if($('gps').checked){
-  if(navigator.geolocation)watch=navigator.geolocation.watchPosition(p=>{if(active())position(p)},e=>{if(active())gpsText=e.code===1?'GPS 権限なし':'GPS 未取得'},{enableHighAccuracy:true,maximumAge:0,timeout:15000})
-  else gpsText='GPS 非対応'
- }
+ if(navigator.geolocation)watch=navigator.geolocation.watchPosition(p=>{if(active())position(p)},e=>{if(active())gpsText=e.code===1?'GPS 権限なし':'GPS 未取得'},{enableHighAccuracy:true,maximumAge:0,timeout:15000})
+ else gpsText='GPS 非対応'
 }
 let styleLearner=null
 function stop(reason){
@@ -662,9 +645,8 @@ function stop(reason){
  if(watch!=null)navigator.geolocation.clearWatch(watch)
  watch=null;wake?.release();wake=null
  if(typeof RideMap!=='undefined'&&reason!=='ページ終了')try{RideMap.finish()}catch(e){console.warn('map display:',e)}
- $('gps').disabled=$('demo').disabled=false;$('zero').disabled=true;$('demo').classList.remove('on')
- put('demo','▷ デモ');put('start','START');$('start').classList.remove('stop')
- if($('prepare')){$('prepare').disabled=false;put('prepare','計測準備')}
+ $('zero').disabled=true
+ put('start','START');$('start').classList.remove('stop')
  refreshDev()
  releaseMount()
  if(r.demo||preview){preview=false;forward=null;r=null;put('note','端末を固定し START');bank=speed=rate=null;trace=[];render();put('time','00:00:00');put('imu','IMU　未測定');put('stats','直近30秒の傾き　／　上が右、下が左');put('state','● 待機中');put('note','計測準備でセンサー確認 ／ START で記録');if(typeof uiSync==='function')uiSync();return}
@@ -788,15 +770,12 @@ function startLogging(){
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal,r.extra])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
- $('prepare').disabled=true;put('prepare','計測準備')
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')
  tick(true,'start','USER_BUTTON')
 }
-if($('prepare'))$('prepare').onclick=()=>preview?stop('準備終了'):begin(false,true)
 $('start').onclick=startLogging
-$('demo').onclick=()=>phase?stop('終了'):begin(true)
 $('zero').onclick=()=>{
  if(!phase||!session)return
  if(!session.arm(now()/1000)){put('note','走行中は基準姿勢を変更できません');return}

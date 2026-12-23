@@ -29,3 +29,17 @@ assert.equal(detected(['zh-Hans-SG']), 'zh-CN')
 assert.equal(detected(['pt-PT']), 'pt-BR')
 assert.equal(detected(['en-IN-u-nu-latn']), 'en-IN')
 assert.equal(detected(['xx',null,'bad tag']), 'en-US')
+
+// The native-language names in the picker are intentionally excluded.
+const settingsHtml=fs.readFileSync('index.html','utf8')
+for(const dialog of ['preferences','curveParams','privacy']){
+ const fragment=settingsHtml.split('<dialog id="'+dialog+'"')[1].split('</dialog>')[0]
+ for(const node of fragment.split(/<[^>]*>/)){
+  const label=node.trim()
+  if(/[ぁ-ヿ一-鿿]/.test(label))assert.doesNotMatch(resolve(label,'en-US').text,/[ぁ-ヿ一-鿿]/,label)
+ }
+}
+for(const text of ['ブラウザ内保存／ZIP出力','圏外起動の準備完了','現在地付近の予報は晴れ時々曇りです。気温は約9度。今夜、雨の可能性は低い予報です。']){
+ assert.doesNotMatch(resolve(text,'en-GB').text,/[ぁ-ヿ一-鿿]/)
+ assert.equal(resolve(text,'ja-JP').text,text)
+}
