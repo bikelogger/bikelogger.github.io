@@ -17,7 +17,7 @@
  function url(source,z,x,y){const n=2**z;x=mod(x,n);if(y<0||y>=n)return null;return source==='gsi_std'?'https://cyberjapandata.gsi.go.jp/xyz/std/'+z+'/'+x+'/'+y+'.png':source==='gsi_photo'?'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+z+'/'+x+'/'+y+'.jpg':'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
  const mpp=(lat,z)=>156543.03392*Math.cos(clamp(lat,-80,80)*R)/2**z
  function tilt(c){
-  if(typeof displayTurnQ==='undefined'||!displayTurnQ||!c.closest?.('#app'))return 0
+  if(typeof displayTurnQ==='undefined'||!displayTurnQ||!c.closest?.('#app,#navSearchDialog'))return 0
   return displayTurnQ===1?Math.PI/2:-Math.PI/2
  }
  function bounds(c){

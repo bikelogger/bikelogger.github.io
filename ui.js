@@ -63,6 +63,30 @@ function chooseVehicle(mode){
  document.querySelectorAll('[data-vehicle]').forEach(b=>{const selected=b.dataset.vehicle===mode;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected))})
  uiSync();render();if(typeof RideMap!=='undefined'){RideMap.resumeIdle()}return true
 }
+function liveSpeed(){
+ if(phase)return speed
+ const point=typeof RideMap!=='undefined'&&uiGet('gps').checked?RideMap.live.point:null
+ return point&&point.acc<=50&&point.speed>=0&&now()/1000-point.t<=6?point.speed:null
+}
+let historyMeter,historyRevision,historyRange
+function drawCarHistory(m,p){
+ if(m===historyMeter&&m?.revision===historyRevision&&historyRange===gRange)return
+ historyMeter=m;historyRevision=m?.revision;historyRange=gRange
+ // Numeric coordinates only. Batch density cells by opacity to bound SVG nodes.
+ const levels=Array(9).fill('')
+ m?.density.forEach((count,cell)=>{
+  const a=(Math.floor(cell/49)-24)/40,b=(24-cell%49)/40
+  if(Math.hypot(a,b)>gRange)return
+  const [x,y]=p(a,b),i=Math.round(8*Math.log1p(Math.min(count,200))/Math.log(201))
+  levels[i]+='M'+x.toFixed(1)+' '+y.toFixed(1)+'h.1'
+ })
+ const dots=levels.map((d,i)=>d?'<path stroke="#2095cf" stroke-width="4" stroke-linecap="round" opacity="'+(.07+i/16)+'" d="'+d+'"/>':'')
+ m?.peaks.forEach(q=>{
+  const [x,y]=p(q.f,q.right)
+  dots.push('<circle cx="'+x+'" cy="'+y+'" r="2.1" fill="'+(q.radius>gRange?'#ce4a23':'#da9622')+'"/>')
+ })
+ uiGet('carHistory').innerHTML=dots.join('')
+}
 function carPreview(){
  const rect=driveRect(uiGet('gauge')),w=rect.width,h=rect.height
  if(w>0&&h>0){
@@ -74,29 +98,37 @@ function carPreview(){
  const sample=phase&&r?.carSample,ready=demo||!!sample
  const t=demo?r.seconds??0:sample?sample.t/1000:0
  const f=demo?(forward??0):sample?.f??0,right=demo ? .31*Math.sin(t*.76) : sample?.right??0
- if(ready&&t!==carDemoT){
+ if(demo&&t!==carDemoT){
   if(t<carDemoT){carTrace=[];carMaxF=carMaxR=0}
   carDemoT=t;carTrace.push({t,f,right});while(carTrace.length&&t-carTrace[0].t>10)carTrace.shift()
-  if(demo){
-   if(Math.abs(f)>Math.abs(carMaxF))carMaxF=f
-   if(Math.abs(right)>Math.abs(carMaxR))carMaxR=right
-  }
+  if(Math.abs(f)>Math.abs(carMaxF))carMaxF=f
+  if(Math.abs(right)>Math.abs(carMaxR))carMaxR=right
  }else if(!ready){carTrace=[];if(!phase)carMaxF=carMaxR=0;carDemoT=-1}
  const p=(a,b)=>[180-b*92/Math.max(gRange,Math.hypot(a,b)),95+a*92/Math.max(gRange,Math.hypot(a,b))]
  const [x,y]=p(f,right)
  uiGet('carBall').setAttribute('transform','translate('+(x-180)+' '+(y-95)+')')
  uiGet('carBallFill').setAttribute('fill',ready?(Math.hypot(f,right)>gRange?'#d45131':'#26a767'):'#8496a0')
- uiGet('carTrail').setAttribute('points',carTrace.map(q=>p(q.f,q.right).join(',')).join(' '))
+ const meter=phase&&!demo?r?.meter:null
+ drawCarHistory(meter,p)
+ let path='',last=null
+ for(const q of demo?carTrace:meter?.trace||[]){
+  const ms=demo?q.t*1000:q.t
+  if((!demo&&now()-ms>10000)||Math.hypot(q.f,q.right)<.035){last=null;continue}
+  path+=(last!=null&&ms-last<=500?'L':'M')+p(q.f,q.right).join(',')
+  last=ms
+ }
+ uiGet('carTrail').setAttribute('d',path)
+ for(const id of ['carZero','compactCarZero'])uiDisable(id,!meter?.stationary(now())||meter.manual)
  const signed=x=>(x>=0?'+':'')+x.toFixed(2)+'G'
  uiText('carForward',ready?signed(f):'--')
  uiText('carRight',ready?signed(right):'--')
  if(sample){carMaxF=r.meter.maxF;carMaxR=r.meter.maxRight}
  uiText('carMaxForward',ready&&finite(carMaxF)?'↕ '+signed(carMaxF):'↕ --')
  uiText('carMaxRight',ready&&finite(carMaxR)?'↔ '+signed(carMaxR):'↔ --')
- const idle=typeof RideMap!=='undefined'?RideMap.live.point:null,carSpeed=phase?speed:idle&&now()/1000-idle.t<=6?idle.speed:null
- uiText('carSpeed',finite(carSpeed)?Math.round(carSpeed):'—');uiShow('carGpsOnly',!ready)
- const status=!phase?'停車中にSTART':r?.noMotion||r?.noGyro?'GPSのみ':r?.meter?.last===-Infinity?'GPS ／ センサー待ち':'GPS ／ 静止待ち'
- uiText('carGpsOnly',status);uiText('compactCarG',ready?signed(f)+' ／ '+signed(right):status)
+ const carSpeed=liveSpeed()
+ uiText('carSpeed',finite(carSpeed)?Math.round(carSpeed):'—');uiShow('carGpsOnly',!ready||!!meter?.manual)
+ const status=meter?.manual?'基準合わせ中':!phase?'停車中にSTART':r?.noMotion||r?.noGyro?'GPSのみ':r?.meter?.last===-Infinity?'GPS ／ センサー待ち':'GPS ／ 静止待ち'
+ uiText('carGpsOnly',status);uiText('compactCarG',ready&&!meter?.manual?'↕ '+signed(f)+' ↔ '+signed(right):status)
  uiText('carRangeLabel','±'+gRange.toFixed(2)+'G')
 }
 function uiSync(){
@@ -199,6 +231,9 @@ function initializeUI(){
  const remembered=uiLoad('vehicle','bike');gRange=+[.25,.5,1].find(x=>x===+uiLoad('gRange',.5))||.5
  document.querySelectorAll('[name=gRange]').forEach(el=>{el.checked=+el.value===gRange;el.onchange=()=>{gRange=+el.value;uiStore('gRange',gRange);carPreview()}})
  document.querySelectorAll('[data-vehicle]').forEach(b=>b.onclick=()=>chooseVehicle(b.dataset.vehicle))
+ for(const id of ['carZero','compactCarZero'])uiGet(id).onclick=()=>{
+  if(phase&&r?.meter?.requestReference(now()))carPreview()
+ }
  const gauge=uiGet('gauge');let x=null,y=null,suppressClick=false
  gauge.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY})
  gauge.addEventListener('pointercancel',()=>{x=y=null})
@@ -290,7 +325,8 @@ function drawAndroidBike(){
  const pin=uiGet('gpin');pin.hidden=false;pin.style.top=gY(forward??0)+'px';pin.style.left=c+'px'
  // Source native labels default to 0; on missing IMU keep current BANK
  // explicitly unavailable rather than displaying a fabricated measurement.
- uiText('speed',finite(speed)?Math.max(0,Math.round(speed)):phase?'—':0)
+ const currentSpeed=liveSpeed()
+ uiText('speed',finite(currentSpeed)?Math.max(0,Math.round(currentSpeed)):phase?'—':0)
  uiText('brake','B '+(r?.brake??0).toFixed(2)+'G');uiText('accel','A '+(r?.accel??0).toFixed(2)+'G')
  uiText('left',(r?.left??0).toFixed(1)+'°');uiText('right',(r?.right??0).toFixed(1)+'°')
 }

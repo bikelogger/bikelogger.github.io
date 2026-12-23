@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.31 · CAR dial and driving orientation
+
+CARの案内図小窓でも車体・G・速度を表示。停車中にメーターをタップすると、GPSとセンサーで静止を確認して基準を取り直します。直近10秒の軌跡、過去の分布、48方向のピークは走行中の表示用です。BIKE待機時の速度に現在地のGPSを利用します。走行画面の手動横向き指定は目的地検索にも適用します。
+
 ## 0.2.30 · Riding display and stop notices
 
 Settings → Web固有の設定 → 走行画面の向き rotates the riding panel and BIKE/CAR sensor axes when the browser stays portrait. Choose the side pointing up before START. Native landscape takes precedence. Settings and LogViewer retain browser orientation. BIKE navigation shows current GPS speed on the map in junction-primary and expanded modes. If GPS course is missing, usable displacement between accurate moving fixes can supply heading.

@@ -65,6 +65,11 @@ const RideMap=(()=>{
    }else last.t=p.t
   }
   live.setPoint(p,state.liveCourse,live.follow&&live.guidance);sync()
+  if(!phase&&typeof uiSync==='function'){
+   uiSync()
+   clearTimeout(state.expiry)
+   state.expiry=setTimeout(()=>{if(!phase&&live.point===p)uiSync()},Math.max(1,p.t*1000+6001-now()))
+  }
   if(typeof NavUI!=='undefined')try{NavUI.fix(p,course,record)}catch(e){console.warn("nav display:",e)}
  }
  function fix(gps,course,record){

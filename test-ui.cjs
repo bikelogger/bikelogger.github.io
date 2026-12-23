@@ -4,6 +4,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const html=fs.readFileSync('index.html','utf8'),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1])
 assert.equal(new Set(ids).size,ids.length,'unique IDs')
+assert.equal(html.split('href="#carFace"').length,3,'main and inset use the same car dial')
 let t=1,w=360,h=200,pressTimers=new Map(),intervals=new Map(),timerId=0,downloads=[],downloadBlobs=new Map()
 const noop=()=>{}
 function element(){
@@ -73,7 +74,22 @@ run(`{
  m.fix({t:11,speed:0,accuracy:4});m.fix({t:12,speed:0,accuracy:4})
  for(let t=12000;t<13200;t+=25)m.add(t,0,still,quiet)
  if(!m.ref)throw Error('missed auto-retry')
- m.add(13200,1,still,quiet)
+ const old=m.ref
+ if(!m.requestReference(13200))throw Error('refused stopped calibration')
+ for(let t=13200;t<13800;t+=25)m.add(t,0,still,quiet)
+ m.fix({t:13.8,speed:12,accuracy:4});m.add(13800,0,still,quiet)
+ if(m.manual||m.ref!==old||m.requestReference(13800))throw Error('re-zero while moving')
+ m.fix({t:14,speed:0,accuracy:4});m.requestReference(14000)
+ for(let t=14000;t<=15100;t+=25)m.add(t,0,still,quiet)
+ if(m.manual||m.ref===old)throw Error('stationary re-zero failed')
+ if(m.requestReference(18000))throw Error('stale GPS accepted')
+ const d=new CarMeter(0,false)
+ for(const [t,f,right] of [[0,0,0],[100,.2,0],[200,.3,0],[300,0,-.9],[10400,0,0]])d.recordG({t,f,right})
+ if(d.trace.length!==1||d.density.size!==2||d.peaks.filter(Boolean).length!==2||!d.peaks.some(q=>q.radius===.3))throw Error('G history')
+ drawCarHistory(d,(x,y)=>[x,y])
+ if(!carHistoryTest())throw Error('missing history dots')
+ function carHistoryTest(){return uiGet('carHistory').innerHTML.includes('<circle')&&uiGet('carHistory').innerHTML.includes('<path')}
+ m.add(15200,1,still,quiet)
  if(m.ref||m.sample)throw Error('stale reference after rotation')
  for(const q of [0,1,2,3])for(const reverse of [true,false]){
   const v=new CarMeter(0,reverse)

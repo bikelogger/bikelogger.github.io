@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.30',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.31',FILTER_VERSION='android-t04-t05-t07-5'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -294,6 +294,29 @@ class CarMeter {
   this.start=start;this.reversed=reversed;this.arm=start
   this.last=-Infinity;this.output=-Infinity;this.window=[];this.filter=[]
   this.stops=0;this.previousStop=-Infinity;this.sample=null
+  this.trace=[];this.peaks=Array(48);this.density=new Map();this.revision=0
+ }
+ recordG(point){
+  const {t,f,right}=point
+  while(this.trace.length&&t-this.trace[0].t>10000){
+   const a=this.trace.shift()
+   if(Math.hypot(a.f,a.right)<.035||Math.max(Math.abs(a.f),Math.abs(a.right))>.60)continue
+   const cell=Math.round(24+a.f*40)*49+Math.round(24-a.right*40)
+   this.density.set(cell,(this.density.get(cell)||0)+1);this.revision++
+  }
+  this.trace.push(point)
+  const radius=Math.hypot(f,right)
+  if(radius<=.025)return
+  const bin=Math.min(47,Math.floor((Math.atan2(f,right)+Math.PI)*24/Math.PI))
+  if(radius>(this.peaks[bin]?.radius||0)){this.peaks[bin]={f,right,radius};this.revision++}
+ }
+ stationary(t){
+  return this.gps&&t>=this.gps.t*1000&&t-this.gps.t*1000<=3000&&this.gps.speed>=0&&this.gps.speed<=2.16
+ }
+ requestReference(t){
+  if(!this.stationary(t))return false
+  this.manual=true;this.arm=t;this.window=[]
+  return true
  }
  fix(p){
   const valid=finite(p.speed)&&finite(p.accuracy)&&p.accuracy>=0&&p.accuracy<=15
@@ -318,6 +341,8 @@ class CarMeter {
   const sign=this.reversed!==(q%2===0)?-1:1
   const front=axis.map(x=>x*sign/length),[x,y,z]=front,[u,v,w]=up
   this.ref={mean,front,right:[y*w-z*v,z*u-x*w,x*v-y*u]}
+  this.filter=[];this.sample=null;this.manual=false;this.trace=[]
+  return true
  }
  add(t,q,a,rot){
   const gap=t-this.last
@@ -326,7 +351,8 @@ class CarMeter {
    this.frame=q;this.window=[];this.filter=[];this.sample=null;this.output=-Infinity
   }else if(gap<20)return
   this.last=t
-  if(!this.ref){
+  if(this.manual&&(!this.stationary(t)||t-this.arm>10000)){this.manual=false;this.window=[]}
+  if(!this.ref||this.manual){
    const mag=Math.hypot(...a)
    const spin=rot&&[rot.alpha,rot.beta,rot.gamma].every(finite)?Math.hypot(rot.alpha,rot.beta,rot.gamma)*rad:Infinity
    const v=this.gps&&t-this.gps.t*1000<=3000?this.gps.speed/3.6:null
@@ -335,8 +361,8 @@ class CarMeter {
    if(!this.window.length)this.since=t
    this.window.push(a)
    if(t-this.since<1000||this.window.length<35)return
-   this.capture(q);this.window=[]
-   if(!this.ref)return
+   const ok=this.capture(q);this.window=[]
+   if(!ok)return
   }
   if(t-this.output<100)return
   this.output=t
@@ -351,6 +377,7 @@ class CarMeter {
    if(this.maxRight==null||Math.abs(right)>Math.abs(this.maxRight))this.maxRight=right
   }
   this.sample={t,f,right,rawF,rawRight}
+  this.recordG(this.sample)
  }
  current(t){return this.sample&&t-this.sample.t<500?this.sample:null}
 }

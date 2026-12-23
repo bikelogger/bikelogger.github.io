@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.30 | Status |
+| Area | Android source | Web 0.2.31 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths with Web steady and short bend sign votes (see README); Android legacy C/T02 fallback and full platform correction still missing |
@@ -30,7 +30,7 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | Traffic regulations (trial) | Android traffic experiment 0.5.2 (dae4bbf9) | traffic-core.js, traffic-ui.js, traffic-osm.js, voice.js | Confirmed speed changes, stopped sign, multi-stop route and passive approach cues, brake lead and STOP-only BIKE deceleration learning. Japan loads regional snapshots automatically via traffic-japan.js. Daily JARTIC feed with on-demand downloads. No replay traffic. Unavailable directions are omitted. Overseas coverage depends on OSM. |
 | BIKE ZIP exchange | BikeLoggerGpsReplayLog.kt, MainActivity.kt minimal ZIP members | ride-zip.js, log-import.js, replay-graph.js | Offline read-only native ZIP/Web CSV import; native BANK confidence and clock alignment, Native-compatible BIKE export from recorded Web rows where sufficient GPS is available; old GPS time approximate and flagged in info.csv, original Web CSV and optional raw detail included. GPS-free and CAR Web archives retain replay data. Large ZIP import ignores diagnostic members. |
 | Departure forecast | BikeLoggerDepartureWeather.kt, MainActivity.kt | weather.js, ride.js, voice.js | Optional Japanese speech and settings summary. CAR forecast uses GPS departure. |
-| CAR G measurement, CAR ZIP replay | BikeLoggerCarG.kt, BikeLoggerCarStartReferencePolicy.kt, BikeLoggerGpsReplayLog.kt | ride.js, ui.js, ride-zip.js, replay-graph.js | Still reference, mount reversal, sampled G, three-sample display, peaks, GPS fallback, Web and native CAR replay. No accumulated density or per-sector peak dots. Actual browser axes need device checks |
+| CAR G measurement, CAR ZIP replay | BikeLoggerCarG.kt, BikeLoggerCarStartReferencePolicy.kt, BikeLoggerGpsReplayLog.kt | ride.js, ui.js, ride-zip.js, replay-graph.js | Still reference, mount reversal, sampled G, three-sample display, peaks, GPS fallback, Web and native CAR replay. Shared main/inset dial, stationary tap calibration, accumulated 49×49 density and 48 directional peaks. Actual browser axes need device checks |
 
 The Web app is *not* a full identical Android port. For numerical parity beyond the listed paths, the remaining native fallback and orientation models need translation or a shared Kotlin/JS core, followed by identical timestamped sensor/GPS replay on both platforms. No Android app source or actual ride logs are included in this public repository.
 
