@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.43 · 起動時の自動更新
+
+- 起動時に新しい版を確認し、ダウンロードとバージョン確認が完了したら画面を一度だけ再読み込みします。確認ボタンや更新ページの操作は不要です。復帰時・通信復旧時にも確認します。
+- 記録中・ログ保存中・入力中は画面の切り替えを保留します。通信に失敗しても前の版を使えます。アプリの更新で走行ログや規制データは削除しません。
+- 手動確認は設定内の1回の操作で完了します。旧版からの復旧用に update.html は引き続き利用できます。
+
 ## 0.2.42 · 案内図の文字と配置
 
 - 交差点までの距離・角度は案内図の寸法で決定。横画面の27px上限を廃止し、Android版の左下の余白に合わせました。従来の大きな文字は維持します。
