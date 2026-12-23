@@ -141,7 +141,7 @@ function uiSync(){
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
  uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car||!uiGet('logSaving').checked)
- uiFlag('referenceState',car?!!r?.carSample:isReady,car?(r?.carSample?'取得済':'静止待ち'):isReady?(session.frozen?'固定済':'取得済'):active?'自動学習中':'待機')
+ uiFlag('referenceState',car?!!r?.carSample:isReady,car?(r?.carSample?'取得済':'静止待ち'):isReady?(session.frozen?'固定済':r?.liftSeconds!=null?'起こし補正済':session.stand.pending!=null?'静止待ち':'取得済'):active?'自動学習中':'待機')
  uiFlag('axisState',car?!!r?.carSample:axisReady,car?(r?.carSample?'取得済':'静止待ち'):axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
  const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
  uiFlag('gpsState',fresh&&!demo,demo?'デモ':!uiGet('gps').checked?'OFF':fresh?'受信中':'待機')
@@ -196,7 +196,7 @@ async function syncEco(){
 }
 function syncNight(){document.body.classList.toggle('dark',night);uiText('nightToggle',night?'表示：夜':'表示：昼');document.querySelector('meta[name="theme-color"]').setAttribute('content',night?'#10202a':'#ffffff');uiStore('night',night);if(typeof RideMap!=='undefined')RideMap.redraw()}
 function uiViewer(active){
- uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active&&replay?.vehicle!=='car')
+ uiShow('viewerEmpty',!active);uiShow('viewerMapLabel',active);uiShow('viewerFile',active);uiShow('viewerTirePanel',active&&replay?.vehicle!=='car');uiShow('viewerCarPanel',active&&replay?.vehicle==='car')
  uiDisable('play',!active);uiDisable('replayStop',!active)
  if(!active){uiShow('logListPanel',false);uiDisable('viewerMapSource',true)}
  if(typeof LogImport!=='undefined')LogImport.sync()
@@ -212,8 +212,19 @@ function replayTireGeometry(w,h,bankRight){
 }
 let replayBankSample=null
 function uiReplay(p){
+ if(replay?.vehicle==='car'){
+  if(!('speed' in p))return
+  uiText('viewerCarSpeed',finite(p.speed)?Math.round(p.speed)+' km/h':'— km/h')
+  const ball=uiGet('viewerCarBall'),ok=finite(p.g)&&finite(p.right)
+  ball.setAttribute('visibility',ok?'visible':'hidden')
+  if(ok){
+   const k=92/Math.max(gRange,Math.hypot(p.g,p.right))
+   ball.setAttribute('cx',180-p.right*k);ball.setAttribute('cy',95+p.g*k)
+  }
+  return
+ }
  replayBankSample=p.bank
- const {width:w,height:h}=uiGet('viewerTirePanel').getBoundingClientRect()
+ const {width:w,height:h}=driveRect(uiGet('viewerTirePanel'))
  const geom=replayTireGeometry(w,h,p.bank)
  const img=uiGet('viewerTire')
  for(const k of ['left','top','width','height'])img.style[k]=geom[k]+'px'

@@ -2,7 +2,15 @@
 
 [Open the logger / 計測画面](https://bikelogger.github.io/)
 
-Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
+Experimental motorcycle lean angle and GPS logger. Japanese by default with optional translations. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
+
+## 0.2.34 · 車体起こし、交差点、ログ、言語
+
+- 発進前に静止、車体の起こし動作、再静止を検出し、停車と姿勢の一致を確認して ZERO を更新。バンク角に C 系の補助推定を追加し、前後 G は独立した T02 系の推定を使用。Android とセンサー入力や補正条件に差があり、実車での比較は未確認です。
+- 交差点の自車位置を速度で補間。音声タイミングには補間位置を使いません。設定の「周辺道路で到着判定・交差点を補完」は初期 OFF。ON の場合、実ナビ中に目的地と接近した交差点の座標を Overpass API に送り、道路で囲まれた街区の到着判定と地図タイル未取得時の道路描画を補います。通信失敗時には従来の判定で続行します。
+- 通常ログの記録間隔に依存せず GPS と左右の最大バンク角更新を記録。ZIP 内の gps.csv、bank.csv に反映。従来のログも引き続き書き出せます。
+- LogViewer の横画面は左に地図、右にグラフ。手動回転時の操作方向と CAR 再生表示を調整。
+- 設定で 24 言語を選択できます。Android 版の訳語と音声案内の定型文を使用します。訳がない場合は英語、Web 固有の未対応文は日本語です。音声は端末の対応言語に依存します。
 
 ## 0.2.33 · 気象庁の雨域・走行スタイル学習・カーブ進入速度
 

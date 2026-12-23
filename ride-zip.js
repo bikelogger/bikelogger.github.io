@@ -290,11 +290,27 @@ async function packArchive(files){
  v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true)
  return {blob:new root.Blob([...output,...central,end],{type:'application/zip'}),compressed}
 }
-async function archiveWeb({id,version,filter,vehicle='bike',normal,detail,normalHeader=extendedHeader,detailHeader=''}){
+async function archiveWeb({id,version,filter,vehicle='bike',normal,detail,events,normalHeader=extendedHeader,detailHeader=''}){
  if(!normal?.count&&!detail?.count)throw Error('保存された走行データがありません')
  const rows=normal?.count?normal.parts.join('').trimEnd().split(/\r?\n/):[]
  const result=webMembers(rows,id,version,filter,{vehicle,allowIncomplete:true,normal:false})
  const files=result.files
+ if(events?.count){
+  const gps=[],peaks=[]
+  for(const line of events.parts.join('').trimEnd().split(/\r?\n/)){
+   if(line.startsWith('G,'))gps.push(line.slice(2))
+   if(line.startsWith('B,'))peaks.push(line.slice(2))
+  }
+  if(gps.length&&gps.length>=result.gpsCount){
+   files['gps.csv']=files['gps.csv'].split('\n',1)[0]+'\n'+gps.join('\n')+'\n'
+   result.gpsCount=gps.length
+  }
+  if(peaks.length&&files['bank.csv']){
+   const [header,...samples]=files['bank.csv'].trimEnd().split('\n')
+   files['bank.csv']=header+'\n'+samples.concat(peaks).sort((a,b)=>parseInt(a,10)-parseInt(b,10)).join('\n')+'\n'
+  }
+  files['info.csv']+='event_rows,'+events.count+'\nevent_dropped,'+(events.dropped||0)+'\n'
+ }
  files['info.csv']+=['normal_rows,'+(normal?.count??0),'normal_expected,'+(normal?.expected??normal?.count??0),'normal_dropped,'+(normal?.dropped??0),'detail_rows,'+(detail?.count??0),'detail_expected,'+(detail?.expected??detail?.count??0),'detail_dropped,'+(detail?.dropped??0),'detail_format,WEB_DETAIL_CSV','native_replay_compatible,'+(result.gpsCount>=2&&(vehicle==='bike'||!!files['car_g.csv'])),'car_g_available,'+!!files['car_g.csv']].join('\n')+'\n'
  if(normal?.count)files['web.csv']=['\ufeff'+normalHeader+'\r\n',...normal.parts]
  // Keep the actual Web sensor format, not a fabricated native imu.csv.

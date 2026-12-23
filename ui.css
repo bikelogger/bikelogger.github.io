@@ -391,12 +391,12 @@ body:is(.turnRight,.turnLeft) main{height:100%;padding:env(safe-area-inset-right
 }
 
 /* Keep the route picker and its touch coordinates in the chosen riding frame. */
-body:is(.turnRight,.turnLeft) #navSearchDialog{
+body:is(.turnRight,.turnLeft) dialog.fullDialog{
  width:100dvh;height:100vw;transform-origin:0 0;
  padding:env(safe-area-inset-right) max(env(safe-area-inset-top),env(safe-area-inset-bottom)) env(safe-area-inset-left)
 }
-body.turnRight #navSearchDialog{transform:translateX(100vw) rotate(90deg)}
-body.turnLeft #navSearchDialog{transform:translateY(100dvh) rotate(-90deg)}
+body.turnRight dialog.fullDialog{transform:translateX(100vw) rotate(90deg)}
+body.turnLeft dialog.fullDialog{transform:translateY(100dvh) rotate(-90deg)}
 #mapSurface:has(#navSpeed:not([hidden])) #compactSpeed{display:none}
 #bikeSky,#compactSky{
  --green:#4a9b66;--pine:#3e8160;--bark:#745a48;--wall:#b4bbc0;--roof:#bc786c;
@@ -412,3 +412,24 @@ body.dark #bikeClouds{fill:#87a6c02b}
 #rainStatus{position:absolute;pointer-events:none;z-index:2;top:54px;left:5px;background:#ffffffe6;color:#185474;padding:2px 5px;font-size:11px;line-height:1.25;border-radius:5px}
 #app.guiding #rainStatus{top:94px;left:50%;transform:translateX(-50%);width:max-content;max-width:65%}
 #rainToggle[aria-pressed=true]{color:var(--primary);font-weight:800}
+#language{width:min(62%,265px);font-size:14px}
+#viewerContent{min-height:0;display:flex;flex:1;gap:4px;flex-direction:column}
+#viewer{container:viewer / size}
+#viewerCarPanel{position:absolute;left:5px;top:5px;width:min(32%,130px);aspect-ratio:1;background:#f9fcffec;border-radius:9px;color:#16334a;pointer-events:none}
+#viewerCarPanel svg{width:100%;height:100%;display:block}
+#viewerCarSpeed{position:absolute;bottom:0;right:1px;font-size:12px;background:#fff;padding:1px 3px;border-radius:4px}
+@container viewer (orientation:landscape) and (min-width:520px){
+ #viewerContent{flex-direction:row}
+ #viewerContent #playback:not([hidden]){width:49%;display:flex;flex-direction:column}
+ #viewer #playback canvas{height:0;min-height:0;flex:1}
+ #viewer #viewerTirePanel{width:90px;height:min(112px,96%)}
+ #viewerFile{max-width:calc(100% - 115px)}
+ #viewer .viewerHeader,#viewer .viewerOptions,#viewer .viewerControls{min-height:32px}
+ #viewer .viewerHeader button,#viewer .viewerControls button{min-height:32px}
+ #viewer .logListPanel{top:82px;bottom:42px}
+ #viewer #replayNorth{height:46px;width:46px;top:0;gap:0}
+ #viewer .replayMapControls{top:58%}
+}
+html:not([lang^=ja]) .viewerHeader button,html:not([lang^=ja]) .viewerOptions button{white-space:normal;font-size:11px;padding-inline:5px}
+html:not([lang^=ja]) .viewerControls{flex-wrap:wrap}
+html:not([lang^=ja]) .settingsLine,html:not([lang^=ja]) .settingsActions{flex-wrap:wrap}

@@ -16,8 +16,9 @@ const ReplayNav=(()=>{
   try{
    // Replay is parked/offline evaluation. Avoid accumulated obsolete cues at 16×.
    if(utterance)return
-   const u=new window.SpeechSynthesisUtterance(text);u.lang='ja-JP';u.volume=typeof Voice!=='undefined'?Voice.volume:1
-   const ja=(synth.getVoices?.()||[]).find(v=>v.lang.toLowerCase()==='ja-jp'&&v.localService);if(ja)u.voice=ja
+   const u=typeof BikeLanguage!=='undefined'?BikeLanguage.speech(text,synth):new window.SpeechSynthesisUtterance(text)
+   if(!u.lang)u.lang='ja-JP'
+   u.volume=typeof Voice!=='undefined'?Voice.volume:1
    utterance=u;u.onend=u.onerror=()=>{if(utterance===u)utterance=null};synth.speak(u)
   }catch{utterance=null}
  }

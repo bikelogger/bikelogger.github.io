@@ -46,3 +46,12 @@ assert.equal(Z.readGps(Z.extract(result.data)['gps.csv']).length,2)
 assert.throws(()=>Z.exportWeb([old[0]],1,'v','f'),/2点以上/)
 assert.throws(()=>Z.webRows('utc,elapsed_s,raw_ax\n1,2,3'),/ヘッダー/)
 console.log('ZIP/CSV: native DEFLATE + data descriptors, CRC/limits, independent clocks, confidence/left-right, old/new Web export and re-import passed')
+;(async()=>{
+ const normal={count:1,parts:['utc,1,bike,4,20,0,35,139,4\r\n']}
+ const events={count:3,parts:['G,100,35,139,20,4,90,NaN,100000\r\nB,500000,15,C,0.9,MAX_LEFT\r\nG,900,35,139.001,21,4,90,NaN,900000\r\n']}
+ const {blob}=await Z.archiveWeb({id:1,version:'test',normal,events})
+ const files=Z.extract(new Uint8Array(await blob.arrayBuffer()))
+ assert.equal(Z.readGps(files['gps.csv']).length,2)
+ assert.match(files['bank.csv'],/500000,15,C,0.9,MAX_LEFT\n1000000,-4/)
+ assert.equal(Z.readBank(files['bank.csv']).length,1)
+})().catch(e=>{console.error(e);process.exitCode=1})

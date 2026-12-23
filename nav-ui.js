@@ -243,11 +243,38 @@ const NavUI=(()=>{
   if(write('saved',[{title,plan:clean(plan)},...list]))alert('ルートを保存しました');else alert('保存できませんでした')
  }
  // A ride owns its independent copy. STOP clears the active selection but not history.
+ const roadsBox=$n('roadLookup')
+ roadsBox.checked=read('roads',false)===true
+ roadsBox.onchange=()=>write('roads',roadsBox.checked)
+ let goalTask=null,sideTask=null,block=null,side=null
+ function cancelRoads(){
+  goalTask?.abort();sideTask?.abort();goalTask=sideTask=block=side=null
+ }
+ function loadRoads(p,range,done){
+  const task=new AbortController(),limit=setTimeout(()=>task.abort(),10000)
+  NavCore.roadsAt(p,range,task.signal).then(ways=>{if(!task.signal.aborted&&active)done(ways)}).catch(()=>{}).finally(()=>clearTimeout(limit))
+  return task
+ }
+ function sideRoads(data){
+  const d=data.diagram
+  if(!roadsBox.checked||!d?.center||data.turnMeters>320)return
+  if(side?.key!==d.center.lat+','+d.center.lon){
+   sideTask?.abort()
+   const next=side={key:d.center.lat+','+d.center.lon,ways:[]}
+   sideTask=loadRoads(d.center,185,ways=>{next.ways=ways;d.roads=ways})
+  }
+  d.roads=side.ways
+ }
  function start(){
   TrafficUI.reset()
   if(fresh())TrafficUI.prepare(lastFix,{active:false})
   if(!plan.goal)return
   active=true;arrived=false;staleShown=false;ridePlan={...clean(plan),vehicle,mode:NavCore.modeForVehicle(plan.mode,vehicle),reached:0};tracker=null;pending=false;lastRequest=-Infinity;headCorrect=true;reroutes=[];pauseUntil=0;displayTurn=null
+  cancelRoads()
+  if(roadsBox.checked){
+   const goal=ridePlan.goal
+   goalTask=loadRoads(goal,570,ways=>{block=NavCore.streetBlock(goal,ways)})
+  }
   show('navActions',true);summary('予約START済み・GPS測位待ち',plan.goal.name);livePlan(ridePlan)
   RideMap.live.recenter()
   const old=activePreview;activePreview=null
@@ -256,13 +283,13 @@ const NavUI=(()=>{
   }else if(fresh()&&$n('gps').checked)requestRide(lastFix,lastCourse,'initial')
  }
  function stop(){
-  TrafficUI.reset()
+  cancelRoads();TrafficUI.reset()
   const had=active||arrived||!!plan.goal||plan.via.length>0
   rideSerial++;rideAbort?.abort();rideAbort=null;pending=false;active=false;arrived=false;tracker=null;ridePlan=null;displayTurn=null;show('navActions',false)
   if(had)clearPlan();else summary('','')
  }
  function arrive(text='目的地に到着しました。お疲れ様でした。'){
-  TrafficUI.clearNotice()
+  cancelRoads();TrafficUI.clearNotice()
   rideSerial++;rideAbort?.abort();pending=false;active=false;arrived=true;tracker=null;displayTurn=null;RideMap.live.setPlan();show('navActions',false);summary('案内完了','計測は継続中');speak(text,()=>arrived&&!!phase,true)
  }
  const usableHeading=(p,heading)=>Number.isFinite(heading)&&p.speed>=7.2&&p.acc<=25?heading:null
@@ -285,7 +312,9 @@ const NavUI=(()=>{
   const time=performance.now()
   if(!tracker){if(time-lastRequest>=60000)requestRide(p,course,'initial');return}
   if(headCorrect&&usableHeading(p,course)!=null){headCorrect=false;requestRide(p,course,'heading');return}
+  tracker.block=block
   const data=tracker.fix(p,time,CurveUI.settings());if(!data)return
+  sideRoads(data)
   const traffic=TrafficUI.update(p,course,{active:true,arrived:false,route:tracker.off?null:tracker.route.points,progress:tracker.index,turnMeters:data.turnMeters},true)
   if(data.event==='arrived'){arrive();return}
   if(data.event==='waypoint'){TrafficUI.clearNotice();ridePlan.via.shift();ridePlan.reached++;displayTurn=null;summary('経由地を通過','次の目的地を計算中');requestRide(p,course,'waypoint');return}
@@ -329,6 +358,7 @@ const NavUI=(()=>{
  }
  function sync(){
   TrafficUI.sync();if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null;if(roadbookData){say('junctionDistance',(roadbookData.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(roadbookData.turnMeters));say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')}junction.set(roadbookData)}
+  roadsBox.disabled=!!phase
   CurveUI.syncSpeed()
   const edit=canEdit();$n('curveParamsOpen').disabled=!edit||vehicle==='car';$n('brakeGuideEnabled').disabled=vehicle==='car'
   for(const id of ['routeEdit','mainSearch','mainDestination'])$n(id).disabled=!edit

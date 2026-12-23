@@ -38,7 +38,7 @@ const CurveUI=(()=>{
   set(d){const before=this.data;this.data=d?.visible&&d.shape?.length>=2?d:null;this.host.hidden=!this.data;if(this.data&&this.data!==before)this.schedule()}
   schedule(){if(this.scheduled||this.host.hidden)return;this.scheduled=true;requestAnimationFrame(()=>{this.scheduled=false;if(this.data&&!this.host.hidden)this.draw()})}
   draw(){
-   const d=this.data,{width:w,height:h}=(typeof driveRect==='function'&&this.canvas.closest?.('#app')?driveRect(this.canvas):this.canvas.getBoundingClientRect());if(!d||w<1||h<1)return
+   const d=this.data,{width:w,height:h}=(typeof driveRect==='function'&&this.canvas.closest?.('#app,#viewer')?driveRect(this.canvas):this.canvas.getBoundingClientRect());if(!d||w<1||h<1)return
    const r=Math.min(window.devicePixelRatio||1,2),c=this.ctx
    if(this.canvas.width!==Math.round(w*r)||this.canvas.height!==Math.round(h*r)){this.canvas.width=Math.round(w*r);this.canvas.height=Math.round(h*r)}
    c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h)

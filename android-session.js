@@ -23,7 +23,7 @@ const AndroidSession=(()=>{
  }
  class PreRideZero {
   constructor(){this.reset()}
-  reset(){this.acc=[];this.gyro=[];this.lastCheck=null;this.lastPose=null}
+  reset(){this.drift=0;this.acc=[];this.gyro=[];this.lastCheck=null;this.lastPose=null}
   add(t,a,w){
    const bucket=Math.floor(t/.020+1e-8)
    if(this.acc.at(-1)?.bucket!==bucket)this.acc.push({t,bucket,v:arr(a)})
@@ -47,6 +47,7 @@ const AndroidSession=(()=>{
     ;[qw,qx,qy,qz]=[qw*dw-qx*dx-qy*dy-qz*dz,qw*dx+qx*dw+qy*dz-qz*dy,qw*dy-qx*dz+qy*dw+qz*dx,qw*dz+qx*dy-qy*dx+qz*dw]
     max=Math.max(max,2*Math.acos(clamp(Math.abs(qw),0,1)))
    }
+   this.drift=max/R
    const net=2*Math.acos(clamp(Math.abs(qw),0,1))
    if(n<8||n>11.5||max/R>=1.2||net/R>=.85)return null
    this.lastPose=t
@@ -89,8 +90,34 @@ const AndroidSession=(()=>{
    return {t,...obj(m),headingSpan,speedSpan,accelVariationMps2:std,meanGyroRateRadSec:gyro}
   }
  }
+ // Detect a posture transition independently of the ordinary repeating ZERO.
+ // Never use the stand rotation as a learned roll axis.
+ class StandTransition {
+  constructor(){this.reset()}
+  reset(){this.start=null;this.pending=null;this.motion=0;this.last=-Infinity;this.done=false}
+  observe(t,window,firstZero){
+   if(this.done||!firstZero||t-this.last<.25-1e-8)return
+   this.last=t
+   if(this.pending!=null&&t-this.pending>8){this.reset();return}
+   const a=window.acc.filter(p=>t-p.t<=1)
+   if(!this.start||a.length<30||t-a[0].t<.85)return
+   const delta=zeroAgreement(obj(avg(a.map(p=>p.v))),this.start)
+   this.motion=delta>4||window.drift>2.5?this.motion+1:0
+   if(this.pending==null&&this.motion>=2)this.pending=t
+  }
+  accept(p,parked){
+   if(this.done)return false
+   if(!this.start){this.start=arr(p);return false}
+   if(this.pending==null||p.t-this.pending<=.45)return false
+   const delta=zeroAgreement(p,this.start)
+   if(delta<7)return false
+   this.done=true;this.pending=null
+   if(!parked||delta>55)return false
+   this.delta=delta;return true
+  }
+ }
  class RideSession {
-  constructor(){this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0;this.rejectedZero=null}
+  constructor(){this.stand=new StandTransition();this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0;this.rejectedZero=null}
   fix(f){
    if(this.lastFix&&f.t<=this.lastFix.t)return null
    this.lastFix=f
@@ -125,14 +152,17 @@ const AndroidSession=(()=>{
    if(this.tap!=null&&t-this.tap>10)this.tap=null
    if(this.frozen&&this.zeroCount&&this.tap==null)return null
    this.still.add(t,a,w)
-   const p=this.still.poll(t);if(!p)return null
+   const p=this.still.poll(t)
+   if(!this.frozen)this.stand.observe(t,this.still,this.zeroCount)
+   if(!p)return null
    const fresh=this.lastFix&&t-this.lastFix.t>=0&&t-this.lastFix.t<4
    const moving=fresh&&finite(this.lastFix.speed)&&this.lastFix.speed>=1
    if(!this.frozen&&!moving){
     const discrepancy=zeroAgreement(p,predictedUp)
     if(this.zeroCount>0&&this.tap==null&&discrepancy>3){this.rejectedZero={...p,discrepancy};return null}
-    this.zeroCount++;this.tap=null;this.status='PRE_RIDE_1S'
-    return {...p,origin:'PRE_RIDE_1S'}
+    const lift=this.tap==null&&this.stand.accept(p,this.parked(t)&&this.lastFix.speed<1)
+    this.zeroCount++;this.tap=null;this.status=lift?'AUTO_STAND_ZERO':'PRE_RIDE_1S'
+    return {...p,origin:this.status}
    }
    if(this.frozen&&!this.zeroCount&&!this.straightAccepted&&this.parked(t)&&this.lastFix.speed<1){
     this.zeroCount++;this.tap=null;this.status='LATE_STOPPED_ZERO'

@@ -59,9 +59,9 @@ const Voice=(()=>{
    next()
   }
   try{
-   const u=new window.SpeechSynthesisUtterance(item.text);u.lang='ja-JP';u.volume=volume
-   const voices=synth().getVoices?.()||[],ja=voices.find(v=>v.lang.toLowerCase()==='ja-jp'&&v.localService)||voices.find(v=>v.lang.toLowerCase().startsWith('ja'))
-   if(ja)u.voice=ja
+   const u=typeof BikeLanguage!=='undefined'?BikeLanguage.speech(item.text,synth()):new window.SpeechSynthesisUtterance(item.text)
+   if(!u.lang)u.lang='ja-JP'
+   u.volume=volume
    u.onstart=()=>{if(generation===epoch&&active===item){status('');item.onStart?.()}}
    u.onend=()=>finish();u.onerror=e=>finish(e.error||'再生失敗')
    watchdog=setTimeout(()=>{if(active===item&&generation===epoch){epoch++;active=null;try{synth().cancel()}catch{};status('音声の応答がありません');next()}},Math.max(15000,item.text.length*450))

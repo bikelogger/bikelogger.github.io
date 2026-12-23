@@ -8,7 +8,7 @@ async function enableOffline(){
     if(typeof phase!=='undefined'&&phase)return true
     if(typeof r!=='undefined'&&r&&!r.deleted&&!r.demo){
       if(typeof saved!=='undefined'&&!saved)return true
-      if([r.normal,r.detail].filter(Boolean).some(d=>d.error||d.dropped||d.rows.length||d.persisted<d.count))return true
+      if([r.normal,r.detail,r.extra].filter(Boolean).some(d=>d.error||d.dropped||d.rows.length||d.persisted<d.count))return true
     }
     return false
   }

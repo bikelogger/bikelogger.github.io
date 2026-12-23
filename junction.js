@@ -49,11 +49,21 @@
   }
   setVehicle(mode){if(this.vehicle!==mode){this.vehicle=mode;this.schedule()}}
   setSource(s){if(this.source!==s){this.source=s;this.schedule()}}
-  set(data){this.data=data;this.schedule()}
+  set(data){
+   const prev=this.data?.diagram,next=data?.diagram
+   if(next!==prev){
+    this.motion=null
+    if(next?.marker&&prev?.marker&&prev.center&&next.center&&prev.center.lat===next.center.lat&&prev.center.lon===next.center.lon&&
+       this.canvas.id==='junctionCanvas'&&typeof root.performance?.now==='function'){
+     this.motion={from:this.lastMarker||prev.marker,t:root.performance.now()}
+    }else this.lastMarker=null
+   }
+   this.data=data;this.schedule()
+  }
   lean(bank){const next=map.poseIndex(bank)*Math.sign(bank||0);if(this.markerPose!==next){this.markerPose=next;this.bank=bank;this.schedule()}}
   schedule(){if(this.scheduled||!this.active()||!hasCard(this.data))return;this.scheduled=true;root.requestAnimationFrame(()=>{this.scheduled=false;if(this.active()&&hasCard(this.data))this.draw()})}
   draw(){
-   const d=this.data,r=(typeof driveRect==='function'&&this.canvas.closest?.('#app')?driveRect(this.canvas):this.canvas.getBoundingClientRect()),w=r.width,h=r.height;if(w<1||h<1)return
+   const d=this.data,r=(typeof driveRect==='function'&&this.canvas.closest?.('#app,#viewer')?driveRect(this.canvas):this.canvas.getBoundingClientRect()),w=r.width,h=r.height;if(w<1||h<1)return
    const ratio=Math.min(root.devicePixelRatio||1,2),ctx=this.ctx
    if(this.canvas.width!==Math.round(w*ratio)||this.canvas.height!==Math.round(h*ratio)){this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio)}
    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#f0f3f6';ctx.fillRect(0,0,w,h)
@@ -79,6 +89,20 @@
      ctx.restore()
     }
    }
+   if(!ready&&diagram?.roads?.length){
+    const origin=diagram.center,a=diagram.heading*R,k=111195*.44/120
+    ctx.save();ctx.strokeStyle='#adb8bd';ctx.lineWidth=Math.max(2,Math.min(w,h)*.019)
+    for(const way of diagram.roads){
+     ctx.beginPath()
+     way.forEach((p,i)=>{
+      const dx=map.delta(p.lon,origin.lon)*Math.cos(origin.lat*R)*k,dy=(p.lat-origin.lat)*k
+      const xy=screen([.5+dx*Math.cos(a)-dy*Math.sin(a),.5-dx*Math.sin(a)-dy*Math.cos(a)],w,h)
+      if(i)ctx.lineTo(...xy);else ctx.moveTo(...xy)
+     })
+     ctx.stroke()
+    }
+    ctx.restore();osm=true
+   }
    // The original roadbook draws the same blue path even without raster.
    if(goal){
     ctx.fillStyle='#cd384c';ctx.font='900 '+Math.round(Math.min(w,h)*.49)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('G',w/2,h/2-6)
@@ -91,7 +115,14 @@
     }
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w/2,h/2,7*scale,0,2*Math.PI);ctx.fill();ctx.fillStyle='#1c79d6';ctx.beginPath();ctx.arc(w/2,h/2,4*scale,0,2*Math.PI);ctx.fill()
     if(diagram.marker){
-     const [x,y]=screen(diagram.marker,w,h),size=clamp(common*.23,24,52)
+     let marker=diagram.marker
+     if(this.motion){
+      const t=clamp((root.performance.now()-this.motion.t)/850,0,1),k=t*t*(3-2*t)
+      marker=marker.map((v,i)=>this.motion.from[i]*(1-k)+v*k)
+      if(t<1)this.schedule();else this.motion=null
+     }
+     this.lastMarker=marker
+     const [x,y]=screen(marker,w,h),size=clamp(common*.23,24,52)
      // Do not pin a distant vehicle to the edge or invent lateral position.
      if(x>=size*.35&&x<=w-size*.35&&y>=size*.35&&y<=h-size*.35){
       ctx.save();ctx.translate(x,y);ctx.rotate((diagram.markerHeading||0)*R)

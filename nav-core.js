@@ -129,15 +129,80 @@
  }
  // Native guidance gates. Cross-track uses projected road segments, so sparse
  // vertices on a straight road do not themselves trigger a Web reroute.
+ // Estimate the diagram marker only. Raw route distance still owns voice and arrival.
+ class JunctionMotion{
+  update(id,m,speed,acc,now){
+   const v=finite(speed)?clamp(speed,0,35):0
+   const reset=id!==this.id||now<=0||now<=this.at||now-this.at>3000||!finite(this.value)
+   if(reset){this.id=id;this.value=m;this.recent=[]}
+   const dt=reset?0:(now-this.at)/1000;this.at=now
+   if(acc<=25&&v>.6&&(reset||m>=35&&m<=250)){
+    this.recent.push(v);if(this.recent.length>6)this.recent.shift()
+   }
+   if(v>=.6&&!reset){
+    const rolling=this.recent.length?this.recent.reduce((s,x)=>s+x,0)/this.recent.length:v
+    const predicted=this.value-(.65*rolling+.35*v)*dt,error=m-predicted
+    this.value=Math.min(this.value,predicted+(acc<=18&&Math.abs(error)<=20?clamp(.12*error,-1.2,1.2):0))
+   }
+   return this.value
+  }
+ }
+ // Android goal block, 4 m cells in a 1.2 km square. Open blocks are unusable.
+ function streetBlock(goal,roads){
+  if(!valid(goal)||!roads.length)return null
+  const side=301,mask=new Uint8Array(side*side),scale=111195*Math.cos(goal.lat*rad)
+  const xy=p=>[geo.delta(p.lon,goal.lon)*scale/4+150,(p.lat-goal.lat)*111195/4+150]
+  let segments=0
+  for(const road of roads)for(let i=1;i<road.length;i++){
+   if(++segments>28000)return null
+   const [x,y]=xy(road[i-1]),[a,b]=xy(road[i]),n=Math.max(1,Math.ceil(Math.hypot(a-x,b-y)*2.5))
+   if(n>1875)continue
+   for(let j=0;j<=n;j++){
+    const u=Math.round(x+(a-x)*j/n),v=Math.round(y+(b-y)*j/n)
+    for(let k=v-1;k<=v+1;k++)for(let l=u-1;l<=u+1;l++)if(k>=0&&k<side&&l>=0&&l<side)mask[k*side+l]=1
+   }
+  }
+  let seed=-1
+  outer:for(let r=0;r<=4;r++)for(let y=150-r;y<=150+r;y++)for(let x=150-r;x<=150+r;x++){
+   if(!mask[y*side+x]){seed=y*side+x;break outer}
+  }
+  if(seed<0)return null
+  const q=new Int32Array(mask.length);q[0]=seed;mask[seed]=2
+  let tail=1,left=side,right=0,top=side,bottom=0
+  for(let j=0;j<tail;j++){
+   const i=q[j],x=i%side,y=Math.floor(i/side)
+   if(!x||!y||x===300||y===300||tail>75000)return null
+   left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+   for(const k of [i-1,i+1,i-side,i+side])if(!mask[k]){mask[k]=2;q[tail++]=k}
+  }
+  if(tail<90||right-left>265||bottom-top>265)return null
+  return p=>{
+   const [x,y]=xy(p).map(Math.round)
+   if(x<0||x>=side||y<0||y>=side)return false
+   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(i*i+j*j<=4&&x+i>=0&&x+i<side&&mask[(y+j)*side+x+i]===2)return true
+   return false
+  }
+ }
+ async function roadsAt(p,radius,signal){
+  if(!valid(p))return []
+  const kinds='motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link'
+  const query='[out:json][timeout:8];way(around:'+radius+','+p.lat.toFixed(5)+','+p.lon.toFixed(5)+')[highway~"^('+kinds+')$"];out geom;'
+  const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),{signal,referrerPolicy:'no-referrer'})
+  if(!res.ok)throw Error('road lookup')
+  const json=await res.json()
+  if(json.remark||!Array.isArray(json.elements))return []
+  return json.elements.filter(e=>e.type==='way'&&Array.isArray(e.geometry)&&e.geometry.length>1&&e.geometry.every(valid)).map(e=>e.geometry)
+ }
  class Tracker{
-  constructor(route,goal,remainingVia,replayMode=false){this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
+  constructor(route,goal,remainingVia,replayMode=false){this.motion=new JunctionMotion();this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
   fix(gps,clock,curveConfig=null){
    if(!valid(gps)||!finite(gps.acc)||gps.acc<0||gps.acc>100)return null
    const r=this.route,d=r.distances,match=projection(r,gps,this.index);if(!match)return null
    this.index=match.index;const along=match.along,remaining=Math.max(0,d.at(-1)-along),off=match.off,spd=finite(gps.speed)?gps.speed/3.6:NaN
    let events=[];if(this.lastPeriodic==null)this.lastPeriodic=clock
    if(this.via>0){this.waypoint=waypointQualifies(r.roadStops[0],r,gps,match)?this.waypoint+1:0;if(this.waypoint>=2)return {event:'waypoint',events:[],remaining}}
-   const required=goalFixes(gps.acc,geo.distance(gps,r.roadStops.at(-1).point),geo.distance(gps,this.goal),remaining,off,spd,this.via)
+   let required=goalFixes(gps.acc,geo.distance(gps,r.roadStops.at(-1).point),geo.distance(gps,this.goal),remaining,off,spd,this.via)
+   if(!this.replayMode&&!this.via&&gps.acc<=15&&spd>=0&&spd<=1.4&&geo.distance(gps,this.goal)<=540&&this.block?.(gps))required=Math.min(required||4,4)
    this.arrival=required>0?this.arrival+1:0;if(required>0&&this.arrival>=required)return {event:'arrived',events:[],remaining:0}
    this.missed=!this.replayMode&&gps.acc<=35&&off>100?this.missed+1:0
    this.stable=gps.acc<=35&&off<=Math.max(40,gps.acc*1.5)?this.stable+1:0
@@ -167,11 +232,12 @@
      if(threshold){const chain=gap>=1&&gap<=160?'。続いて'+Math.round(gap)+'メートル、'+direction(next)+'方向':'';const text=special(t)?distLabel(m)+'先、'+turnText(t):threshold===1000?'約1キロメートル先、'+phonetic+'です':threshold===100?'100メートル先を'+phonetic:threshold===50?'50メートル':Math.round(m/10)*10+'メートル先、'+phonetic+'です'+chain;emit(threshold,text)}
     }
    }
-   const diagram=junction(r,t.beginIndex,along)
+   const estimated=this.replayMode||gps.acc>35? signed:this.motion.update(t.beginIndex,signed,spd,gps.acc,clock)
+   const diagram=junction(r,t.beginIndex,clamp(d[t.beginIndex]-estimated,0,d.at(-1)))
   if(diagram&&(gps.acc>35||off>Math.max(40,gps.acc*1.5)))diagram.marker=null
   return {...base,instruction:distLabel(m)+'  '+turnText(t),turnIndex:t.beginIndex,turnMeters:m,turnAngle:turnDegrees(t),turnDirection:dir,diagram}
   }
  }
- const api={modeForVehicle,valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,Tracker,distLabel}
+ const api={modeForVehicle,valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,JunctionMotion,streetBlock,roadsAt,Tracker,distLabel}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavCore=api
 })(typeof globalThis!=='undefined'?globalThis:this)

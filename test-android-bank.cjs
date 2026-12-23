@@ -54,7 +54,7 @@ for(const hz of [50,60]){
  const d=new B.RideAxis([0,0,1]);ride(d,45,{independent:false,hz});s=d.snapshot([0,0,1]);assert.equal(s.samples,0);assert.equal(s.verified,false)
  console.log('Android T05 PCA, both GPS turn directions, independent up @ '+hz+' Hz OK')
 }
-// Adapted T04FusionTest (legacy C branch intentionally not part of release).
+// Adapted T04FusionTest.
 function tick(f,sec,heading,bank=6,verified=true,yaw=0,accuracy=3){
  const t=10+sec,e={bank,verified,confidence:verified?.9:.3}
  f.onUp(t-.10,[0,0,1]);for(let j=0;j<10;j++)f.onGyro(t-.09+j*.01,[0,0,yaw])
@@ -151,4 +151,14 @@ console.log('Browser heading adapter OK')
  assert.equal(bend(-15),0)
  assert.equal(bend(21),0)
  assert.equal(bend(15,i=>i>=9&&i<=11),0)
+}
+{
+ const f=new B.Fusion(),a={bank:1,verified:false,confidence:0},c={bank:3,verified:true,confidence:.9}
+ for(const t of [0,1])f.onGps(fix(t,0),a,null,c)
+ assert.equal(f.source,'C')
+ assert.equal(f.estimate(1.1,a,null,c).verified,false)
+ assert.equal(f.estimate(2.6,a,null,c).bank,3)
+ a.verified=true
+ for(const t of [3,4,5])f.onGps(fix(t,0),a,null,c)
+ assert.equal(f.source,'T04')
 }

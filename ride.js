@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.33',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.34',FILTER_VERSION='android-t04-t05-t07-c-t02-6'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -47,6 +47,18 @@ function captureDetail(t,dt,raw,rot,g,w,angle,integrated,correction){
   f(up?.v[0]),f(up?.v[1]),f(up?.v[2]),f(up?t/1000-up.t:null),out?.source??'',out?.primary.mode??'',f(out?.primary.confidence),out?Number(out.verified):'',f(axis?.[0]),f(axis?.[1]),f(axis?.[2]),attitude?.axis?.votes??'',ride?.mode??'',f(ride?.window),f(ride?.votes),ride?Number(ride.verified):'',f(ride?.concentration),out?.status??'',f(out?.straightSec),f(out?.headingSpan),f(out?.offset),out?.forwardSign??'',f(q?.bins),f(q?.rms),f(q?.halves),'','',session?.status??'',session?.zeroCount??'',session?Number(session.frozen):'',trustedBank(t)?1:0].join(','))
 }
 const detailRecorders=new Map(),normalRecorders=new Map()
+const eventRecorders=new Map()
+function newEvents(id,enabled){
+ if(!enabled)return null
+ const d=new DetailStore.Recorder('events:'+id);eventRecorders.set(id,d);return d
+}
+async function eventData(x){
+ const d=eventRecorders.get(x.id)
+ if(d)return d.parts()
+ if(!x.extraCount)return {parts:[],count:0}
+ const chunks=await DetailStore.driver.read('events:'+x.id)
+ return {parts:chunks.map(c=>c.text),count:chunks.reduce((n,c)=>n+c.count,0)}
+}
 function newNormal(id,enabled){if(!enabled)return null;const d=new DetailStore.Recorder(-id);normalRecorders.set(id,d);return d}
 function normalData(x){
  const d=normalRecorders.get(x.id)
@@ -84,14 +96,15 @@ async function makeRideArchive(x,manual=false){
   const n=normalRecorders.get(x.id),d=detailRecorders.get(x.id)
   const normalMeta={expected:n?.count??x.normal?.count??x.rowCount??x.rows?.length??0,dropped:n?.dropped??x.normal?.dropped??x.rowDropped??0}
   const detailMeta={expected:d?.count??x.detail?.count??x.detailCount??0,dropped:d?.dropped??x.detail?.dropped??x.detailDropped??0}
-  const results=await Promise.allSettled([normalData(x),detailData(x)])
-  const data=results.map((r,i)=>({...(r.status==='fulfilled'?r.value:{parts:[],count:0}),...(i===0?normalMeta:detailMeta)}))
+  const e=eventRecorders.get(x.id),eventMeta={expected:e?.count??x.extraCount??0,dropped:e?.dropped??x.extraDropped??0}
+  const results=await Promise.allSettled([normalData(x),detailData(x),eventData(x)])
+  const data=results.map((r,i)=>({...(r.status==='fulfilled'?r.value:{parts:[],count:0}),...[normalMeta,detailMeta,eventMeta][i]}))
   if(!data.some(r=>r.count))throw Error('保存された走行データがありません。')
   if(results.some(r=>r.status==='rejected')||data.some(r=>r.count<r.expected||r.dropped)){
    if(!manual)throw Error('ログの一部が欠落しています')
    if(!confirm('一部のログが未保存・欠落、または読み出せません。取得できたデータでZIPを保存しますか？'))return
   }
-  return RideZip.archiveWeb({id:x.id,version:APP_VERSION,filter:FILTER_VERSION,vehicle:x.vehicle||'bike',normal:data[0],detail:data[1],normalHeader:x.normalHeader||baseNormalHeader,detailHeader:x.detailHeader||detailHeader})
+  return RideZip.archiveWeb({id:x.id,version:APP_VERSION,filter:FILTER_VERSION,vehicle:x.vehicle||'bike',normal:data[0],detail:data[1],events:data[2],normalHeader:x.normalHeader||baseNormalHeader,detailHeader:x.detailHeader||detailHeader})
 }
 async function downloadRideZip(x,button){
  if(phase){alert('記録終了後にZIPを保存してください。');return}
@@ -129,7 +142,8 @@ function updateG(){
 function vehicleMotion(t,g){
  if(!gyro||!attitude||t-lastGTime<10-1e-6)return
  lastGTime=t
- const u=attitude.g,a=attitude.axis,trust=a.axis&&a.confidence>=.55&&a.status!=='AXIS_UNCERTAIN'
+ const [gx,gy,gz]=attitude.t02.model.up
+ const u={x:gx,y:gy,z:gz},a=attitude.t02.axis,trust=a.axis&&a.confidence>=.55&&a.status!=='AXIS_UNCERTAIN'
  let f=trust?a.axis:null
  if(!f){
   const l=a.lateral,d=l[0]*u.x+l[1]*u.y+l[2]*u.z
@@ -137,7 +151,7 @@ function vehicleMotion(t,g){
   f=[u.y*z-u.z*y,u.z*x-u.x*z,u.x*y-u.y*x]
  }
  const n=Math.hypot(...f);if(n<.8)return
- const sign=attitude.forwardSign<0?-1:1
+ const sign=attitude.t02.forwardSign<0?-1:1
  const raw=sign*((g.x-9.80665*u.x)*f[0]+(g.y-9.80665*u.y)*f[1]+(g.z-9.80665*u.z)*f[2])/n
  gFilter=.8*gFilter+.2*Math.max(-4,Math.min(4,raw))
  if(t-lastGUi<33-1e-6)return
@@ -162,6 +176,11 @@ function applyZero(p){
  bank=0;rest=0
  if(p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'){r.left=r.right=0;r.valid=false}
  detailEvent('zero',p.origin,p.t*1000,null,p)
+ if(p.origin==='AUTO_STAND_ZERO'){
+  r.liftSeconds=p.t-r.idTime/1000
+  put('note','車体を起こした姿勢を自動設定済')
+  rideVoice()?.show('基準姿勢を更新しました。');return
+ }
  if(p.origin==='MANUAL_TAP_ZERO')rideVoice()?.show('基準姿勢を更新しました。')
  put('note',p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'?'直線から仮ZEROを更新':p.origin==='MANUAL_TAP_ZERO'?'基準姿勢を再設定しました':'静止姿勢でZEROを更新しました（発進前は自動更新）')
 }
@@ -403,7 +422,7 @@ function motion(e){
  if(!raw||![raw.x,raw.y,raw.z].every(finite))return
  const q=frameAngle()
  if(r.frame!==q&&!(r.frame!=null&&departed)){
-  if(r.frame!=null){detailEvent('orientation','pre_departure_rotation',t);attitude=null;session.still.reset();session.straight.reset();session.zeroCount=0;session.status='PROVISIONAL';platformSample=null}
+  if(r.frame!=null){detailEvent('orientation','pre_departure_rotation',t);attitude=null;session.still.reset();session.stand.reset();session.straight.reset();session.zeroCount=0;session.status='PROVISIONAL';platformSample=null}
   r.frame=q;r.polarity=0
  }
  const [x,y]=screenAxes(raw.x,raw.y,r.frame)
@@ -448,6 +467,10 @@ function motion(e){
 function peaks(t=now()){
  if(bank==null||(!r.demo&&!trustedBank(t)))return
  styleLearner?.observeBank(t-r.idTime,bank)
+ if(r.extra&&(-bank>r.left||bank>r.right)){
+  const out=attitude.lastOutput
+  r.extra.append(['B',Math.round((t-r.idTime)*1000),-bank,out.source,out.confidence,bank<0?'MAX_LEFT':'MAX_RIGHT'].join(','))
+ }
  r.valid=true;r.left=Math.max(r.left,-bank);r.right=Math.max(r.right,bank)
 }
 const forecast=typeof DepartureWeather==='undefined'?null:DepartureWeather.controller({
@@ -488,6 +511,11 @@ function position(p){
  if(forecast&&!preview&&!r.demo)forecast.fix(gps,received/1000)
  if(!finite(acc)||acc>50){gpsText='GPS 精度不足';speed=null;return}
  const point={lat,lon,acc,t:p.timestamp,gpsId:gps.id,gpsElapsed:gps.t-r.idTime/1000,gpsHeading:finite(course)?course:null,gpsSpeed:gps.speed}
+ const ms=Math.round(point.gpsElapsed*1000)
+ if(r.extra&&ms>=0&&ms>(r.lastEventMs??-1)&&finite(lat)&&finite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180&&!(stoppedBefore&&session?.stopConfirmed)){
+  r.extra.append(['G',ms,lat,lon,speed??'NaN',acc,point.gpsHeading??'NaN','NaN',Math.round(point.gpsElapsed*1e6)].join(','))
+  r.lastEventMs=ms
+ }
  if(prev&&!preview){
   const dt=(point.t-prev.t)/1000
   const d=6371000*rad*Math.hypot(lat-prev.lat,(lon-prev.lon)*Math.cos(lat*rad))
@@ -500,9 +528,10 @@ function position(p){
 }
 const prefix='blweb1:'
 function save(x=r){
- if(x.noLog||x.deleted||x.detail?.deleted||x.normal?.deleted)return
+ if(x.noLog||x.deleted||x.extra?.deleted||x.detail?.deleted||x.normal?.deleted)return
  try{
-  const {detail,normal,rows,meter,carSample,loggedCarTime,...summary}=x
+  const {detail,normal,extra,rows,meter,carSample,loggedCarTime,...summary}=x
+  if(extra){summary.extraCount=extra.count;summary.extraDropped=extra.dropped}
   if(normal){summary.normalLog=true;summary.rowCount=normal.count;summary.rowPersisted=normal.persisted;summary.rowDropped=normal.dropped}else summary.rows=rows||[]
   if(detail){summary.detailEnabled=true;summary.detailCount=detail.count;summary.detailPersisted=detail.persisted;summary.detailDropped=detail.dropped;summary.detailHeader=detailHeader}
   localStorage.setItem(prefix+x.id,JSON.stringify(summary));if(x===r)saved=true;return true
@@ -543,7 +572,7 @@ function tick(force=false,event='',reason=''){
   r.normal.append([new Date().toISOString(),s.toFixed(2),mode,bank?.toFixed(2),speed?.toFixed(1),r.m.toFixed(1),p?.lat,p?.lon,p?.acc,rate,r.samples,Math.round(r.gap),r.gaps,r.valid?r.left.toFixed(2):null,r.valid?r.right.toFixed(2):null,(isCarRide()?r.carSample?.rawF:forward)?.toFixed(isCarRide()?5:3),session?.status??'',session?.zeroCount??'',session?.frozen?1:0,document.hidden?0:1,event,String(reason).replace(/[\r\n,]/g,' '),p?.gpsId,p?.gpsElapsed>=0?p.gpsElapsed.toFixed(6):'',p?.gpsHeading,p?.gpsSpeed,finite(bank)&&finite(attitude?.lastOutput?.confidence)?attitude.lastOutput.confidence.toFixed(4):'',...(isCarRide()?[r.carSample?.rawRight.toFixed(5)]:[])].join(','))
   r.loggedCarTime=r.carSample?.t;r.next=s+1;lastLogTime=t;lastLogBank=bank;lastLogAxis=logAxis;normalMode=mode
  }
- if(!preview&&!r.demo&&!r.noLog&&s>=r.flush){r.flush=s+30;r.detail?.flush();r.normal?.flush();save()}
+ if(!preview&&!r.demo&&!r.noLog&&s>=r.flush){r.flush=s+30;r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
 }
 async function begin(demo,checking=false){
  if(phase)return
@@ -555,9 +584,9 @@ async function begin(demo,checking=false){
  if($('prepare')){$('prepare').disabled=!checking;put('prepare',checking?'準備終了':'計測準備')}
  if(invertBox)invertBox.disabled=true
  const id=rideId(),noLog=!demo&&!checking&&logFolder()?.enabled===false
- r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
+ r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
- for(const d of [r.detail,r.normal])if(d)d.onCommitted=()=>save(current)
+ for(const d of [r.detail,r.normal,r.extra])if(d)d.onCommitted=()=>save(current)
  trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
  $('gps').disabled=true;$('demo').disabled=!demo;$('demo').classList.toggle('on',demo)
  put('demo',demo?'デモ終了':'▷ デモ');put('state',demo?'● DEMO':preview?'準備中':'● REC')
@@ -612,17 +641,18 @@ function stop(reason){
   put('note','計測終了 ／ LOG OFF');r=null;bank=speed=rate=forward=null;trace=[];prev=null;render()
   return
  }
- if(!r.samples&&!r.points){put('state','● データなし');put('note','センサー・GPS とも未取得のため保存しませんでした');try{localStorage.removeItem(prefix+r.id)}catch{};ended.deleted=true;rideVoice()?.clear();rideVoice()?.show('保存に失敗しました。');detailRecorders.delete(ended.id);ended.detail?.remove().catch(()=>{});normalRecorders.delete(ended.id);ended.normal?.remove().catch(()=>{});if(typeof uiSync==='function')uiSync();return}
+ if(!r.samples&&!r.points){put('state','● データなし');put('note','センサー・GPS とも未取得のため保存しませんでした');try{localStorage.removeItem(prefix+r.id)}catch{};ended.deleted=true;rideVoice()?.clear();rideVoice()?.show('保存に失敗しました。');detailRecorders.delete(ended.id);ended.detail?.remove().catch(()=>{});eventRecorders.delete(ended.id);ended.extra?.remove().catch(()=>{});normalRecorders.delete(ended.id);ended.normal?.remove().catch(()=>{});if(typeof uiSync==='function')uiSync();return}
  rideVoice()?.stop();save();put('state','● 記録終了');put('note',(reason==='USER_BUTTON'?'停止':reason)+(saved?'　／　記録を保存しています':'　／　保存できません。今すぐ ZIP を取得してください')+(ended.detail?.error?'　／　詳細を含むZIPを今すぐ取得してください':''))
  const exportZip=reason==='USER_BUTTON'?logFolder()?.reserve(ended):null
- Promise.all([ended.normal?.flush(),ended.detail?.flush()]).then(async()=>{
+ Promise.all([ended.normal?.flush(),ended.detail?.flush(),ended.extra?.flush()]).then(async()=>{
   const external=exportZip?await exportZip(()=>makeRideArchive(ended)):null
-  if(ended.deleted||ended.detail?.deleted||ended.normal?.deleted)return
+  if(ended.deleted||ended.extra?.deleted||ended.detail?.deleted||ended.normal?.deleted)return
   const metadataSaved=save(ended)
   if(ended.detail&&!ended.detail.error&&!ended.detail.rows.length)detailRecorders.delete(ended.id)
+  if(ended.extra&&!ended.extra.error&&!ended.extra.rows.length)eventRecorders.delete(ended.id)
   if(ended.normal&&!ended.normal.error&&!ended.normal.rows.length)normalRecorders.delete(ended.id)
   if(r===ended&&!phase){
-   const ok=metadataSaved&&[ended.normal,ended.detail].filter(Boolean).every(d=>!d.error&&!d.dropped&&!d.rows.length&&d.persisted===d.count)
+   const ok=metadataSaved&&[ended.normal,ended.detail,ended.extra].filter(Boolean).every(d=>!d.error&&!d.dropped&&!d.rows.length&&d.persisted===d.count)
    const message=external===false?(ok?'フォルダに保存できません。ブラウザ内に保存しました。':'保存に失敗しました。'):
     external&&!ok?'ZIPを保存しました。ブラウザ内の保存に失敗しました。':ok?'記録を保存しました。':'保存に失敗しました。'
    rideVoice()?.show(message);put('note',message)
@@ -689,6 +719,8 @@ function historyList(){
      if(r?.id===x.id){r.deleted=true;saved=true}
      const d=detailRecorders.get(x.id);if(d)d.deleted=true;detailRecorders.delete(x.id)
      if(detailCount||x.detailEnabled||x.detail)(d?d.remove():DetailStore.driver.remove(x.id)).catch(()=>alert('一部の詳細データを削除できませんでした。'))
+     const e=eventRecorders.get(x.id);if(e)e.deleted=true;eventRecorders.delete(x.id)
+     if(e||x.extraCount!=null)(e?e.remove():DetailStore.driver.remove('events:'+x.id)).catch(()=>alert('GPS・最大角ログを削除できませんでした。'))
      const n=normalRecorders.get(x.id);if(n)n.deleted=true;normalRecorders.delete(x.id)
      if(x.normal||x.normalLog)(n?n.remove():DetailStore.driver.remove(-x.id)).catch(()=>alert('一部の通常ログを削除できませんでした。'))
      historyList();return
@@ -717,11 +749,11 @@ function startLogging(){
  preview=false
  if(typeof RideMap!=='undefined')try{RideMap.start(true)}catch(e){console.warn('map display:',e)}
  const t=now(),id=rideId(),noLog=logFolder()?.enabled===false
- Object.assign(r,{id,noLog,normalHeader,idTime:t,tick:t,normal:newNormal(id,!noLog),detail:newDetail(id,!noLog&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30,first:null,latest:null,valid:false})
+ Object.assign(r,{id,noLog,normalHeader,idTime:t,tick:t,extra:newEvents(id,!noLog),normal:newNormal(id,!noLog),detail:newDetail(id,!noLog&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30,first:null,latest:null,valid:false})
  delete r.liftSeconds
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
- for(const d of [r.detail,r.normal])if(d){const current=r;d.onCommitted=()=>save(current)}
+ for(const d of [r.detail,r.normal,r.extra])if(d){const current=r;d.onCommitted=()=>save(current)}
  reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked&&$('gps').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
  $('prepare').disabled=true;put('prepare','計測準備')
@@ -748,7 +780,7 @@ async function requestWake(){
 function visibility(){
  if(!phase||r.demo)return
  detailEvent('lifecycle',document.hidden?'ACTIVITY_STOP':'ACTIVITY_START')
- if(!preview){tick(true,'lifecycle',document.hidden?'ACTIVITY_STOP':'ACTIVITY_START');r.detail?.flush();r.normal?.flush();save()}
+ if(!preview){tick(true,'lifecycle',document.hidden?'ACTIVITY_STOP':'ACTIVITY_START');r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
  if(!document.hidden){requestWake();put('note','記録継続／センサー更新待ち')}
 }
 document.addEventListener('visibilitychange',visibility)
@@ -863,11 +895,11 @@ if($('playback')&&$('viewer')?.addEventListener){
  chart.onpointerdown=e=>{
   if(!replay)return
   pauseReplay();if(typeof ReplayNav!=='undefined')ReplayNav.reset();chart.setPointerCapture(e.pointerId)
-  drag={x:e.clientX,time:replay.t,distance:replay.timeline?.distanceAt(replay.t),sign:document.body.classList.contains('inverted')?-1:1}
+  drag={x:displayTurnQ?e.clientY:e.clientX,time:replay.t,distance:replay.timeline?.distanceAt(replay.t),sign:displayTurnQ===3||document.body.classList.contains('inverted')?-1:1}
  }
  chart.onpointermove=e=>{
   if(drag&&replay){
-   const fraction=drag.sign*(drag.x-e.clientX)/Math.max(1,chart.clientWidth-60)
+   const fraction=drag.sign*(drag.x-(displayTurnQ?e.clientY:e.clientX))/Math.max(1,chart.clientWidth-60)
    const width=typeof RideMap!=='undefined'?RideMap.graphWidth:500
    drawReplay(replay.timeline?.usable?replay.timeline.timeAt(drag.distance+fraction*width):drag.time+fraction*60)
   }

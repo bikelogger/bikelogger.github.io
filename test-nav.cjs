@@ -41,3 +41,14 @@ assert.deepEqual(N.request([a,p(100)],'curvy',{tolls:true,ferries:true,living:tr
 assert.equal(N.request([a,p(100)],'time',{},null,'car').costing,'auto')
 assert.deepEqual(N.request([a,p(100)],'short',{tolls:true},null,'car').costing_options,{auto:{use_ferry:1,shortest:true}})
 console.log('Native CAR costing auto, motorcycle-only curvature fallback, separate avoidance options OK')
+{
+ const m=new N.JunctionMotion()
+ assert.equal(m.update(1,100,10,5,1000),100)
+ assert.ok(Math.abs(m.update(1,92,10,5,2000)-90)<1)
+ assert.equal(m.update(1,20,0,5,6200),20)
+ assert.equal(m.update(2,200,10,5,7200),200)
+ const loop=[p(-70,-70),p(70,-70),p(70,70),p(-70,70),p(-70,-70)]
+ const inside=N.streetBlock(a,[loop])
+ assert.ok(inside(p(22,12))&&!inside(p(100,10)))
+ assert.equal(N.streetBlock(a,[loop.slice(1)]),null)
+}

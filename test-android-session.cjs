@@ -85,3 +85,13 @@ for(const hz of [20,60,200]){
  assert.ok(s.zeroCount>count)
  console.log('Startup ZERO rejects false stationary linear acceleration and accepts real stand lift')
 }
+for(const speed of [null,0,5]){
+ const s=new A.RideSession(),origins=[]
+ for(let i=0;i<=360;i++){
+  const t=1+i/60,a=pose(Math.max(0,Math.min(15,(t-3)*15)))
+  if(i%60===0&&speed!=null)s.fix(gps(t,speed))
+  const p=s.add(t,a,t>=3&&t<4?{x:0,y:0,z:15}:zero,[a.x/G,a.y/G,0])
+  if(p)origins.push(p.origin)
+ }
+ assert.equal(origins.filter(x=>x==='AUTO_STAND_ZERO').length,speed===0?1:0)
+}

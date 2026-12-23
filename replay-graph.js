@@ -36,7 +36,7 @@
  }
  function render(canvas,points,t,tl,mapWidth,selected,bankPoints=null,vehicle='bike',carPoints=[]){
   const gpsOnly=vehicle==='car'&&!carPoints.length
-  const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height
+  const rect=typeof driveRect==='function'?driveRect(canvas):canvas.getBoundingClientRect(),w=rect.width,h=rect.height
   if(w<1||h<1)return
   const ratio=Math.min(root.devicePixelRatio||1,2),ctx=canvas.getContext('2d')
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
