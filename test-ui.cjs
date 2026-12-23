@@ -256,7 +256,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.equal(els.junctionDistance.textContent,'70m')
  t+=7000;run('NavUI.sync()');assert.equal(els.junctionCard.hidden,true);assert.equal(els.start.textContent,'STOP')
  t+=1000;run('NavUI.fix({...testP(100,250),t:now()/1000,acc:5,speed:0},null,true)')
- assert.match(els.junctionDistance.textContent,/Gまで/);assert.equal(els.junctionCard.hidden,false)
+ assert.equal(els.junctionDistance.textContent,'400m');assert.equal(els.junctionAngle.textContent,'');assert.equal(els.junctionCard.hidden,false)
  run('stop("USER_BUTTON")');assert.equal(els.junctionCard.hidden,true);assert.equal(els.bikeInstrument.hidden,false)
  // Real controller: route R is a separate panel, not a replacement for junction.
  t+=100000
@@ -310,7 +310,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.ok(els.replayJunction.hidden);assert.equal(run('replayRequests'),1)
  await run('ReplayNav.prepare()');assert.equal(run('replayRequests'),2)
  run('playTimer=99;drawReplay(61)')
- assert.match(els.replayNavStatus.textContent,/ゴール到着/);assert.ok(els.replayJunction.hidden);assert.equal(run('playTimer'),99);assert.equal(run('replay.t'),61)
+ assert.match(els.replayNavStatus.textContent,/ゴール到着/);assert.equal(els.replayJunction.hidden,false);assert.equal(els.replayJunctionDistance.textContent,'到着');assert.equal(run('playTimer'),99);assert.equal(run('replay.t'),61)
  // OFF/close abort and clear; network failure never prevents replay.
  els.replayNav.checked=false;els.replayNav.onchange();assert.equal(run('RideMap.replayView.plan.length'),0)
  run('pauseReplay();drawReplay(0);NavCore.calculate=async()=>{throw Error("offline")}')
@@ -398,6 +398,8 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  t+=1000;const carGoal=run('testLine.at(-1)');gpsCallback({coords:{latitude:carGoal.lat,longitude:carGoal.lon,accuracy:4,speed:0,heading:null},timestamp:101})
  t+=1000;gpsCallback({coords:{latitude:carGoal.lat,longitude:carGoal.lon,accuracy:4,speed:0,heading:null},timestamp:102})
  assert.equal(run('NavUI.active'),false);assert.equal(run('phase'),'live');assert.match(els.navInstruction.textContent,/案内完了/)
+ assert.equal(els.junctionCard.hidden,false);assert.equal(els.junctionDistance.textContent,'到着')
+ assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.equal(els.compactCar.hidden,true)
  run('stop("USER_BUTTON")');assert.equal(clearCalls,1);assert.equal(run('phase'),'');assert.equal(run('NavUI.plan.goal'),null)
  run("openReplay({vehicle:'car',points:[{t:0,speed:0},{t:4,speed:10}],carPoints:[{t:1,g:-.12,right:.34}]});drawReplay(1.2)")
  assert.match(els.values.textContent,/前後 -0.12 G　左右 0.34 G/)

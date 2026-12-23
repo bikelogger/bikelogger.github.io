@@ -52,3 +52,21 @@ console.log('Native CAR costing auto, motorcycle-only curvature fallback, separa
  assert.ok(inside(p(22,12))&&!inside(p(100,10)))
  assert.equal(N.streetBlock(a,[loop.slice(1)]),null)
 }
+// Final roadbook uses the chosen goal, not the road snap. The two are
+// distinct even if the route is a single sparse straight road.
+const selectedGoal=p(1000,25),approach=new N.Tracker(sparse,selectedGoal,0)
+const card=approach.fix(f(p(500)),1000)
+assert.deepEqual(card.diagram.center,selectedGoal)
+assert.equal(card.diagram.zoom,13)
+assert.ok(card.diagram.line.at(-1)[0]>.55)
+assert.equal(card.diagram.heading,90)
+assert.ok(card.diagram.marker[1]>.5)
+const poor=N.goalDiagram(sparse,selectedGoal,{...p(970),acc:60},30)
+assert.equal(poor.marker,null)
+approach.fix(f(p(980),0),2000)
+const arrival=approach.fix(f(p(995),0),3000)
+assert.equal(arrival.event,'arrived')
+assert.equal(arrival.finalApproach,true)
+assert.deepEqual(arrival.diagram.center,selectedGoal)
+assert.equal(arrival.diagram.zoom,16)
+assert.ok(arrival.diagram.marker)

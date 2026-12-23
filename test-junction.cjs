@@ -33,3 +33,24 @@ const tile=G.tile;try{
  view.data={finalApproach:true,turnMeters:30};methods.length=0;view.draw();assert.ok(methods.some(x=>x[0]==='fillText'&&x[1]==='G'))
 }finally{G.tile=tile}
 console.log('Roadbook fixed approach rotation, raster alignment, ink mask, bounded tiles, route-only fallback and G display OK')
+// Ground and overlays stay aligned at overview zoom; the badge floats
+// clear of the rider while its tip stays at the actual destination.
+const goal=N.goalDiagram(route,p(12,200),{...p(0,0),acc:4},200)
+assert.ok(goal.zoom<16)
+const world=J.geometry(goal.center,goal.heading,200,150,goal.zoom)
+const car=G.project(origin,goal.zoom),divisor=2**(16-goal.zoom)
+assert.ok(Math.abs((car.y-world.world.y)*world.scale-(goal.marker[1]-.5)*150/divisor)<.25)
+try{
+ const zooms=[]
+ G.tile=url=>{zooms.push(url);return {state:'ready',image:{}}}
+ view.source='osm';view.data={finalApproach:true,turnMeters:200,diagram:goal}
+ methods.length=0;view.draw()
+ assert.ok(zooms.length&&zooms.every(url=>url.includes('/'+goal.zoom+'/')))
+ assert.ok(methods.some(x=>x[0]==='drawImage'))
+ assert.ok(methods.some(x=>x[0]==='stroke'))
+ assert.ok(methods.some(x=>x[0]==='translate'&&x[2]>75))
+ goal.marker=[.5,.5];goal.zoom=16
+ methods.length=0;view.draw()
+ assert.ok(methods.some(x=>x[0]==='moveTo'&&x[1]===100&&x[2]===75))
+ assert.ok(methods.some(x=>x[0]==='fillText'&&x[1]==='G'&&x[2]!==100&&x[3]<75))
+}finally{G.tile=tile}

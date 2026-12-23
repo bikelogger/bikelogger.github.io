@@ -193,6 +193,39 @@
   if(json.remark||!Array.isArray(json.elements))return []
   return json.elements.filter(e=>e.type==='way'&&Array.isArray(e.geometry)&&e.geometry.length>1&&e.geometry.every(valid)).map(e=>e.geometry)
  }
+ // Keep the road endpoint and the selected destination separate.
+ // Same fixed inbound-up frame as Android. No invented last segment.
+ function goalDiagram(route,goal,gps,remaining){
+  const points=route.points,d=route.distances,last=points.length-1,end=points[last]
+  const center=valid(goal)?{lat:goal.lat,lon:goal.lon}:end
+  let first=last
+  while(first>0&&d[last]-d[first]<Math.max(300,remaining+150))first--
+  const step=Math.max(1,Math.floor((last-first)/350)),path=[]
+  for(let i=first;i<last;i+=step)path.push(points[i])
+  path.push(end)
+  const east=111195*Math.cos(center.lat*rad)
+  let dx=0,dy=0
+  for(let i=path.length-2;i>=0;i--){
+   dx=geo.delta(end.lon,path[i].lon)*east;dy=(end.lat-path[i].lat)*111195
+   if(Math.hypot(dx,dy)>=35)break
+  }
+  const a=Math.hypot(dx,dy)<2?0:Math.atan2(dx,dy),heading=a/rad,c=Math.cos(a),s=Math.sin(a)
+  const xy=p=>{
+   const x=geo.delta(p.lon,center.lon)*east,y=(p.lat-center.lat)*111195
+   return [.5+(x*c-y*s)*.44/120,.5-(x*s+y*c)*.44/120]
+  }
+  const marker=gps.acc<=35?xy(gps):null,line=path.map(xy)
+  let zoom=16,markerHeading=0
+  if(marker){
+   let extent=Math.max(...marker.map(v=>Math.abs(v-.5))),best=Infinity
+   while(extent>.32&&zoom>6){zoom--;extent/=2}
+   for(let i=1;i<line.length;i++){
+    const [x,y]=line[i-1],[u,v]=line[i],dist=Math.hypot((x+u)/2-marker[0],(y+v)/2-marker[1])
+    if(dist<best){best=dist;markerHeading=Math.atan2(u-x,y-v)/rad}
+   }
+  }
+  return {center,heading,marker,markerHeading,line,zoom}
+ }
  class Tracker{
   constructor(route,goal,remainingVia,replayMode=false){this.motion=new JunctionMotion();this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
   fix(gps,clock,curveConfig=null){
@@ -203,7 +236,7 @@
    if(this.via>0){this.waypoint=waypointQualifies(r.roadStops[0],r,gps,match)?this.waypoint+1:0;if(this.waypoint>=2)return {event:'waypoint',events:[],remaining}}
    let required=goalFixes(gps.acc,geo.distance(gps,r.roadStops.at(-1).point),geo.distance(gps,this.goal),remaining,off,spd,this.via)
    if(!this.replayMode&&!this.via&&gps.acc<=15&&spd>=0&&spd<=1.4&&geo.distance(gps,this.goal)<=540&&this.block?.(gps))required=Math.min(required||4,4)
-   this.arrival=required>0?this.arrival+1:0;if(required>0&&this.arrival>=required)return {event:'arrived',events:[],remaining:0}
+   this.arrival=required>0?this.arrival+1:0;if(required>0&&this.arrival>=required)return {event:'arrived',events:[],remaining:0,turnMeters:0,finalApproach:true,diagram:goalDiagram(r,this.goal,gps,remaining),progress:this.maxProgress}
    this.missed=!this.replayMode&&gps.acc<=35&&off>100?this.missed+1:0
    this.stable=gps.acc<=35&&off<=Math.max(40,gps.acc*1.5)?this.stable+1:0
    if(this.off&&this.stable>=5){this.off=false;this.missed=0;events.push({text:'ルートに戻りました'})}
@@ -218,7 +251,7 @@
     base.curve=this.curveGuide.update(along,gps,clock,off,!priority,curveConfig)
     if(base.curve)events.push(...base.curve.events)
    }
-   if(ti<0)return {...base,instruction:'G 目的地まで '+distLabel(remaining),diagram:null,finalApproach:true,turnMeters:remaining}
+   if(ti<0)return {...base,instruction:'G 目的地まで '+distLabel(remaining),diagram:goalDiagram(r,this.goal,gps,remaining),finalApproach:true,turnMeters:remaining}
    const t=turns[ti],signed=d[t.beginIndex]-along,m=Math.max(0,signed),dir=direction(t),phonetic=dir==='左'?'ひだり':dir==='右'?'みぎ':'まっすぐ'
    const next=turns[ti+1],gap=next?d[next.beginIndex]-d[t.beginIndex]:Infinity
    const emit=(key,text,urgent=false)=>{key=t.beginIndex+':'+key;if(!this.announced.has(key)){this.announced.add(key);events.push({text,urgent,turnIndex:t.beginIndex})}}
@@ -238,6 +271,6 @@
   return {...base,instruction:distLabel(m)+'  '+turnText(t),turnIndex:t.beginIndex,turnMeters:m,turnAngle:turnDegrees(t),turnDirection:dir,diagram}
   }
  }
- const api={modeForVehicle,valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,JunctionMotion,streetBlock,roadsAt,Tracker,distLabel}
+ const api={modeForVehicle,valid,modes,request,decode,parseTrip,search,calculate,photonResults,turnDegrees,turnText,finalCue,goalFixes,projection,waypointQualifies,junction,goalDiagram,JunctionMotion,streetBlock,roadsAt,Tracker,distLabel}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NavCore=api
 })(typeof globalThis!=='undefined'?globalThis:this)

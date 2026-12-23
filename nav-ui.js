@@ -61,8 +61,8 @@ const NavUI=(()=>{
   $n('app').classList.toggle('guiding',active)
   if(RideMap.live.guidance!==active){RideMap.live.guidance=active;RideMap.live.schedule()}
   show('mapOverview',active&&!!tracker?.route?.points?.length)
-  const enabled=(active||roadbookData?.traffic)&&!eco&&JunctionMap.hasCard(roadbookData)&&!$n('viewer').open
-  const primary=!!(enabled&&roadbookPreferences[vehicle]&&!$n('app').classList.contains('map-expanded'))
+  const enabled=(active||roadbookData?.traffic||(arrived&&roadbookData?.event==='arrived'))&&!eco&&JunctionMap.hasCard(roadbookData)&&!$n('viewer').open
+  const primary=!!(enabled&&roadbookData?.event!=='arrived'&&roadbookPreferences[vehicle]&&!$n('app').classList.contains('map-expanded'))
   if(primary!==roadbookPrimary){
    roadbookPrimary=primary;(primary?$n('gauge'):$n('junctionHost')).append($n('junctionCard'))
   }
@@ -102,7 +102,7 @@ const NavUI=(()=>{
   roadbookData=JunctionMap.hasCard(decorated)?decorated:null
   curveData=data?.curve??null;RideMap.live.setBrakePoint(CurveUI.settings().brake?curveData?.brakePoint:null)
   if(roadbookData){
-   say('junctionDistance',(roadbookData.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(roadbookData.turnMeters))
+   say('junctionDistance',roadbookData.event==='arrived'?'到着':JunctionMap.distanceLabel(roadbookData.turnMeters))
    say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')
   }
   syncRoadbook();junction.set(roadbookData)
@@ -288,9 +288,11 @@ const NavUI=(()=>{
   rideSerial++;rideAbort?.abort();rideAbort=null;pending=false;active=false;arrived=false;tracker=null;ridePlan=null;displayTurn=null;show('navActions',false)
   if(had)clearPlan();else summary('','')
  }
- function arrive(text='目的地に到着しました。お疲れ様でした。'){
+ function arrive(text='目的地に到着しました。お疲れ様でした。',snapshot=null){
   cancelRoads();TrafficUI.clearNotice()
-  rideSerial++;rideAbort?.abort();pending=false;active=false;arrived=true;tracker=null;displayTurn=null;RideMap.live.setPlan();show('navActions',false);summary('案内完了','計測は継続中');speak(text,()=>arrived&&!!phase,true)
+  rideSerial++;rideAbort?.abort();pending=false;active=false;arrived=true;tracker=null;displayTurn=null;RideMap.live.setPlan();show('navActions',false);summary('案内完了','計測は継続中',snapshot);speak(text,()=>arrived&&!!phase,true)
+  const id=rideSerial
+  if(snapshot)setTimeout(()=>{if(id===rideSerial&&arrived&&baseRoadbook===snapshot)summary('案内完了','計測は継続中')},10000)
  }
  const usableHeading=(p,heading)=>Number.isFinite(heading)&&p.speed>=7.2&&p.acc<=25?heading:null
  async function requestRide(p,course,reason){
@@ -316,7 +318,7 @@ const NavUI=(()=>{
   const data=tracker.fix(p,time,CurveUI.settings());if(!data)return
   sideRoads(data)
   const traffic=TrafficUI.update(p,course,{active:true,arrived:false,route:tracker.off?null:tracker.route.points,progress:tracker.index,turnMeters:data.turnMeters},true)
-  if(data.event==='arrived'){arrive();return}
+  if(data.event==='arrived'){arrive(undefined,data);return}
   if(data.event==='waypoint'){TrafficUI.clearNotice();ridePlan.via.shift();ridePlan.reached++;displayTurn=null;summary('経由地を通過','次の目的地を計算中');requestRide(p,course,'waypoint');return}
   displayTurn=data.turnIndex??null;curveData=data.curve??null
   TrafficUI.speak(traffic)
@@ -357,7 +359,7 @@ const NavUI=(()=>{
   syncRoadbook()
  }
  function sync(){
-  TrafficUI.sync();if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null;if(roadbookData){say('junctionDistance',(roadbookData.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(roadbookData.turnMeters));say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')}junction.set(roadbookData)}
+  TrafficUI.sync();if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null;if(roadbookData){say('junctionDistance',roadbookData.event==='arrived'?'到着':JunctionMap.distanceLabel(roadbookData.turnMeters));say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')}junction.set(roadbookData)}
   roadsBox.disabled=!!phase
   CurveUI.syncSpeed()
   const edit=canEdit();$n('curveParamsOpen').disabled=!edit||vehicle==='car';$n('brakeGuideEnabled').disabled=vehicle==='car'

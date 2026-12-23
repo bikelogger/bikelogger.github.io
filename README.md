@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. Japanese by default with optional translations. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.38 · ゴール付近の案内図
+
+最後の案内交差点を通過したら、目的地を中心に地図・青い経路・赤い G ピンを表示します。ピンの先は選んだ地点を指し、経路は道路上の終点まで描きます。GPS 精度が 35 m 以内のときは自車位置を表示し、接近に合わせて縮尺を変更します。地図タイルを取得できないときも経路とピンは残ります。
+
+自動到着時は到着地点の案内図を小窓に 10 秒間残します。走行記録と LogViewer の再生は継続します。
+
 ## 0.2.37 · 車体を起こした後の短い静止を検出
 
 BIKE で最初の約 1 秒の静止を取得した後、発進前に姿勢が 7〜55° 変化し、直近 2 秒以内の GPS が停止を示す場合、約 0.3 秒の安定した姿勢で ZERO を仮更新します。短い区間は加速度とジャイロの両方が連続し、ジャイロによる予測と重力方向の差が 2° 以内の場合だけ採用します。詳細ログでは `SHORT_STAND_ZERO` として確認できます。

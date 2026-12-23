@@ -52,7 +52,12 @@ const ReplayNav=(()=>{
   let d
   for(let n=Math.max(0,last+1);n<=i;n++){
    const p=fixes[n];d=tracker.fix(p,p.t*1000,{...CurveUI.settings(replay?.vehicle??'bike'),speedVoice:false})
-   if(d?.event==='arrived'){arrived=true;cancelVoice();clearCard();text('ゴール到着・ログ再生は継続');if(playTimer)speak('目的地に到着しました');break}
+   if(d?.event==='arrived'){arrived=true;cancelVoice();clearCard();text('ゴール到着・ログ再生は継続');if(playTimer)speak('目的地に到着しました')
+    show('replayJunction',true);say('replayJunctionDistance','到着');say('replayJunctionAngle','')
+    view.setVehicle(replay?.vehicle??'bike');view.set(d)
+    const id=serial
+    setTimeout(()=>{if(serial===id&&arrived)clearCard()},10000)
+    break}
    if(d&&playTimer&&n===i)for(const e of d.events||[])speak(e.text)
   }
   last=i;if(arrived||!d)return
@@ -61,7 +66,7 @@ const ReplayNav=(()=>{
   RideMap.replayView.setBrakePoint(cv?.brakePoint)
   RideMap.replayView.setPlan(route.points,[],d.progress||0)
   if(JunctionMap.hasCard(d)){
-   show('replayJunction',true);say('replayJunctionDistance',(d.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(d.turnMeters))
+   show('replayJunction',true);say('replayJunctionDistance',JunctionMap.distanceLabel(d.turnMeters))
    say('replayJunctionAngle',d.finalApproach?'':Number.isFinite(d.turnAngle)?Math.abs(d.turnAngle)+'°':d.turnDirection||'')
    view.setVehicle(replay?.vehicle??'bike');view.lean(bank);view.set(d)
   }else {show('replayJunction',false);view.set(null)}
