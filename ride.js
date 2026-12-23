@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.29',FILTER_VERSION='android-t04-t05-t07-5'
+const APP_VERSION='0.2.30',FILTER_VERSION='android-t04-t05-t07-5'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -111,7 +111,7 @@ function updateG(){
  pin.hidden=forward==null
  for(const key of ['accel','brake'])put(key,(key==='accel'?'A ':'B ')+(forward==null?'—':(r[key]||0).toFixed(2))+' G')
  if(!pin.hidden){
-  const b=$('gauge').getBoundingClientRect?.()
+  const b=$('gauge').getBoundingClientRect?driveRect($('gauge')):null
   if(!b)return
   const scale=Math.min(b.width/360,b.height/285)
   pin.style.top=(b.height/2+(-10.5+Math.max(-1,Math.min(1,forward/.35))*70)*scale)+'px'
@@ -182,7 +182,7 @@ function render(){
  const a=bank??0
  const gauge=$('gauge')
  if(gauge?.getBoundingClientRect){
- const rect=gauge.getBoundingClientRect()
+ const rect=driveRect(gauge)
  if(rect.width>0&&rect.height>0)$('ground').setAttribute('transform',groundTransform(a,rect))
  peakArc('lp',-1,r?.left||0);peakArc('rp',1,r?.right||0)
  }else if($('bike')){
@@ -221,15 +221,37 @@ function systemAngle(){
 // instrument and the calibration frame once. Native 180° needs no override.
 const invertBox=$('inverted')
 let forceReverse=false
+const rotationChoice=$('driveRotation')
+let displayTurnQ=0
+function displayQuarter(){
+ if(!rotationChoice||![1,3].includes(+rotationChoice.value))return 0
+ return window.innerHeight>window.innerWidth?+rotationChoice.value:0
+}
+// Canvas and gauge coordinates use the untransformed dimensions.
+function driveRect(el){
+ const r=el.getBoundingClientRect()
+ return displayTurnQ?{width:r.height,height:r.width}:r
+}
 function frameAngle(){
+ if(displayTurnQ)return displayTurnQ
  const q=systemAngle()
  return forceReverse && q===0?2:q
 }
 function refreshMount(){
- document.body.classList.toggle('inverted',forceReverse && systemAngle()===0)
+ displayTurnQ=displayQuarter()
+ document.body.classList.toggle('inverted',!displayTurnQ&&forceReverse&&systemAngle()===0)
+ document.body.classList.toggle('turnRight',displayTurnQ===1)
+ document.body.classList.toggle('turnLeft',displayTurnQ===3)
 }
 if(invertBox && document.body){
  try{forceReverse=localStorage.getItem('bikeWebReverse')==='yes'}catch{}
+ if(rotationChoice){
+  try{rotationChoice.value=localStorage.getItem('driveRotation')||'0'}catch{}
+  rotationChoice.onchange=()=>{
+   try{localStorage.setItem('driveRotation',rotationChoice.value)}catch{}
+   refreshMount();render()
+  }
+ }
  invertBox.checked=forceReverse
  invertBox.onchange=()=>{
   forceReverse=invertBox.checked
@@ -426,7 +448,7 @@ function position(p){
   try{voice.radiusFix(gps,bank,!!(out?.verified&&out.confidence>=.70&&out.primary?.fresh&&speed>=15&&received-gps.t*1000<=2000))}catch(e){console.warn("radius display:",e)}
   voice.bankResult(spoken)
  }
- if(typeof RideMap!=='undefined')try{RideMap.fix(gps,course,!preview)}catch(e){console.warn('map display:',e)}
+ if(typeof RideMap!=='undefined')try{RideMap.fix(gps,h.value,!preview)}catch(e){console.warn('map display:',e)}
  const stoppedBefore=session?.stopConfirmed
  if(session&&received/1000-gps.t<=4){const was=departed,p=session.fix(gps);departed=session.frozen;if(!was&&departed){detailEvent('departure',session.status);if(session.zeroCount)rideVoice()?.show('基準姿勢を設定しました。');put('note',session.zeroCount?'発進検出：基準姿勢固定':'発進検出：記録継続／自動学習')}if(p)applyZero(p)}
  if(forecast&&!preview&&!r.demo)forecast.fix(gps,received/1000)

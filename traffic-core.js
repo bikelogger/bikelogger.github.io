@@ -46,7 +46,19 @@ class Index{
    const startP=pos(loF),endP=pos(hiF),seen=new Set()
    for(const q of [startP,endP])for(const s of this.near(this.stops,q,2)){
     if(seen.has(s))continue;seen.add(s);const f=project(a,b,s.point);if(!f)continue;const rem=walked+f.f*len
-    if(f.f< -1e-6/len||f.f>1+1e-6/len||rem<0||rem>250||f.gap>(s.rail?6:4)||(!s.rail&&diff(f.heading,s.h)>25))continue
+    if(f.f< -1e-6/len||f.f>1+1e-6/len||rem<0||rem>250||(!s.rail&&diff(f.heading,s.h)>25))continue
+    // Android: an offset roadside sign must also have an inbound point on this approach.
+    if(f.gap>(s.rail?6:4)){
+     if(s.rail||!s.inbound||f.gap>8)continue
+     const approach=project(a,b,s.inbound)
+     if(!approach||approach.gap>5||approach.f>=f.f||(f.f-approach.f)*len>35)continue
+     let matched=false
+     for(let k=Math.max(0,i-12);k<=i;k++){
+      const entry=project(route[k],route[k+1],s.inbound,true)
+      if(entry&&entry.gap<=5){matched=true;break}
+     }
+     if(!matched)continue
+    }
     let lo=i,hi=i+1;while(lo>0&&distance(s.point,route[lo])<125)lo--;while(hi<route.length-1&&distance(s.point,route[hi])<125)hi++
     const id=signKey(s)
     if(found.has(id)&&found.get(id).meters<=Math.round(rem))continue

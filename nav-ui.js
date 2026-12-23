@@ -78,6 +78,9 @@ const NavUI=(()=>{
   $n('mapSurface').classList.toggle('with-junction',roadbookVisible)
   $n('junctionSwap').setAttribute('aria-label',primary?(vehicle==='car'?'車両表示に戻す':'バンク角表示に戻す'):'交差点案内図をメイン表示')
   show('navInstruction',!roadbookVisible&&!$n('navSummary').classList.contains('progressBox'))
+  const navSpeed=active&&!eco&&vehicle==='bike'&&(primary||$n('app').classList.contains('map-expanded'))
+  show('navSpeed',navSpeed)
+  if(navSpeed)say('navSpeed',(Number.isFinite(speed)?Math.round(speed):'—')+' km/h')
   if(primary&&vehicle==='car')say('compactCarSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'— km/h')
   if(primary&&vehicle==='bike'){
    const angle=Number.isFinite(bank)?bank:0

@@ -36,7 +36,7 @@ def build(file):
                     z.open(item), encoding="cp932", errors="replace", newline=""
                 )
             )
-            cols = {k.strip("\ufeff"): i for i, k in enumerate(next(rows))}
+            cols = {k.strip("\ufeff ").replace("（", "(").replace("）", ")"): i for i, k in enumerate(next(rows))}
             tag = cols["共通規制種別コード"]
             check = [
                 (
@@ -116,16 +116,17 @@ def build(file):
                 if not a:
                     continue
                 if code == "63":
-                    q = pts(g("進入方向(座標)"))
-                    if not q:
-                        continue
+                    # Intersection records can have multiple independent inbound directions.
                     x, y = a[0]
-                    dx = q[0][0] - x
-                    dy = (q[0][1] - y) * math.cos(math.radians(x / 1e6))
-                    if not 1 <= math.hypot(dx, dy) * 0.111195 <= 250:
-                        continue
-                    v = 400 + round(math.degrees(math.atan2(-dy, -dx))) % 360
-                    a = [a[0], q[0]]
+                    for q in dict.fromkeys(pts(g("進入方向(座標)"))):
+                        dx = q[0] - x
+                        dy = (q[1] - y) * math.cos(math.radians(x / 1e6))
+                        if not 1 <= math.hypot(dx, dy) * 0.111195 <= 250:
+                            continue
+                        v = 400 + round(math.degrees(math.atan2(-dy, -dx))) % 360
+                        put(v, [a[0], q], 0)
+                        tally[code] += 1
+                    continue
                 else:
                     if not g("速度").isdigit() or not 5 <= int(g("速度")) <= 150:
                         continue
@@ -202,7 +203,7 @@ def publish(dest, fixture=None):
     meta = dest / "current.json"
     old = json.loads(meta.read_text()) if meta.exists() else {}
     rev = hashlib.sha256(
-        json.dumps([month, release, links], sort_keys=True).encode()
+        json.dumps(["inbound-v2", month, release, links], sort_keys=True).encode()
     ).hexdigest()
     if old.get("revision") == rev:
         print("Already current", month)

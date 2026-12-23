@@ -137,7 +137,19 @@ class WindowIndex extends C.Index{
  supplement(osm,speed,stops){
   const part=new C.Index()
   if(speed)part.speeds=osm.speeds
-  if(stops){part.stops=osm.stops;part.approaches=osm.approaches}
+  if(stops){
+   // Avoid duplicate alerts when both sources mark the same approach.
+   for(const [key,items] of osm.stops){
+    const unique=items.filter(s=>{
+     for(const existing of this.near(this.stops,s.point,1)){
+      if(s.rail===existing.rail&&C.distance(s.point,existing.point)<=8&&(s.rail||C.diff(s.h,existing.h)<=25))return false
+     }
+     return true
+    })
+    if(unique.length)part.stops.set(key,unique)
+   }
+   part.approaches=osm.approaches
+  }
   this.parts.push(part)
  }
  speed(p,h){
@@ -177,7 +189,8 @@ class Loader{
   this.usingOsm=false
   if(osm.length){
    const speed=this.index.near(this.index.speeds,p,10).next().done&&!this.index.zones.some(z=>C.inside(p,z.ring))
-   const stops=this.index.near(this.index.stops,p,10).next().done
+   // Keep independent approach geometry even when a different sign is nearby.
+   const stops=osm.some(part=>part.stops.size>0)
    this.usingOsm=speed||stops
    if(this.usingOsm)for(const part of osm)this.index.supplement(part,speed,stops)
   }

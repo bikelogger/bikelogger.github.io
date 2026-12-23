@@ -205,6 +205,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  els.mapFollow.onclick();assert.equal(run('RideMap.live.follow'),true)
  assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.compactBike.hidden,true);assert.equal(els.navInstruction.hidden,true)
  els.junctionSwap.onclick();assert.ok(els.app.classList.contains('roadbook-primary'));assert.equal(els.junctionCard.parentNode,els.gauge);assert.equal(els.bikeInstrument.hidden,true);assert.equal(els.compactBike.hidden,false)
+ run('speed=36;NavUI.sync()');assert.equal(els.navSpeed.textContent,'36 km/h');assert.ok(!els.navSpeed.hidden)
  els.gauge.handlers.pointerdown({clientX:150,clientY:100});els.gauge.handlers.pointerup({clientX:30,clientY:100})
  assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.equal(els.bikeInstrument.hidden,false)
  els.navBikeJunction.onclick();assert.equal(els.compactBike.hidden,false);assert.equal(JSON.parse(store['blnav:roadbookPrimary']),true)
@@ -289,10 +290,12 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.ok(els.trafficSpeed.hidden)
  t+=1000;run('NavUI.fix({lat:34.70015,lon:137.72,acc:4,speed:36,t:now()/1000},0,true)')
  assert.equal(els.trafficSpeed.textContent,'40');assert.ok(!els.trafficSpeed.hidden);assert.ok(!els.junctionCard.hidden);assert.equal(els.junctionAngle.textContent,'止まれ（推定）')
+ assert.equal(els.stopAlert.textContent,'一時停止 39m');assert.ok(!els.stopAlert.hidden)
  assert.equal(spoken.at(-1).text,'とまれ');spoken.at(-1).onstart();spoken.at(-1).onend()
- assert.equal(els.guideBanner.textContent,'一時停止に注意')
+ assert.equal(els.guideBanner.textContent,'一時停止に注意');assert.match(els.trafficReview.textContent,/発声開始 1回/)
  t+=1000;run('NavUI.fix({lat:34.70015,lon:137.72,acc:4,speed:0,t:now()/1000},null,true)')
  assert.ok(!els.trafficSpeed.hidden);assert.ok(els.junctionCard.hidden)
+ assert.ok(els.stopAlert.hidden)
  const startCount=spoken.length
  for(const lat of [34.7006,34.7007,34.7008]){
   t+=1000;run('NavUI.fix({lat:'+lat+',lon:137.72,acc:4,speed:36,t:now()/1000},0,true)')

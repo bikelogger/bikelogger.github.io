@@ -64,7 +64,7 @@ function chooseVehicle(mode){
  uiSync();render();if(typeof RideMap!=='undefined'){RideMap.resumeIdle()}return true
 }
 function carPreview(){
- const rect=uiGet('gauge').getBoundingClientRect(),w=rect.width,h=rect.height
+ const rect=driveRect(uiGet('gauge')),w=rect.width,h=rect.height
  if(w>0&&h>0){
   const r=Math.min(w*.44,h*.46),scale=r/92
   uiGet('carDial').setAttribute('viewBox','0 0 '+w+' '+h)
@@ -104,7 +104,7 @@ function uiSync(){
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
  checkBatteryEco(recording)
  uiGet('app').classList.toggle('before-start',!recording);uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
- uiShow('carUnavailable',false);uiDisable('carReverse',active)
+ uiShow('carUnavailable',false);uiDisable('carReverse',active);uiDisable('driveRotation',active)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
  uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car)
@@ -204,7 +204,8 @@ function initializeUI(){
  gauge.addEventListener('pointercancel',()=>{x=y=null})
  gauge.addEventListener('pointerup',e=>{
   if(x==null||y==null)return
-  const dx=e.clientX-x,dy=e.clientY-y;x=y=null
+  let dx=e.clientX-x,dy=e.clientY-y;x=y=null
+  if(displayTurnQ)[dx,dy]=[dy,-dx]
   if(Math.abs(dx)>75&&Math.abs(dx)>Math.abs(dy)*1.4){
    const changed=!phase?chooseVehicle(vehicle==='bike'?'car':'bike'):typeof NavUI!=='undefined'&&NavUI.toggleRoadbookPage()
    if(changed){suppressClick=true;setTimeout(()=>suppressClick=false,400)}
@@ -247,7 +248,7 @@ initializeUI()
 // Android angle is left-positive, Web bank is right-positive.
 function drawAndroidBike(){
  if(vehicle!=='bike'||!uiGet('bikeSky'))return
- const rect=uiGet('gauge').getBoundingClientRect(),w=rect.width,h=rect.height
+ const rect=driveRect(uiGet('gauge')),w=rect.width,h=rect.height
  if(w<=0||h<=0)return
  const c=w/2,baseY=h*.78,th=Math.min(h*(h<225?.59:.72),224*.72,w*.54/.75),tw=th*.75,x0=c-tw/2,y0=baseY-th
  const shown=!phase&&idleTilt.value!=null?idleTilt.value:bank
@@ -289,7 +290,7 @@ function drawAndroidBike(){
  const pin=uiGet('gpin');pin.hidden=false;pin.style.top=gY(forward??0)+'px';pin.style.left=c+'px'
  // Source native labels default to 0; on missing IMU keep current BANK
  // explicitly unavailable rather than displaying a fabricated measurement.
- uiText('speed',finite(speed)?Math.max(0,Math.round(speed)):0)
+ uiText('speed',finite(speed)?Math.max(0,Math.round(speed)):phase?'—':0)
  uiText('brake','B '+(r?.brake??0).toFixed(2)+'G');uiText('accel','A '+(r?.accel??0).toFixed(2)+'G')
  uiText('left',(r?.left??0).toFixed(1)+'°');uiText('right',(r?.right??0).toFixed(1)+'°')
 }

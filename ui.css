@@ -80,11 +80,13 @@ input[type=checkbox],input[type=radio]{accent-color:#20698b;width:20px;height:20
 .logListPanel{position:absolute;z-index:1;top:90px;bottom:50px;left:6px;right:6px;background:var(--surface);border-radius:8px;box-shadow:0 3px 16px #0002;border:1px solid var(--line);padding:12px;overflow:auto}
 .logListPanel h2{font-size:18px}.log{padding:12px 0;border-top:1px solid var(--line);line-height:1.6;font-size:13px}.log .row{justify-content:flex-start;gap:5px}.log button{font-size:12px;padding:0 10px;min-height:36px}
 #plot{width:100%;height:84px;border-radius:8px;background:#132737}#stats{white-space:pre-line;font-size:13px;line-height:1.6;margin:8px 0}
-@media(orientation:landscape) and (min-width:520px){
+@container drive (orientation:landscape) and (min-width:520px){
  main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 54px;gap:0 5px}#mapPanel{grid-column:2;grid-row:1/3}nav{grid-row:2;padding:3px 4px;gap:3px}
  .mapActions button,.mapZoom button{min-height:33px;font-size:12px;padding:0 8px}.mapZoom button{font-size:20px;width:33px;padding:0}
  #mapSurface{padding:9px;gap:5px}.prepPanel h2{font-size:16px;margin:0 0 5px}.prepRow{font-size:12px;padding:4px 0}#note,#carUnavailable{font-size:12px;padding:5px;margin-top:6px}
  .destination input,.destination button{height:37px;min-height:37px}.mapFoot{font-size:9px}.recordDetails{padding:1px 0}.metrics{font-size:11px}#imu{font-size:10px}
+}
+@media(orientation:landscape) and (min-width:520px){
  #playback canvas{height:clamp(74px,28dvh,116px)}.viewerHeader,.viewerOptions,.viewerControls{min-height:30px}.viewerHeader button,.viewerControls button{min-height:31px}.viewerOptions button{min-height:30px}
 }
 @media(max-width:350px){nav,.settingsActions{padding:3px 4px;gap:4px;grid-template-columns:1fr minmax(78px,auto) 49px 38px}#start,#settingsStart{min-width:78px;padding:0 9px;font-size:16px}.modeButton{font-size:12px}#state{font-size:13px}.mapActions button,.mapZoom button{padding:0 6px}.mapZoom button{width:32px}.peak{font-size:20px}.viewerControls button{padding:0 7px}.viewerControls .chip{padding:0 6px}}
@@ -157,7 +159,7 @@ body.dark #navSummary,body.eco #navSummary{background:#182a39;color:white}
 #compactSpeed{position:absolute;bottom:4px;left:5px;font-size:clamp(11px,9cqw,18px);font-weight:bold;background:#ffffffba;border-radius:4px;padding:2px;pointer-events:none}
 #mapSurface.with-junction .mapTileStatus{left:5px;right:auto;bottom:65px}
 body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
-@media(orientation:landscape) and (min-width:520px){
+@container drive (orientation:landscape) and (min-width:520px){
  #junctionHost{width:min(56%,220px);height:min(60%,220px,calc(100% - 65px));bottom:65px;min-height:0}
  #mapSurface.with-junction .mapNorth{left:5px;right:auto}
  #mapSurface.with-junction .prepPanel{left:50px;right:4px}
@@ -201,7 +203,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 #app.map-expanded #mapSurface.with-curve #junctionHost{height:min(55%,220px,calc(100% - 68px))}
 #replayCurve{right:5px;bottom:calc(50% + 21px);width:min(184px,49%);height:min(184px,calc(50% - 26px))}
 #viewerMap.with-curve #replayJunction{height:min(184px,calc(50% - 26px))}
-@media(orientation:landscape) and (min-width:520px){#curveCard{width:min(56%,220px)}}
+@container drive (orientation:landscape) and (min-width:520px){#curveCard{width:min(56%,220px)}}
 .curveFields{display:grid;gap:9px}.curveFields label{display:grid;gap:2px;font-size:14px}.curveFields input{height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--surface)}
 
 /* Native 48dp speed sign; road regulations are reference information. */
@@ -218,14 +220,14 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 
 #tiltAccess{position:absolute;z-index:2;bottom:5px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;min-height:34px;background:#164964;color:white}
 /* Android PrimaryPanel and Controls share the upper half in portrait. */
-@media(orientation:portrait){
+@container drive (orientation:portrait){
  #app.roadbook-primary:not(.map-expanded){grid-template-rows:max(80px,calc(50% - 54px)) 54px minmax(0,1fr)}
 }
 #app.roadbook-open #mapSurface .mapCredits{right:auto;left:2px;max-width:40%;font-size:9px}
 #app.roadbook-open #mapSurface #junctionHost{bottom:8px;right:2px;height:min(260px,calc(50% - 52px))}
 #app.roadbook-open:not(.map-expanded) #mapSurface #curveCard{top:6px;bottom:auto;height:min(260px,calc(50% - 50px))}
 #app.roadbook-open #mapSurface .mapTileStatus{bottom:33px;max-width:38%}
-@media(orientation:landscape){
+@container drive (orientation:landscape){
  #app.roadbook-open #mapSurface #junctionHost{max-height:240px}
 }
 /* On short maps clear the marker horizontally, leaving the tire readable. */
@@ -260,7 +262,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 #app.guiding.map-expanded #mapPlus{top:auto;bottom:94px;right:8px}
 #app.guiding.map-expanded #mapFollow{top:auto;bottom:43px;right:8px}
 #app.guiding.map-expanded #mapOverview{bottom:43px}
-@media(orientation:landscape) and (min-width:520px){
+@container drive (orientation:landscape) and (min-width:520px){
  #app.guiding #mapPanel{--inset:min(56%,220px)}
  #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapPanel{--action-left:80px}
  #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapNorth{left:6px;right:auto}
@@ -272,7 +274,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 }
 #app.guiding #mapSurface #liveMapStatus{bottom:20px;left:4px;right:auto}
 #app.guiding.map-expanded #guideBanner{display:none}
-@media(orientation:landscape) and (min-width:520px){
+@container drive (orientation:landscape) and (min-width:520px){
  #app.guiding #mapSurface #liveCredits{left:3px;bottom:53px}
  #app.guiding #mapSurface #liveMapStatus{bottom:71px}
 }
@@ -354,10 +356,28 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 #app.guiding #trafficSpeed{top:auto;bottom:101px;left:8px}
 @media(orientation:portrait),(max-width:519px){#app.guiding:has(#trafficSpeed:not([hidden])) #mapOverview{left:62px}}
 #app.guiding.map-expanded #trafficSpeed{left:8px;bottom:96px}
-@media(orientation:landscape) and (min-width:520px){
+@container drive (orientation:landscape) and (min-width:520px){
  #app.guiding:not(.map-expanded) #trafficSpeed{left:8px;bottom:73px}
  #app.guiding:not(.map-expanded):has(#trafficSpeed:not([hidden])) #mapPanel{--action-left:68px}
 }
 
 #trafficSpeed.conditional{background:#fff;border:2px solid #526170;border-radius:8px;color:#344454;font-size:19px;padding-bottom:13px}
 #trafficSpeed.conditional::after{position:absolute;bottom:3px;content:"参考";font-size:11px}
+#driveFrame{width:100%;height:100vh;height:100dvh;container:drive / size}
+body:is(.turnRight,.turnLeft) #driveFrame{position:absolute;left:0;top:0;width:100dvh;height:100vw;transform-origin:0 0}
+body.turnRight #driveFrame{transform:translateX(100vw) rotate(90deg)}
+body.turnLeft #driveFrame{transform:translateY(100dvh) rotate(-90deg)}
+body:is(.turnRight,.turnLeft) main{height:100%;padding:env(safe-area-inset-right) max(env(safe-area-inset-top),env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+#driveRotation{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);padding:8px;border-radius:8px}
+#navSpeed,#stopAlert{position:absolute;pointer-events:none;z-index:7;font-weight:850;border-radius:7px;line-height:1.1;white-space:nowrap;padding:5px 7px}
+#navSpeed{left:8px;bottom:5px;font-size:20px;color:#102e44;background:#fffffff2}
+#stopAlert{top:60px;left:7px;background:#ae1428;color:white;font-size:16px;border:2px solid white;box-shadow:0 1px 4px #0004}
+#app.guiding #mapSurface:has(#navSpeed:not([hidden])) .mapCredits{bottom:36px}
+@container drive (orientation:landscape){
+ #app.guiding #navSpeed{bottom:55px;font-size:17px;left:65px}
+ #app.guiding.map-expanded #navSpeed{bottom:8px;left:8px}
+ #app.guiding #mapSurface:has(#navSpeed:not([hidden])) .mapCredits{bottom:1px}
+ #app.guiding #mapPanel{--action-left:8px}
+ #app:not(.map-expanded) #rideControls{grid-template-columns:1fr minmax(74px,auto) 50px 38px;gap:3px;padding:3px}
+ #app #start{min-width:74px;padding:0 8px}
+}

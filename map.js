@@ -16,6 +16,14 @@
  function effective(source,p,z){if(!japan(p))return 'osm';if(source==='gsi_std'&&between(z,5,18))return source;if(source==='gsi_photo'&&between(z,14,18))return source;return 'osm'}
  function url(source,z,x,y){const n=2**z;x=mod(x,n);if(y<0||y>=n)return null;return source==='gsi_std'?'https://cyberjapandata.gsi.go.jp/xyz/std/'+z+'/'+x+'/'+y+'.png':source==='gsi_photo'?'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+z+'/'+x+'/'+y+'.jpg':'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
  const mpp=(lat,z)=>156543.03392*Math.cos(clamp(lat,-80,80)*R)/2**z
+ function tilt(c){
+  if(typeof displayTurnQ==='undefined'||!displayTurnQ||!c.closest?.('#app'))return 0
+  return displayTurnQ===1?Math.PI/2:-Math.PI/2
+ }
+ function bounds(c){
+  const r=c.getBoundingClientRect()
+  return tilt(c)?{width:r.height,height:r.width}:r
+ }
  function rot(x,y,a){return {x:x*Math.cos(a)-y*Math.sin(a),y:x*Math.sin(a)+y*Math.cos(a)}}
  // Oriented viewport vs. tile rectangle (four separating axes).
  function visibleTiles(cx,cy,w,h,z,angle){
@@ -105,7 +113,7 @@
   setPlan(points=[],pins=[],progress=0){this.plan=points;this.planPins=pins;this.planProgress=Math.max(0,progress);this.schedule()}
   fit(points){
    const validPoints=points.filter(valid);if(!validPoints.length)return
-   const rect=this.canvas.getBoundingClientRect(),w=Math.max(100,rect.width-50),h=Math.max(100,rect.height-50),ref=project(validPoints[0],0)
+   const rect=bounds(this.canvas),w=Math.max(100,rect.width-50),h=Math.max(100,rect.height-50),ref=project(validPoints[0],0)
    let x0=ref.x,x1=ref.x,y0=ref.y,y1=ref.y
    for(const p of validPoints){const q=project(p,0),x=nearX(q.x,ref.x,TILE);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}
    this.center=unproject((x0+x1)/2,(y0+y1)/2,0);this.zoom=clamp(Math.floor(Math.log2(Math.min(w/Math.max(.00001,x1-x0),h/Math.max(.00001,y1-y0)))),4,17)
@@ -118,7 +126,7 @@
    this.point=p;this.course=finite(course)?course:null
    if(force||!this.center)this.center={lat:p.lat,lon:p.lon}
    else if(this.follow){
-    const c=project(this.center,this.zoom),q=project(p,this.zoom),rect=this.canvas.getBoundingClientRect()
+    const c=project(this.center,this.zoom),q=project(p,this.zoom),rect=bounds(this.canvas)
     if(Math.abs(nearX(q.x,c.x,world(this.zoom))-c.x)>rect.width*.1||Math.abs(q.y-c.y)>rect.height*.1)this.center={lat:p.lat,lon:p.lon}
    }
    this.updateNorth();this.schedule()
@@ -144,8 +152,8 @@
    const r=this.canvas.getBoundingClientRect()
    if(!r.width||!r.height)return null
    const inverted=typeof document!=='undefined'&&document.body.classList.contains('inverted')?-1:1
-   const d=rot((clientX-r.left-r.width/2)*inverted,(clientY-r.top-r.height/2)*inverted,this.angle*R)
-   const q=this.viewportCenter(r.width,this.angle)
+   const d=rot((clientX-r.left-r.width/2)*inverted,(clientY-r.top-r.height/2)*inverted,this.angle*R-tilt(this.canvas))
+   const q=this.viewportCenter(bounds(this.canvas).width,this.angle)
    return unproject(q.x+d.x,q.y+d.y,this.zoom)
   }
   bind(){
@@ -182,7 +190,7 @@
     }else if(fingers.size===1){
      const dx=e.clientX-previous.x,dy=e.clientY-previous.y;if(!dx&&!dy)return
      this.onInteract();const inverted=typeof document!=='undefined'&&document.body.classList.contains('inverted')?-1:1
-     const p=rot(dx*inverted,dy*inverted,this.angle*R),q=this.viewportCenter(c.getBoundingClientRect().width,this.angle)
+     const p=rot(dx*inverted,dy*inverted,this.angle*R-tilt(this.canvas)),q=this.viewportCenter(bounds(c).width,this.angle)
      this.center=unproject(q.x-p.x,q.y-p.y,this.zoom);this.follow=false;this.schedule()
     }
    })
@@ -192,7 +200,7 @@
    c.addEventListener('wheel',e=>{e.preventDefault();cancel();this.onInteract();this.setZoom(this.zoom+(e.deltaY<0?1:-1))},{passive:false})
   }
   draw(){
-   const rect=this.canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<1||h<1||!this.center)return
+   const rect=bounds(this.canvas),w=rect.width,h=rect.height;if(w<1||h<1||!this.center)return
    const ratio=Math.min(root.devicePixelRatio||1,2),ctx=this.ctx
    if(this.canvas.width!==Math.round(w*ratio)||this.canvas.height!==Math.round(h*ratio)){this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio)}
    const a=this.angle=this.headingUp&&finite(this.course)?this.course:0

@@ -30,12 +30,15 @@ const TrafficUI=(()=>{
   return domestic.update(p,nav,jp)
  }
  const speedLabel=()=>{
+  const alert=$t('stopAlert'),q=monitor.notice
+  alert.hidden=!q||q.rail||!settings.diagrams||!fresh()||eco||!$t('gps').checked
+  alert.textContent=alert.hidden?'':'一時停止 '+q.meters+'m'
   const v=monitor.speed,el=$t('trafficSpeed')
   el.hidden=v==null||eco||!$t('gps').checked||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
   el.classList.toggle('conditional',monitor.reference);el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
  }
  function reset(){if(domestic.abort||domestic.near.length||domestic.route||domestic.index.parts.length)domestic.reset();monitor.reset();activeIndex=null;source='';speedLabel()}
- function clearNotice(){monitor.notice=null;monitor.passive=null;monitor.upcoming=[]}
+ function clearNotice(){monitor.notice=null;monitor.passive=null;monitor.upcoming=[];speedLabel()}
  function db(){return new Promise((resolve,reject)=>{if(typeof indexedDB==='undefined'){reject(Error('端末保存を利用できません'));return}const r=indexedDB.open('BikeLoggerTraffic',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
  async function persisted(value,put=false){
   const d=await db();try{return await new Promise((resolve,reject)=>{const t=d.transaction('data',put?'readwrite':'readonly'),s=t.objectStore('data'),q=put?s.put(value,'japan'):s.get('japan');t.oncomplete=()=>resolve(q.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}finally{d.close()}
@@ -85,6 +88,24 @@ const TrafficUI=(()=>{
    .catch(()=>{if(generation===epoch){if(japan)autoStatus('日本：OSM補完データ取得失敗');else status('海外OSM規制：取得できません')}})
    .finally(()=>{clearTimeout(timer);if(generation===epoch)pending=null})
  }
+ // Only aggregate counts, retained until the next trip. No coordinates stored.
+ let review=null
+ function reviewFix(idx,p){
+  const label=$t('trafficReview')
+  if(!label||typeof r==='undefined'||!r||!core.valid(p))return
+  if(review?.id!==r.id)review={id:r.id,near:0,match:0,voice:0}
+  if(idx){
+   let count=0
+   for(const s of idx.near(idx.stops,p,2))if(!s.rail&&core.distance(p,s.point)<=250)count++
+   review.near=Math.max(review.near,count)
+  }
+  if(monitor.notice&&!monitor.notice.rail)review.match++
+  showReview(label)
+ }
+ function showReview(label){
+  label.hidden=false
+  label.textContent='直近の走行・一時停止　半径250mの収録方向数（最大）'+review.near+' ／ 進路一致 '+review.match+'回（GPS更新単位） ／ 発声開始 '+review.voice+'回'
+ }
  function update(p,h,nav,record){
   if(!record||!phase||phase==='demo'||!$t('gps').checked){reset();return null}
   let idx=null
@@ -112,7 +133,7 @@ const TrafficUI=(()=>{
   if(idx!==activeIndex){monitor.reset();activeIndex=idx}
   settings.decelG=CurveUI.settings().decelG
   const hit=monitor.update(idx,p,h,nav,settings,performance.now()/1000)
-  speedLabel();return hit
+  reviewFix(idx,p);speedLabel();return hit
  }
  function fresh(){return !!phase&&phase!=='demo'&&performance.now()/1000-monitor.last<=3.5}
  function speak(hit){
@@ -121,7 +142,7 @@ const TrafficUI=(()=>{
    const key=core.signKey(hit)
    Voice.restriction(hit.rail?'この先、踏切です':'とまれ',key,
     ()=>fresh()&&settings.stopVoice&&monitor.upcoming.some(q=>core.signKey(q)===key&&q.meters>0),
-    ()=>monitor.mark(hit),hit.rail?'この先、踏切です':'一時停止に注意')
+    ()=>{monitor.mark(hit);if(!hit.rail&&review){review.voice++;showReview($t('trafficReview'))}},hit.rail?'この先、踏切です':'一時停止に注意')
   }
   const limit=monitor.change
   if(limit!=null)Voice.navigation(monitor.reference?'参考、規制情報は'+limit+'キロです':'制限速度が'+limit+'キロに変わりました',

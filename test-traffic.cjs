@@ -64,3 +64,24 @@ for(const min of [1,4,6])for(const dt of [0,150,300])learner.observe(min*60000+d
 assert.equal(learner.finish(1199999,.2),null)
 assert.ok(Math.abs(learner.finish(1200000,.2)-.15)<1e-6)
 assert.equal(learner.finish(1440000,.2),null)
+
+// A roadside sign 6m off-line requires a real corroborating approach on the route.
+{
+const side=(p,x)=>({...p,lon:p.lon+x/(111195*Math.cos(p.lat*Math.PI/180))})
+const offset=new C.Index(),route=[point(0),point(50),point(100)]
+const sign=side(point(80),6)
+offset.stop(sign,12,side(point(60),2))
+assert.equal(offset.notice(point(10),route,0).meters,70)
+assert.equal(offset.notice(point(90),route.slice().reverse(),0),null)
+for(const inbound of [null,side(point(60),6),point(85),point(20)]){
+ const rejected=new C.Index()
+ rejected.stop(sign,12,inbound)
+ assert.equal(rejected.notice(point(10),route,0),null)
+}
+const domestic=new (require('./traffic-japan').Loader)(()=>{})
+const official=new C.Index(),extra=new C.Index()
+official.stop(point(95),0)
+extra.stop(point(94),0);extra.stop(point(65),0)
+domestic.index.use([official]);domestic.index.supplement(extra,false,true)
+assert.deepEqual(domestic.index.notices(point(10),route,0).map(q=>q.meters),[55,85])
+}
