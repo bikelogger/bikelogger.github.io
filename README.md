@@ -2,7 +2,11 @@
 
 [Open the logger / 計測画面](https://bikelogger.github.io/)
 
-Experimental motorcycle lean angle and GPS logger. Japanese by default with optional translations. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
+Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
+
+## 0.2.39 · 初期言語の自動選択
+
+初回はブラウザの優先言語を順番に確認して、地域まで一致する設定、次に同じ言語の設定を探します。対応する言語がなければ英語（米国）を使用します。手動で選んだ言語は次回も維持します。「Language / 言語」で Auto を選ぶと自動選択に戻ります。地域や現在地の取得は不要です。翻訳が未登録の文言は英語や日本語で表示されます。
 
 ## 0.2.38 · ゴール付近の案内図
 

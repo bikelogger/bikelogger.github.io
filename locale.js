@@ -1,8 +1,28 @@
 'use strict'
 const BikeLanguage=(()=>{
  const {langs,words,table}=BikeWords
- let tag='ja-JP'
- try{const saved=localStorage.getItem('blLanguage');if(Object.hasOwn(langs,saved))tag=saved}catch{}
+ // Follow the ordered browser preferences until the rider chooses a language.
+ function systemDefault(){
+  const browser=typeof navigator==='undefined'?{}:navigator
+  const codes=Object.keys(langs)
+  for(const raw of [...(browser.languages||[]),browser.language]){
+   if(typeof raw!=='string'||!raw.trim())continue
+   let parts=raw.trim().replaceAll('_','-').toLowerCase().split('-')
+   try{
+    if(typeof Intl.Locale==='function')parts=new Intl.Locale(parts.join('-')).baseName.toLowerCase().split('-')
+   }catch{continue}
+   const exact=codes.find(code=>code.toLowerCase()===parts.join('-'))
+   if(exact)return exact
+   const base=parts[0]==='tl'?'fil':parts[0]==='in'?'id':parts[0]
+   if(base==='zh')return parts.includes('hant')||(!parts.includes('hans')&&parts.some(x=>['tw','hk','mo'].includes(x)))?'zh-TW':'zh-CN'
+   const match=codes.find(code=>code.split('-')[0]===base)
+   if(match)return match
+  }
+  return 'en-US'
+ }
+ let manual=null
+ try{const saved=localStorage.getItem('blLanguage');if(Object.hasOwn(langs,saved))manual=saved}catch{}
+ let tag=manual||systemDefault()
  function resolve(text,lang=tag){
   const original={text,lang:'ja-JP'}
   if(lang==='ja-JP'||typeof text!=='string')return original
@@ -36,6 +56,8 @@ const BikeLanguage=(()=>{
  }
  function init(){
   const menu=document.getElementById('language')
+  const auto=new Option("Auto","auto")
+  menu.add(auto)
   for(const [code,name] of Object.entries(langs))menu.add(new Option(name,code))
   const original=new WeakMap()
   let observer
@@ -52,7 +74,10 @@ const BikeLanguage=(()=>{
    for(const child of node.childNodes)translate(child)
   }
   function update(){
-   menu.value=tag;document.documentElement.lang=tag
+   const preferred=systemDefault()
+   tag=manual||preferred
+   auto.textContent='Auto · '+langs[preferred]
+   menu.value=manual||'auto';document.documentElement.lang=tag
    observer?.disconnect()
    translate(document.body)
    if(tag==='ja-JP')return
@@ -65,7 +90,12 @@ const BikeLanguage=(()=>{
    })
    observer.observe(document.body,{childList:true,characterData:true,subtree:true})
   }
-  menu.onchange=()=>{tag=menu.value;try{localStorage.setItem('blLanguage',tag)}catch{}update()}
+  menu.onchange=()=>{
+   manual=Object.hasOwn(langs,menu.value)?menu.value:null
+   try{if(manual)localStorage.setItem('blLanguage',manual);else localStorage.removeItem('blLanguage')}catch{}
+   update()
+  }
+  window.addEventListener('languagechange',update)
   update()
  }
  return {resolve,speech,init}
