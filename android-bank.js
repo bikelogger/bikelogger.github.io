@@ -1,6 +1,6 @@
 'use strict'
 // Port of the Android BikeLogger 0.5.3 internal build's T04/T05 BANK core.
-// Upstream: motomak/BikeLogger @ dacb2dbc0dcb1d3d05f42802e899c2ff3c1a042d
+// Upstream: motomak/BikeLogger @ c2751403f1c39af4eac620d4791946ced5046268
 // BikeLoggerMotionGravity, BikeLoggerAdaptiveGravity (axis and C fallback),
 // BikeLoggerRideAxisLearner, BikeLoggerT04Fusion (T04/C/RIDE paths).
 // Internal angles are LEFT-positive as in Android; the Web adapter exposes
@@ -156,7 +156,7 @@ const AndroidBank = (() => {
   // Same unsigned-axis recovery as Android. A pending flip must still
   // wait for upright, and a signed or frozen axis cannot be replaced.
   canReplaceCandidate(t,e,coherence,trace){
-   if(this.signLocked||this.pendingFlip||coherence<.80||trace<.4){
+   if(this.signLocked||this.pendingFlip||this.votes>=3||coherence<.80||trace<.4){
     this.replacement=null
     return false
    }

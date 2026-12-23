@@ -200,6 +200,9 @@ for(const sign of [-1,1]){
  const axis=new B.AdaptiveAxis([0,0,1])
  const x=[1,0,0],y=[0,1,0]
  const feed=(t,v=x,coherence=.9,trace=.5)=>axis.canReplaceCandidate(t,v,coherence,trace)
+ axis.votes=3
+ for(let i=0;i<12;i++)assert.equal(feed(i*.1),false)
+ axis.votes=0
  for(let i=0;i<6;i++)assert.equal(feed(i*.05),false)
  assert.equal(feed(.5),true)
  assert.equal(feed(.6,y),false)

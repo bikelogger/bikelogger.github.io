@@ -1,6 +1,6 @@
 # Android reference and parity contract
 
-0.2.36 follows Android 0.5.3 (dacb2dbc) for provisional axis recovery. Earlier paired comparisons used Android 0.5.2 (dae4bbf9). Original reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
+0.2.36 follows Android 0.5.3 (c2751403) for provisional axis recovery. Earlier paired comparisons used Android 0.5.2 (dae4bbf9). Original reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
 | Area | Android source | Web 0.2.36 | Status |
 | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ Real Android/iPhone browser tests remain mandatory. The JavaScript tests use sim
 
 ## Paired BANK replay
 
-Use Android 0.5.3 revision dacb2dbc0dcb1d3d05f42802e899c2ff3c1a042d with Web 0.2.36. For the historical 0.2.35 measurements below, use Android 0.5.2 revision dae4bbf94894b135d7954c79fa90ffbe7df1c07b. Set ANDROID_SRC to the directory containing the four Kotlin files. Run locally, with PRIVATE pointing to a private temporary directory outside the repository. All event files and traces contain sensitive ride measurements. Do not commit them.
+Use Android 0.5.3 revision c2751403f1c39af4eac620d4791946ced5046268 with Web 0.2.36. For the historical 0.2.35 measurements below, use Android 0.5.2 revision dae4bbf94894b135d7954c79fa90ffbe7df1c07b. Set ANDROID_SRC to the directory containing the four Kotlin files. Run locally, with PRIVATE pointing to a private temporary directory outside the repository. All event files and traces contain sensitive ride measurements. Do not commit them.
 
 ```sh
 kotlinc "$ANDROID_SRC/BikeLoggerAdaptiveGravity.kt" "$ANDROID_SRC/BikeLoggerMotionGravity.kt" "$ANDROID_SRC/BikeLoggerRideAxisLearner.kt" "$ANDROID_SRC/BikeLoggerT04Fusion.kt" tools/ReplayBank.kt -include-runtime -d "$PRIVATE/replay.jar"
