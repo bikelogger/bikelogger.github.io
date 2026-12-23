@@ -1,16 +1,16 @@
 # Android reference and parity contract
 
-0.2.36 follows Android 0.5.3 (c2751403) for provisional axis recovery. Earlier paired comparisons used Android 0.5.2 (dae4bbf9). Original reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
+0.2.37 follows Android 0.5.4 (79338a53) for short post-lift ZERO. 0.2.36 follows Android 0.5.3 (c2751403) for provisional axis recovery. Earlier paired comparisons used Android 0.5.2 (dae4bbf9). Original reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.36 | Status |
+| Area | Android source | Web 0.2.37 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/C votes only after accepted fits, signed T04 compensation, C platform, stop and longitudinal corrections, RIDE source blending. Browser orientation replaces Android rotation vector. See the paired replay procedure. |
-| Provisional start, static ZERO | MainActivity.kt savePreRideZero, BikeLoggerPreRideZero.kt | android-session.js, ride.js | Same integrated excursion/net, norm, 1 s/35 samples; browser 20 ms buckets instead of minimum-interval decimation; at low rate stays provisional; startup-only Web GPS-lag protection, see README |
+| Provisional start, static ZERO | MainActivity.kt savePreRideZero, BikeLoggerPreRideZero.kt | android-session.js, ride.js | Same integrated excursion/net, norm, 1 s/35 samples; browser uses 20 ms buckets, Android retains minimum-interval decimation at high rates. Both check gyro agreement on repeated ZERO. |
 | Departure | MainActivity.kt onGpsForDeparture | android-session.js RideSession.fix | 2 fixes at >=3 km/h or 1 >=10 km/h; browser speed accuracy unavailable, horizontal accuracy <=35 m substitute |
 | T07 moving-start ZERO | BikeLoggerRideFirstZero.kt | android-session.js | Same binning, window, GPS and turn rejection; require true device GPS heading |
 | Manual ZERO | MainActivity.kt armBikeZeroTap, sensor callback | AndroidSession.RideSession | Same fresh parked gate, 1 s pose, 10 s expiry |
-| Stand-up | MainActivity.kt savePreRideZero | android-session.js | Pre-departure motion and stopped pose gate, AUTO_STAND_ZERO. No stand-axis calibration |
+| Stand-up | MainActivity.kt savePreRideZero | android-session.js | Pre-departure motion and stopped pose gate, AUTO_STAND_ZERO. SHORT_STAND_ZERO requires a prior still ZERO, 300 ms full-rate samples, fresh parked GPS and gyro agreement. No stand-axis calibration |
 | IMU gap | BikeLoggerMotionGravity.kt onGyro | android-bank.js, ride.js | Skip long integration; record gap, auto resume; cannot fill absent measurements |
 | Display/peaks | MainActivity.kt updateMaxBank, BANK/G UI | ride.js | 10 Hz BANK display, trusted GPS>=15 km/h MAX; G filter 0.8/0.2, 0.08 m/s² deadband and ±4 m/s² clamp; separate T02-style axis for G |
 | Normal/debug logging | MainActivity.kt recordBankEstimate, writeGpsWithStoppedThinning, flushCsvIfNeeded | ride.js, detail-store.js | 1 s or >=0.5° change at 10 Hz, stopped 3-fix/2-fix gating, detail raw callback data, 30 s flush with bounded chunk writes. Combined CSV retained inside one exported ZIP; optional raw Web detail.csv in the same archive; GPS fix ID/time/heading/speed and BANK confidence appended, plus native-compatible BIKE streams from available rows. New rides also persist independent GPS and MAX_LEFT/MAX_RIGHT event streams. |
@@ -64,7 +64,7 @@ Real Android/iPhone browser tests remain mandatory. The JavaScript tests use sim
 
 ## Paired BANK replay
 
-Use Android 0.5.3 revision c2751403f1c39af4eac620d4791946ced5046268 with Web 0.2.36. For the historical 0.2.35 measurements below, use Android 0.5.2 revision dae4bbf94894b135d7954c79fa90ffbe7df1c07b. Set ANDROID_SRC to the directory containing the four Kotlin files. Run locally, with PRIVATE pointing to a private temporary directory outside the repository. All event files and traces contain sensitive ride measurements. Do not commit them.
+Use Android 0.5.4 revision 79338a5367ad952d26425826e6de1d4e0a3d8743 with Web 0.2.37. For the historical 0.2.35 measurements below, use Android 0.5.2 revision dae4bbf94894b135d7954c79fa90ffbe7df1c07b. Set ANDROID_SRC to the directory containing the four Kotlin files. Run locally, with PRIVATE pointing to a private temporary directory outside the repository. All event files and traces contain sensitive ride measurements. Do not commit them.
 
 ```sh
 kotlinc "$ANDROID_SRC/BikeLoggerAdaptiveGravity.kt" "$ANDROID_SRC/BikeLoggerMotionGravity.kt" "$ANDROID_SRC/BikeLoggerRideAxisLearner.kt" "$ANDROID_SRC/BikeLoggerT04Fusion.kt" tools/ReplayBank.kt -include-runtime -d "$PRIVATE/replay.jar"

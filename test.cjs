@@ -48,6 +48,20 @@ lean(-6,30,-24);lean(0,75)
 assert.ok(run('base < -11'))
 run('stop("test")')
 console.log('Preview, stand lift, G peaks and departure lock OK')
+for(const hold of [12,24]){
+ run('begin(false)')
+ gps(0);lean(-15,90);gps(0)
+ for(let i=1;i<=60;i++)lean(-15+i/4,1,-15)
+ gps(0);lean(0,hold)
+ assert.equal(run("session.status==='SHORT_STAND_ZERO'"),hold===24)
+ // GPS is still reporting a stop during the first second of acceleration.
+ lean(0,66,0,.16)
+ assert.ok(Math.abs(run('base')-(hold===24?0:-15))<.5)
+ gps(5)
+ assert.ok(run('session.frozen'))
+ run('stop("test")')
+}
+console.log('Post-lift 400 ms ZERO, 200 ms rejection and delayed GPS launch OK')
 for(const degrees of [0,90,180,270,-90])for(const sign of [1,-1]){
  const rad=degrees*Math.PI/180, tilt=.4
  scope.window.screen={orientation:{angle:degrees}}
@@ -143,7 +157,7 @@ run('begin(false)')
 lean(0,75);gps(0);lean(0,10)
 assert.ok(run('r.detail.count>0'))
 assert.ok(run("r.detail.rows.every(row=>row.split(',').length===detailHeader.split(',').length)"))
-assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.36')
+assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.37')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('bank_source')]"),'T04')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('gps_fix_id')]"),'1')
 t+=400;lean(0,1)

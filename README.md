@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. Japanese by default with optional translations. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.37 · 車体を起こした後の短い静止を検出
+
+BIKE で最初の約 1 秒の静止を取得した後、発進前に姿勢が 7〜55° 変化し、直近 2 秒以内の GPS が停止を示す場合、約 0.3 秒の安定した姿勢で ZERO を仮更新します。短い区間は加速度とジャイロの両方が連続し、ジャイロによる予測と重力方向の差が 2° 以内の場合だけ採用します。詳細ログでは `SHORT_STAND_ZERO` として確認できます。
+
+その後に通常の約 1 秒の静止を確認できれば、姿勢の一致を確認して更新します。手動 ZERO と CAR の動作は従来どおりです。スタンドのスイッチや車体の直立を直接検出する機能ではありません。端末の付け替えや体の動きでも姿勢は変わります。
+
 ## 0.2.36 · 未確定のロール軸を再学習
 
 Android 0.5.3 と同じ条件で、最初の軸候補に引きずられて学習が進まない場合に候補を選び直します。方向の一致度が 0.80 以上で十分な回転があり、新候補が 8° 以内に 0.5 秒以上、6 回以上まとまった場合に限ります。観測が 250 ms を超えて途切れた場合は数え直します。左右の判定も新しい候補でやり直します。左右判定が 3 回以上進んだ軸、確定済みの軸、直立待ちの軸は置き換えません。

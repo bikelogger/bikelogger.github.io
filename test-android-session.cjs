@@ -95,3 +95,34 @@ for(const speed of [null,0,5]){
  }
  assert.equal(origins.filter(x=>x==='AUTO_STAND_ZERO').length,speed===0?1:0)
 }
+
+function liftTrial(hz,hold,{speed=0,missing=false,driving=false,tilt=15,gap=false,manual=false}={}){
+ const s=new A.RideSession(),events=[]
+ let t=1
+ function send(d,w,up=d){
+  const p=s.add(t,pose(d),{x:0,y:0,z:w},missing?null:[pose(up).x/G,pose(up).y/G,0])
+  if(p)events.push(p.origin)
+  t+=1/hz
+ }
+ for(let i=0;i<2*hz;i++)send(0,0)
+ assert.ok(s.zeroCount)
+ s.fix(gps(t,speed))
+ if(manual)s.arm(t)
+ for(let i=0;i<hz;i++)send(tilt*i/hz,tilt)
+ for(let i=0;i<hold*hz;i++){
+  if(gap&&i===Math.round(.18*hz))t+=.12
+  send(tilt,0,driving?0:tilt)
+ }
+ const count=s.zeroCount
+ s.fix(gps(t,14))
+ for(let i=0;i<hz;i++)send(tilt+8,0,tilt)
+ assert.equal(s.zeroCount,count)
+ return events.filter(x=>x==='SHORT_STAND_ZERO').length
+}
+for(const hz of [60,200]){
+ assert.equal(liftTrial(hz,.4),1)
+ assert.equal(liftTrial(hz,.2),0)
+ for(const opts of [{speed:2},{missing:true},{driving:true},{tilt:4},{gap:true},{manual:true}]){
+  assert.equal(liftTrial(hz,.4,opts),0,JSON.stringify(opts))
+ }
+}

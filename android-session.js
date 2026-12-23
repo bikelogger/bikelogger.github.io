@@ -1,6 +1,6 @@
 'use strict'
 // Direct port of BikeLoggerPreRideZero.kt, BikeLoggerRideFirstZero.kt and the
-// associated MainActivity BIKE session gates, Android release 790b8e82.
+// associated MainActivity BIKE session gates, Android 0.5.4 79338a53.
 // Web timestamps are monotonic seconds and gyro input is degrees/s; convert
 // to rad/s at the boundary. Fixed 20 ms buckets prevent 60 Hz browser events
 // from aliasing to 30 Hz with the native minimum-interval decimator.
@@ -23,12 +23,48 @@ const AndroidSession=(()=>{
  }
  class PreRideZero {
   constructor(){this.reset()}
-  reset(){this.drift=0;this.acc=[];this.gyro=[];this.lastCheck=null;this.lastPose=null}
+  reset(){this.rawA=[];this.rawG=[];this.checked=-Infinity;this.drift=0;this.acc=[];this.gyro=[];this.lastCheck=null;this.lastPose=null}
   add(t,a,w){
+   this.retain(this.rawA,t,arr(a))
+   if(w)this.retain(this.rawG,t,arr(w).map(x=>x*R))
+   else this.rawG.length=0
    const bucket=Math.floor(t/.020+1e-8)
    if(this.acc.at(-1)?.bucket!==bucket)this.acc.push({t,bucket,v:arr(a)})
    if(w&&this.gyro.at(-1)?.bucket!==bucket)this.gyro.push({t,bucket,v:arr(w).map(x=>x*R)})
    trim(this.acc,t,1.3);trim(this.gyro,t,1.3)
+  }
+  // Keep full rate for the brief stop, independently of the 1 s decimator.
+  retain(q,t,v){
+   if(q.length&&(t<=q.at(-1).t||t-q.at(-1).t>.06+1e-8))q.length=0
+   q.push({t,v})
+   while(q.length>1&&q[1].t<=t-.3+1e-8)q.shift()
+  }
+  shortLift(t,prior,up){
+   if(!prior||!up||t-prior.t<.3-1e-8||t-this.checked<.02-1e-8)return null
+   this.checked=t
+   const a=this.rawA,g=this.rawG
+   if([a,g].some(q=>q.length<12||q.at(-1).t-q[0].t<.3-1e-8||
+      t-q.at(-1).t>.04||q[0].t<prior.t))return null
+   const change=zeroAgreement(prior,up)
+   if(!(change>=6&&change<=56))return null
+   const vs=a.map(s=>s.v),m=avg(vs),n=norm(m),mid=Math.floor(vs.length/2)
+   const delta=zeroAgreement(prior,m)
+   if(!(n>=9.1&&n<=10.5&&delta>=7&&delta<=55&&zeroAgreement(obj(m),up)<=2&&
+     zeroAgreement(obj(avg(vs.slice(0,mid))),avg(vs.slice(mid)))<=2))return null
+   const [max,net]=this.rotation(g)
+   if(!(max<.75&&net<.5))return null
+   return {t,...obj(m),accelStd:variation(vs,m),gyroRms:Math.sqrt(g.reduce((s,v)=>s+norm(v.v)**2,0)/g.length)}
+  }
+  rotation(g){
+   let qw=1,qx=0,qy=0,qz=0,max=0
+   for(let i=1;i<g.length;i++){
+    const p=g[i-1],s=g[i],dt=clamp(s.t-p.t,0,.06),v=avg([p.v,s.v]),omega=norm(v),theta=omega*dt
+    if(theta<1e-12)continue
+    const k=Math.sin(theta/2)/omega,dw=Math.cos(theta/2),[dx,dy,dz]=v.map(x=>x*k)
+    ;[qw,qx,qy,qz]=[qw*dw-qx*dx-qy*dy-qz*dz,qw*dx+qx*dw+qy*dz-qz*dy,qw*dy-qx*dz+qy*dw+qz*dx,qw*dz+qx*dy-qy*dx+qz*dw]
+    max=Math.max(max,2*Math.acos(clamp(Math.abs(qw),0,1)))
+   }
+   return [max/R,2*Math.acos(clamp(Math.abs(qw),0,1))/R]
   }
   poll(t){
    if(this.lastCheck!=null&&t-this.lastCheck<.2-1e-8)return null
@@ -39,17 +75,9 @@ const AndroidSession=(()=>{
    // Do not manufacture a still pose over missing browser callbacks.
    if([a,g].some(v=>v.some((s,i)=>i&&s.t-v[i-1].t>.1)))return null
    const m=avg(a.map(x=>x.v)),n=norm(m)
-   let qw=1,qx=0,qy=0,qz=0,max=0
-   for(let i=1;i<g.length;i++){
-    const p=g[i-1],s=g[i],dt=clamp(s.t-p.t,0,.06),v=avg([p.v,s.v]),omega=norm(v),theta=omega*dt
-    if(theta<1e-12)continue
-    const k=Math.sin(theta/2)/omega,dw=Math.cos(theta/2),[dx,dy,dz]=v.map(x=>x*k)
-    ;[qw,qx,qy,qz]=[qw*dw-qx*dx-qy*dy-qz*dz,qw*dx+qx*dw+qy*dz-qz*dy,qw*dy-qx*dz+qy*dw+qz*dx,qw*dz+qx*dy-qy*dx+qz*dw]
-    max=Math.max(max,2*Math.acos(clamp(Math.abs(qw),0,1)))
-   }
-   this.drift=max/R
-   const net=2*Math.acos(clamp(Math.abs(qw),0,1))
-   if(n<8||n>11.5||max/R>=1.2||net/R>=.85)return null
+   const [max,net]=this.rotation(g)
+   this.drift=max
+   if(n<8||n>11.5||max>=1.2||net>=.85)return null
    this.lastPose=t
    return {t,...obj(m),accelStd:variation(a.map(x=>x.v),m),gyroRms:Math.sqrt(g.reduce((s,v)=>s+norm(v.v)**2,0)/g.length)}
   }
@@ -117,7 +145,7 @@ const AndroidSession=(()=>{
   }
  }
  class RideSession {
-  constructor(){this.stand=new StandTransition();this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0;this.rejectedZero=null}
+  constructor(){this.prior=null;this.shortActive=false;this.stand=new StandTransition();this.still=new PreRideZero();this.straight=new RideFirstZero();this.frozen=false;this.movingFixes=0;this.zeroCount=0;this.straightAccepted=false;this.lastFix=null;this.tap=null;this.status='PROVISIONAL';this.stopConfirmed=false;this.stopFixes=0;this.resumeFixes=0;this.rejectedZero=null}
   fix(f){
    if(this.lastFix&&f.t<=this.lastFix.t)return null
    this.lastFix=f
@@ -154,12 +182,23 @@ const AndroidSession=(()=>{
    this.still.add(t,a,w)
    const p=this.still.poll(t)
    if(!this.frozen)this.stand.observe(t,this.still,this.zeroCount)
-   if(!p)return null
+   if(!p){
+    if(!this.frozen&&this.tap==null&&this.zeroCount>0&&this.parked(t)&&
+       this.lastFix.speed>=0&&this.lastFix.speed<1&&t-this.lastFix.t<=2){
+     const brief=this.still.shortLift(t,this.prior,predictedUp)
+     if(brief){
+      this.zeroCount++;this.prior=brief;this.shortActive=true;this.status='SHORT_STAND_ZERO'
+      return {...brief,origin:this.status}
+     }
+    }
+    return null
+   }
    const fresh=this.lastFix&&t-this.lastFix.t>=0&&t-this.lastFix.t<4
    const moving=fresh&&finite(this.lastFix.speed)&&this.lastFix.speed>=1
    if(!this.frozen&&!moving){
     const discrepancy=zeroAgreement(p,predictedUp)
-    if(this.zeroCount>0&&this.tap==null&&discrepancy>3){this.rejectedZero={...p,discrepancy};return null}
+    if(this.zeroCount>0&&this.tap==null&&(this.shortActive?(!predictedUp||discrepancy>2):discrepancy>3)){this.rejectedZero={...p,discrepancy};return null}
+    this.prior=p;this.shortActive=false
     const lift=this.tap==null&&this.stand.accept(p,this.parked(t)&&this.lastFix.speed<1)
     this.zeroCount++;this.tap=null;this.status=lift?'AUTO_STAND_ZERO':'PRE_RIDE_1S'
     return {...p,origin:this.status}

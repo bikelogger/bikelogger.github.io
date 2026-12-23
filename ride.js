@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.36',FILTER_VERSION='android-t04-t05-t07-c-t02-8'
+const APP_VERSION='0.2.37',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -177,6 +177,11 @@ function applyZero(p){
  bank=0;rest=0
  if(p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'){r.left=r.right=0;r.valid=false}
  detailEvent('zero',p.origin,p.t*1000,null,p)
+ if(p.origin==='SHORT_STAND_ZERO'){
+  r.liftSeconds=p.t-r.idTime/1000
+  put('note','車体を起こした姿勢を仮設定済')
+  return
+ }
  if(p.origin==='AUTO_STAND_ZERO'){
   r.liftSeconds=p.t-r.idTime/1000
   put('note','車体を起こした姿勢を自動設定済')
@@ -423,7 +428,7 @@ function motion(e){
  if(!raw||![raw.x,raw.y,raw.z].every(finite))return
  const q=frameAngle()
  if(r.frame!==q&&!(r.frame!=null&&departed)){
-  if(r.frame!=null){detailEvent('orientation','pre_departure_rotation',t);attitude=null;session.still.reset();session.stand.reset();session.straight.reset();session.zeroCount=0;session.status='PROVISIONAL';platformSample=null}
+  if(r.frame!=null){detailEvent('orientation','pre_departure_rotation',t);attitude=null;session.still.reset();session.stand.reset();session.straight.reset();session.zeroCount=0;session.prior=null;session.shortActive=false;session.status='PROVISIONAL';platformSample=null}
   r.frame=q;r.polarity=0
  }
  const [x,y]=screenAxes(raw.x,raw.y,r.frame)
