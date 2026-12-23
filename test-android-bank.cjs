@@ -195,3 +195,37 @@ for(const sign of [-1,1]){
  B.gps(s,fix(3,45,4,105));model.onGyro(3,[0,0,0]);model.platform(3,up,axis)
  near(axis.estimate(model.up,3).bank,sign*.08,1e-6)
 }
+// An unsigned first fit must not block a better fit indefinitely.
+{
+ const axis=new B.AdaptiveAxis([0,0,1])
+ const x=[1,0,0],y=[0,1,0]
+ const feed=(t,v=x,coherence=.9,trace=.5)=>axis.canReplaceCandidate(t,v,coherence,trace)
+ for(let i=0;i<6;i++)assert.equal(feed(i*.05),false)
+ assert.equal(feed(.5),true)
+ assert.equal(feed(.6,y),false)
+ assert.equal(feed(.7,y,.79),false)
+ assert.equal(feed(.8,y,.9,.39),false)
+ for(let i=0;i<5;i++)assert.equal(feed(1+i*.1),false)
+ assert.equal(feed(1.8),false) // interrupted observation
+ for(const field of ['pendingFlip','signLocked']){
+  axis[field]=true
+  for(let i=0;i<12;i++)assert.equal(feed(2+i*.1),false)
+  axis[field]=false
+ }
+}
+{
+ for(const axis of [new B.AdaptiveAxis([0,0,1]),B.create({x:0,y:0,z:G},{x:0,y:0,z:0},0).legacy.axis]){
+  function turn(t,w,n){
+   for(let i=0;i<n;i++){
+    if(i%100===0)axis.onGps(fix(t+i/100,43.2,4,i/100*1.25))
+    axis.onGyro(t+i/100,w,[0,0,1])
+    if(t===60&&i===190)assert.equal(axis.status,'AXIS_CHANGE?')
+   }
+  }
+  turn(1,[0,.2,0],230)
+  assert.ok(Math.abs(axis.axis[1])>.98)
+  turn(60,[.3,0,0],270)
+  assert.equal(axis.status,'AXIS_SIGN_PENDING')
+  assert.ok(Math.abs(axis.axis[0])>.98&&!axis.signLocked&&!axis.frozen)
+ }
+}

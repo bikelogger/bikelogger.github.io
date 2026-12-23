@@ -1,6 +1,6 @@
 'use strict'
-// Port of the Android BikeLogger 0.5.2 release's T04/T05 BANK core.
-// Upstream: motomak/BikeLogger @ dae4bbf94894b135d7954c79fa90ffbe7df1c07b
+// Port of the Android BikeLogger 0.5.3 internal build's T04/T05 BANK core.
+// Upstream: motomak/BikeLogger @ dacb2dbc0dcb1d3d05f42802e899c2ff3c1a042d
 // BikeLoggerMotionGravity, BikeLoggerAdaptiveGravity (axis and C fallback),
 // BikeLoggerRideAxisLearner, BikeLoggerT04Fusion (T04/C/RIDE paths).
 // Internal angles are LEFT-positive as in Android; the Web adapter exposes
@@ -153,6 +153,21 @@ const AndroidBank = (() => {
     this.course=f
    }
   }
+  // Same unsigned-axis recovery as Android. A pending flip must still
+  // wait for upright, and a signed or frozen axis cannot be replaced.
+  canReplaceCandidate(t,e,coherence,trace){
+   if(this.signLocked||this.pendingFlip||coherence<.80||trace<.4){
+    this.replacement=null
+    return false
+   }
+   const r=this.replacement
+   if(!r||t-r.last>.25+1e-9||Math.abs(dot(r.anchor,e))<Math.cos(8*R)){
+    this.replacement={anchor:e,since:t,count:0}
+   }
+   this.replacement.last=t
+   this.replacement.count++
+   return this.replacement.count>=6&&t-this.replacement.since>=.5-1e-9
+  }
   vote(f){
    if(this.axis&&!this.signLocked&&!this.pendingFlip&&this.yawT!==this.lastVote){
     const matched=this.signSamples.filter(s=>s.t>=this.intervalStart&&s.t<=this.yawT)
@@ -205,9 +220,18 @@ const AndroidBank = (() => {
    let e=eigen(m,this.axis||h,18);if(!e)return
    e=horizontal(e,this.u);if(norm(e)<.9)return
    const coherence=clamp(dot(e,mv(m,e))/trace,0,1)
-   if(coherence<.77){this.status='AXIS_UNCERTAIN';return}
+   if(coherence<.77){this.replacement=null;this.status='AXIS_UNCERTAIN';return}
    if(dot(cross(this.u,e),this.lateral)<0)e=mul(e,-1)
-   if(this.axis&&Math.abs(dot(this.axis,e))<Math.cos(18*R)){this.status='AXIS_CHANGE?';this.confidence*=.95;return}
+   if(this.axis&&Math.abs(dot(this.axis,e))<Math.cos(18*R)){
+    if(!this.canReplaceCandidate(t,e,coherence,trace)){
+     this.status='AXIS_CHANGE?';this.confidence*=.95;return
+    }
+    this.axis=null
+    this.firstVote=this.lastVote=this.voted=null
+    this.left=this.right=this.evidence=this.votes=0
+    this.signSamples=[]
+   }
+   this.replacement=null
    if(this.axis){if(dot(this.axis,e)<0)e=mul(e,-1);this.axis=unit(add(mul(this.axis,.90),mul(e,.10)))}
    else this.axis=e
    this.confidence=clamp(coherence*Math.min(1,trace/.4),0,1)

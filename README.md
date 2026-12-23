@@ -4,6 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. Japanese by default with optional translations. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.36 · 未確定のロール軸を再学習
+
+Android 0.5.3 と同じ条件で、最初の軸候補に引きずられて学習が進まない場合に候補を選び直します。方向の一致度が 0.80 以上で十分な回転があり、新候補が 8° 以内に 0.5 秒以上、6 回以上まとまった場合に限ります。観測が 250 ms を超えて途切れた場合は数え直します。左右の判定も新しい候補でやり直します。左右確定後や直立待ちの軸は置き換えません。
+
 ## 0.2.35 · バンク角推定の照合
 
 - Android 0.5.2 と同じく、ロール軸の候補を更新できたときに左右の判定を進めます。0.2.18～19 で加えた Web 独自の先行判定を外しました。
