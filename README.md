@@ -4,6 +4,11 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.42 · 案内図の文字と配置
+
+- 交差点までの距離・角度は案内図の寸法で決定。横画面の27px上限を廃止し、Android版の左下の余白に合わせました。従来の大きな文字は維持します。
+- カーブ案内の入口距離は下中央に配置。B、R、入口距離と操作ボタンが重ならないように調整しました。
+
 ## 0.2.41 · 設定の整理
 
 - 開発者向けを除く通常のスイッチは初期値ON。保存済みの選択は維持。画面の向きは自動のみで、位置情報はブラウザの許可に従います。

@@ -42,7 +42,12 @@ const CurveUI=(()=>{
    const r=Math.min(window.devicePixelRatio||1,2),c=this.ctx
    if(this.canvas.width!==Math.round(w*r)||this.canvas.height!==Math.round(h*r)){this.canvas.width=Math.round(w*r);this.canvas.height=Math.round(h*r)}
    c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h)
-   const font=Math.max(12,Math.min(w>=265?42:w>=220?37:32,h*.25,w*.19)),showDistance=d.distance>0
+   const showDistance=d.distance>0,hasBrake=d.brakeDistance>0
+   // Reserve separate rows for B, the bend radius and the remaining distance.
+   const rows=1+Number(showDistance)+Number(hasBrake)
+   const available=(h-9-2*(rows-1))/1.17
+   const bSize=hasBrake?Math.min(24,available/rows):0
+   const font=Math.min(w+2>=265?42:w+2>=220?37:32,Math.max(8,(available-bSize)/(showDistance?2:1)))
    const pad=Math.min(8,h*.06),bottom=showDistance?Math.min(61,h*.31):pad,areaH=Math.max(1,h-pad-bottom)
    const side=Math.min(w-2*pad,areaH),ox=(w-side)/2,oy=pad+(areaH-side)/2
    const xy=p=>[ox+p[0]*side,oy+p[1]*side]
@@ -53,15 +58,28 @@ const CurveUI=(()=>{
    let best=Math.floor(d.shape.length/2),score=-1
    for(let i=2;i<d.shape.length-2;i++){const a=d.shape[i-2],b=d.shape[i],z=d.shape[i+2],ax=b[0]-a[0],ay=b[1]-a[1],bx=z[0]-b[0],by=z[1]-b[1],v=Math.abs(ax*by-ay*bx)/(Math.hypot(ax,ay)*Math.hypot(bx,by)+1e-7);if(v>score){score=v;best=i}}
    const [x,y]=xy(d.shape[best])
-   function label(txt,left,top,size,color,alpha=.75){
-    c.font='900 '+size+'px system-ui';const width=Math.min(w-4,c.measureText(txt)?.width+10||txt.length*size*.65+10),height=size*1.17
-    const xx=Math.max(2,Math.min(w-width-2,left)),yy=Math.max(2,Math.min(h-height-2,top))
-    c.fillStyle='rgba(255,255,255,'+alpha+')';c.fillRect(xx,yy,width,height);c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(txt,xx+width/2,yy+height/2)
+   function label(txt,size,color,alpha,padding=5){
+    c.font='900 '+size+'px system-ui'
+    const width=Math.min(w-10,(c.measureText(txt)?.width||txt.length*size*.65)+2*padding),height=size*1.17
+    return {width,height,paint(left,top){
+     c.font='900 '+size+'px system-ui'
+     c.fillStyle='rgba(255,255,255,'+alpha+')';c.fillRect(left,top,width,height)
+     c.fillStyle=color;c.textAlign='center';c.textBaseline='middle'
+     c.fillText(txt,left+width/2,top+height/2,Math.max(1,width-2*padding))
+    }}
    }
-   const value=d.radius+'R',labelW=value.length*font*.67+10
-   label(value,d.shape[best][0]<.51?x+8:x-labelW-8,Math.min(y+5,h-bottom-font*1.2-2),font,'#264c21')
-   if(showDistance){const txt=d.distance+'m';label(txt,(w-txt.length*font*.65-10)/2,h-bottom+2,font,'#173e6e',.50)}
-   if(d.brakeDistance>0)label('B '+d.brakeDistance+'m',5,5,Math.max(11,font*.75),'#87500a')
+   let top=5,limit=h-4
+   if(hasBrake){
+    const b=label('B '+d.brakeDistance+'m',Math.max(8,bSize),'#87500a',.70)
+    b.paint(5,top);top+=b.height+2
+   }
+   if(showDistance){
+    const m=label(d.distance+'m',font,'#173e6e',.50,8)
+    limit-=m.height;m.paint((w-m.width)/2,limit);limit-=2
+   }
+   const radius=label(d.radius+'R',font,'#264c21',.65)
+   const left=d.shape[best][0]<.51?x+16:x-radius.width-16
+   radius.paint(Math.max(5,Math.min(w-radius.width-5,left)),Math.max(top,Math.min(y+10,limit-radius.height)))
   }
  }
  const live=new Card('curveCard','curveCanvas'),viewer=new Card('replayCurve','replayCurveCanvas')

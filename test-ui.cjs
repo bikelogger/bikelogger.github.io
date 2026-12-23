@@ -452,6 +452,26 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  console.log('CAR: vehicle-specific route cache, GPS-only START, arrival without STOP, independent roadbook, CSV replay and BIKE switch passed')
  console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
 
+// Narrow and main roadbooks share the same drawing code. Check measured
+// text positions independently of the turn shape and label lengths.
+for(const [width,height] of [[176,120],[218,140],[280,250]]){
+ const labels=[],card=run('CurveUI.live')
+ const before={ctx:card.ctx,canvas:card.canvas,data:card.data}
+ card.canvas={getBoundingClientRect:()=>({width,height})}
+ card.ctx=new Proxy({measureText:()=>({width:85}),fillText(value,x,y){labels.push({value,x,y,size:parseFloat(this.font.split(' ')[1])})}},{get:(o,k)=>o[k]??noop})
+ card.data={shape:[[.5,.9],[.5,.5],[.8,.1]],radius:130,distance:125,brakeDistance:101}
+ card.draw()
+ const [b,m,radius]=labels
+ assert.equal(m.x,width/2)
+ assert.equal(m.value,'125m')
+ assert.equal(b.size,24)
+ assert.ok(radius.size>=30)
+ assert.ok(b.y+b.size/2<radius.y-radius.size/2)
+ assert.ok(radius.y+radius.size/2<m.y-m.size/2)
+ assert.ok(m.y+m.size/2<height)
+ Object.assign(card,before)
+}
+
 // Physical mounting direction and the browser's own rotation are independent.
 assert.ok(html.indexOf('id="language"')>html.indexOf('id="voiceEnabled"'))
 assert.ok(!els.inverted)
