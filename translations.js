@@ -1187,7 +1187,15 @@ const BikeWords={
    "en-GB": "Select a ZIP or CSV file.",
    "en-IN": "Select a ZIP or CSV file."
   },
-  "Language / 言語": {
+  "前後・左右Gを反転": {"en-US":"Reverse longitudinal and lateral G"},
+  "縦向き（上下逆）": {"en-US":"Portrait (upside down)"},
+  "消灯時は記録が中断する場合があります。": {"en-US":"Screen off may interrupt recording."},
+  "案内の注意事項": {"en-US":"Guidance limitations"},
+  "現地の標識・信号を優先してください。": {"en-US":"Always follow local signs and signals."},
+  "ON時は目的地・交差点をOverpass APIへ送信": {"en-US":"Sends destination and junctions to Overpass API when enabled."},
+  "Overpass API利用時は現在地（小数2桁）を送信": {"en-US":"Overpass API receives your location rounded to two decimals."},
+  "出発地（小数2桁）を1回送信　提供": {"en-US":"Sends departure coordinates (2 decimals) once when enabled. Forecast by"},
+  "案内言語": {
    "en-US": "Language",
    "en-GB": "Language",
    "en-IN": "Language"
@@ -3823,7 +3831,7 @@ const BikeWords={
   "走行画面の向き": {
    "en-US": "Screen orientation"
   },
-  "端末に合わせる": {
+  "自動": {
    "en-US": "Automatic"
   },
   "とまれ": {

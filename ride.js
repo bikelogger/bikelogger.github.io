@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.39',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.40',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -248,51 +248,76 @@ function systemAngle(){
  const deg=finite(a)?a:finite(window.orientation)?window.orientation:0
  return (Math.round(deg/90)%4+4)%4
 }
-// When a portrait phone refuses reverse portrait, rotate both the
-// instrument and the calibration frame once. Native 180° needs no override.
-const invertBox=$('inverted')
-let forceReverse=false
+// Sensor frame is absolute. CSS compensates only for rotation the OS did not apply.
 const rotationChoice=$('driveRotation')
 let displayTurnQ=0
-function displayQuarter(){
- if(!rotationChoice||![1,3].includes(+rotationChoice.value))return 0
- return window.innerHeight>window.innerWidth?+rotationChoice.value:0
-}
-// Canvas and gauge coordinates use the untransformed dimensions.
-function driveRect(el){
- const r=el.getBoundingClientRect()
- return displayTurnQ?{width:r.height,height:r.width}:r
+const mount={accepted:null,locked:null,moving:0,last:null,g:null,candidate:null,since:0}
+const gravitySign=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?-1:1
+function manualMount(){
+ const q=Number(rotationChoice?.value)
+ return [1,2,3].includes(q)?q:null
 }
 function frameAngle(){
- if(displayTurnQ)return displayTurnQ
- const q=systemAngle()
- return forceReverse && q===0?2:q
+ return mount.locked??manualMount()??mount.accepted??systemAngle()
 }
 function refreshMount(){
- displayTurnQ=displayQuarter()
- document.body.classList.toggle('inverted',!displayTurnQ&&forceReverse&&systemAngle()===0)
- document.body.classList.toggle('turnRight',displayTurnQ===1)
- document.body.classList.toggle('turnLeft',displayTurnQ===3)
+ if(!document.body)return
+ const turn=(frameAngle()-systemAngle()+4)%4
+ displayTurnQ=turn%2?turn:0
+ document.body.classList.toggle('inverted',turn===2)
+ document.body.classList.toggle('turnRight',turn===1)
+ document.body.classList.toggle('turnLeft',turn===3)
 }
-if(invertBox && document.body){
- try{forceReverse=localStorage.getItem('bikeWebReverse')==='yes'}catch{}
+function observeMount(a,t){
+ if(!document.body||mount.locked!=null||manualMount()!=null)return
+ const dt=mount.last==null?Infinity:t-mount.last
+ if(dt<=0)return
+ if(dt>1000){mount.g=null;mount.candidate=null}
+ mount.last=t
+ const n=Math.hypot(a.x,a.y,a.z)
+ if(n<7.5||n>12.5){mount.candidate=null;return}
+ const k=Math.min(.45,Math.max(.02,1-Math.exp(-dt/240)))
+ if(!mount.g)mount.g={x:a.x,y:a.y,z:a.z}
+ else for(const key of ['x','y','z'])mount.g[key]+=k*(a[key]-mount.g[key])
+ const {x,y,z}=mount.g,length=Math.hypot(x,y,z)
+ const degrees=Math.atan2(x*gravitySign,y*gravitySign)/rad,nearest=Math.round(degrees/90)
+ if(length<7.5||length>12.5||Math.hypot(x,y)<6||Math.abs(degrees-90*nearest)>29){
+  mount.candidate=null;return
+ }
+ const q=(nearest+4)%4
+ if(mount.candidate!==q){mount.candidate=q;mount.since=t}
+ else if(t-mount.since>=900&&mount.accepted!==q){mount.accepted=q;refreshMount()}
+}
+function mountFix(gps,ageMs){
+ if(mount.locked!=null||preview||!r||r.demo)return
+ const good=ageMs<=4000&&finite(gps.accuracy)&&gps.accuracy<=20&&finite(gps.speed)
+ mount.moving=good&&gps.speed>=4?mount.moving+1:0
+ if(good&&(gps.speed>=10||mount.moving>=2)){
+  mount.locked=frameAngle()
+  refreshMount()
+ }
+}
+function releaseMount(){
+ mount.locked=null;mount.moving=0;mount.last=null;mount.candidate=null;mount.g=null
+ refreshMount()
+}
+if(document.body){
  if(rotationChoice){
   try{rotationChoice.value=localStorage.getItem('driveRotation')||'0'}catch{}
   rotationChoice.onchange=()=>{
    try{localStorage.setItem('driveRotation',rotationChoice.value)}catch{}
-   refreshMount();render()
+   mount.accepted=null;releaseMount();render()
   }
- }
- invertBox.checked=forceReverse
- invertBox.onchange=()=>{
-  forceReverse=invertBox.checked
-  try{localStorage.setItem('bikeWebReverse',forceReverse?'yes':'no')}catch{}
-  refreshMount()
  }
  window.screen?.orientation?.addEventListener?.('change',refreshMount)
  window.addEventListener('orientationchange',refreshMount)
  window.addEventListener('resize',refreshMount)
  refreshMount()
+}
+// Canvas and gauge coordinates use the untransformed dimensions.
+function driveRect(el){
+ const r=el.getBoundingClientRect()
+ return displayTurnQ?{width:r.height,height:r.width}:r
 }
 function screenAxes(x,y,q){
  switch(q){
@@ -415,6 +440,7 @@ class CarMeter {
 function carMotion(e){
  const a=e.accelerationIncludingGravity,t=now()
  if(!a||![a.x,a.y,a.z].every(finite))return
+ observeMount(a,t)
  if(!e.rotationRate||![e.rotationRate.alpha,e.rotationRate.beta,e.rotationRate.gamma].every(finite))r.noGyro=true
  else r.noGyro=false
  const q=frameAngle()
@@ -426,6 +452,7 @@ function motion(e){
  if(isCarRide())return carMotion(e)
  const t=now(),raw=e.accelerationIncludingGravity,rot=e.rotationRate
  if(!raw||![raw.x,raw.y,raw.z].every(finite))return
+ observeMount(raw,t)
  const q=frameAngle()
  if(r.frame!==q&&!(r.frame!=null&&departed)){
   if(r.frame!=null){detailEvent('orientation','pre_departure_rotation',t);attitude=null;session.still.reset();session.stand.reset();session.straight.reset();session.zeroCount=0;session.prior=null;session.shortActive=false;session.status='PROVISIONAL';platformSample=null}
@@ -502,6 +529,7 @@ function position(p){
  const h=AndroidBank.heading(gps,previousFix)
  gps.heading=h.value;gps.headingSource=h.source
  bankFix=gps
+ mountFix(gps,ageMs)
  if(isCarRide())r.meter.fix(gps)
  if(attitude)AndroidBank.gps(attitude,gps)
  const voice=rideVoice()
@@ -588,7 +616,7 @@ async function begin(demo,checking=false){
  preview=checking;departed=false
  if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
  if($('prepare')){$('prepare').disabled=!checking;put('prepare',checking?'準備終了':'計測準備')}
- if(invertBox)invertBox.disabled=true
+ mount.moving=0
  const id=rideId(),noLog=!demo&&!checking&&logFolder()?.enabled===false
  r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
  const current=r
@@ -638,7 +666,7 @@ function stop(reason){
  put('demo','▷ デモ');put('start','START');$('start').classList.remove('stop')
  if($('prepare')){$('prepare').disabled=false;put('prepare','計測準備')}
  refreshDev()
- if(invertBox)invertBox.disabled=false
+ releaseMount()
  if(r.demo||preview){preview=false;forward=null;r=null;put('note','端末を固定し START');bank=speed=rate=null;trace=[];render();put('time','00:00:00');put('imu','IMU　未測定');put('stats','直近30秒の傾き　／　上が右、下が左');put('state','● 待機中');put('note','計測準備でセンサー確認 ／ START で記録');if(typeof uiSync==='function')uiSync();return}
  r.reason=reason==='USER_BUTTON'?'停止':reason
  const ended=r

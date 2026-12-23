@@ -83,7 +83,7 @@ for(const degrees of [0,90,180,270,-90])for(const sign of [1,-1]){
  run('stop("test")')
 }
 console.log('Screen axis and gyro tests passed')
-run('forceReverse=true')
+run('rotationChoice.value=2')
 for(const angle of [0,180]){
  scope.window.screen.orientation.angle=angle
  run('begin(false)')
@@ -151,13 +151,13 @@ for(const [width,height] of [[360,285],[320,480],[820,350]]){
 console.log('Ground display sign, portrait and landscape OK')
 
 // New diagnostic column alignment, version markers, and GPS fix identity.
-run('forceReverse=false; devEnabled=true')
+run('rotationChoice.value=0; devEnabled=true')
 scope.window.screen.orientation.angle=0
 run('begin(false)')
 lean(0,75);gps(0);lean(0,10)
 assert.ok(run('r.detail.count>0'))
 assert.ok(run("r.detail.rows.every(row=>row.split(',').length===detailHeader.split(',').length)"))
-assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.39')
+assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.40')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('bank_source')]"),'T04')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('gps_fix_id')]"),'1')
 t+=400;lean(0,1)

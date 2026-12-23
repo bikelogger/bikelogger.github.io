@@ -376,7 +376,7 @@ body:is(.turnRight,.turnLeft) #driveFrame{position:absolute;left:0;top:0;width:1
 body.turnRight #driveFrame{transform:translateX(100vw) rotate(90deg)}
 body.turnLeft #driveFrame{transform:translateY(100dvh) rotate(-90deg)}
 body:is(.turnRight,.turnLeft) main{height:100%;padding:env(safe-area-inset-right) max(env(safe-area-inset-top),env(safe-area-inset-bottom)) env(safe-area-inset-left)}
-#driveRotation{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);padding:8px;border-radius:8px}
+#language,#driveRotation{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);padding:8px;border-radius:8px}
 #navSpeed,#stopAlert{position:absolute;pointer-events:none;z-index:7;font-weight:850;border-radius:7px;line-height:1.1;white-space:nowrap;padding:5px 7px}
 #navSpeed{left:8px;bottom:5px;font-size:20px;color:#102e44;background:#fffffff2}
 #stopAlert{top:60px;left:7px;background:#ae1428;color:white;font-size:16px;border:2px solid white;box-shadow:0 1px 4px #0004}
@@ -433,3 +433,11 @@ body.dark #bikeClouds{fill:#87a6c02b}
 html:not([lang^=ja]) .viewerHeader button,html:not([lang^=ja]) .viewerOptions button{white-space:normal;font-size:11px;padding-inline:5px}
 html:not([lang^=ja]) .viewerControls{flex-wrap:wrap}
 html:not([lang^=ja]) .settingsLine,html:not([lang^=ja]) .settingsActions{flex-wrap:wrap}
+
+/* Center shorter dialogs in the same physical orientation as the ride. */
+body:is(.turnRight,.turnLeft) dialog:not(.fullDialog,#opening){
+ width:min(94dvh,520px);max-width:94dvh;max-height:90vw;
+ position:fixed;inset:50% auto auto 50%;margin:0;
+ transform:translate(-50%,-50%) rotate(90deg)
+}
+body.turnLeft dialog:not(.fullDialog,#opening){transform:translate(-50%,-50%) rotate(-90deg)}

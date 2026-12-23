@@ -6,10 +6,12 @@
 // Display only. Do not seed ZERO, axis learning, peaks, GPS or a recorder.
 const idleTilt={value:null,frame:null,last:-Infinity,drawn:-Infinity,g:null,listening:false,denied:false}
 function idleMotion(event){
- if(phase||vehicle!=='bike'||document.hidden||uiGet('viewer').open)return
+ if(phase||document.hidden||uiGet('viewer').open)return
  const raw=event.accelerationIncludingGravity,rot=event.rotationRate
  if(!raw||![raw.x,raw.y,raw.z].every(finite))return
  const t=finite(event.timeStamp)&&event.timeStamp>0?event.timeStamp:now()
+ observeMount(raw,now())
+ if(vehicle!=='bike')return
  const q=frameAngle(),[x,y]=screenAxes(raw.x,raw.y,q),z=raw.z
  const n=Math.hypot(x,y,z),dt=t-idleTilt.last
  if(n<2||!finite(n))return
@@ -37,8 +39,8 @@ function idleMotion(event){
  drawAndroidBike()
 }
 function syncIdleTilt(){
- const on=!phase&&vehicle==='bike'&&!document.hidden&&!uiGet('viewer').open
- uiShow('tiltAccess',on&&!idleTilt.denied&&idleTilt.value==null&&!!window.DeviceMotionEvent?.requestPermission)
+ const on=!phase&&!document.hidden&&!uiGet('viewer').open
+ uiShow('tiltAccess',on&&vehicle==='bike'&&!idleTilt.denied&&idleTilt.value==null&&!!window.DeviceMotionEvent?.requestPermission)
  if(on===idleTilt.listening)return
  idleTilt.listening=on
  if(on)window.addEventListener('devicemotion',idleMotion)
@@ -180,7 +182,7 @@ async function setupBatteryEco(){
   box.onchange=()=>{uiStore('autoEco',box.checked);checkBatteryEco()}
   for(const event of ['levelchange','chargingchange'])battery.addEventListener(event,()=>checkBatteryEco())
   uiShow('batteryRow',true)
-  uiText('batteryHint','自動ECOでは画面維持を解除します。画面消灯で記録が中断する場合があります。')
+  uiText('batteryHint','消灯時は記録が中断する場合があります。')
   checkBatteryEco()
  }catch{/* Battery access can be blocked by the browser. */}
 }

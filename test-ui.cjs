@@ -446,4 +446,44 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  console.log('Log list buttons: saved IndexedDB/legacy replay plus combined ZIP export for BIKE, CAR and detail')
  console.log('CAR: vehicle-specific route cache, GPS-only START, arrival without STOP, independent roadbook, CSV replay and BIKE switch passed')
  console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
+
+// Physical mounting direction and the browser's own rotation are independent.
+assert.ok(html.indexOf('id="language"')>html.indexOf('id="voiceEnabled"'))
+assert.ok(!els.inverted)
+function holdMount(x,y,z,ms){
+ for(let i=0;i<=ms;i+=50){t+=50;run('observeMount({x:'+x+',y:'+y+',z:'+z+'},now())')}
+}
+for(const mode of ['bike','car']){
+ run("phase='';vehicle='"+mode+"';preview=false;rotationChoice.value='0';mount.accepted=null;releaseMount()")
+ holdMount(0,-9.8,0,850)
+ assert.equal(run('frameAngle()'),0)
+ holdMount(0,-9.8,0,0)
+ assert.equal(run('frameAngle()'),2)
+ assert.ok(body.classList.contains('inverted'))
+ holdMount(0,0,9.8,1500)
+ holdMount(7,7,0,1500)
+ holdMount(0,20,0,1200)
+ assert.equal(run('frameAngle()'),2)
+ scope.window.screen.orientation.angle=180
+ run('refreshMount()')
+ assert.ok(!body.classList.contains('inverted'))
+ scope.window.screen.orientation.angle=0
+ run('refreshMount();r={demo:false};mountFix({accuracy:32,speed:20},0);mountFix({accuracy:5,speed:20},5000);mountFix({accuracy:5,speed:4},0)')
+ assert.equal(run('mount.locked'),null)
+ run('mountFix({accuracy:5,speed:4},0);mountFix({accuracy:3,speed:0},0)')
+ holdMount(0,9.8,0,2400)
+ assert.equal(run('frameAngle()'),2)
+ scope.window.screen.orientation.angle=90
+ run('refreshMount()')
+ assert.equal(run('displayTurnQ'),1)
+ scope.window.screen.orientation.angle=0
+ run('releaseMount()')
+ holdMount(-9.8,0,0,1500)
+ assert.equal(run('displayTurnQ'),3)
+ holdMount(9.8,0,0,2200)
+ assert.equal(run('displayTurnQ'),1)
+ run('mountFix({accuracy:20,speed:10},0)')
+ assert.equal(run('mount.locked'),1)
+}
+console.log('Mount hysteresis, departure, OS compensation and language control OK')
  })().catch(e=>{console.error(e);process.exitCode=1})
