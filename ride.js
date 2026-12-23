@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.43',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.44',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -855,7 +855,7 @@ function drawReplay(time){
  }
  if(typeof uiReplay==='function')uiReplay(p)
  if(typeof RideMap!=='undefined')RideMap.replayFrame(p,points,i)
- if(typeof ReplayNav!=='undefined')ReplayNav.frame(t,p.bank)
+ if(typeof ReplayNav!=='undefined')ReplayNav.frame(t,replay.vehicle==='car'?p.right:p.bank)
  put('elapsed',clock(t))
  const fmt=(v,d)=>!finite(v)?'—':v.toFixed(d)
  put('values',replay.vehicle==='car'?'CAR GPS　'+fmt(p.speed,0)+' km/h　前後 '+fmt(p.g,2)+' G　左右 '+fmt(p.right,2)+' G':(p.bank==null?'':p.bank<0?'左 ':'右 ')+fmt(p.bank==null?null:Math.abs(p.bank),1)+'°　'+fmt(p.g,2)+' G　'+fmt(p.speed,0)+' km/h')

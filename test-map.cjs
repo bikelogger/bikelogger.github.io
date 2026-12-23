@@ -74,3 +74,9 @@ console.log('Map projection, rotated viewport, provider fallback, CSV, KML, dist
  v.follow=true;v.guidance=false
  assert.ok(map.distance(v.pointAt(200,225),a)<.01)
 }
+for(const sign of [-1,1]){
+ assert.deepEqual([0,.099,.1,.219,.22].map(n=>map.poseIndex(sign*n,'car')),[0,0,1,1,2])
+ assert.deepEqual([0,4.99,5,19.99,20].map(n=>map.poseIndex(sign*n,'bike')),[0,0,1,1,2])
+ assert.equal(map.mirrorPose('car',sign),sign>0)
+ assert.equal(map.mirrorPose('bike',sign),sign<0)
+}

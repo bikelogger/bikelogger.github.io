@@ -357,7 +357,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
   t+=1000;run('NavUI.fix({lat:'+lat+',lon:137.72,acc:4,speed:36,t:now()/1000},0,true)')
  }
  assert.equal(els.trafficSpeed.textContent,'50');assert.equal(spoken.length,startCount+1)
- assert.equal(spoken.at(-1).text,'制限速度が50キロに変わりました')
+ assert.equal(spoken.at(-1).text,'50キロ規制です')
  t+=4000;run('NavUI.sync()');assert.ok(els.trafficSpeed.hidden);run('stop("USER_BUTTON")')
  console.log('Traffic UI: native pack import, non-nav sign/roadbook, stopped speed and stale GPS passed')
  // Android ZIP is opened without mutating any live recorder or inventing

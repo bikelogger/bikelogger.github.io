@@ -21,7 +21,7 @@
   const profile=vehicle==='car'?'auto':'motorcycle'
   const options={use_ferry:1,...(vehicle==='car'?{}:{use_trails:0}),...modes[mode][1]}
   if(mode!=='short'){if(conditions.tolls)options.use_tolls=0;if(conditions.ferries)options.use_ferry=0;if(conditions.living)options.use_living_streets=0}
-  return {locations,costing:profile,costing_options:{[profile]:options},units:'kilometers',directions_options:{units:'kilometers',language:'ja-JP'}}
+  return {locations,costing:profile,costing_options:{[profile]:options},units:'kilometers',directions_options:{units:'kilometers',language:typeof BikeLanguage==='undefined'?'ja-JP':BikeLanguage.routeLanguage}}
  }
  function decode(encoded){
   if(typeof encoded!=='string')throw Error('道路形状なし')

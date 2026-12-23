@@ -51,7 +51,7 @@ const RideMap=(()=>{
   for(const id of ['radiusDisplayEnabled','radiusVoiceEnabled'])$m(id).disabled=!!phase
   $m('bankVoiceEnabled').disabled=!!phase||vehicle==='car'
   shown('bankVoiceRow',vehicle==='bike')
-  live.setVehicle(vehicle);if(active)live.setLean(vehicle==='bike'&&phase?bank:0)
+  live.setVehicle(vehicle);if(active)live.setLean(phase?(vehicle==='bike'?bank:r?.carSample?.right):0)
   if(active!==sync.previous){sync.previous=active;live.schedule()}
  }
  function accept(p,course,record){
@@ -112,7 +112,7 @@ const RideMap=(()=>{
   const changed=!state.viewerPoint||state.viewerPoint.lat!==fix.lat||state.viewerPoint.lon!==fix.lon||state.viewerPoint.heading!==fix.heading
   replayView.follow=!!playTimer||changed
   if(changed){replayView.setPoint(fix,fix.heading,true);state.viewerPoint=fix}
-  compass();replayView.setLean(p.bank)
+  compass();replayView.setLean(replayView.vehicle==='car'?p.right:p.bank)
  }
  function closeReplayMap(){shown('replayMap',false);replayView.reset();state.viewerPoint=null;live.schedule()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopIdle();else{resumeIdle();live.schedule();replayView.schedule()}})

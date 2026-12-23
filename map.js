@@ -67,8 +67,14 @@
  // No offline region download, prefetch, or service-worker tile cache.
  const cache=new Map(),views=new Set(),tileListeners=new Set();let pending=0
  const sprites=[]
- if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','opening-bike.webp']){const i=new root.Image();i.onload=()=>invalidate();i.src=path;sprites.push(i)}
- const poseIndex=angle=>Math.abs(angle??0)<5?0:Math.abs(angle??0)<20?1:2
+ if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','map-bike-2.webp','map-car-0.webp','map-car-1.webp','map-car-2.webp']){const i=new root.Image();i.onload=()=>invalidate();i.src=path;sprites.push(i)}
+ // Web bank is left-negative. Android's vehicle art mirrors on positive right G.
+ const poseIndex=(value,vehicle='bike')=>{
+  const n=finite(value)?Math.abs(value):0
+  return vehicle==='car'?(n<.10?0:n<.22?1:2):(n<5?0:n<20?1:2)
+ }
+ const markerSprite=(vehicle,i)=>sprites[(vehicle==='car'?3:0)+i]
+ const mirrorPose=(vehicle,sign)=>vehicle==='car'?sign>0:sign<0
  function invalidate(){for(const v of views)v.schedule();for(const fn of tileListeners)fn()}
  function onTiles(fn){tileListeners.add(fn);return ()=>tileListeners.delete(fn)}
  function tile(address,cors=false){
@@ -120,7 +126,7 @@
    this.follow=false;this.schedule()
   }
   setVehicle(mode){if(this.vehicle!==mode){this.vehicle=mode;this.schedule()}}
-  setLean(angle){const i=poseIndex(angle),sign=i?Math.sign(angle):0;if(i!==this.markerIndex||sign!==this.markerSign){this.markerLean=angle;this.markerIndex=i;this.markerSign=sign;this.schedule()}}
+  setLean(angle){const i=poseIndex(angle,this.vehicle),sign=i?Math.sign(angle):0;if(i!==this.markerIndex||sign!==this.markerSign){this.markerLean=angle;this.markerIndex=i;this.markerSign=sign;this.schedule()}}
   setPoint(p,course,force=false){
    if(!valid(p))return
    this.point=p;this.course=finite(course)?course:null
@@ -256,13 +262,14 @@
    }
    if(valid(this.point)){
     const q=xy(this.point);ctx.save();ctx.translate(q.x,q.y);ctx.rotate((finite(this.course)?this.course:0)*R)
-    const sprite=sprites[this.markerIndex],factor=(this.zoom<=11?.72:this.zoom<=14?.88:1)*.82
-    if(this.vehicle==='car')drawCarMarker(ctx,64*factor,finite(this.course));else if(sprite?.complete&&sprite.naturalWidth){
+    const sprite=markerSprite(this.vehicle,this.markerIndex),factor=(this.zoom<=11?.72:this.zoom<=14?.88:1)*.82
+    if(sprite?.complete&&sprite.naturalWidth){
      ctx.scale(factor,factor);ctx.fillStyle='#f4fafc77';ctx.beginPath();ctx.arc(0,0,30,0,2*Math.PI);ctx.fill()
      // Android BANK is left positive; mirror on Web's negative (left) side.
-     if(this.markerIndex&&this.markerSign<0)ctx.scale(-1,1)
+     if(this.markerIndex&&mirrorPose(this.vehicle,this.markerSign))ctx.scale(-1,1)
      ctx.drawImage(sprite,-41,-41,82,82)
-    }else{
+    }else if(this.vehicle==='car')drawCarMarker(ctx,64*factor,finite(this.course))
+    else{
      ctx.fillStyle=finite(this.course)?'#146be3':'#83939c';ctx.strokeStyle='white';ctx.lineWidth=2.3;ctx.beginPath()
      if(finite(this.course)){ctx.moveTo(0,-15);ctx.lineTo(10,10);ctx.lineTo(0,6);ctx.lineTo(-10,10);ctx.closePath()}
      else ctx.arc(0,0,7,0,2*Math.PI)
@@ -278,6 +285,6 @@
    const width=w*mpp(this.center.lat,this.zoom);if(this.lastWidth==null||Math.abs(this.lastWidth-width)>1){this.lastWidth=width;this.onWidth(width)}
   }
  }
- const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,drawCarMarker,View,tile,onTiles}
+ const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,markerSprite,mirrorPose,drawCarMarker,View,tile,onTiles}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BikeMap=api
 })(typeof globalThis!=='undefined'?globalThis:this)

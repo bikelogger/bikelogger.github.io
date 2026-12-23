@@ -46,7 +46,7 @@ const ReplayNav=(()=>{
  function close(){clearRoute();fixes=[];enabled=false;nav.checked=false;nav.disabled=true;show('replaySavedGoal',false);text('')}
  function frame(time,bank){
   if(!enabled||!tracker||arrived||!fixes.length)return
-  view.lean(bank)
+  view.setVehicle(replay?.vehicle??'bike');view.lean(bank)
   const i=indexAt(time);if(i<=last)return
   // A bank-only redraw must not count as a newly received GPS fix.
   let d

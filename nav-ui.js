@@ -91,7 +91,7 @@ const NavUI=(()=>{
    say('compactSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'—')
    $n('compactZero').disabled=$n('zero').disabled
   }
-  if(roadbookVisible){junction.setVehicle(vehicle);junction.lean(vehicle==='bike'&&Number.isFinite(bank)?bank:0);if(changed||primary!==syncRoadbook.previousPrimary)junction.schedule()}
+  if(roadbookVisible){junction.setVehicle(vehicle);junction.lean(vehicle==='car'?r?.carSample?.right:bank);if(changed||primary!==syncRoadbook.previousPrimary)junction.schedule()}
   syncRoadbook.previousPrimary=primary
  }
  function summary(text,sub='',data=null){

@@ -51,8 +51,20 @@ const BikeLanguage=(()=>{
   if(entry?.[lang])return {text:entry[lang],lang}
   const key=lang==='zh-TW'?lang:lang.split('-')[0],terms=words[key]||words.en
   const fill=(i,n,other={})=>({text:(terms[i]||words.en[i]).replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:other[k]),lang:terms[i]?lang:'en-US'})
+  const en=value=>({text:value,lang:key==='en'?lang:'en-US'})
+  const labels={'案内完了':'Guidance complete','計測は継続中':'Recording continues','参考速度':'Advisory speed','制限速度':'Speed limit','次の目的地を計算中':'Calculating next leg','経由地を通過':'Waypoint reached','一時停止に注意':'Stop ahead'}
+  if(Object.hasOwn(labels,text))return en(labels[text])
   const dir=x=>terms[/右|みぎ/.test(x)?1:/左|ひだり/.test(x)?0:2]
   let m
+  if((m=/^(参考、)?(\d+)キロ規制です$/.exec(text)))return en((m[1]?'Advisory speed':'Speed limit')+', '+m[2]+' kilometers per hour.')
+  if((m=/^次の(左折|右折|直進)まで、あと([\d.]+)キロメートル$/.exec(text)))return en('In '+m[2]+' kilometers, '+({'左折':'turn left','右折':'turn right','直進':'go straight'})[m[1]]+'.')
+  if((m=/^次の交差点[をで、\s]*(左|右|ひだり|みぎ|直進)(?:折)?(?:です)?。?$/.exec(text)))return en((/直進/.test(m[1])?'Go straight':/左|ひだり/.test(m[1])?'Turn left':'Turn right')+' at the next intersection.')
+  if((m=/^残り (\S+)\s+到着 (\S+)$/.exec(text)))return en(m[1]+' left\nETA '+m[2])
+  if((m=/^一時停止 (\d+)m$/.exec(text)))return en('Stop in '+m[1]+' m')
+  if((m=/^([\d.]+)(km|m)先、(.+)$/.exec(text))){
+   const cue=resolve(m[3],lang)
+   return en('In '+m[1]+(m[2]==='km'?' kilometers, ':' meters, ')+(cue.lang==='ja-JP'&&/[ぁ-ヿ一-鿿]/.test(m[3])?'check the junction diagram.':cue.text))
+  }
   if(/^(左|右|直進|ひだり|みぎ|まっすぐ)$/.test(text))return {text:dir(text),lang}
   if((m=/^約1キロメートル先、(.+?)です$/.exec(text)))return fill(6,1,{dir:dir(m[1])})
   if((m=/^(\d+)メートル先[を、](ひだり|みぎ|まっすぐ|左|右|直進)(?:です)?(?:。続いて(\d+)メートル、(左|右|直進)方向)?$/.exec(text))){
@@ -68,7 +80,12 @@ const BikeLanguage=(()=>{
   return original
  }
  function speech(text,synth){
-  const s=resolve(text),u=new window.SpeechSynthesisUtterance(s.text)
+  let s=resolve(text)
+  // An old cached route can still contain Japanese provider instructions.
+  if(tag.startsWith('en-')&&(s.lang==='ja-JP'||/[ぁ-ヿ一-鿿]/.test(s.text))){
+   s={lang:tag,text:/[ぁ-ヿ一-鿿]/.test(s.text)?'Check the junction diagram.':s.text}
+  }
+  const u=new window.SpeechSynthesisUtterance(s.text)
   u.lang=s.lang
   const voices=synth?.getVoices?.()||[],match=v=>v.lang.toLowerCase()===s.lang.toLowerCase()
   const voice=voices.find(v=>match(v)&&v.localService)||voices.find(match)||voices.find(v=>v.lang.split('-')[0]===s.lang.split('-')[0])
@@ -119,6 +136,6 @@ const BikeLanguage=(()=>{
   window.addEventListener('languagechange',update)
   update()
  }
- return {resolve,speech,init}
+ return {resolve,speech,init,get routeLanguage(){return tag.startsWith('en-')?'en-US':'ja-JP'}}
 })()
 if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined')BikeLanguage.init()

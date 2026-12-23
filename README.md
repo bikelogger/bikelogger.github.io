@@ -4,6 +4,12 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.44 · 走行表示と英語案内
+
+- 最高速度はREC横に表示。補完データの参考値は灰色破線の丸で区別し、地図全画面では地図上に表示。
+- 自車はAndroid版と共通の画像を使い、CARは左右Gの絶対値0.10/0.22、BIKEはバンク角の絶対値5°/20°で姿勢を切替。
+- 英語選択時の経路取得と交差点・速度案内を英語化。日本語は「40キロ規制です」に短縮。
+
 ## 0.2.43 · 起動時の自動更新
 
 - 起動時に新しい版を確認し、ダウンロードとバージョン確認が完了したら画面を一度だけ再読み込みします。確認ボタンや更新ページの操作は不要です。復帰時・通信復旧時にも確認します。

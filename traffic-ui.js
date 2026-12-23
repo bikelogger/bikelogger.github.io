@@ -35,7 +35,13 @@ const TrafficUI=(()=>{
   alert.textContent=alert.hidden?'':'一時停止 '+q.meters+'m'
   const v=monitor.speed,el=$t('trafficSpeed')
   el.hidden=v==null||eco||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
-  el.classList.toggle('conditional',monitor.reference);el.textContent=v==null?'':String(v);el.title=source+' 参考値・現地標識優先'
+  const parent=$t('app').classList.contains('map-expanded')?$t('mapPanel'):$t('state').parentElement
+  if(parent&&parent!==el.parentElement)parent.append(el)
+  el.classList.toggle('triple',v>=100)
+  el.classList.toggle('conditional',monitor.reference);el.textContent=v==null?'':String(v)
+  const label=monitor.reference?'参考速度':'制限速度'
+  el.title=source+' '+(typeof BikeLanguage==='undefined'?label:BikeLanguage.resolve(label).text)
+  el.setAttribute('aria-label',el.title+' '+(v??'')+' km/h')
  }
  function reset(){if(domestic.abort||domestic.near.length||domestic.route||domestic.index.parts.length)domestic.reset();monitor.reset();activeIndex=null;source='';speedLabel()}
  function clearNotice(){monitor.notice=null;monitor.passive=null;monitor.upcoming=[];speedLabel()}
@@ -145,7 +151,7 @@ const TrafficUI=(()=>{
     ()=>{monitor.mark(hit);if(!hit.rail&&review){review.voice++;showReview($t('trafficReview'))}},hit.rail?'この先、踏切です':'一時停止に注意')
   }
   const limit=monitor.change
-  if(limit!=null)Voice.navigation(monitor.reference?'参考、規制情報は'+limit+'キロです':'制限速度が'+limit+'キロに変わりました',
+  if(limit!=null)Voice.navigation((monitor.reference?'参考、':'')+limit+'キロ規制です',
     ()=>fresh()&&settings.speedVoice&&monitor.stable===limit&&monitor.misses<2)
  }
  function symbols(diagram){

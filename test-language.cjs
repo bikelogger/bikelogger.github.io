@@ -43,3 +43,12 @@ for(const text of ['ブラウザ内保存／ZIP出力','圏外起動の準備完
  assert.doesNotMatch(resolve(text,'en-GB').text,/[ぁ-ヿ一-鿿]/)
  assert.equal(resolve(text,'ja-JP').text,text)
 }
+
+for(const tag of ['en-US','en-GB']){
+ const api=vm.runInNewContext(source+';BikeLanguage',{navigator:{language:tag},window:{SpeechSynthesisUtterance:class{constructor(text){this.text=text}}}})
+ assert.equal(api.routeLanguage,'en-US')
+ for(const [input,pattern] of [['40キロ規制です',/Speed limit.*40/],['参考、50キロ規制です',/Advisory.*50/],['次の交差点、左',/left at the next/],['次の右折まで、あと2.5キロメートル',/2.5.*right/],['100m先、次の交差点を右折',/100.*right/],['50m先、Enter the roundabout',/50.*roundabout/],['100メートル先をひだり',/100.*left/],['この先、踏切です',/crossing/],['目的地に到着しました',/destination/],['ルートを外れました',/route/],['ルートに戻りました',/route/],['環状交差点に入る',/junction diagram/]]){
+  const u=api.speech(input)
+  assert.match(u.lang,/^en-/);assert.match(u.text,pattern,input);assert.doesNotMatch(u.text,/[ぁ-ヿ一-鿿]/)
+ }
+}

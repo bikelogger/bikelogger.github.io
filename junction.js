@@ -40,10 +40,6 @@
   constructor({canvas,credits,status,active,onRedraw=()=>{}}){
    Object.assign(this,{canvas,credits,status,active,onRedraw,source:'osm',vehicle:'bike',data:null,bank:0,scheduled:false,markerPose:0})
    this.ctx=canvas.getContext('2d')
-   this.sprites=[]
-   if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','opening-bike.webp']){
-    const img=new root.Image();img.onload=()=>this.schedule();img.src=path;this.sprites.push(img)
-   }
    map.onTiles(()=>this.schedule())
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
   }
@@ -60,7 +56,7 @@
    }
    this.data=data;this.schedule()
   }
-  lean(bank){const next=map.poseIndex(bank)*Math.sign(bank||0);if(this.markerPose!==next){this.markerPose=next;this.bank=bank;this.schedule()}}
+  lean(bank){const next=map.poseIndex(bank,this.vehicle)*Math.sign(bank||0);if(this.markerPose!==next){this.markerPose=next;this.bank=bank;this.schedule()}}
   schedule(){if(this.scheduled||!this.active()||!hasCard(this.data))return;this.scheduled=true;root.requestAnimationFrame(()=>{this.scheduled=false;if(this.active()&&hasCard(this.data))this.draw()})}
   draw(){
    const d=this.data,r=(typeof driveRect==='function'&&this.canvas.closest?.('#app,#viewer')?driveRect(this.canvas):this.canvas.getBoundingClientRect()),w=r.width,h=r.height;if(w<1||h<1)return
@@ -126,8 +122,9 @@
      // Do not pin a distant vehicle to the edge or invent lateral position.
      if(x>=size*.35&&x<=w-size*.35&&y>=size*.35&&y<=h-size*.35){
       ctx.save();ctx.translate(x,y);ctx.rotate((diagram.markerHeading||0)*R)
-      const sprite=this.sprites[Math.abs(this.markerPose)]
-      if(this.vehicle==='car')map.drawCarMarker(ctx,size,true);else if(sprite?.complete&&sprite.naturalWidth){if(this.markerPose<0)ctx.scale(-1,1);ctx.drawImage(sprite,-size/2,-size/2,size,size)}
+      const sprite=map.markerSprite(this.vehicle,Math.abs(this.markerPose))
+      if(sprite?.complete&&sprite.naturalWidth){if(map.mirrorPose(this.vehicle,this.markerPose))ctx.scale(-1,1);ctx.drawImage(sprite,-size/2,-size/2,size,size)}
+      else if(this.vehicle==='car')map.drawCarMarker(ctx,size,true)
       else {ctx.fillStyle='#254a77';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-size*.36);ctx.lineTo(size*.22,size*.24);ctx.lineTo(0,size*.12);ctx.lineTo(-size*.22,size*.24);ctx.closePath();ctx.fill();ctx.stroke()}
       ctx.restore()
      }
