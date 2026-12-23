@@ -1,8 +1,8 @@
 'use strict'
-// Port of the Android BikeLogger 0.5.0 internal release's T04/T05 BANK core.
-// Upstream: motomak/BikeLogger @ 790b8e82eb632426a0acf20d54e47274ca88029f
-// BikeLoggerMotionGravity, BikeLoggerAdaptiveGravity (roll axis only),
-// BikeLoggerRideAxisLearner, BikeLoggerT04Fusion (T04/RIDE paths).
+// Port of the Android BikeLogger 0.5.2 release's T04/T05 BANK core.
+// Upstream: motomak/BikeLogger @ dae4bbf94894b135d7954c79fa90ffbe7df1c07b
+// BikeLoggerMotionGravity, BikeLoggerAdaptiveGravity (axis and C fallback),
+// BikeLoggerRideAxisLearner, BikeLoggerT04Fusion (T04/C/RIDE paths).
 // Internal angles are LEFT-positive as in Android; the Web adapter exposes
 // RIGHT-positive at the boundary. Time is monotonic seconds, gyro rad/s.
 // Platform adaptation: no Android GAME_ROTATION_VECTOR API in browsers.
@@ -21,14 +21,14 @@ const AndroidBank = (() => {
  const angle=(a,b)=>Math.acos(clamp(dot(unit(a),unit(b)),-1,1))/R
  const bank=(u,lateral,g)=>clamp(Math.atan2(dot(g,lateral),dot(g,u))/R,-90,90)
  const horizontal=(a,u)=>unit(sub(a,mul(u,dot(a,u))))
- const trim=(a,t,span)=>{while(a.length&&t-a[0].t>span)a.shift()}
+ const trim=(a,t,span)=>{while(a.length&&t-a[0].t>span+1e-9)a.shift()}
  const qmul=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],
    a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],
    a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],
    a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]
  const qrot=(q,v)=>{const a=q.slice(1),t=mul(cross(a,v),2);return add(add(v,mul(t,q[0])),cross(a,t))}
  const qinv=q=>[q[0],-q[1],-q[2],-q[3]]
- const qdelta=(w,dt)=>{const n=norm(w),a=n*dt;return a<1e-10?[1,0,0,0]:[Math.cos(a/2),...mul(w,Math.sin(a/2)/n)]}
+ const qdelta=(w,dt)=>{const n=norm(w),a=n*dt;return Math.abs(a)<1e-10?[1,0,0,0]:[Math.cos(a/2),...mul(w,Math.sin(a/2)/n)]}
 
  // BikeLoggerMotionGravity.kt, gyroStabilizedAveraging=true.
  class MotionGravity {
@@ -138,51 +138,31 @@ const AndroidBank = (() => {
    const old=this.gps
    if(old&&f.t<=old.t)return
    this.gps=f
-   if(!finite(f.speed)||!finite(f.accuracy)||f.accuracy>25){this.moving=false;this.yawT=null;this.yaw=NaN;return}
+   if(!finite(f.speed)||!finite(f.accuracy)||f.accuracy>25){this.moving=false;this.course=null;this.courseQuiet=false;this.yawT=null;this.yaw=NaN;return}
    if(!this.moving&&f.speed>=15)this.moving=true
    if(this.moving&&f.speed<=10)this.moving=false
-   if(old&&old.speed>=15&&f.speed>=15&&finite(old.heading)&&finite(f.heading)&&inRange(f.t-old.t,.4,3)){
-    this.yaw=wrap(f.heading-old.heading)*R/(f.t-old.t);this.yawT=f.t;this.intervalStart=old.t
-    const dir=this.yaw>R?1:this.yaw< -R?-1:0
-    if(dir&&dir!==this.direction){this.direction=dir;this.changeT=f.t}
-   }else{this.yaw=NaN;this.yawT=null}
-   this.previousGood=old&&old.speed>=20&&finite(old.accuracy)&&old.accuracy<=8
-   if(this.yawT!=null)this.vote(f,false)
+   const previous=this.course
+   this.courseQuiet=false
+   if(f.speed>=15&&finite(f.heading)){
+    if(previous&&inRange(f.t-previous.t,.4,3)){
+     this.yaw=wrap(f.heading-previous.heading)*R/(f.t-previous.t);this.yawT=f.t;this.intervalStart=previous.t
+     this.courseQuiet=Math.abs(this.yaw)<4*R
+     const dir=this.yaw>R?1:this.yaw< -R?-1:0
+     if(dir&&dir!==this.direction){this.direction=dir;this.changeT=f.t}
+    }
+    this.course=f
+   }
   }
-  vote(f,afterFit){
+  vote(f){
    if(this.axis&&!this.signLocked&&!this.pendingFlip&&this.yawT!==this.lastVote){
     const matched=this.signSamples.filter(s=>s.t>=this.intervalStart&&s.t<=this.yawT)
     const l=unit(cross(this.u,this.axis)),banks=matched.map(s=>bank(this.u,l,s.v))
     const mb=banks.length?banks.reduce((s,x)=>s+x,0)/banks.length:0
     const stable=banks.length?banks.filter(x=>Math.abs(x)>=3&&x*mb>0).length/banks.length:0
     const duration=matched.length>1?matched.at(-1).t-matched[0].t:0
-    // Steady bends can have almost zero roll rate. At GPS arrival require
-    // independent gyro yaw over the SAME interval and plausible lean.
-    // Keep the original post-PCA vote as a fallback, once per fix.
-    if(!matched.length)return
-    const turn=matched.reduce((sum,s)=>sum+s.turn,0)/matched.length
-    const expected=Math.atan(f.speed/3.6*Math.abs(turn)*R/G)/R
-    const yaw=this.yaw/R
-    const gpsLean=Math.atan(f.speed/3.6*Math.abs(yaw)*R/G)/R
-    // A short bend may end before the second GPS fix in that direction.
-    // Require sustained same-direction yaw and bank together in the IMU
-    // samples, with no interruption or large gap in the supporting run.
-    let since=null,last=null,sustained=false
-    for(const [i,sample] of matched.entries()){
-     const b=banks[i]
-     if(sample.turn*Math.sign(yaw)<4||b*Math.sign(mb)<4){since=null;continue}
-     if(since==null||sample.t-last>.12)since=sample.t
-     last=sample.t
-     if(last-since>=.65)sustained=true
-    }
-    const steady=this.changeT!=null&&f.t-this.changeT>=.8&&inRange(turn/yaw,.6,1.5)
-    const shortBend=sustained&&inRange(turn/yaw,.5,2)&&inRange(Math.abs(mb)/gpsLean,.55,1.8)
-    const corroborated=this.status==='AXIS_SIGN_PENDING'&&this.confidence>=.77&&inRange(f.t-this.lastFit,-.5,15)&&
-     this.previousGood&&f.speed>=25&&f.accuracy<=6&&inRange(Math.abs(yaw),5,35)&&
-     (steady||shortBend)&&inRange(Math.abs(mb)/expected,.55,1.8)&&
-     inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.8
-    if(corroborated||afterFit&&f.speed>=30&&f.accuracy<=6&&inRange(Math.abs(this.yaw)/R,2,18)&&inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.80&&this.changeT!=null&&this.yawT-this.changeT>=2){
-     this.lastVote=this.yawT
+    // Android evaluates a GPS interval once, only after an accepted axis fit.
+    this.lastVote=this.yawT
+    if(f.speed>=30&&f.accuracy<=6&&inRange(Math.abs(this.yaw)/R,2,18)&&inRange(Math.abs(mb),5,40)&&duration>=.65&&matched.length>=10&&stable>=.80&&this.changeT!=null&&this.yawT-this.changeT>=2){
      if(this.firstVote==null)this.firstVote=this.yawT
      if(this.yaw>0)this.right++;else this.left++
      this.evidence+=mb*this.yaw<0?1:-1;this.votes++
@@ -196,13 +176,13 @@ const AndroidBank = (() => {
   }
   estimate(g,t){
    const l=this.axis?unit(cross(this.u,this.axis)):this.lateral
-   return {bank:bank(this.u,l,g),mode:this.status,confidence:this.confidence,verified:!!this.axis&&this.signLocked&&this.status==='AXIS_AUTO'&&this.confidence>=.60,fresh:!!this.gps&&age(t,this.gps.t,2.5)}
+   return {axis:this.axis,bank:bank(this.u,l,g),mode:this.status,confidence:this.confidence,verified:!!this.axis&&this.signLocked&&this.status==='AXIS_AUTO'&&this.confidence>=.60,fresh:!!this.gps&&age(t,this.gps.t,2.5)}
   }
   onGyro(t,w,g){
    const dt=this.lastGyro==null?0:t-this.lastGyro;this.lastGyro=t
    if(inRange(dt,.00001,.1)){const k=1-Math.exp(-dt/.30);this.slow=add(mul(this.slow,1-k),mul(w,k))}
    if(!this.frozen&&(this.lastSignSample==null||t-this.lastSignSample>=.05-1e-9)){
-    this.lastSignSample=t;this.signSamples.push({t,v:g,turn:-dot(w,g)/R});trim(this.signSamples,t,5)
+    this.lastSignSample=t;this.signSamples.push({t,v:g});trim(this.signSamples,t,5)
    }
    if(this.pendingFlip&&this.axis){
     const quiet=age(t,this.yawT,2.5)&&Math.abs(this.yaw)<2*R
@@ -233,7 +213,7 @@ const AndroidBank = (() => {
    this.confidence=clamp(coherence*Math.min(1,trace/.4),0,1)
    this.status=this.signLocked?'AXIS_AUTO':this.pendingFlip?'AXIS_SIGN_WAIT_UPRIGHT':'AXIS_SIGN_PENDING'
    this.lastFit=t
-   this.vote(f,true)
+   this.vote(f,t,g)
    this.freezeIfReady()
   }
   freezeIfReady(){
@@ -366,14 +346,10 @@ const AndroidBank = (() => {
   }
  }
 
- // BikeLoggerT04Fusion.kt, T04/RIDE sources. Retains the exact straight
- // evidence, offset rate/limit, source verification and 1.5 s handover.
  // Android 1.004c sign voting is per 250 ms, independent of the T04 GPS interval vote.
  class LegacyAxis extends AdaptiveAxis{
-  vote(){}
-  onGyro(t,w,g){
-   super.onGyro(t,w,g)
-   if(!this.axis||this.signLocked||!age(t,this.yawT,2.5)||!this.moving||t-(this.voted??-Infinity)<.25)return
+  vote(f,t,g){
+   if(this.signLocked||t-(this.voted??-Infinity)<.25-1e-9)return
    this.voted=t
    const b=this.estimate(g,t).bank
    if(Math.abs(b)<5||!finite(this.yaw)||Math.abs(this.yaw)<=1.5*R)return
@@ -384,35 +360,93 @@ const AndroidBank = (() => {
    }else if(this.votes>=20)this.evidence=this.votes=0
   }
  }
- // Integrate the raw attitude and correct only with a coherent GPS-gated
- // straight or stationary window. Do not use uncancelled dynamic acceleration.
+ // C branch. Store gravity in phone axes, with candidate accelerations in
+ // the raw gyro frame. A correction rotates up, never the calibrated ZERO.
  class LegacyGravity extends MotionGravity{
-  constructor(u,t){super(u,t,false);this.history=[];this.checked=-Infinity;this.sampled=-Infinity}
-  onAccelerometer(t,a,axis,protect){
-   if(t-this.sampled<.05-1e-8)return
-   const f=this.gps,stop=f?.speed<=2.5
-   if(t-this.sampled>.20||this.stop!==stop)this.history=[]
-   this.sampled=t;this.stop=stop
-   if(!f||protect||!age(t,f.t,2.5)||!finite(f.speed)||!finite(f.accuracy)||f.accuracy>15||
-      (!stop&&(!axis.moving||norm(axis.slow)>.1||!finite(axis.yaw)||Math.abs(axis.yaw)>=4*R||!finite(f.acceleration)||Math.abs(f.acceleration)>=.35))){
-    this.history=[];return
-   }
-   const window=this.history
-   window.push({t,q:this.q,v:stop?a:qrot(this.q,a)});trim(window,t,stop?2.6:2.5)
-   if(t-this.checked<.25||window.length<(stop?36:26)||t-window[0].t<(stop?2.3:1.8))return
-   this.checked=t
-   if(stop&&window.some(s=>2*unsignedAngle(s.q,window[0].q)>1.5))return
-   const values=window.map(s=>s.v),m=mean(values),bins=[]
-   if(!inRange(norm(m),9,10.6))return
-   for(const s of window)(bins[Math.floor((s.t-window[0].t)*2)]??=[]).push(s.v)
-   if(bins.some(bin=>angle(m,mean(bin))>(stop?8:1.7)))return
-   if(stop){
-    const k=Math.floor(values.length/2),a=mean(values.slice(0,k)),b=mean(values.slice(k))
-    if(!inRange(norm(a),9,10.6)||!inRange(norm(b),9,10.6)||angle(a,b)>1)return
-   }
-   const target=unit(stop?m:qrot(qinv(this.q),m)),k=Math.min(1,(stop ? .5 : .0875)/Math.max(1e-8,angle(this.up,target)))
-   this.up=unit(add(mul(this.up,1-k),mul(target,k)))
+  constructor(u,t){
+   super(u,t,false);this.history=[];this.still=[];this.checked=-Infinity;this.sampled=-Infinity
+   this.lastPlatform=-Infinity;this.moving=false;this.intervals=[];this.forwardVotes=[];this.forwardSign=0
   }
+  platform(t,v,a){
+   const f=this.gps
+   if(!f||!a.axis||a.status!=='AXIS_AUTO'||a.confidence<.70||!a.moving||f.speed<20||
+      !a.courseQuiet||norm(a.slow)>.10||!age(t,f.t,2.5)||
+      !finite(f.acceleration)||Math.abs(f.acceleration)>.9||!age(t,this.lastGyro,.1)||t-this.lastPlatform<.1-1e-9)return
+   const lateral=unit(cross(a.u,a.axis))
+   const error=wrap(bank(a.u,lateral,v)-bank(a.u,lateral,this.up))
+   if(!finite(error)||Math.abs(error)>45)return
+   this.lastPlatform=t
+   if(Math.abs(error)>=.002)this.up=unit(qrot(qinv(qdelta(a.axis,clamp(error,-.08,.08)*R)),this.up))
+  }
+  onGps(f){
+   const old=this.gps
+   this.gps=f
+   if(!finite(f.speed)||!finite(f.accuracy)||f.accuracy>25){
+    this.history=[];this.intervals=[];this.forwardVotes=[];this.forwardSign=0;this.moving=false;this.firstStop=null;return
+   }
+   if(f.speed>=15)this.moving=true
+   if(f.speed>2.5){this.still=[];this.firstStop=null}
+   else if(this.firstStop==null)this.firstStop=f.t
+   if(this.moving&&f.speed<=10){this.moving=false;this.still=[];this.history=[];this.firstStop=null;this.intervals=[]}
+   if(!old||!finite(f.acceleration)){this.intervals=[];return}
+   const good=inRange(f.t-old.t,.65,1.8)&&f.accuracy<=12&&Math.abs(f.acceleration)<=3.2&&f.speed>=15&&old.speed>=15
+   this.intervals.push({start:old.t,t:f.t,good,a:f.acceleration});trim(this.intervals,f.t,8)
+   if(!good||this.forwardSign||Math.abs(f.acceleration)>3||!this.axis||norm(this.axis.slow)>.10)return
+   const rows=this.history.filter(p=>p.fw&&p.t>=old.t&&p.t<=f.t)
+   if(rows.length<10||!this.axis.signLocked||this.axis.confidence<.7)return
+   const force=sub(mean(rows.map(p=>p.v)),mul(qrot(this.q,this.up),G))
+   const measured=dot(force,unit(mean(rows.map(p=>p.fw))))
+   addForwardVote(this,f,measured)
+  }
+  onAccelerometer(t,a,axis,protect){
+   this.axis=axis
+   if(t-this.sampled<.05-1e-9)return
+   this.sampled=t
+   if(!inRange(norm(a),4,17))return
+   const f=this.gps,stop=f&&f.speed<=2.5&&this.firstStop!=null
+   if(stop&&age(t,f.t,8)&&t-this.firstStop>=1){this.still.push({t,q:this.q,v:a});trim(this.still,t,2.6)}
+   else this.still=[]
+   const fw=axis.status==='AXIS_AUTO'&&axis.confidence>=.70?qrot(this.q,axis.axis):null
+   this.history.push({t,v:qrot(this.q,a),fw});trim(this.history,t,5)
+   if(t-this.checked<.25-1e-9)return
+   this.checked=t
+   if(!f||protect||!age(t,f.t,2.5)||!finite(f.speed)||!finite(f.accuracy)||f.accuracy>25)return
+   if(stop){
+    const w=this.still
+    if(w.length<36||t-w[0].t<2.3||w.some(p=>2*unsignedAngle(p.q,w[0].q)>1.5))return
+    const mid=(w[0].t+t)/2,k=w.filter(p=>p.t<=mid).length
+    if(Math.min(k,w.length-k)<16)return
+    const values=w.map(p=>p.v),a=mean(values.slice(0,k)),b=mean(values.slice(k))
+    if(!inRange(norm(a),9,10.6)||!inRange(norm(b),9,10.6)||angle(a,b)>1)return
+    this.correct(w,values,true,false);return
+   }
+   if(!axis.moving||norm(axis.slow)>.1||!axis.courseQuiet||!finite(f.acceleration))return
+   const dynamic=Math.abs(f.acceleration)>=.35,end=dynamic?f.t:t
+   if(dynamic&&(!this.forwardSign||t-f.t>1.3))return
+   for(const sec of [5,4,3,2]){
+    const w=this.history.filter(p=>p.t<=end&&end-p.t<=sec)
+    if(w.length<26||w.at(-1).t-w[0].t<sec-.20)continue
+    const values=[]
+    for(const p of w){
+     if(!dynamic){values.push(p.v);continue}
+     const seg=this.intervals.find(x=>x.start<=p.t&&p.t<=x.t)
+     if(!p.fw||!seg?.good)break
+     values.push(sub(p.v,mul(p.fw,this.forwardSign*seg.a)))
+    }
+    if(values.length===w.length&&this.correct(w,values,false,dynamic))return
+   }
+  }
+  correct(w,values,stop,dynamic){
+   const m=mean(values),bins=[]
+   if(!inRange(norm(m),9,10.6))return false
+   w.forEach((p,i)=>(bins[Math.floor((p.t-w[0].t)*2+1e-9)]??=[]).push(values[i]))
+   if(bins.length<(stop?5:4)||bins.some(bin=>angle(m,mean(bin))>=(stop?8:dynamic?2.5:1.7)))return false
+   const target=unit(stop?m:qrot(qinv(this.q),m)),delta=angle(this.up,target)
+   if(delta<1e-6||delta>(stop?35:dynamic?6:25))return true
+   this.up=unit(qrot(qdelta(unit(cross(this.up,target)),Math.min(stop ? .5 : .0875,delta)*R),this.up))
+   return true
+  }
+  clearBins(){super.clearBins();this.history=[];this.still=[]}
  }
  function extraPaths(u,t){
   return {legacy:{model:new LegacyGravity(u,t),axis:new LegacyAxis(u)},
@@ -487,7 +521,7 @@ const AndroidBank = (() => {
    if(this.lastOutput==null||t>this.lastOutput)this.lastOutput=t
    const x=(finite(a.bank)?a.bank:0)-this.applied.T04
    const y=(b&&finite(b.bank)?b.bank:x)-this.applied.RIDE
-   const blending=this.transition&&inRange(t-this.transition.t,0,1.5)
+   const blending=this.transition&&t>=this.transition.t&&t-this.transition.t<1.5
    const k=blending?clamp((t-this.transition.t)/1.5,0,1):1
    const target=this.source==='RIDE'?y:this.source==='C'&&c?c.bank-this.applied.C:x
    const value=blending?this.transition.from*(1-k)+target*k:target
@@ -499,7 +533,7 @@ const AndroidBank = (() => {
  }
 
  // Browser adapter: all raw motion values are screen-aligned already.
- // Independent orientation up, if present, only removes yaw in T05/Fusion.
+ // Platform up removes yaw in T05/Fusion and limits C drift on straights.
  // T04 3-D gyro gravity is the input to the native adaptive roll-axis path.
  function create(gravity,bias,t){
   const u=unit(vec(gravity))
@@ -509,8 +543,7 @@ const AndroidBank = (() => {
     correctionTotal:0,forwardVotes:[],forwardSign:0,forwardAxis:null,forwardSamples:[],lastForwardSample:null}
  }
  // Native forward-polarity covariance test, using the completed GPS bracket.
- // Additional platform safety: require an independently validated physical
- // forward sign before feeding yaw/longitudinal acceleration compensation.
+ // The display G polarity is independent of the signed axis used in the BANK model.
  function observeForward(s,f){
   const p=s.gps,a=s.axis
   if(!p||!a.axis||!s.axis.signLocked||a.confidence<.70||s.forwardSign||!inRange(f.t-p.t,.65,1.8)||f.accuracy>12||f.speed<15||p.speed<15||!finite(f.acceleration)||Math.abs(f.acceleration)>3||norm(a.slow)>.10)return
@@ -518,7 +551,10 @@ const AndroidBank = (() => {
   s.forwardAxis=a.axis
   const samples=s.forwardSamples.filter(x=>x.t>=p.t&&x.t<=f.t)
   if(samples.length<10)return
-  s.forwardVotes.push({t:f.t,a:f.acceleration,b:samples.reduce((sum,x)=>sum+dot(x.force,a.axis),0)/samples.length})
+  addForwardVote(s,f,samples.reduce((sum,x)=>sum+dot(x.force,a.axis),0)/samples.length)
+ }
+ function addForwardVote(s,f,b){
+  s.forwardVotes.push({t:f.t,a:f.acceleration,b})
   trim(s.forwardVotes,f.t,90)
   if(s.forwardVotes.length<6||s.forwardVotes.at(-1).t-s.forwardVotes[0].t<6)return
   const aa=s.forwardVotes.map(v=>v.a),bb=s.forwardVotes.map(v=>v.b)
@@ -559,6 +595,7 @@ const AndroidBank = (() => {
   let v=unit(vec(u));if(norm(v)<.9)return
   if(s.platform==null)s.orientationSign=dot(v,s.model.up)<0?-1:1
   v=mul(v,s.orientationSign||1)
+  s.legacy.model.platform(t,v,s.legacy.axis)
   s.platform={t,v};s.ride.onUp(t,v);s.fusion.onUp(t,v)
  }
  function step(s,a,w,t,dt,allowUnknownRest=false,protectStart=false){
@@ -576,13 +613,13 @@ const AndroidBank = (() => {
   const stopped=known?speed<2.5:allowUnknownRest
   const stable=stopped&&norm(rate)<2.5*R&&Math.abs(norm(raw)-G)<.45
   s.rest=stable?s.rest+dt:0
-  const fw=s.forwardSign&&s.axis.signLocked&&s.axis.axis&&s.axis.confidence>=.70?mul(s.axis.axis,s.forwardSign):null
+  const fw=s.axis.signLocked&&s.axis.status==='AXIS_AUTO'&&s.axis.confidence>=.70?s.axis.axis:null
   s.model.onAccelerometer(t,raw,fw,protectStart)
   for(const path of [s.legacy,s.t02]){
    path.model.onGyro(t,rate);path.axis.onGyro(t,rate,path.model.up)
    if(path===s.legacy)path.model.onAccelerometer(t,raw,path.axis,protectStart)
    else{
-    const fw2=path.forwardSign&&path.axis.signLocked&&path.axis.confidence>=.70?mul(path.axis.axis,path.forwardSign):null
+    const fw2=path.axis.signLocked&&path.axis.status==='AXIS_AUTO'&&path.axis.confidence>=.70?path.axis.axis:null
     path.model.onAccelerometer(t,raw,fw2,protectStart)
     if(path.lastForwardSample==null||t-path.lastForwardSample>=.05-1e-9){
      path.lastForwardSample=t;path.forwardSamples.push({t,force:sub(raw,mul(path.model.up,G))});trim(path.forwardSamples,t,5)

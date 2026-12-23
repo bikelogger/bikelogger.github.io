@@ -1,11 +1,11 @@
 # Android reference and parity contract
 
-Additional 0.2.34 comparison with Android 0.5.2 revision dae4bbf9. Original reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
+Additional 0.2.35 comparison with Android 0.5.2 revision dae4bbf9. Original reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.34 | Status |
+| Area | Android source | Web 0.2.35 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
-| T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths with Web steady and short bend sign votes (see README); C fallback with signed votes and source blending. Browser orientation and reduced legacy compensation differ from native |
+| T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/C votes only after accepted fits, signed T04 compensation, C platform, stop and longitudinal corrections, RIDE source blending. Browser orientation replaces Android rotation vector. See the paired replay procedure. |
 | Provisional start, static ZERO | MainActivity.kt savePreRideZero, BikeLoggerPreRideZero.kt | android-session.js, ride.js | Same integrated excursion/net, norm, 1 s/35 samples; browser 20 ms buckets instead of minimum-interval decimation; at low rate stays provisional; startup-only Web GPS-lag protection, see README |
 | Departure | MainActivity.kt onGpsForDeparture | android-session.js RideSession.fix | 2 fixes at >=3 km/h or 1 >=10 km/h; browser speed accuracy unavailable, horizontal accuracy <=35 m substitute |
 | T07 moving-start ZERO | BikeLoggerRideFirstZero.kt | android-session.js | Same binning, window, GPS and turn rejection; require true device GPS heading |
@@ -61,3 +61,18 @@ Regression commands:
     node test-ride-zip.cjs
 
 Real Android/iPhone browser tests remain mandatory. The JavaScript tests use simulated IMU/GPS and storage, not the real OS sensor rate, process lifetime or storage quota.
+
+## Paired BANK replay
+
+Use an Android 0.5.2 source checkout at dae4bbf94894b135d7954c79fa90ffbe7df1c07b. Set ANDROID_SRC to the directory containing the four Kotlin files. Run locally, with PRIVATE pointing to a private temporary directory outside the repository. All event files and traces contain sensitive ride measurements. Do not commit them.
+
+```sh
+kotlinc "$ANDROID_SRC/BikeLoggerAdaptiveGravity.kt" "$ANDROID_SRC/BikeLoggerMotionGravity.kt" "$ANDROID_SRC/BikeLoggerRideAxisLearner.kt" "$ANDROID_SRC/BikeLoggerT04Fusion.kt" tools/ReplayBank.kt -include-runtime -d "$PRIVATE/replay.jar"
+node tools/replay-bank.cjs "$PRIVATE/detail.csv" "$PRIVATE/events" > "$PRIVATE/web"
+java -jar "$PRIVATE/replay.jar" < "$PRIVATE/events" > "$PRIVATE/android"
+node tools/compare-bank.cjs "$PRIVATE/web" "$PRIVATE/android"
+```
+
+For a second pass use `--session` before a fresh events filename. This mode recomputes Web automatic ZERO events and sends those same events to Kotlin. No native ZERO detection or manual tap reconstruction is attempted. Both modes require Web detail.csv with gyro, individual GPS fix times and ZERO events. Both traces begin with elapsed time, right-positive BANK, source, verified flag, primary BANK and output confidence. A sample with a new session ZERO is compared before applying that ZERO to both engines. Motion callbacks combine gyro then accelerometer. Platform up is recovered from logged snapshots with arbitrary yaw. The timestamps of fixes and platform events are reconstructed from age.
+
+Four existing Web rides gave 229155 motion pairs per pass. With recorded ZERO, 147960 samples at >=15 km/h had mean absolute BANK difference 0.0038 degrees and maximum 0.291 degrees (rounded up). With recomputed shared ZERO the mean was 0.0032 degrees. Source and verification flags agreed in both passes. The quiet subset requires speed below 1 km/h and angular rate magnitude below 2 degrees/s. First verified means first verified output from any selected estimator, not T04 freeze. This is a comparison between implementations with matched inputs. It does not establish real lean accuracy, the correct physical sign, native event timing, or repeatability across different ZERO poses. A change in ZERO can change the selected axis and even reverse the estimated turn. Keep the unblended T04, C and RIDE values for diagnosis.

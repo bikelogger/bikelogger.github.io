@@ -4,6 +4,13 @@
 
 Experimental motorcycle lean angle and GPS logger. Japanese by default with optional translations. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.35 · バンク角推定の照合
+
+- Android 0.5.2 と同じく、ロール軸の候補を更新できたときに左右の判定を進めます。0.2.18～19 で加えた Web 独自の先行判定を外しました。
+- C 方式の停止中・直進中の重力補正、姿勢センサーによるドリフト補正、加減速補正を更新。T04 と T02 の加速度補正に符号確定後の軸を使用します。
+- 詳細 CSV の末尾に T04、C、RIDE の個別角度、C の確定状態・信頼度・判定回数、出力信頼度を追加しました。
+- [オフライン比較手順](ANDROID_PARITY.md#paired-bank-replay)を追加。ZERO 条件で左右の判定が変わる場合があります。再生比較は実車の傾きや左右の正しさを保証しません。
+
 ## 0.2.34 · 車体起こし、交差点、ログ、言語
 
 - 発進前に静止、車体の起こし動作、再静止を検出し、停車と姿勢の一致を確認して ZERO を更新。バンク角に C 系の補助推定を追加し、前後 G は独立した T02 系の推定を使用。Android とセンサー入力や補正条件に差があり、実車での比較は未確認です。

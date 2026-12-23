@@ -109,7 +109,7 @@ console.log('Browser heading adapter OK')
  console.log('Startup protection: stale GPS zero, actual acceleration, normal observer restored after departure')
 }
 
-// A fitted axis, steady lean and yaw with no further roll excitation.
+// No additional GPS sign votes without a new accepted roll fit.
 {
  const trial=(gyroScale=1,accuracy=4,mirror=1)=>{
   const a=new B.AdaptiveAxis([0,0,1])
@@ -128,11 +128,11 @@ console.log('Browser heading adapter OK')
   return a
  }
  const axis=trial()
- assert.ok(axis.frozen&&axis.signLocked&&axis.left===2&&axis.right===8)
+ assert.ok(!axis.signLocked&&axis.votes===0)
  assert.equal(trial(-1).votes,0)
  assert.equal(trial(1,12).votes,0)
  const mirrored=trial(1,4,-1)
- assert.ok(mirrored.pendingFlip&&!mirrored.signLocked)
+ assert.ok(!mirrored.pendingFlip&&!mirrored.signLocked)
 }
 
 // One short turn in a single GPS interval. A gap, a sign reversal or
@@ -147,7 +147,7 @@ console.log('Browser heading adapter OK')
   a.onGps(fix(1,40,4,42))
   return a.left
  }
- assert.equal(bend(),1)
+ assert.equal(bend(),0)
  assert.equal(bend(-15),0)
  assert.equal(bend(21),0)
  assert.equal(bend(15,i=>i>=9&&i<=11),0)
@@ -161,4 +161,37 @@ console.log('Browser heading adapter OK')
  a.verified=true
  for(const t of [3,4,5])f.onGps(fix(t,0),a,null,c)
  assert.equal(f.source,'T04')
+}
+// A brief fall below 15 km/h should not erase the preceding valid bearing.
+{
+ const a=new B.AdaptiveAxis([0,0,1])
+ a.onGps(fix(1,25,4,355));a.onGps(fix(2,13,4,120));a.onGps(fix(3,25,4,5))
+ near(a.yaw/R,5,1e-8)
+ a.onGps(fix(7,25,4,20));assert.equal(a.courseQuiet,false)
+}
+// C must not count 250 ms ticks when the roll-axis fit did not run.
+{
+ const s=B.create({x:0,y:0,z:G},{x:0,y:0,z:0},0),a=s.legacy.axis
+ a.axis=[0,-1,0];a.confidence=.9;a.status='AXIS_SIGN_PENDING'
+ const g=[-Math.sin(12*R),0,Math.cos(12*R)]
+ for(let i=0;i<200;i++){
+  if(i%50===0)a.onGps(fix(i/50,45,4,90+i/5))
+  a.onGyro(i/50,[0,0,0],g)
+ }
+ assert.equal(a.votes,0)
+ for(let i=0;i<6;i++)a.vote(a.gps,4+i*.25,g)
+ assert.ok(a.signLocked&&a.frozen)
+}
+// Platform updates work in both directions and reject a turning vehicle.
+for(const sign of [-1,1]){
+ const s=B.create({x:0,y:0,z:G},{x:0,y:0,z:0},0)
+ const {model,axis}=s.legacy
+ axis.axis=[0,-1,0];axis.confidence=.9;axis.status='AXIS_AUTO'
+ B.gps(s,fix(1));B.gps(s,fix(2))
+ model.onGyro(2,[0,0,0])
+ const up=[Math.sin(sign*8*R),0,Math.cos(8*R)]
+ model.platform(2,up,axis)
+ near(axis.estimate(model.up,2).bank,sign*.08,1e-6)
+ B.gps(s,fix(3,45,4,105));model.onGyro(3,[0,0,0]);model.platform(3,up,axis)
+ near(axis.estimate(model.up,3).bank,sign*.08,1e-6)
 }
