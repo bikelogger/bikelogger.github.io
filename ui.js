@@ -278,7 +278,10 @@ function initializeUI(){
  }})
  uiGet('viewer').addEventListener('close',()=>uiViewer(false))
  uiGet('mapExpand').onclick=()=>{
-  const expanded=uiGet('app').classList.toggle('map-expanded');uiGet('mapExpand').textContent=expanded?'×':'⛶';uiGet('mapExpand').setAttribute('aria-label',expanded?'地図パネルを縮小':'地図パネルを拡大');requestAnimationFrame(render)
+  const expanded=uiGet('app').classList.toggle('map-expanded')
+  // Fullscreen hides the REC row. Keep the very same button and handler.
+  uiGet(expanded?'mapPanel':'recGroup').append(uiGet('navActions'))
+  uiGet('mapExpand').textContent=expanded?'×':'⛶';uiGet('mapExpand').setAttribute('aria-label',expanded?'地図パネルを縮小':'地図パネルを拡大');requestAnimationFrame(render)
  }
  uiGet('keepScreen').checked=uiLoad('keepScreen','true')==='true'
  uiGet('keepScreen').onchange=()=>{uiStore('keepScreen',uiGet('keepScreen').checked);syncEco()}

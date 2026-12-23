@@ -4,6 +4,11 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.45 · ナビ操作と速度標識の配置
+
+- ナビ操作はREC横に配置。地図全画面時のみ地図上に戻す。
+- 速度規制標識は地図左下に戻し、直径60pxに拡大。
+
 ## 0.2.44 · 走行表示と英語案内
 
 - 最高速度はREC横に表示。補完データの参考値は灰色破線の丸で区別し、地図全画面では地図上に表示。

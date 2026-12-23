@@ -222,7 +222,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 .curveFields{display:grid;gap:9px}.curveFields label{display:grid;gap:2px;font-size:14px}.curveFields input{height:40px;padding:6px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--surface)}
 
 /* Native 48dp speed sign; road regulations are reference information. */
-#trafficSpeed{position:absolute;z-index:4;left:7px;top:46%;width:48px;height:48px;display:grid;place-items:center;border:4px solid #ca2431;border-radius:50%;background:white;color:#12234b;font-size:22px;font-weight:900;line-height:1;pointer-events:none}
+#trafficSpeed{position:absolute;width:60px;height:60px;display:grid;place-items:center;border:5px solid #ca2431;border-radius:50%;background:white;color:#12234b;font-size:28px;font-weight:900;line-height:1;pointer-events:none}
 #trafficSpeed[hidden]{display:none!important}.trafficFiles{display:grid;gap:6px}.trafficFiles label{display:grid;gap:4px;font-size:13px}.trafficFiles input{max-width:100%;font-size:12px}#trafficDataStatus{font-weight:600;color:var(--muted,#53616e)}
 
 .logImportControls{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.logImportControls button{font-size:13px}#logImportStatus{display:block;color:#a83232;overflow-wrap:anywhere}#logImportStatus[hidden]{display:none!important}
@@ -257,7 +257,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 }
 
 /* Android 0.5.0 MapPanel: controls, progress and insets share one map. */
-#app.guiding #mapPanel{padding:0;gap:0;--inset:min(56%,240px);--action-left:8px}
+#app.guiding #mapPanel{padding:0;gap:0;--inset:min(56%,240px)}
 #app.guiding #mapSurface{border-radius:0}
 .guiding .mapTop,.guiding .mapZoom{display:contents}
 #app.guiding .mapZoom button{position:absolute;z-index:6;width:60px;height:48px;padding:0;background:var(--primary);color:white;border:0;font-size:27px}
@@ -265,7 +265,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 .guiding #mapMinus{top:8px;right:134px}
 .guiding #mapPlus{top:8px;right:71px}
 .guiding #mapFollow{top:8px;right:8px}
-#app.guiding #navActions{bottom:160px;left:var(--action-left);height:40px;width:auto;padding:0 12px;font-size:13px}
+#app.guiding.map-expanded #navActions{position:absolute;z-index:6;bottom:164px;left:8px;height:42px;padding:0 12px;font-size:13px}
 #app.guiding #mapOverview{bottom:102px;left:8px;width:64px;height:44px;font-size:13px}
 #app.guiding #mapNorth{left:auto;right:0;top:min(135px,40%);transform:translateY(-50%);width:56px;height:56px;z-index:3}
 #app.guiding #navSummary{position:absolute;z-index:5;top:65px;left:76px;right:80px;border-radius:8px;background:#fffffff0;color:#123d54;padding:7px 10px;pointer-events:none}
@@ -282,10 +282,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 #app.guiding.map-expanded #mapOverview{bottom:43px}
 @container drive (orientation:landscape) and (min-width:520px){
  #app.guiding #mapPanel{--inset:min(56%,220px)}
- #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapPanel{--action-left:80px}
  #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapNorth{left:6px;right:auto}
- #app.guiding:not(.map-expanded) #navActions{bottom:95px}
- #app.guiding:not(.map-expanded) #mapOverview{left:calc(var(--action-left) + 104px);bottom:95px}
  /* Keep the overview control off both the junction and the curve. */
  #app.guiding.roadbook-open:not(.map-expanded) :is(#mapExpand,#mapOverview,#mapMinus,#mapPlus,#mapFollow){
   width:min(60px,18%);height:44px;top:8px;bottom:auto
@@ -377,22 +374,28 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
  #viewer .replayMapControls{top:58%}
 }
 
-/* The speed sign shares REC's column. Never move navigation controls. */
-.recGroup{display:flex;align-items:center;gap:6px;min-width:0;container-type:inline-size}
-.recGroup #trafficSpeed{position:relative;left:auto;top:auto;flex:none;width:46px;height:46px}
-#trafficSpeed.triple{font-size:17px}
+/* Keep REC and navigation in a single column independent of map overlays. */
+.recGroup{display:flex;align-items:center;gap:5px;min-width:0;container-type:inline-size}
+#recGroup #navActions{min-width:0;min-height:42px;padding:0 7px;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+@container (max-width:142px){
+ #recGroup #state{font-size:13px}
+ #recGroup #navActions{font-size:12px;padding:0 4px}
+}
+@container (max-width:110px){
+ #recGroup #state{font-size:11px;white-space:normal}
+ #recGroup #navActions{font-size:11px;padding:0 3px}
+}
+#app #trafficSpeed{left:8px;top:auto;bottom:36px;z-index:5}
+#trafficSpeed.triple{font-size:21px}
 #trafficSpeed.conditional{border-color:#667787;color:#435468;border-style:dashed}
-@container (max-width:112px){
- .recGroup #state{font-size:13px}
- .recGroup #trafficSpeed{width:38px;height:38px;border-width:3px;font-size:18px}
- .recGroup #trafficSpeed.triple{font-size:14px}
+#app.guiding #trafficSpeed{bottom:101px}
+#app.guiding:not(.map-expanded) #mapOverview{left:76px}
+#app.guiding.map-expanded #trafficSpeed{bottom:96px}
+@container drive (orientation:landscape) and (min-width:520px){
+ #app.guiding:not(.map-expanded) #trafficSpeed{bottom:73px}
+ #app.guiding.roadbook-open:not(.map-expanded) #mapOverview{left:min(21%,calc(1% + 64px))}
+ #app.guiding.roadbook-open:not(.roadbook-primary):not(.map-expanded) #mapNorth{top:min(135px,calc(100% - 166px))}
 }
-@container (max-width:88px){
- .recGroup #state{font-size:11px;white-space:normal;line-height:1.05}
- .recGroup #trafficSpeed{width:32px;height:32px;font-size:16px}
- .recGroup #trafficSpeed.triple{font-size:12px}
-}
-#mapPanel>#trafficSpeed{left:8px;top:auto;bottom:98px;z-index:5}
 #driveFrame{width:100%;height:100vh;height:100dvh;container:drive / size}
 body:is(.turnRight,.turnLeft) #driveFrame{position:absolute;left:0;top:0;width:100dvh;height:100vw;transform-origin:0 0}
 body.turnRight #driveFrame{transform:translateX(100vw) rotate(90deg)}
@@ -404,10 +407,9 @@ body:is(.turnRight,.turnLeft) main{height:100%;padding:env(safe-area-inset-right
 #stopAlert{top:60px;left:7px;background:#ae1428;color:white;font-size:16px;border:2px solid white;box-shadow:0 1px 4px #0004}
 #app.guiding #mapSurface:has(#navSpeed:not([hidden])) .mapCredits{bottom:36px}
 @container drive (orientation:landscape){
- #app.guiding #navSpeed{bottom:55px;font-size:17px;left:65px}
+ #app.guiding #navSpeed{bottom:55px;font-size:17px;left:74px}
  #app.guiding.map-expanded #navSpeed{bottom:8px;left:8px}
  #app.guiding #mapSurface:has(#navSpeed:not([hidden])) .mapCredits{bottom:1px}
- #app.guiding #mapPanel{--action-left:8px}
  #app:not(.map-expanded) #rideControls{grid-template-columns:1fr minmax(74px,auto) 50px 38px;gap:3px;padding:3px}
  #app #start{min-width:74px;padding:0 8px}
 }
@@ -479,11 +481,6 @@ body.turnLeft dialog:not(.fullDialog,#opening){transform:translate(-50%,-50%) ro
 }
 #app.guiding:not(.map-expanded) #mapPanel:has(#curveCard:not([hidden])) #mapNorth{
  left:6px;right:auto
-}
-@container drive (orientation:landscape) and (min-width:520px){
- #app.guiding.roadbook-open:not(.map-expanded) #navActions{
-  left:min(var(--action-left),calc(100% - var(--inset) - 86px));padding:0 8px
- }
 }
 #app.guiding:not(.map-expanded) #mapSurface.has-map:has(#curveCard:not([hidden])) #guideBanner{
  padding:3px 5px;line-height:1.12

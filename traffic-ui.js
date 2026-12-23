@@ -35,8 +35,6 @@ const TrafficUI=(()=>{
   alert.textContent=alert.hidden?'':'一時停止 '+q.meters+'m'
   const v=monitor.speed,el=$t('trafficSpeed')
   el.hidden=v==null||eco||!phase||phase==='demo'||performance.now()/1000-monitor.last>3.5
-  const parent=$t('app').classList.contains('map-expanded')?$t('mapPanel'):$t('state').parentElement
-  if(parent&&parent!==el.parentElement)parent.append(el)
   el.classList.toggle('triple',v>=100)
   el.classList.toggle('conditional',monitor.reference);el.textContent=v==null?'':String(v)
   const label=monitor.reference?'参考速度':'制限速度'
