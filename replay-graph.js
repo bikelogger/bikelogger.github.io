@@ -34,13 +34,14 @@
    return a[i].t+(a[j].t-a[i].t)*(dd>0?clamp((d-m[i])/dd,0,1):0)
   }
  }
- function render(canvas,points,t,tl,mapWidth,selected,bankPoints=null,vehicle='bike'){
+ function render(canvas,points,t,tl,mapWidth,selected,bankPoints=null,vehicle='bike',carPoints=[]){
+  const gpsOnly=vehicle==='car'&&!carPoints.length
   const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height
   if(w<1||h<1)return
   const ratio=Math.min(root.devicePixelRatio||1,2),ctx=canvas.getContext('2d')
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.fillStyle='#f5f8fa';ctx.fillRect(0,0,w,h)
-  const left=54,right=6,top=13,gap=6,bottom=19,usable=Math.max(25,h-top-bottom-gap),upper=vehicle==='car'?0:usable*.51,lowerY=vehicle==='car'?top:top+upper+gap,lowerH=vehicle==='car'?usable+gap:usable-upper,plotW=Math.max(1,w-left-right)
+  const left=54,right=6,top=13,gap=6,bottom=19,usable=Math.max(25,h-top-bottom-gap),upper=gpsOnly?0:usable*.51,lowerY=gpsOnly?top:top+upper+gap,lowerH=gpsOnly?usable+gap:usable-upper,plotW=Math.max(1,w-left-right)
   const distance=tl?.usable,width=distance?clamp(mapWidth,40,4000):60,position=distance?tl.distanceAt(t):t,d0=position-width/2,d1=position+width/2
   const at=p=>distance?tl.distanceAt(p.t):p.t,x=d=>left+(d-d0)/width*plotW,t0=distance?tl.timeAt(d0):d0,t1=distance?tl.timeAt(d1):d1,cursor=left+plotW/2
   const start=Math.max(0,lower(points,t0,p=>p.t)-1),end=Math.min(points.length,lower(points,t1,p=>p.t)+1)
@@ -51,20 +52,25 @@
   let maxSpeed=60;for(let i=start;i<end;i++)if(finite(points[i].speed))maxSpeed=Math.max(maxSpeed,points[i].speed)
   maxSpeed=clamp(Math.ceil(maxSpeed/20)*20,60,240)
   if(vehicle!=='car'){text('BANK',1,top-2,true);text('+45°',1,top+11);text('0°',13,top+upper/2+3);text('-45°',1,top+upper)}
+  if(carPoints.length){
+   text('G',1,top-2,true);text('+1',1,top+11);text('0',13,top+upper/2+3);text('−1',1,top+upper)
+  }
   text(maxSpeed+' km/h',1,lowerY+11);text(String(maxSpeed/2),9,lowerY+lowerH/2+3);text('0',20,lowerY+lowerH)
   
   ctx.save();ctx.beginPath();ctx.rect(left,top,plotW,upper+gap+lowerH);ctx.clip()
   for(const [k,color,y,series] of [
    [bankPoints?'graphBank':'bank','#df8425',p=>top+upper/2-clamp(-(bankPoints?p.graphBank:p.bank)/45,-1,1)*upper*.47,bankPoints??points],
+   ['g','#cf6415',p=>top+upper/2-clamp(p.g,-1,1)*upper*.47,carPoints],
+   ['right','#3255bf',p=>top+upper/2-clamp(p.right,-1,1)*upper*.47,carPoints],
    ['speed','#10927d',p=>lowerY+lowerH-clamp(p.speed/maxSpeed,0,1)*lowerH,points]
   ]){
-   if(vehicle==='car'&&k!=='speed')continue
+   if(!series.length||vehicle==='car'&&!['speed','g','right'].includes(k))continue
    const first=Math.max(0,lower(series,t0,p=>p.t)-1),last=Math.min(series.length,lower(series,t1,p=>p.t)+1),stride=Math.max(1,Math.floor((last-first)/3200))
    ctx.strokeStyle=color;ctx.lineWidth=1.7;ctx.beginPath();let prev=null
    for(let i=first;i<last;i+=stride){const p=series[i]
     if(!finite(p[k])||(k!=='speed'&&Math.abs(p[k])>55)){prev=null;continue}
     const px=x(at(p)),py=y(p)
-    if(!prev||p.t-prev.t>Math.max(2,stride*2))ctx.moveTo(px,py);else ctx.lineTo(px,py)
+    if(!prev||p.t-prev.t>(series===carPoints ? .5*stride:Math.max(2,stride*2)))ctx.moveTo(px,py);else ctx.lineTo(px,py)
     prev=p
    }
    ctx.stroke()
@@ -72,6 +78,12 @@
   ctx.restore()
   line(cursor,top,cursor,lowerY+lowerH,'#17364f',2);ctx.fillStyle='#17364f';ctx.beginPath();ctx.arc(cursor,top,3.5,0,Math.PI*2);ctx.fill()
   if(vehicle!=='car')text(finite(selected?.bank)?(-selected.bank).toFixed(1)+'°':'—',cursor+5,top+11,true)
+  if(carPoints.length){
+   ctx.font='bold 12px system-ui'
+   for(const [key,label,color,dy] of [['g','前後','#cf6415',11],['right','左右','#3255bf',25]]){
+    ctx.fillStyle=color;ctx.fillText(label+' '+(finite(selected?.[key])?selected[key].toFixed(2)+'G':'—'),cursor+5,top+dy)
+   }
+  }
   text(finite(selected?.speed)?Math.round(selected.speed)+' km/h':'—',cursor+5,lowerY+11,true)
  }
  const api={Timeline,render,lower}

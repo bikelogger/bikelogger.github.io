@@ -4,6 +4,14 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.29 · CAR G and replay
+
+Choose CAR with GPS enabled. Secure the phone, press START while parked and keep still for at least one second. Grant motion access for G measurements. Without it, GPS and navigation remain available. Use the 180° mount setting before START when necessary. Rotation invalidates the reference. Verify signs on the intended device and mount.
+
+The display uses three-sample means, signed peak values and a ten-second trail. Logs include unsmoothed forward and right G at the Web recording cadence. The ZIP adds car_g.csv when readings exist. LogViewer aligns native CAR samples with GPS time and plots both axes with speed. Missing G leaves the GPS view available. A GPS-only log cannot recover past accelerations.
+
+The BIKE standby preview includes the unpublished 0.2.28 gyro and gravity correction with a 100 ms display interval. It remains independent of ride calibration.
+
 ## 0.2.27 · Automatic updates
 
 The installed app checks at launch, on return to the foreground, on reconnect and every 30 minutes in the foreground. App activation and reload wait until the page is idle, with no active ride, pending log writes, open dialogs or destination input. The manual recovery page remains available.

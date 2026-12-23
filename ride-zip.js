@@ -93,7 +93,7 @@ function info(text=''){
 function lower(a,t,key){let lo=0,hi=a.length;while(lo<hi){const i=(lo+hi)>>1;if(a[i][key]<t)lo=i+1;else hi=i}return lo}
 function nativeRide(files){
  const meta=info(files['info.csv'])
- if(String(meta.car_mode).toLowerCase()==='true'||String(meta.vehicle_mode).toUpperCase()==='CAR'||(files['car_g.csv']&&!files['bank.csv']&&String(meta.car_mode).toLowerCase()!=='false'))throw Error('CARログの再生は次の移植で対応します')
+ const car=String(meta.car_mode).toLowerCase()==='true'||String(meta.vehicle_mode).toUpperCase()==='CAR'||(files['car_g.csv']&&String(meta.car_mode).toLowerCase()!=='false')
  if(!files['gps.csv'])throw Error('ZIPにgps.csvがありません')
  const gps=readGps(files['gps.csv']),raw=files['bank.csv']?readBank(files['bank.csv']):[]
  const first=gps[0].ms,end=(gps.at(-1).ms-first)/1000,points=gps.map((p,i)=>({...p,t:(p.ms-first)/1000,lastGpsIndex:i,bank:null,g:null}))
@@ -104,6 +104,20 @@ function nativeRide(files){
   if(!anchors.length)return null
   const i=lower(anchors,us,'sensorUs'),a=anchors[Math.max(0,i-1)],b=anchors[Math.min(i,anchors.length-1)]
   return a===b?a.t+(us-a.sensorUs)/1e6:a.t+(b.t-a.t)*(us-a.sensorUs)/(b.sensorUs-a.sensorUs)
+ }
+ if(car){
+  const carPoints=[]
+  if(files['car_g.csv']&&anchors.length){
+   for(const get of rows(files['car_g.csv'],h=>['time_us','forward_g','right_g'].every(k=>h.includes(k)),MAX_BANK*4)){
+    const us=integer(get('time_us')),g=num(get('forward_g')),right=num(get('right_g'))
+    if(us==null||g==null||right==null)continue
+    const t=wall(us)
+    if(t< -2||t>end||carPoints.length&&t<=carPoints.at(-1).t)continue
+    if(carPoints.length>=MAX_BANK-1)throw Error('CARログの上限を超えました')
+    carPoints.push({t,g,right})
+   }
+  }
+  return {points,carPoints,vehicle:'car',meta,startTime:integer(meta.start_unix_ms),kind:'android'}
  }
  const bankPoints=[]
  for(const p of raw){const t=wall(p.us);if(t==null||t< -2||t>end||bankPoints.length&&t<=bankPoints.at(-1).t)continue;bankPoints.push({...p,t,graphBank:p.confidence==null||p.confidence>=.60?p.bank:null})}
@@ -117,7 +131,7 @@ function webRows(text){
  const fields=extendedHeader.split(',')
  for(const get of rows(text,h=>h.includes('elapsed_s')&&h.includes('bank_right_deg')&&h.includes('speed_kmh'),MAX_BANK*4)){
   const t=num(get('elapsed_s'));if(t==null||t<0||t<prev)continue
-  const row=fields.map(k=>(get(k)??'').replace(/[\r\n]/g,'')).join(',')
+  const row=(get('right_g')!=null?[...fields,'right_g']:fields).map(k=>(get(k)??'').replace(/[\r\n]/g,'')).join(',')
   if(out.length>=MAX_BANK-1)throw Error('CSVログの上限を超えました')
   out.push(row);prev=t
  }
@@ -188,10 +202,16 @@ function pack(files){
 }
 function webMembers(rows,id,version,filter,{vehicle="bike",allowIncomplete=false,normal=true}={}){
  const gps=['time_ms,lat,lon,speed_kmh,accuracy_m,bearing_deg,speed_accuracy_mps,elapsed_us'],bank=['time_us,bank_deg,axis_mode,axis_confidence,event']
+ const car=['time_us,forward_g,right_g,ball_x_g,ball_y_g']
+ let lastCar=-Infinity
  let lastGps=-Infinity,lastId=null,lastPos=null,lastBank=-Infinity,approx=false
  for(const line of rows){
   const c=line.split(','),t=num(c[1]);if(t==null||t<0)continue
   const x=num(c[3]),conf=num(c[26]),us=Math.round(t*1e6)
+  if(vehicle==='car'&&us>lastCar){
+   const f=num(c[15]),right=num(c[27])
+   if(f!=null&&right!=null){car.push([us,f,right,-right,f].join(','));lastCar=us}
+  }
   if(x!=null&&us>lastBank){bank.push([us,-x,'WEB',conf??'NaN','SAMPLE'].join(','));lastBank=us}
   const point={lat:num(c[6]),lon:num(c[7])},fid=integer(c[22]),ft=num(c[23]),actual=fid!=null&&ft!=null&&ft>=0
   if(!valid(point))continue
@@ -207,6 +227,10 @@ function webMembers(rows,id,version,filter,{vehicle="bike",allowIncomplete=false
  if(!allowIncomplete&&gps.length<3)throw Error('Android互換ZIPにはGPSが2点以上必要です。CSVは保存できます。')
  const meta=['key,value','format,BikeLogger ZIP v1','source,BikeLoggerWeb','app_version,'+version,'algorithm_version,'+filter,'log_mode,WEB_CONVERTED','car_mode,'+(vehicle==='car'),'vehicle_mode,'+vehicle.toUpperCase(),'start_unix_ms,'+id,'gps_time_reconstructed,'+approx,'bank_samples,WEB_NORMAL_LOG'].join('\n')+'\n'
  const files={'info.csv':meta,'gps.csv':gps.join('\n')+'\n','bank.csv':bank.join('\n')+'\n'}
+ if(vehicle==='car'){
+  delete files['bank.csv']
+  if(car.length>1)files['car_g.csv']=car.join('\n')+'\n'
+ }
  if(normal)files['web.csv']=extendedHeader+'\n'+rows.join('\n')+'\n'
  return {files,approx,gpsCount:gps.length-1,banks:bank.length-1}
 }
@@ -271,7 +295,7 @@ async function archiveWeb({id,version,filter,vehicle='bike',normal,detail,normal
  const rows=normal?.count?normal.parts.join('').trimEnd().split(/\r?\n/):[]
  const result=webMembers(rows,id,version,filter,{vehicle,allowIncomplete:true,normal:false})
  const files=result.files
- files['info.csv']+=['normal_rows,'+(normal?.count??0),'normal_expected,'+(normal?.expected??normal?.count??0),'normal_dropped,'+(normal?.dropped??0),'detail_rows,'+(detail?.count??0),'detail_expected,'+(detail?.expected??detail?.count??0),'detail_dropped,'+(detail?.dropped??0),'detail_format,WEB_DETAIL_CSV','native_replay_compatible,'+(vehicle==='bike'&&result.gpsCount>=2),'car_g_available,false'].join('\n')+'\n'
+ files['info.csv']+=['normal_rows,'+(normal?.count??0),'normal_expected,'+(normal?.expected??normal?.count??0),'normal_dropped,'+(normal?.dropped??0),'detail_rows,'+(detail?.count??0),'detail_expected,'+(detail?.expected??detail?.count??0),'detail_dropped,'+(detail?.dropped??0),'detail_format,WEB_DETAIL_CSV','native_replay_compatible,'+(result.gpsCount>=2&&(vehicle==='bike'||!!files['car_g.csv'])),'car_g_available,'+!!files['car_g.csv']].join('\n')+'\n'
  if(normal?.count)files['web.csv']=['\ufeff'+normalHeader+'\r\n',...normal.parts]
  // Keep the actual Web sensor format, not a fabricated native imu.csv.
  if(detail?.count)files['detail.csv']=['\ufeff'+detailHeader+'\r\n',...detail.parts]

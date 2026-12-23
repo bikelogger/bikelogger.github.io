@@ -43,11 +43,59 @@ for(const [degrees,x,y] of [[0,-4.9,8.487],[90,8.487,4.9],[180,4.9,-8.487],[270,
  assert.equal(els.liveMap.hidden,false)
 }
 scope.window.screen.orientation.angle=0
+function previewSample(deg,rate,ms=17){
+ t+=ms
+ const a=deg*Math.PI/180
+ scope.previewEvent={timeStamp:t,accelerationIncludingGravity:{x:-9.81*Math.sin(a),y:9.81*Math.cos(a),z:0},
+  rotationRate:rate==null?null:{alpha:0,beta:0,gamma:rate}}
+ run('idleMotion(previewEvent)')
+}
+previewSample(0,0,400)
+for(let i=0;i<120;i++){previewSample(i%2?1:-1,0);assert.equal(els.angle.textContent,'0.0°')}
+for(let i=1;i<=30;i++)previewSample(i*.85,-50)
+assert.equal(els.angle.textContent,'25.5°')
+for(let i=0;i<90;i++)previewSample(0,null)
+assert.ok(Math.abs(run('idleTilt.value'))<.2)
+assert.ok(run("phase===''&&bank===null&&r===null&&RideMap.live.point")===idlePoint)
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
 car.onclick();assert.equal(els.start.disabled,false);assert.ok(!els.carInstrument.hidden);assert.ok(els.bikeInstrument.hidden)
 run('startLogging()');assert.equal(run('phase'),'waiting');assert.ok(run('isCarRide()'));assert.equal(run('session'),null)
  t+=1000;run('position({coords:{latitude:35.7,longitude:139.7,accuracy:4,speed:10,heading:0},timestamp:1});tick()');assert.equal(els.carSpeed.textContent,36);assert.equal(run('bank'),null);assert.equal(run('r.samples'),0);assert.equal(run('phase'),'live');assert.ok(!els.liveMap.hidden)
- assert.ok(run('r.normal.rows.join("").includes("CAR GPS")'));run('stop("test CAR GPS")');assert.equal(run('phase'),'')
+ assert.ok(run('r.normal.rows.join("").includes("CAR GPS")'));run('stop("test CAR GPS")');
+run("begin(false)")
+// A moving GPS fix vetoes the startup window. Later stops allow a fresh reference.
+run(`{
+ const still=[0,0,9.80665],quiet={alpha:0,beta:0,gamma:0}
+ const m=new CarMeter(0,false)
+ m.fix({t:0,speed:36,accuracy:4})
+ for(let t=0;t<2000;t+=25)m.add(t,0,still,quiet)
+ if(m.ref)throw Error('captured while moving')
+ m.fix({t:11,speed:0,accuracy:4});m.fix({t:12,speed:0,accuracy:4})
+ for(let t=12000;t<13200;t+=25)m.add(t,0,still,quiet)
+ if(!m.ref)throw Error('missed auto-retry')
+ m.add(13200,1,still,quiet)
+ if(m.ref||m.sample)throw Error('stale reference after rotation')
+ for(const q of [0,1,2,3])for(const reverse of [true,false]){
+  const v=new CarMeter(0,reverse)
+  for(let t=0;t<1200;t+=25)v.add(t,q,still,quiet)
+  const front=[[0,-1],[-1,0],[0,1],[1,0]][q]
+  v.add(1200,q,[front[0]*.980665,front[1]*.980665,9.80665],quiet)
+  if(Math.abs(v.sample.rawF-(reverse?-.1:.1))>1e-6||v.sample.rawRight!==0)throw Error('incorrect axis')
+ }
+}`)
+const drive=(x,y)=>{t+=25;scope.acc={x,y,z:9.80665};run("motion({accelerationIncludingGravity:acc,rotationRate:{alpha:0,beta:0,gamma:0}});tick()")}
+for(let i=0;i<45;i++)drive(0,0)
+assert.equal(els.carForward.textContent,'+0.00G')
+for(let i=0;i<16;i++)drive(-.980665,-1.96133)
+assert.equal(els.carForward.textContent,'+0.20G')
+assert.equal(els.carRight.textContent,'+0.10G')
+assert.equal(run('r.normal.rows.at(-1).split(",")[27]'),'0.10000')
+assert.equal(run('bank'),null)
+assert.match(els.carMaxForward.textContent,/0.20G/)
+assert.match(els.carMaxRight.textContent,/0.10G/)
+t+=700;run('tick()');assert.equal(els.carForward.textContent,'--')
+run("stop('CAR G')")
+assert.equal(run('phase'),'')
 run('begin(true)');assert.equal(run('phase'),'demo');assert.equal(els.start.disabled,false);assert.ok(car.disabled)
 t+=1000;run('tick()');assert.match(els.carForward.textContent,/G$/);assert.equal(els.start.textContent,'STOP')
 run('stop("test")');assert.equal(els.start.disabled,false);assert.ok(!car.disabled)
@@ -282,7 +330,7 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  scope.navigator.geolocation={watchPosition:cb=>{watchCalls++;gpsCallback=cb;return 77},clearWatch:()=>clearCalls++}
  els.navStart.onclick();await wait()
  assert.ok(run('NavUI.active'));assert.equal(run('r.vehicle'),'car');assert.equal(run('session'),null)
- assert.equal(motionRequests,0);assert.equal(watchCalls,1);assert.ok(gpsCallback)
+ assert.equal(motionRequests,1);assert.equal(watchCalls,1);assert.ok(gpsCallback)
  assert.equal(els.junctionCard.parentNode,els.gauge);assert.ok(!els.compactCar.hidden&&els.compactBike.hidden)
  assert.ok(els.carInstrument.hidden);assert.equal(els.brakeGuideEnabled.disabled,true)
  els.junctionSwap.onclick();assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.ok(!els.carInstrument.hidden)
@@ -297,6 +345,10 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  t+=1000;gpsCallback({coords:{latitude:carGoal.lat,longitude:carGoal.lon,accuracy:4,speed:0,heading:null},timestamp:102})
  assert.equal(run('NavUI.active'),false);assert.equal(run('phase'),'live');assert.match(els.navInstruction.textContent,/案内完了/)
  run('stop("USER_BUTTON")');assert.equal(clearCalls,1);assert.equal(run('phase'),'');assert.equal(run('NavUI.plan.goal'),null)
+ run("openReplay({vehicle:'car',points:[{t:0,speed:0},{t:4,speed:10}],carPoints:[{t:1,g:-.12,right:.34}]});drawReplay(1.2)")
+ assert.match(els.values.textContent,/前後 -0.12 G　左右 0.34 G/)
+ run('drawReplay(2)');assert.doesNotMatch(els.values.textContent,/0.34 G/)
+ run('closeReplay()')
  // CAR normal CSV is replayable without a BANK image or BIKE routing.
  run(`uiOpenViewer();openReplay({id:16,rows:testLine.map((p,i)=>['2026-12-21',i*10,'CAR GPS','',36,0,p.lat,p.lon,4].join(','))})`)
  assert.equal(run('replay.vehicle'),'car');assert.ok(els.viewerTirePanel.hidden);assert.match(els.values.textContent,/CAR GPS/)

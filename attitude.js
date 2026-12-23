@@ -63,6 +63,6 @@ const Tilt = (() => {
   const bank=angle(state.g)-state.base
   return {bank,integrated,correction:bank-integrated}
  }
- return {rates,angle,create,step}
+ return {rates,angle,create,step,predict}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=Tilt

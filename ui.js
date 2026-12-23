@@ -2,20 +2,37 @@
 // UI structure translated from BikeLogger Android 0.5.0:
 // BankAngleDisplay, BikeLoggerCarDisplay, RideControls, DrivingScreen,
 // PreparationPanel, ModeStrip and GpsReplayActivity. Recording and display
-// state remain separate. CAR uses GPS-only navigation until CarG is ported.
+// state remain separate. CAR falls back to GPS when motion is unavailable.
 // Display only. Do not seed ZERO, axis learning, peaks, GPS or a recorder.
-const idleTilt={value:null,frame:null,last:-Infinity,listening:false,denied:false}
+const idleTilt={value:null,frame:null,last:-Infinity,drawn:-Infinity,g:null,listening:false,denied:false}
 function idleMotion(event){
  if(phase||vehicle!=='bike'||document.hidden||uiGet('viewer').open)return
- const raw=event.accelerationIncludingGravity,t=now()
- if(!raw||![raw.x,raw.y,raw.z].every(finite)||t-idleTilt.last<32)return
- const q=frameAngle(),[x,y]=screenAxes(raw.x,raw.y,q)
- if(Math.hypot(x,y)<1.5||Math.abs(y)<.25)return
- const target=Math.atan2(-x*Math.sign(y),Math.abs(y))/rad
- const dt=t-idleTilt.last
- const k=idleTilt.frame!==q||dt>300?1:1-Math.exp(-dt/75)
- idleTilt.value=(1-k)*(idleTilt.value??0)+k*target
- idleTilt.frame=q;idleTilt.last=t
+ const raw=event.accelerationIncludingGravity,rot=event.rotationRate
+ if(!raw||![raw.x,raw.y,raw.z].every(finite))return
+ const t=finite(event.timeStamp)&&event.timeStamp>0?event.timeStamp:now()
+ const q=frameAngle(),[x,y]=screenAxes(raw.x,raw.y,q),z=raw.z
+ const n=Math.hypot(x,y,z),dt=t-idleTilt.last
+ if(n<2||!finite(n))return
+ const reset=!idleTilt.g||idleTilt.frame!==q||dt>300||dt<0
+ if(!reset&&dt===0)return
+ const gyro=rot&&[rot.alpha,rot.beta,rot.gamma].every(finite)
+ let g={x:x/n,y:y/n,z:z/n}
+ if(!reset){
+  const useGyro=gyro&&dt<=100
+  const predicted=useGyro?Tilt.predict(idleTilt.g,Tilt.rates(rot,q),dt/1000):idleTilt.g
+  const k=1-Math.exp(-dt/(useGyro?700:220))
+  for(const axis of ['x','y','z'])g[axis]=predicted[axis]+k*(g[axis]-predicted[axis])
+  const length=Math.hypot(g.x,g.y,g.z)
+  if(length<1e-6){idleTilt.g=null;return}
+  for(const axis of ['x','y','z'])g[axis]/=length
+ }
+ idleTilt.g=g;idleTilt.frame=q;idleTilt.last=t
+ if(!reset&&t-idleTilt.drawn<100)return
+ if(Math.hypot(g.x,g.y)<.15||Math.abs(g.y)<.025)return
+ const target=Math.atan2(-g.x*Math.sign(g.y),Math.abs(g.y))/rad
+ idleTilt.drawn=t
+ if(!reset&&idleTilt.value!=null&&Math.abs(target-idleTilt.value)<.12)return
+ idleTilt.value=target
  uiShow('tiltAccess',false)
  drawAndroidBike()
 }
@@ -27,7 +44,7 @@ function syncIdleTilt(){
  if(on)window.addEventListener('devicemotion',idleMotion)
  else{
   window.removeEventListener('devicemotion',idleMotion)
-  idleTilt.value=null;idleTilt.last=-Infinity
+  idleTilt.value=null;idleTilt.g=null;idleTilt.last=idleTilt.drawn=-Infinity
  }
 }
 let vehicle='bike',gRange=.5,eco=false,night=false,carTrace=[],carMaxF=0,carMaxR=0,carDemoT=-1
@@ -54,26 +71,32 @@ function carPreview(){
   uiGet('carScale').setAttribute('transform','translate('+w/2+' '+(r+3)+') scale('+scale+') translate(-180 -95)')
  }
  const demo=phase==='demo'&&r?.demo
- const t=demo?r.seconds??0:0
- const f=demo?(forward??0):0,right=demo ? .31*Math.sin(t*.76) : 0
- if(demo&&t!==carDemoT){
+ const sample=phase&&r?.carSample,ready=demo||!!sample
+ const t=demo?r.seconds??0:sample?sample.t/1000:0
+ const f=demo?(forward??0):sample?.f??0,right=demo ? .31*Math.sin(t*.76) : sample?.right??0
+ if(ready&&t!==carDemoT){
   if(t<carDemoT){carTrace=[];carMaxF=carMaxR=0}
   carDemoT=t;carTrace.push({t,f,right});while(carTrace.length&&t-carTrace[0].t>10)carTrace.shift()
-  if(Math.abs(f)>Math.abs(carMaxF))carMaxF=f
-  if(Math.abs(right)>Math.abs(carMaxR))carMaxR=right
- }else if(!demo){carTrace=[];carMaxF=carMaxR=0;carDemoT=-1}
- const p=(a,b)=>[180-b*92/gRange,95+a*92/gRange]
+  if(demo){
+   if(Math.abs(f)>Math.abs(carMaxF))carMaxF=f
+   if(Math.abs(right)>Math.abs(carMaxR))carMaxR=right
+  }
+ }else if(!ready){carTrace=[];if(!phase)carMaxF=carMaxR=0;carDemoT=-1}
+ const p=(a,b)=>[180-b*92/Math.max(gRange,Math.hypot(a,b)),95+a*92/Math.max(gRange,Math.hypot(a,b))]
  const [x,y]=p(f,right)
  uiGet('carBall').setAttribute('transform','translate('+(x-180)+' '+(y-95)+')')
- uiGet('carBallFill').setAttribute('fill',demo?(Math.hypot(f,right)>gRange?'#d45131':'#26a767'):'#8496a0')
+ uiGet('carBallFill').setAttribute('fill',ready?(Math.hypot(f,right)>gRange?'#d45131':'#26a767'):'#8496a0')
  uiGet('carTrail').setAttribute('points',carTrace.map(q=>p(q.f,q.right).join(',')).join(' '))
  const signed=x=>(x>=0?'+':'')+x.toFixed(2)+'G'
- uiText('carForward',demo?signed(f):'--')
- uiText('carRight',demo?signed(right):'--')
- uiText('carMaxForward',demo?'↕ '+signed(carMaxF):'↕ --')
- uiText('carMaxRight',demo?'↔ '+signed(carMaxR):'↔ --')
+ uiText('carForward',ready?signed(f):'--')
+ uiText('carRight',ready?signed(right):'--')
+ if(sample){carMaxF=r.meter.maxF;carMaxR=r.meter.maxRight}
+ uiText('carMaxForward',ready&&finite(carMaxF)?'↕ '+signed(carMaxF):'↕ --')
+ uiText('carMaxRight',ready&&finite(carMaxR)?'↔ '+signed(carMaxR):'↔ --')
  const idle=typeof RideMap!=='undefined'?RideMap.live.point:null,carSpeed=phase?speed:idle&&now()/1000-idle.t<=6?idle.speed:null
- uiText('carSpeed',finite(carSpeed)?Math.round(carSpeed):'—');uiShow('carGpsOnly',!demo)
+ uiText('carSpeed',finite(carSpeed)?Math.round(carSpeed):'—');uiShow('carGpsOnly',!ready)
+ const status=!phase?'停車中にSTART':r?.noMotion||r?.noGyro?'GPSのみ':r?.meter?.last===-Infinity?'GPS ／ センサー待ち':'GPS ／ 静止待ち'
+ uiText('carGpsOnly',status);uiText('compactCarG',ready?signed(f)+' ／ '+signed(right):status)
  uiText('carRangeLabel','±'+gRange.toFixed(2)+'G')
 }
 function uiSync(){
@@ -81,12 +104,12 @@ function uiSync(){
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
  checkBatteryEco(recording)
  uiGet('app').classList.toggle('before-start',!recording);uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
- uiShow('carUnavailable',car&&!demo)
+ uiShow('carUnavailable',false);uiDisable('carReverse',active)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
  uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car)
- uiFlag('referenceState',!car&&isReady,car?'未移植':isReady?(session.frozen?'固定済':'取得済'):active?'自動学習中':'待機')
- uiFlag('axisState',!car&&axisReady,car?'未移植':axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
+ uiFlag('referenceState',car?!!r?.carSample:isReady,car?(r?.carSample?'取得済':'静止待ち'):isReady?(session.frozen?'固定済':'取得済'):active?'自動学習中':'待機')
+ uiFlag('axisState',car?!!r?.carSample:axisReady,car?(r?.carSample?'取得済':'静止待ち'):axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
  const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
  uiFlag('gpsState',fresh&&!demo,demo?'デモ':!uiGet('gps').checked?'OFF':fresh?'受信中':'待機')
  uiFlag('recordState',recording,demo?'デモ':recording?'記録中':preview?'準備中':'待機')
@@ -214,6 +237,8 @@ function initializeUI(){
  eco=uiLoad('eco','false')==='true';night=uiLoad('night','false')==='true';syncNight();syncEco();setupBatteryEco()
  // Return from settings to the instrument when a sensor or demo is requested.
  for(const id of ['prepare','demo']){const e=uiGet(id),original=e.onclick;e.onclick=()=>{if(vehicle==='car'&&id==='prepare')return;uiGet('preferences').close();original();uiSync()}}
+ const reverse=uiGet('carReverse')
+ if(reverse){reverse.checked=uiLoad('carReverse','0')==='1';reverse.onchange=()=>uiStore('carReverse',reverse.checked?'1':'0')}
  chooseVehicle(remembered==='car'?'car':'bike');uiViewer(false)
 }
 initializeUI()

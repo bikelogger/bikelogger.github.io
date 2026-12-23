@@ -6,7 +6,7 @@ async function workerTest(){
  const callbacks={},removed=[],assets=[]
  let skip=0,claimed=0
  const cache={addAll:async requests=>assets.push(...requests),match:async()=>undefined}
- const context={self:{registration:{scope:'https://site.example/'},addEventListener:(e,f)=>callbacks[e]=f,skipWaiting:async()=>{skip++},clients:{claim:async()=>{claimed++}}},caches:{open:async()=>cache,keys:async()=>['bike-logger-web:https://site.example/0.2.2','bike-logger-web:https://site.example/0.2.10','bike-logger-web:https://site.example/0.2.27','other'],delete:async k=>removed.push(k)},URL,Request,fetch:async()=>{}}
+ const context={self:{registration:{scope:'https://site.example/'},addEventListener:(e,f)=>callbacks[e]=f,skipWaiting:async()=>{skip++},clients:{claim:async()=>{claimed++}}},caches:{open:async()=>cache,keys:async()=>['bike-logger-web:https://site.example/0.2.2','bike-logger-web:https://site.example/0.2.10','bike-logger-web:https://site.example/0.2.29','other'],delete:async k=>removed.push(k)},URL,Request,fetch:async()=>{}}
  vm.runInNewContext(read('sw.js'),context)
  let job;const waitUntil=p=>job=p
  callbacks.install({waitUntil});await job;assert.ok(assets.some(x=>x.url.endsWith('/index.html')))
@@ -17,7 +17,7 @@ async function workerTest(){
  assert.equal(skip,0)
  let response
  callbacks.message({data:{type:'BIKELOGGER_VERSION'},ports:[{postMessage:m=>response=m}]})
- assert.equal(response.version,'0.2.27')
+ assert.equal(response.version,'0.2.29')
  callbacks.message({data:{type:'BIKELOGGER_ACTIVATE_UPDATE'},waitUntil});await job;assert.equal(skip,1)
  callbacks.activate({waitUntil});await job;assert.equal(claimed,1);assert.deepEqual(removed,['bike-logger-web:https://site.example/0.2.2','bike-logger-web:https://site.example/0.2.10'])
 }
@@ -54,7 +54,7 @@ async function recoveryTest(){
  let clock=0,nav=null,promoted=0
  const reg={waiting:null,active:{},installing:null,update:async()=>{reg.waiting=worker}}
  const worker={state:'installed',postMessage(m,ports){
-  if(m.type==='BIKELOGGER_VERSION')ports[0].postMessage({version:'0.2.27'})
+  if(m.type==='BIKELOGGER_VERSION')ports[0].postMessage({version:'0.2.29'})
   if(m.type==='BIKELOGGER_ACTIVATE_UPDATE'){promoted++;worker.state='activated';reg.active=worker;reg.waiting=null}
  }}
  class Channel{constructor(){this.port1={close(){}};this.port2={postMessage:v=>this.port1.onmessage({data:v})}}}
@@ -62,7 +62,7 @@ async function recoveryTest(){
  const scope={document:{getElementById:id=>nodes[id]},navigator:{onLine:true,serviceWorker:{register:async()=>reg}},location:{replace:p=>nav=p},Date:{now:()=>clock},MessageChannel:Channel,setTimeout:(f,ms)=>{let id=++seq;timers.set(id,f);setImmediate(()=>{if(timers.has(id)){timers.delete(id);clock+=ms;f()}});return id},clearTimeout:id=>timers.delete(id)}
  vm.runInNewContext(read('update-client.js'),scope)
  await nodes.apply.onclick()
- assert.equal(promoted,1);assert.equal(nav,'./');assert.match(nodes.status.textContent,/更新完了：0.2.27/)
+ assert.equal(promoted,1);assert.equal(nav,'./');assert.match(nodes.status.textContent,/更新完了：0.2.29/)
  // Already active with no waiting worker: still opens app without forcing another activation.
  reg.update=async()=>{};nav=null;await nodes.apply.onclick();assert.equal(nav,'./');assert.equal(promoted,1)
  scope.navigator.onLine=false;nav=null;await nodes.apply.onclick();assert.equal(nav,null);assert.equal(nodes.apply.disabled,false)

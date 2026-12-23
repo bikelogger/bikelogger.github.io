@@ -38,7 +38,7 @@
   let course=null,last=null,lastGpsIndex=-1,index=0
   return rows.map(line=>{
    const c=line.split(','),num=i=>c[i]?.trim()&&finite(+c[i])?+c[i]:null
-   const p={vehicle:c[2]==='CAR GPS'?'car':'bike',t:num(1),bank:num(3),speed:num(4),distance:num(5),lat:num(6),lon:num(7),acc:num(8),g:num(15),heading:null}
+   const p={vehicle:c[2]==='CAR GPS'?'car':'bike',t:num(1),bank:num(3),speed:num(4),distance:num(5),lat:num(6),lon:num(7),acc:num(8),g:num(15),right:num(27),heading:null}
    if(valid(p)&&(!last||p.lat!==last.lat||p.lon!==last.lon)){
     if(last&&p.t-last.t<=15&&p.speed>=7.2&&p.acc!=null&&p.acc<=25&&distance(last,p)>=Math.max(3,p.acc*.4))course=bearing(last,p)
     last=p
