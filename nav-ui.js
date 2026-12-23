@@ -291,7 +291,20 @@ const NavUI=(()=>{
   if(data.event==='waypoint'){TrafficUI.clearNotice();ridePlan.via.shift();ridePlan.reached++;displayTurn=null;summary('経由地を通過','次の目的地を計算中');requestRide(p,course,'waypoint');return}
   displayTurn=data.turnIndex??null;curveData=data.curve??null
   TrafficUI.speak(traffic)
-  for(const v of data.events.filter(v=>!traffic||v.kind!=='radius'))speak(v.text,()=>active&&fresh()&&performance.now()/1000-lastFix.t<=6&&(v.turnIndex==null||v.turnIndex===displayTurn)&&(v.curveId==null||(v.curveId===curveData?.id&&curveData.allowAnnouncement&&(v.kind==="brake"?CurveUI.settings().brake&&!!curveData.brakePoint:CurveUI.settings().voice&&!curveData.brakePoint)))&&!!phase,v.urgent)
+  for(const v of data.events){
+   if(traffic&&['radius','curveSpeed'].includes(v.kind))continue
+   speak(v.text,()=>{
+    if(!active||!phase||!fresh()||performance.now()/1000-lastFix.t>6)return false
+    if(v.turnIndex!=null&&v.turnIndex!==displayTurn)return false
+    if(v.curveId==null)return true
+    if(v.curveId!==curveData?.id||!curveData.allowAnnouncement)return false
+    const cfg=CurveUI.settings()
+    if(v.kind==='brake')return cfg.brake&&!!curveData.brakePoint
+    if(curveData.brakePoint)return false
+    if(v.kind==='curveSpeed')return cfg.speedVoice&&curveData.distance>0&&curveData.distance<=130&&!TrafficUI.notice
+    return cfg.voice
+   },v.urgent)
+  }
   if(data.event==='offroute'&&time-lastRequest>=20000&&time>=pauseUntil){
    reroutes=reroutes.filter(t=>time-t<180000)
    if(reroutes.length>=3){pauseUntil=time+300000;speak('地図と道路が一致しません。案内を一時停止します')}
@@ -316,6 +329,7 @@ const NavUI=(()=>{
  }
  function sync(){
   TrafficUI.sync();if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null;if(roadbookData){say('junctionDistance',(roadbookData.finalApproach?'Gまで ':'')+JunctionMap.distanceLabel(roadbookData.turnMeters));say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')}junction.set(roadbookData)}
+  CurveUI.syncSpeed()
   const edit=canEdit();$n('curveParamsOpen').disabled=!edit||vehicle==='car';$n('brakeGuideEnabled').disabled=vehicle==='car'
   for(const id of ['routeEdit','mainSearch','mainDestination'])$n(id).disabled=!edit
   show('navActions',active)

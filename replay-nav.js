@@ -50,7 +50,7 @@ const ReplayNav=(()=>{
   // A bank-only redraw must not count as a newly received GPS fix.
   let d
   for(let n=Math.max(0,last+1);n<=i;n++){
-   const p=fixes[n];d=tracker.fix(p,p.t*1000,CurveUI.settings(replay?.vehicle??'bike'))
+   const p=fixes[n];d=tracker.fix(p,p.t*1000,{...CurveUI.settings(replay?.vehicle??'bike'),speedVoice:false})
    if(d?.event==='arrived'){arrived=true;cancelVoice();clearCard();text('ゴール到着・ログ再生は継続');if(playTimer)speak('目的地に到着しました');break}
    if(d&&playTimer&&n===i)for(const e of d.events||[])speak(e.text)
   }

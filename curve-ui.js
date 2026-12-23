@@ -5,10 +5,21 @@ const CurveUI=(()=>{
  let params=RouteCurves.config(get('params',{}))
  const brake=el('brakeGuideEnabled'),dialog=el('curveParams')
  brake.checked=get('brake',false)===true;brake.onchange=()=>{save('brake',brake.checked);if(typeof NavUI!=='undefined')NavUI.refreshCurveSettings()}
- function settings(mode=vehicle){return {...params,display:el('radiusDisplayEnabled').checked,voice:el('radiusVoiceEnabled').checked,brake:mode!=='car'&&brake.checked}}
+ let learn=get('learn',null)
+ if(typeof learn!=='boolean'){
+  try{learn=localStorage.getItem('bltraffic:learn')!=='false'}catch{learn=true}
+ }
+ const speedToggle=el('curveSpeedVoice')
+ const speedEnabled={bike:get('speedBike',false)===true,car:get('speedCar',false)===true}
+ speedToggle.onchange=()=>{speedEnabled[vehicle]=speedToggle.checked;save(vehicle==='car'?'speedCar':'speedBike',speedToggle.checked)}
+ function syncSpeed(){
+  speedToggle.checked=speedEnabled[vehicle];speedToggle.disabled=!!phase
+ }
+ function settings(mode=vehicle){return {...params,bank:mode==='car'?20:params.bank,decelG:mode==='car' ? .20 : params.decelG,speedVoice:devEnabled&&!!speedEnabled[mode],display:el('radiusDisplayEnabled').checked,voice:el('radiusVoiceEnabled').checked,brake:mode!=='car'&&brake.checked}}
  el('curveParamsOpen').onclick=()=>{
   if(phase)return
   for(const [id,k] of [['curveBank','bank'],['curveDecel','decelG'],['curveReaction','reaction'],['curveReserve','reserve']])el(id).value=params[k]
+  el('trafficLearn').checked=learn
   el('curveParamsError').textContent='';dialog.showModal()
  }
  el('curveParamsCancel').onclick=()=>dialog.close()
@@ -16,6 +27,8 @@ const CurveUI=(()=>{
   if(phase)return
   const values=['curveBank','curveDecel','curveReaction','curveReserve'].map(id=>el(id).value.trim()===''?NaN:+el(id).value)
   if(!values.every(Number.isFinite)){el('curveParamsError').textContent='数値を確認してください';return}
+  learn=el('trafficLearn').checked;save('learn',learn)
+  el('learnResult').textContent=''
   params=RouteCurves.config({bank:values[0],decelG:values[1],reaction:values[2],reserve:values[3]});save('params',params);dialog.close()
  }
  class Card{
@@ -54,9 +67,11 @@ const CurveUI=(()=>{
  const live=new Card('curveCard','curveCanvas'),viewer=new Card('replayCurve','replayCurveCanvas')
  function liveFrame(d){live.set(d)}
  function replayFrame(d){viewer.set(d)}
- function learnedBrake(decelG){
-  if(!Number.isFinite(decelG))return
-  params=RouteCurves.config({...params,decelG});save('params',params)
+ function learnedStyle(result){
+  if(!result)return
+  const {bank,decelG}=result
+  params=RouteCurves.config({...params,bank:bank??params.bank,decelG:decelG??params.decelG});save('params',params)
+  el('learnResult').textContent='学習結果（次回から適用） '+[bank!=null?bank.toFixed(1)+'°':'',decelG!=null?decelG.toFixed(3)+'G':''].join(' ').trim()
  }
- return {settings,learnedBrake,liveFrame,replayFrame,live,viewer}
+ return {settings,get learn(){return learn},syncSpeed,learnedStyle,liveFrame,replayFrame,live,viewer}
 })()

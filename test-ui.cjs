@@ -29,7 +29,7 @@ const markup=require('node:fs').readFileSync('index.html','utf8')
 assert.doesNotMatch(markup.split('<main id="app">')[1].split('</main>')[0],/id="recordDetails"|class="mapFoot"|id="imu"/)
 assert.match(markup.split('<dialog id="diagnostics">')[1].split('</dialog>')[0],/id="recordDetails"/)
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','log-folder.js','map.js','replay-graph.js','tire-outline.js','scenery.js','ui.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-japan.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','log-folder.js','map.js','replay-graph.js','tire-outline.js','scenery.js','ui.js','rain.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-japan.js','traffic-ui.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 assert.equal(els.bikeSky.attrs.viewBox,'0 0 360 200')
 assert.equal(run('BikeScenery.advance(1,0,36,true)'),0)
@@ -267,12 +267,24 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  const arcDistances=[0];for(let i=1;i<arcPoints.length;i++)arcDistances.push(arcDistances[i-1]+BikeMap.distance(arcPoints[i-1],arcPoints[i]))
  const arcRoute={points:arcPoints,distances:arcDistances,turns:[],roadStops:[{shapeIndex:arcPoints.length-1,point:arcPoints.at(-1)}],seconds:150,km:1.2}
  NavCore.calculate=async()=>arcRoute;NavUI.fix({...arcPoints[0],t:now()/1000,acc:5,speed:0},null,false)`)
+ // Enable developer speech for BIKE only. Exercise the real tracker and speech guard.
+ assert.equal(run('CurveUI.settings().speedVoice'),false)
+ run('devEnabled=true')
+ els.curveSpeedVoice.checked=true;els.curveSpeedVoice.onchange()
+ assert.equal(run("CurveUI.settings('car').speedVoice"),false)
+ assert.equal(run('CurveUI.settings().speedVoice'),true)
  // Enable optional experimental B switch, verify persistence and default setting.
  assert.equal(els.brakeGuideEnabled.checked,false)
  els.brakeGuideEnabled.checked=true;els.brakeGuideEnabled.onchange();assert.equal(store['blcurve:brake'],'true')
  els.curveParamsOpen.onclick();assert.ok(els.curveParams.open);els.curveBank.value='20';els.curveDecel.value='.2';els.curveReaction.value='1.5';els.curveReserve.value='0';els.curveParamsApply.onclick();assert.ok(!els.curveParams.open)
  els.mainSearch.onclick();els.navMapPick.onclick();await wait();els.navStart.onclick();await wait()
  assert.equal(run('NavUI.active'),true);assert.ok(els.curveCard.hidden&&!els.junctionCard.hidden)
+ const navSpeak=run('Voice.navigation'),cues=[]
+ scope.captureSpeed=(s,valid)=>{if(valid()&&s.startsWith('次のカーブ'))cues.push(s)}
+ run('Voice.navigation=captureSpeed')
+ t+=1000;run('NavUI.fix({...RouteCurves.at(arcRoute,RouteCurves.detect(arcRoute)[0].entry-100),t:now()/1000,acc:5,speed:36},null,true)')
+ assert.equal(cues.length,1)
+ scope.restoreSpeak=navSpeak;run('Voice.navigation=restoreSpeak')
  t+=1000;run('NavUI.fix({...RouteCurves.at(arcRoute,400),t:now()/1000,acc:5,speed:36},null,true)')
  assert.ok(!els.curveCard.hidden&&!els.junctionCard.hidden);assert.ok(els.mapSurface.classList.contains('with-curve'))
  els.navBikeGauge.onclick();assert.ok(!els.curveCard.hidden&&!els.junctionCard.hidden)

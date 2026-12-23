@@ -85,3 +85,25 @@ extra.stop(point(94),0);extra.stop(point(65),0)
 domestic.index.use([official]);domestic.index.supplement(extra,false,true)
 assert.deepEqual(domestic.index.notices(point(10),route,0).map(q=>q.meters),[55,85])
 }
+
+{
+ const style=new C.RidingStyleLearner(),p={bank:20,decelG:.2}
+ for(const m of [1,2,12])for(const dt of [0,150,300]){
+  style.observeBank(m*60000+dt,-30)
+  style.observe(m*60000+dt,.1)
+ }
+ assert.equal(style.result(1199999,p),null)
+ const result=style.result(1200000,p)
+ assert.equal(result.bank,25)
+ assert.ok(Math.abs(result.decelG-.15)<1e-6)
+ assert.equal(style.result(1320000,p),null)
+ const bankOnly=new C.RidingStyleLearner()
+ for(const m of [2,5,8])for(const dt of [0,200,300]){
+  bankOnly.observeBank(m*60000+dt,80)
+  bankOnly.observe(m*60000+dt,.02)
+ }
+ assert.deepEqual(bankOnly.result(1200000,p),{bank:40,decelG:null})
+ const gap=new C.RidingStyleLearner()
+ for(const m of [0,2,4])for(const dt of [0,299,301])gap.observeBank(m*60000+dt,40)
+ assert.equal(gap.result(1200000,p),null)
+}

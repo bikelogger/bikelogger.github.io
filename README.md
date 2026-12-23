@@ -4,6 +4,13 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.33 · 気象庁の雨域・走行スタイル学習・カーブ進入速度
+
+- MAP → 雨表示 で国内の走行地図に気象庁の観測雨域を重ねます。初期値はOFFです。地図拡大時は2本指の左右スワイプでも切り替えられます。観測時刻は日本時間です。雨を避けるルート検索には使いません。
+- 出典は[気象庁「雨雲の動き」](https://www.jma.go.jp/bosai/nowc/)です。観測画像を拡大・透過し、地図と合成します。時刻一覧は表示中に5分間隔で更新します。取得できない場合は直近の5分刻みの観測画像を最大3時刻分確認します。30分を超えたデータは表示しません。未取得や部分欠落は降雨なしを意味しません。配信元の仕様変更で利用できなくなる場合があります。
+- 設定 → 各種パラメータ → 走行スタイルを自動学習 で切り替えます。旧版の減速G学習設定を引き継ぎます。BIKE走行が20分以上の場合、直近20分の各分で、信頼できるバンク角と減速Gの持続したピークを別々に集計します。有効なデータがある分が3つ以上の項目だけ、STOP時にピークの平均と従来設定の中間値を保存します。次回から適用します。
+- 開発者モードの「カーブ進入速度を音声案内」は初期値OFFです。BIKEとCARで個別に記憶します。長い直線の次のカーブ入口80〜130m手前で、設定バンク角と推定半径に相当する計算値を1回読み上げます。CARの計算角は20°固定です。交差点案内、停止・踏切案内、ブレーキポイント、位置精度の条件で抑制します。走行の推奨速度や法定速度を示す機能ではありません。LogViewer再生ではこの音声を使いません。
+
 ## 0.2.32 · Log保存・保存先・BIKEの背景
 
 設定の「Log保存」は起動時ONです。OFFでは計測と案内は続きますが、通常ログ・詳細ログ・自動ZIPを作成しません。START前に切り替えてください。
@@ -134,7 +141,7 @@ Japan: import Android's locally processed traffic_shizuoka.gz and traffic_approa
 
 Ported Android RouteCurves / InlineNavigator mountain-bend model: distance-resampled 30/50/75 m chords, junction exclusion, consistent signed samples, local median R and road-sign rounding; only the first bend after a confirmed extended straight speaks R approximately 2–2.5 seconds before entry. A separate R card with the real road shape is armed within 5 seconds and held through a bend. R and intersection cards coexist; no invented map geometry. R preview is also available during LogViewer NAV. Curve scan is bounded to the first 3200 km of a route.
 
-The optional, default-OFF B experiment follows the native bank-equivalent radius model, deceleration, reaction and reserve settings, fixed anchor and 100/50 m countdown with GPS accuracy/route-match and braking gates. It is a reference point only, NOT a speed limit, safe-speed advisory, or an instruction to brake. B and R speech are suppressed near junctions (300 m); stale GPS, STOP and route loss clear the cards. Settings expose only the four parameters used by this model; native developer speed speech, automatic style learning, road-width lookup and traffic/stop-specific braking are not ported. Existing passive R and recorded sensor/CSV are unchanged.
+The optional, default-OFF B experiment follows the native bank-equivalent radius model, deceleration, reaction and reserve settings, fixed anchor and 100/50 m countdown with GPS accuracy/route-match and braking gates. It is a reference point only, NOT a speed limit, safe-speed advisory, or an instruction to brake. B and R speech are suppressed near junctions (300 m); stale GPS, STOP and route loss clear the cards. Developer speed speech and style learning were added in 0.2.33. Road-width lookup remains unported. Existing passive R and recorded sensor/CSV are unchanged.
 
 The detail log has no fixed ride-duration cap: 600-row local chunks and a 36,000-row *unwritten* buffer. Storage availability and full-file export memory still limit practical length. Tests cover 216,000 samples at 60 Hz (60 minutes), geometry/exclusion/first-bend speech, B priority and accuracy, live card coexistence and replay. Real device GPS, rendering and sound need field verification.
 

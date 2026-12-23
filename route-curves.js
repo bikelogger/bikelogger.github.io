@@ -66,7 +66,7 @@
  }
  const roundRadius=r=>{const step=r>=100?10:r>=20?5:1;return Math.max(1,Math.round(r/step)*step)}
  const shouldR=(long,allow,d,v,precise)=>long&&allow&&precise&&finite(d)&&finite(v)&&d>0&&v>=3&&d<=v*2.5
- const config=x=>({display:x?.display!==false,voice:!!x?.voice,brake:!!x?.brake,bank:clamp(finite(x?.bank)?x.bank:20,5,40),decelG:clamp(finite(x?.decelG)?x.decelG:.20,.05,.40),reaction:clamp(finite(x?.reaction)?x.reaction:1.5,.5,3),reserve:clamp(finite(x?.reserve)?x.reserve:0,0,30)})
+ const config=x=>({display:x?.display!==false,voice:!!x?.voice,speedVoice:!!x?.speedVoice,brake:!!x?.brake,bank:clamp(finite(x?.bank)?x.bank:20,5,40),decelG:clamp(finite(x?.decelG)?x.decelG:.20,.05,.40),reaction:clamp(finite(x?.reaction)?x.reaction:1.5,.5,3),reserve:clamp(finite(x?.reserve)?x.reserve:0,0,30)})
  class Countdown{
   constructor(){this.last=Infinity}
   sample(d,acc,off){if(![d,acc,off].every(finite)||d<=0||off>25||acc>15)return null
@@ -76,9 +76,9 @@
  class Guide{
   constructor(route){this.route=route;this.curves=cache.get(route)||detect(route);cache.set(route,this.curves);this.id=-1;this.anchor=null;this.lastSpeed=NaN;this.lastTime=-Infinity;this.countdown=new Countdown();this.announced=new Set();this.armed=false;this.cfgKey=''}
   update(m,gps,clock,off,allow,raw){
-   const cfg=config(raw),key=[cfg.display,cfg.voice,cfg.brake,cfg.bank,cfg.decelG,cfg.reaction,cfg.reserve].join()
+   const cfg=config(raw),key=[cfg.display,cfg.voice,cfg.speedVoice,cfg.brake,cfg.bank,cfg.decelG,cfg.reaction,cfg.reserve].join()
    if(key!==this.cfgKey){this.anchor=null;this.countdown=new Countdown();this.armed=false;this.cfgKey=key}
-   if((!cfg.display&&!cfg.voice&&!cfg.brake)||!finite(gps.acc)||gps.acc<0||gps.acc>35||!finite(off)||off<0||off>50){this.armed=false;return null}
+   if((!cfg.display&&!cfg.voice&&!cfg.speedVoice&&!cfg.brake)||!finite(gps.acc)||gps.acc<0||gps.acc>35||!finite(off)||off<0||off>50){this.armed=false;return null}
    const precise=gps.acc<=18&&off<=25,v=finite(gps.speed)?gps.speed/3.6:NaN
    const braking=finite(this.lastSpeed)&&clock-this.lastTime>=450&&clock-this.lastTime<=2500&&this.lastSpeed-v>.8
    this.lastSpeed=v;this.lastTime=clock
@@ -93,6 +93,12 @@
    if(v>=3/3.6&&Math.max(0,d)<=v*5)this.armed=true
    const out={id:c.id,radius,distance:Math.max(0,Math.round(d)),shape:cfg.display&&this.armed?diagram(this.route,c,m):[],visible:cfg.display&&this.armed,allowAnnouncement:allow,events:[]}
    if(!allow){return out} // intersection priority suppresses all B markers/cues and R speech
+   // Developer-only bank-equivalent calculation, independent of R voice.
+   const speedKey='speed:'+c.id
+   if(cfg.speedVoice&&long&&precise&&this.anchor==null&&d>=80&&d<=130&&v>=2.5&&finite(ref)&&ref>0&&!this.announced.has(speedKey)){
+    this.announced.add(speedKey)
+    out.events.push({text:'次のカーブ、'+Math.round(ref*3.6)+'キロ',curveId:c.id,kind:'curveSpeed'})
+   }
    if(cfg.brake&&precise&&this.anchor==null&&!braking&&long&&finite(v)&&v>ref+.8&&d>135){
     const need=Math.max(0,(v*v-ref*ref)/(2*G*cfg.decelG))+v*cfg.reaction+cfg.reserve,anchor=c.entry-need
     if(anchor-m>=60&&anchor-m<=750&&anchor<c.entry-15)this.anchor=anchor

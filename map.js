@@ -157,14 +157,14 @@
    return unproject(q.x+d.x,q.y+d.y,this.zoom)
   }
   bind(){
-   const fingers=new Map();let lastPinch=0,accumulated=0,press=null,held=null
+   const fingers=new Map();let swipe=null,lastPinch=0,accumulated=0,press=null,held=null
    const c=this.canvas
    const cancel=()=>{if(press){clearTimeout(press.timer);press=null}}
    this.cancelLongPress=cancel
    c.addEventListener('pointerdown',e=>{
     if(e.button!==0&&e.button!==undefined)return
     c.setPointerCapture?.(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
-    if(fingers.size!==1){cancel();if(fingers.size===2){const [a,b]=fingers.values();lastPinch=Math.hypot(a.x-b.x,a.y-b.y);accumulated=0}return}
+    if(fingers.size!==1){cancel();if(fingers.size===2){const [a,b]=fingers.values();lastPinch=Math.hypot(a.x-b.x,a.y-b.y);accumulated=0;swipe={x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:lastPinch}}return}
     if(!this.onLongPress||!this.canLongPress()||!this.active()||!this.center)return
     const p=this.pointAt(e.clientX,e.clientY);if(!p)return
     const q=press={id:e.pointerId,x:e.clientX,y:e.clientY,p,timer:null}
@@ -186,7 +186,12 @@
      previous={x:press.x,y:press.y};cancel()
     }
     if(fingers.size===2){const [a,b]=fingers.values(),d=Math.hypot(a.x-b.x,a.y-b.y)
-     if(lastPinch>0&&d>0){accumulated+=Math.log2(d/lastPinch);if(Math.abs(accumulated)>=.55){this.onInteract();this.setZoom(this.zoom+Math.sign(accumulated));accumulated=0}}lastPinch=d
+     if(swipe&&this.rainSwipe){
+      const dx=(a.x+b.x)/2-swipe.x,dy=(a.y+b.y)/2-swipe.y
+      const [along,cross]=tilt(c)?[dy,dx]:[dx,dy]
+      if(Math.abs(along)>=85&&Math.abs(cross)<=48&&Math.abs(d-swipe.d)<=30){swipe=null;this.rainSwipe();lastPinch=d;return}
+     }
+     if(lastPinch>0&&d>0){accumulated+=Math.log2(d/lastPinch);if(Math.abs(accumulated)>=.55){swipe=null;this.onInteract();this.setZoom(this.zoom+Math.sign(accumulated));accumulated=0}}lastPinch=d
     }else if(fingers.size===1){
      const dx=e.clientX-previous.x,dy=e.clientY-previous.y;if(!dx&&!dy)return
      this.onInteract();const inverted=typeof document!=='undefined'&&document.body.classList.contains('inverted')?-1:1
@@ -194,7 +199,7 @@
      this.center=unproject(q.x-p.x,q.y-p.y,this.zoom);this.follow=false;this.schedule()
     }
    })
-   const up=e=>{if(press?.id===e.pointerId)cancel();if(held===e.pointerId)held=null;fingers.delete(e.pointerId);lastPinch=0;accumulated=0}
+   const up=e=>{if(press?.id===e.pointerId)cancel();if(held===e.pointerId)held=null;fingers.delete(e.pointerId);swipe=null;lastPinch=0;accumulated=0}
    c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);c.addEventListener('lostpointercapture',up)
    if(this.onLongPress)c.addEventListener('contextmenu',e=>e.preventDefault())
    c.addEventListener('wheel',e=>{e.preventDefault();cancel();this.onInteract();this.setZoom(this.zoom+(e.deltaY<0?1:-1))},{passive:false})
@@ -222,6 +227,7 @@
      ctx.strokeStyle=night?'#293539':'#d8e5e0';ctx.lineWidth=.6;ctx.strokeRect(x,y,TILE,TILE)
     }
    }
+   this.rain?.(ctx,tiles,c)
    // Native map's unified blue ridden track; draw at most 1200 visible strokes.
    const xy=p=>{const q=project(p,this.zoom);return {x:nearX(q.x,c.x,n)-c.x,y:q.y-c.y}}
    const segments=[],margin=Math.hypot(w,h)/2+40

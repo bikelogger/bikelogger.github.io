@@ -106,12 +106,13 @@ function warningMeters(kmh,accuracy,decelG){
  const v=kmh/3.6,g=Math.min(.2,Math.max(.05,finite(decelG)?decelG:.2))
  return Math.max(30,Math.min(250,Math.floor(v*v/(2*9.80665*g)+v+accuracy+5)))
 }
-class BrakeLearner{
- constructor(){this.buckets=new Map();this.last=-Infinity;this.start=null}
+// One rolling sample per minute per channel, updated only after sustained load.
+class MinutePeaks{
+ constructor(low,high,cap){this.low=low;this.high=high;this.cap=cap;this.buckets=new Map();this.last=-Infinity;this.start=null}
  observe(ms,g){
   if(ms<this.last||ms-this.last>250)this.start=null
   this.last=ms
-  if(!finite(g)||g<.05||g>1.5||ms<0){this.start=null;return}
+  if(!finite(g)||g<this.low||g>this.high||!finite(ms)||ms<0){this.start=null;return}
   this.start??=ms
   if(ms-this.start<300)return
   const minute=Math.floor(ms/60000)
@@ -123,7 +124,16 @@ class BrakeLearner{
   const last=Math.ceil(ms/60000)-1
   const samples=[...this.buckets].filter(([k])=>k>=last-19&&k<=last)
   if(samples.length<3)return null
-  return Math.max(.05,Math.min(.4,(current+samples.reduce((s,[,v])=>s+v,0)/samples.length)/2))
+  return Math.max(this.low,Math.min(this.cap,(current+samples.reduce((s,[,v])=>s+v,0)/samples.length)/2))
+ }
+}
+class BrakeLearner extends MinutePeaks{constructor(){super(.05,1.5,.4)}}
+class RidingStyleLearner extends BrakeLearner{
+ constructor(){super();this.bank=new MinutePeaks(5,90,40)}
+ observeBank(ms,degrees){this.bank.observe(ms,Math.abs(degrees))}
+ result(ms,params){
+  const bank=this.bank.finish(ms,params.bank),decelG=this.finish(ms,params.decelG)
+  return bank===null&&decelG===null?null:{bank,decelG}
  }
 }
 class Monitor{
@@ -158,6 +168,6 @@ class Monitor{
  }
  mark(hit){this.heard.set(signKey(hit),hit.point)}
 }
-const api={Index,Monitor,warningMeters,BrakeLearner,inside,decode,splitBundle,distance,diff,valid,inJapan,screen,signKey}
+const api={Index,Monitor,warningMeters,BrakeLearner,RidingStyleLearner,inside,decode,splitBundle,distance,diff,valid,inJapan,screen,signKey}
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TrafficCore=api
 })(typeof globalThis!=='undefined'?globalThis:this)

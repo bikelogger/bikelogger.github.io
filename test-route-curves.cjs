@@ -48,3 +48,18 @@ assert.equal(C.straight(r,chaining.curves[1],chaining.curves),false)
 assert.equal(chaining.update(c.entry-15,fix(),0,1,true,cfg).events.length,0,'chained bend not spoken')
 assert.equal(C.config({bank:100,decelG:0,reaction:20,reserve:-5}).bank,40)
 console.log('Native route R detection, both sides, exclusion, 5s card/2.5s cue, chained bends, B countdown, junction and GPS gates passed')
+
+{
+ const options={display:false,voice:false,speedVoice:true,bank:20}
+ const test=(d,acc=5,off=0,allow=true,speed=36)=>new C.Guide(r).update(c.entry-d,fix(speed,acc),1000,off,allow,options)?.events||[]
+ for(const d of [80,99,130])assert.equal(test(d)[0]?.kind,'curveSpeed')
+ for(const d of [-5,0,79,131])assert.deepEqual(test(d),[])
+ for(const values of [[100,19],[100,5,26],[100,5,0,false],[100,5,0,true,8]])assert.deepEqual(test(...values),[])
+ const once=new C.Guide(r)
+ const cue=once.update(c.entry-120,fix(),0,0,true,options).events[0]
+ assert.equal(cue.text,'次のカーブ、'+Math.round(3.6*Math.sqrt(9.80665*c.radius*Math.tan(Math.PI/9)))+'キロ')
+ assert.equal(once.update(c.entry-90,fix(),1000,0,true,options).events.length,0)
+ const withBrake=new C.Guide(r),br={...bCfg,speedVoice:true}
+ assert.ok(withBrake.update(0,fix(100),0,0,true,br).brakePoint)
+ assert.ok(!withBrake.update(c.entry-100,fix(100),1000,0,true,br).events.some(e=>e.kind==='curveSpeed'))
+}

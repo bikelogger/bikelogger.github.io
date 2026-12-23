@@ -10,6 +10,7 @@ const RideMap=(()=>{
   active:()=>!document.hidden&&!$m('liveMap').hidden&&!document.body.classList.contains('eco')&&!$m('viewer').open&&!$m('navSearchDialog')?.open,
   onLongPress:p=>{if(typeof NavUI!=='undefined')NavUI.selectFromMainMap(p)},canLongPress:()=>!phase,
   headingUp:get('headingUp','true')==='true',source:get('base','osm'),zoom:Math.max(4,Math.min(19,+get('zoom',16)||16))})
+ RainLayer.attach(live,get('rain','false')==='true',on=>store('rain',on))
  const replayView=new BikeMap.View({canvas:$m('replayCanvas'),credits:$m('replayCredits'),status:$m('replayMapStatus'),north:$m('replayNorth'),
   active:()=>!document.hidden&&$m('viewer').open&&!$m('replayMap').hidden,headingUp:false,source:get('replay','osm'),zoom:16,
   onWidth:w=>{state.graphWidth=Math.max(40,Math.min(4000,w));if(replay)drawReplay(replay.t)},onInteract:()=>{if(replay)pauseReplay()}})
