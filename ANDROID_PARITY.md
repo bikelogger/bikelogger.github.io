@@ -2,7 +2,7 @@
 
 Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-20261220, revision 790b8e82eb632426a0acf20d54e47274ca88029f. The Web app must not invent different measurement or lifecycle conditions merely because the browser UI differs. Recompare the upstream implementation and run regression tests when porting a feature. Android and Web still have different platform runtimes.
 
-| Area | Android source | Web 0.2.31 | Status |
+| Area | Android source | Web 0.2.32 | Status |
 | --- | --- | --- | --- |
 | T04 gravity | BikeLoggerMotionGravity.kt, BikeLoggerAdaptiveGravity.kt | android-bank.js | Port of T04 gyro-stabilized bins; browser combined callbacks and orientation input |
 | T05/T06 axis, offset | BikeLoggerRideAxisLearner.kt, BikeLoggerT04Fusion.kt | android-bank.js | T04/RIDE paths with Web steady and short bend sign votes (see README); Android legacy C/T02 fallback and full platform correction still missing |
@@ -14,8 +14,9 @@ Reference: Android BikeLogger internal 0.5.0, release/bikelogger-internal-0.5.0-
 | IMU gap | BikeLoggerMotionGravity.kt onGyro | android-bank.js, ride.js | Skip long integration; record gap, auto resume; cannot fill absent measurements |
 | Display/peaks | MainActivity.kt updateMaxBank, BANK/G UI | ride.js | 10 Hz BANK display, trusted GPS>=15 km/h MAX; G filter 0.8/0.2, 0.08 m/s² deadband and ±4 m/s² clamp; T04 axis used instead of independent T02 Android G axis |
 | Normal/debug logging | MainActivity.kt recordBankEstimate, writeGpsWithStoppedThinning, flushCsvIfNeeded | ride.js, detail-store.js | 1 s or >=0.5° change at 10 Hz, stopped 3-fix/2-fix gating, detail raw callback data, 30 s flush with bounded chunk writes. Combined CSV retained inside one exported ZIP; optional raw Web detail.csv in the same archive; GPS fix ID/time/heading/speed and BANK confidence appended, plus native-compatible BIKE streams from available rows. Not a complete independent native GPS/peak stream. |
+| Log saving | MainActivity.kt, BikeLoggerLogNaming.kt | log-folder.js, ride.js | Session Log switch and STOP export to a selected directory with read-back. Browser history retained. Unsupported browsers use manual ZIP download. |
 | Activity hidden/destroy | MainActivity.kt onStop/onDestroy, BikeLoggerRecordingService | ride.js visibility/pagehide, wake lock | Hidden does not STOP; resume on return; destroyed page cannot continue, persisted chunks recoverable; Android foreground service/200 Hz cannot be guaranteed |
-| Main UI, vehicle switch, CAR artwork | BikeLoggerDrivingScreen.kt, MainActivity.kt BankAngleDisplay, BikeLoggerCarDisplay.kt, BikeLoggerCarArtwork.kt, BikeLoggerRideControls.kt | index.html, ui.css, ui.js, tire-outline.js | 200px portrait instrument, two columns landscape, fixed controls; CAR GPS/navigation, measured G, 10-second trail and signed peaks. Native scenery animation not ported |
+| Main UI, vehicle switch, CAR artwork | BikeLoggerDrivingScreen.kt, MainActivity.kt BankAngleDisplay, BikeLoggerCarDisplay.kt, BikeLoggerCarArtwork.kt, BikeLoggerRideControls.kt | index.html, ui.css, ui.js, tire-outline.js | 200px portrait instrument, two columns landscape, fixed controls; CAR GPS/navigation, measured G, 10-second trail and signed peaks. Speed-driven BIKE clouds and roadside scenery in main and compact views |
 | Settings | MainActivity.kt, BikeLoggerModeStrip.kt | index.html, ui.js | Android grouping and vehicle selector; unsupported controls disabled; 7 taps ON/OFF, detail setting retained; disabled while recording |
 | LogViewer | BikeLoggerGpsReplayActivity.kt, BikeLoggerNavLeanMeterView.kt | index.html, ui.js, ride.js, replay-nav.js | Full-screen layout, latest saved Web ride on open, direct system picker and separate browser log management, native ellipse contact replay tire with signed black readout, graph and 1/4/16x controls. STOP stays on driving screen, viewer opens only explicitly. Distance graph synchronized with map width; replay NAV + speech, independent recorded-only tracker, no reroutes, scrub recalculates on play; native BIKE ZIP and normal Web CSV local file import, synchronized independent GPS/BANK clocks; CAR ZIP supported with matching GPS and sensor clocks |
 | ECO/night | BikeLoggerDisplayMode.kt, BikeLoggerRideControls.kt | ui.js, ui.css, ride.js | Separate display controls, wake-lock release/restore in ECO; optional battery auto-ECO where available, no background service |
@@ -38,6 +39,7 @@ Regression commands:
 
     node test-android-bank.cjs
     node test-android-session.cjs
+    node test-log-folder.cjs
     node test-detail-store.cjs
     node test-detail-zip.cjs
     node test.cjs

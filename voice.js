@@ -71,7 +71,7 @@ const Voice=(()=>{
  function clearSpeech(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};visual('')}
  function navigation(text,valid,urgent=false){if(!valid())return;if(urgent&&!active?.restriction)clearSpeech();show(text,valid)}
  function clear(){clearSpeech();detector.reset();resetRadius()}
- function start(){clear();show('記録を開始しました。')}
+ function start(noLog=false){clear();show(noLog?'計測を開始しました。ログは保存しません。':'記録を開始しました。')}
  function stop(){clear();show('記録を保存します。')}
  function bankResult(angle){if(angle!=null&&bankEnabled&&enabled)show('最大バンク角、'+angle+'度',()=>bankEnabled&&enabled&&detector.straightNow(Math.round(performance.now())))}
  function setup(){

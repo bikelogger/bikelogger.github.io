@@ -133,21 +133,23 @@ function carPreview(){
 }
 function uiSync(){
  syncIdleTilt()
+ if(typeof LogFolder!=='undefined')LogFolder.sync()
  const active=!!phase,recording=active&&!preview&&!r?.demo,car=vehicle==='car',demo=phase==='demo'
  checkBatteryEco(recording)
  uiGet('app').classList.toggle('before-start',!recording);uiShow('prestartActions',!recording);uiShow('mapSearch',!recording)
  uiShow('carUnavailable',false);uiDisable('carReverse',active);uiDisable('driveRotation',active)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
- uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car)
+ uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car||!uiGet('logSaving').checked)
  uiFlag('referenceState',car?!!r?.carSample:isReady,car?(r?.carSample?'取得済':'静止待ち'):isReady?(session.frozen?'固定済':'取得済'):active?'自動学習中':'待機')
  uiFlag('axisState',car?!!r?.carSample:axisReady,car?(r?.carSample?'取得済':'静止待ち'):axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
  const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
  uiFlag('gpsState',fresh&&!demo,demo?'デモ':!uiGet('gps').checked?'OFF':fresh?'受信中':'待機')
- uiFlag('recordState',recording,demo?'デモ':recording?'記録中':preview?'準備中':'待機')
- const status=demo?'● DEMO':recording?'● REC':preview?'● PREP':'●'
+ const noLog=recording&&r?.noLog
+ uiFlag('recordState',recording&&!noLog,noLog?'保存なし':demo?'デモ':recording?'記録中':preview?'準備中':'待機')
+ const status=noLog?'LOG OFF':demo?'● DEMO':recording?'● REC':preview?'● PREP':'●'
  for(const id of ['state','settingsRec']){
-  const e=uiGet(id);e.textContent=status;e.classList.toggle('rec',recording||demo);e.classList.toggle('prep',preview)
+  const e=uiGet(id);e.textContent=status;e.classList.toggle('rec',!noLog&&(recording||demo));e.classList.toggle('prep',preview)
  }
  for(const id of ['start','settingsStart']){
   const e=uiGet(id);e.disabled=false;e.textContent=recording||demo?'STOP':'START';e.classList.toggle('stop',recording||demo)
@@ -299,6 +301,8 @@ function drawAndroidBike(){
  attrs('bikeSky',{viewBox});attrs('bikeFace',{viewBox})
  const extent=Math.max(w,h)*4,surface=touchY-(3+2*Math.min(1,Math.abs(angle)/50))
  attrs('ground',{transform:'rotate('+angle+' '+touchX+' '+touchY+')'})
+ BikeScenery.advance(phase?r?.id:null,now(),phase?liveSpeed():null,!document.hidden&&!eco)
+ if(!uiGet('bikeInstrument').hidden)BikeScenery.draw('bike',w,h,touchX,surface,0)
  attrs('groundFill',{x:touchX-extent,y:surface,width:extent*2,height:extent*2})
  attrs('horizon',{d:'M'+(touchX-extent)+' '+surface+'H'+(touchX+extent)})
  attrs('groundColorTop',{'stop-color':night?'#0a1119':'#526878'})

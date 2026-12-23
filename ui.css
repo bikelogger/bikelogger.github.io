@@ -18,6 +18,7 @@ main{height:100vh;height:100dvh;display:grid;grid-template-rows:200px 54px minma
 .carMax{top:8%;right:2%;display:flex;flex-direction:column;gap:4px;font-size:12px}.carMax span{color:#0a7c77}
 .carSpeed{bottom:4%;right:3%;text-align:right}.carSpeed strong{display:block;font-weight:900;font-size:clamp(30px,16cqh,48px)}.carSpeed small{font-size:11px}.carRange{left:3%;bottom:5%;font-size:12px}
 nav,.settingsActions{display:grid;grid-template-columns:1fr minmax(86px,auto) 62px 45px;align-items:center;gap:7px;padding:3px 10px;background:var(--surface)}
+#zipLabel,#zipStatus{overflow-wrap:anywhere;min-width:0}#zipStatus:empty{display:none}
 #state,#settingsRec{font-weight:800;color:#aaa;font-size:16px;line-height:1;white-space:nowrap}#state.rec,#settingsRec.rec{color:var(--accent)}#state.prep,#settingsRec.prep{color:#b77a29}
 #start,#settingsStart{height:47px;min-width:96px;font-size:18px}.stop{background:var(--accent)!important}
 .modeButton{background:#d8eaf2;color:#23445f;border:1px solid #9ab6c6;border-radius:9px;padding:0 5px;height:46px;font-size:14px}.modeButton.active{background:#202c35;border-color:#596f7b;color:#fff}
@@ -397,3 +398,14 @@ body:is(.turnRight,.turnLeft) #navSearchDialog{
 body.turnRight #navSearchDialog{transform:translateX(100vw) rotate(90deg)}
 body.turnLeft #navSearchDialog{transform:translateY(100dvh) rotate(-90deg)}
 #mapSurface:has(#navSpeed:not([hidden])) #compactSpeed{display:none}
+#bikeSky,#compactSky{
+ --green:#4a9b66;--pine:#3e8160;--bark:#745a48;--wall:#b4bbc0;--roof:#bc786c;
+ --hill:#83b0b8;--water:#6bc5d6;--flower:#ffdd72;--glass:#dbf5fc;--lamp:#fff2ca;--cat:#4b5960
+}
+body.dark #bikeSky{
+ --green:#578579;--pine:#456e6a;--bark:#53625b;--wall:#526978;--roof:#718692;
+ --hill:#4a6374;--water:#69a0b4;--flower:#ffc278;--glass:#ffd28a;--lamp:#ffc278;--cat:#9ca8ae
+}
+#bikeClouds,#compactClouds{fill:#ffffff7a}
+body.dark #bikeClouds{fill:#87a6c02b}
+#compactSky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -84,6 +84,8 @@ const NavUI=(()=>{
   if(primary&&vehicle==='car')say('compactCarSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'— km/h')
   if(primary&&vehicle==='bike'){
    const angle=Number.isFinite(bank)?bank:0
+   const box=driveRect($n('compactBike'))
+   BikeScenery.draw('compact',box.width,box.height,box.width/2,box.height*.76,angle)
    $n('compactGround').style.transform='rotate('+angle+'deg)'
    say('compactBank',Number.isFinite(bank)?Math.abs(angle).toFixed(1)+'°':'—')
    say('compactSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'—')

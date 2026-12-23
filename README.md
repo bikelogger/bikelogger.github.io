@@ -4,6 +4,16 @@
 
 Experimental motorcycle lean angle and GPS logger. The UI is in Japanese. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
+## 0.2.32 · Log保存・保存先・BIKEの背景
+
+設定の「Log保存」は起動時ONです。OFFでは計測と案内は続きますが、通常ログ・詳細ログ・自動ZIPを作成しません。START前に切り替えてください。
+
+対応ブラウザでは「保存先」で書き込み可能なフォルダを選択します。STOP時にその直下に BL年月日_時分秒_BIKE.zip または _CAR.zip を作成し、読み戻して照合します。同名のZIPには連番を付けます。詳細ログを有効にしたBIKEでは同じZIPに detail.csv が含まれます。ブラウザ内の走行履歴も残ります。ブラウザ内のログを削除しても、保存先に出力したZIPは残ります。
+
+許可が切れた場合は「書き込みを許可」または「保存先」で再設定し、LogViewerのログ一覧から「保存先にZIP保存」で再試行できます。「標準フォルダに戻す」で自動出力を解除します。フォルダ指定に対応していない場合はログ一覧の「ZIP」を使用してください。ページを閉じる前に保存完了を確認してください。ページ終了時の自動ZIP生成は保証されません。
+
+BIKEのメーターと案内中の小窓には、速度で移動する雲と沿道の景色を表示します。表示用の移動距離は走行ログに影響しません。
+
 ## 0.2.31 · CAR dial and driving orientation
 
 CARの案内図小窓でも車体・G・速度を表示。停車中にメーターをタップすると、GPSとセンサーで静止を確認して基準を取り直します。直近10秒の軌跡、過去の分布、48方向のピークは走行中の表示用です。BIKE待機時の速度に現在地のGPSを利用します。走行画面の手動横向き指定は目的地検索にも適用します。

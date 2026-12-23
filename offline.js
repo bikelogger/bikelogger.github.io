@@ -4,6 +4,7 @@ async function enableOffline(){
   let registration=null,checking=false,lastCheck=0
   // A manual update must never leave while samples or an unsaved buffer remain.
   function busy(){
+    if(typeof LogFolder!=='undefined'&&LogFolder.busy)return true
     if(typeof phase!=='undefined'&&phase)return true
     if(typeof r!=='undefined'&&r&&!r.deleted&&!r.demo){
       if(typeof saved!=='undefined'&&!saved)return true
