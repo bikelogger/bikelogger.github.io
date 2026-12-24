@@ -1,6 +1,11 @@
 {
  "name": "Português (Brasil)",
  "table": {
+  "長押しで名前変更・書き出し": "Toque e segure para renomear ou exportar",
+  "名前を変更": "Renomear",
+  "コースを書き出す": "Exportar percurso",
+  "コースを読み込む": "Importar percurso",
+  "コースを読み込めません": "Não foi possível importar o percurso",
   "日本語": "Português brasileiro",
   "STARTを押してください。": "Pressione START.",
   "1秒間静止してください。": "Fique parado por um segundo.",

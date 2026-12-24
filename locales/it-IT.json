@@ -1,6 +1,11 @@
 {
  "name": "Italiano",
  "table": {
+  "長押しで名前変更・書き出し": "Tieni premuto per rinominare o esportare",
+  "名前を変更": "Rinomina",
+  "コースを書き出す": "Esporta percorso",
+  "コースを読み込む": "Importa percorso",
+  "コースを読み込めません": "Impossibile importare il percorso",
   "日本語": "Italiano",
   "STARTを押してください。": "Premi START.",
   "1秒間静止してください。": "Resta fermo per un secondo.",

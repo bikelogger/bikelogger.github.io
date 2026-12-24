@@ -109,7 +109,7 @@ const NavUI=(()=>{
  }
  const routeSummary=r=>r.km.toFixed(1)+' km / 約'+Math.round(r.seconds/60)+'分'+(r.hasFerry?' / ⛴ フェリーあり（要乗船確認）':'')
  function saveActive(){write('active',plan)}
- function remember(goal){if(!goal)return;const old=read('recent',[]);write('recent',[goal,...(Array.isArray(old)?old.map(point).filter(x=>x&&BikeMap.distance(x,goal)>.2):[])].slice(0,10))}
+ let draftTitle='',draftKey=''
  function buildButton(title,subtitle,action,selected=false){
   const b=document.createElement('button');b.type='button';b.className='navCandidate'+(selected?' selected':'')
   const t=document.createElement('strong');t.textContent=title;b.append(t)
@@ -125,11 +125,12 @@ const NavUI=(()=>{
   const container=$n('navResults');container.replaceChildren()
   results.forEach(x=>container.append(buildButton(x.name,x.address,()=>select(x),selected===x)))
  }
- function openSearch(keep=false,query='',fromPlan=null){
+ function openSearch(keep=false,query='',fromPlan=null,title=''){
   if(!canEdit())return
   if(editor.open)editor.close()
   invalidatePreview();invalidateSearch();results=[];selected=null
   draft=clean(fromPlan||{...plan,goal:null,via:keep?plan.via:[]})
+  draftTitle=title;draftKey=draft.goal?courseKey(draft):''
   if(!searchDialog.open)searchDialog.showModal()
   selectPreferences();updateVia();resultList();show('navSelected',false)
   $n('navQuery').value=query;navView.setSource(RideMap.live.source);navView.reset();navView.setPlan()
@@ -142,7 +143,8 @@ const NavUI=(()=>{
  function closeSearch(){navView.cancelLongPress();invalidatePreview();invalidateSearch();searchDialog.close();RideMap.live.schedule()}
  function displaySelection(){
   show('navSelected',!!selected);if(!selected)return
-  say('navPlace',selected.name==='地図で指定した地点'?local(selected.name):selected.name);say('navAddress',selected.address);say('navSearchStatus','');updateVia();resultList()
+  const label=draftTitle&&courseKey(clean({...draft,goal:selected}))===draftKey?draftTitle+' · G ':''
+  say('navPlace',label?label+goalLabel(selected):selected.name==='地図で指定した地点'?local(selected.name):selected.name);say('navAddress',selected.address);say('navSearchStatus','');updateVia();resultList()
   previewMap({...draft,goal:selected});say('navRouteStatus','道路ルートを準備中…')
  }
  function selectMapPoint(p){
@@ -185,7 +187,7 @@ const NavUI=(()=>{
  }
  function commit(start){
   if(!selected||!canEdit())return
-  preferences();plan=clean({...draft,goal:selected});saveActive();remember(plan.goal);activePreview=preview
+  preferences();plan=clean({...draft,goal:selected});saveActive();remember(plan,courseKey(plan)===draftKey?draftTitle:'');activePreview=preview
   if(activePreview)livePlan(plan,activePreview.route,0,0,!start);else livePlan(plan)
   summary(plan.goal.name,activePreview?routeSummary(activePreview.route):'GPS・経路取得待ち')
   closeSearch()
@@ -205,12 +207,12 @@ const NavUI=(()=>{
  function openEditor(){if(!canEdit())return;updateEditor();editor.showModal()}
  const same=(a,b)=>BikeMap.distance(a,b)<1
  const local=text=>typeof BikeLanguage==='undefined'?text:BikeLanguage.resolve(text).text
- function savePoint(p){if(!p)return;const old=read('points',[]),a=Array.isArray(old)?old.map(point).filter(Boolean):[];if(a.length>=30&&!a.some(x=>same(x,p))){alert('メモリ地点は最大30件です');return}if(write('points',[p,...a.filter(x=>!same(x,p))].slice(0,30)))alert(local('メモリ地点に登録しました'));else alert(local('保存できませんでした'))}
+ function savePoint(p){if(!p)return;const old=read('points',[]),a=Array.isArray(old)?old.filter(x=>point(x)):[];if(a.length>=30&&!a.some(x=>same(x,p))){alert('メモリ地点は最大30件です');return}if(write('points',[p,...a.filter(x=>!same(x,p))].slice(0,30)))alert(local('メモリ地点に登録しました'));else alert(local('保存できませんでした'))}
  let order=null
  function openOrder(isDraft=false){
   const target=isDraft?{...draft,goal:selected}:plan,all=[...target.via,...(target.goal?[target.goal]:[])]
   if(!all.length)return
-  order={target,all,picked:[],isDraft};say('routeListTitle','通る順番を決める');show('routeListActions',true);drawOrder();listDialog.showModal()
+  show('courseImport',false);order={target,all,picked:[],isDraft};say('routeListTitle','通る順番を決める');show('routeListActions',true);drawOrder();listDialog.showModal()
  }
  function drawOrder(){
   const {picked,all,target}=order,container=$n('routeListItems');container.replaceChildren()
@@ -225,23 +227,111 @@ const NavUI=(()=>{
   if(order.isDraft){draft=target;selected=draft.goal;invalidatePreview();updateVia();displaySelection();if(selected)previewRoute();else previewMap(draft)}
   else{plan=target;saveActive();activePreview=null;livePlan(plan);summary(plan.goal?.name||'',plan.goal?'ルート再計算が必要です':'');updateEditor();if(plan.goal)openSearch(true,'',plan)}
  }
+ const courseDialog=$n('courseMenu'),fileInput=$n('courseFile')
+ const titleOf=x=>typeof x==='string'?x.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,80):''
+ const goalLabel=p=>['地点','地図で指定した地点','地図で選択した地点'].includes(p.name)
+  ?(p.address||p.lat.toFixed(5)+', '+p.lon.toFixed(5)):p.name
+ const courseKey=p=>JSON.stringify([[...p.via,p.goal].map(x=>[x.lat,x.lon]),p.mode,p.conditions])
+ const recentPlan=x=>clean(x?.plan||{...plan,goal:x,via:[]})
+ function remember(p,title=''){
+  if(!p.goal)return
+  const old=read('recent',[]),rest=[],key=courseKey(p)
+  for(const x of Array.isArray(old)?old:[]){
+   const prev=recentPlan(x)
+   if(!prev.goal)continue
+   if(courseKey(prev)===key)title=titleOf(x.title)||title
+   else rest.push(x)
+  }
+  if(!write('recent',[{...p.goal,plan:clean(p),title:titleOf(title),at:Date.now()},...rest].slice(0,10)))alert(local('保存できませんでした'))
+ }
+ let currentCourse=null
+ function courseEntry(c,kind,items,index,p){
+  const item=items[index],title=titleOf(['地図で指定した地点','地図で選択した地点','地点'].includes(item.title)?'':item.title)||goalLabel(p.goal)
+  const date=item.at?new Date(item.at).toLocaleString():null
+  const stops=p.via.map(goalLabel)
+  const desc=[date,p.goal.address!==title?p.goal.address:'',local('経由地 '+stops.length),local(NavCore.modes[p.mode][0])].filter(Boolean)
+  const caption=kind==='recent'?'↻ ':kind==='points'?'★ ':'★ ↝ '
+  const row=document.createElement('div');row.className='courseRow'
+  const button=buildButton(caption+title,desc.join(' · '),()=>{})
+  if(stops.length||title!==goalLabel(p.goal)){
+   const route=document.createElement('small');route.textContent=[...stops,'G '+goalLabel(p.goal)].join(' → ');button.append(route)
+  }
+  let timer,held=false,x,y
+  const cancel=()=>{clearTimeout(timer);timer=null}
+  const menu=()=>{
+   cancel();held=true
+   if(courseDialog.open)return
+   currentCourse={kind,items,index,p,title}
+   say('courseTitle',title);courseDialog.showModal()
+  }
+  button.onpointerdown=e=>{
+   if(e.isPrimary===false||e.button!==0)return
+   cancel();held=false;x=e.clientX;y=e.clientY;timer=setTimeout(menu,550)
+  }
+  button.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)cancel()}
+  button.onpointerup=button.onpointercancel=button.onpointerleave=cancel
+  button.oncontextmenu=e=>{e.preventDefault();if(!courseDialog.open)menu()}
+  button.onclick=e=>{
+   cancel()
+   if(courseDialog.open||held&&e?.detail){held=false;return}
+   listDialog.close();openSearch(true,'',p,titleOf(item.title))
+  }
+  const more=document.createElement('button');more.className='outlineButton';more.textContent='⋯'
+  more.setAttribute('aria-label','⋯ '+title);more.onclick=menu
+  row.append(button,more);c.append(row)
+ }
  function openHistory(){
-  say('routeListTitle','履歴・保存ルート');say('routeListHint','地点・ルートを選び、検索条件を設定できます。');show('routeListActions',false)
+  order=null
+  say('routeListTitle','履歴・保存ルート');say('routeListHint','長押しで名前変更・書き出し');show('routeListActions',false);show('courseImport',true)
   const c=$n('routeListItems');c.replaceChildren()
-  const mem=read('points',[]),recent=read('recent',[]),saved=read('saved',[])
-  let n=0;function entry(title,sub,p){n++;c.append(buildButton(title,sub,()=>{listDialog.close();openSearch(true,'',p)}))}
-  for(const p of Array.isArray(mem)?mem.map(point).filter(Boolean):[])entry('★ '+p.name,'メモリ地点　'+p.address,{...plan,goal:p,via:[]})
-  for(const p of Array.isArray(recent)?recent.map(point).filter(Boolean):[])entry('↻ '+p.name,'最近の目的地・経由地なし',{...plan,goal:p,via:[]})
-  for(const x of Array.isArray(saved)?saved:[]){const p=clean(x.plan);if(p.goal)entry('★ '+String(x.title),'保存ルート・経由地 '+p.via.length+'件',p)}
-  if(!n)c.textContent='保存した地点・ルートはありません。'
-  listDialog.showModal()
+  for(const kind of ['recent','saved','points']){
+   const items=read(kind,[])
+   if(!Array.isArray(items))continue
+   items.forEach((x,i)=>{
+    const p=kind==='recent'?recentPlan(x):kind==='points'?clean({...plan,goal:x,via:[]}):clean(x?.plan)
+    if(p.goal)courseEntry(c,kind,items,i,p)
+   })
+  }
+  if(!c.children.length)c.textContent=local('保存した地点・ルートはありません。')
+  if(!listDialog.open)listDialog.showModal()
+ }
+ $n('courseClose').onclick=()=>courseDialog.close()
+ $n('courseRename').onclick=()=>{
+  const {kind,items,index,title}=currentCourse
+  const next=titleOf(prompt(local('ルート名'),title));if(!next)return
+  const updated=items.slice();updated[index]={...items[index],title:next}
+  if(JSON.stringify(read(kind,[]))!==JSON.stringify(items)||!write(kind,updated)){alert(local('保存できませんでした'));return}
+  courseDialog.close();openHistory()
+ }
+ $n('courseExport').onclick=()=>{
+  const {title,p}=currentCourse
+  const course={format:'BikeLogger.Course',version:1,title,plan:clean(p)}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(course,null,2)],{type:'application/json'}))
+  const a=document.createElement('a');a.href=url;a.download=title.replace(/[\\/:*?"<>|]/g,'_')+'.bikelogger.json'
+  try{a.click();courseDialog.close()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+ }
+ $n('courseImport').onclick=()=>fileInput.click()
+ fileInput.onchange=async()=>{
+  const file=fileInput.files?.[0];fileInput.value=''
+  if(!file||!canEdit())return
+  let course
+  try{
+   if(file.size>65536)throw Error()
+   course=JSON.parse(await file.text())
+   const p=course.plan
+   if(course.format!=='BikeLogger.Course'||course.version!==1||!titleOf(course.title)||
+      !Array.isArray(p.via)||p.via.length>9||![...p.via,p.goal].every(x=>NavCore.valid(x)&&typeof x.name==='string'&&typeof x.address==='string')||
+      typeof p.mode!=='string'||!Object.hasOwn(NavCore.modes,p.mode)||!['tolls','living','ferries'].every(k=>typeof p.conditions?.[k]==='boolean'))throw Error()
+  }catch{alert(local('コースを読み込めません'));return}
+  if(!canEdit()||!listDialog.open||order)return
+  listDialog.close();openSearch(true,'',clean(course.plan),titleOf(course.title))
  }
  function saveNamed(){
   if(!plan.goal)return
-  const title=String(prompt(local('ルート名'),plan.goal.name)||'').trim().slice(0,80);if(!title)return
-  const old=read('saved',[]),list=Array.isArray(old)?old.filter(x=>x.title!==title):[]
+  const title=String(prompt(local('ルート名'),goalLabel(plan.goal))||'').trim().slice(0,80);if(!title)return
+  const old=read('saved',[]),list=Array.isArray(old)?old.filter(x=>x?.title!==title||!x.plan?.goal||courseKey(clean(x.plan))!==courseKey(plan)):[]
   if(list.length>=20){alert(local('保存ルートは最大20件です'));return}
-  if(write('saved',[{title,plan:clean(plan)},...list]))alert(local('ルートを保存しました'));else alert(local('保存できませんでした'))
+  if(write('saved',[{title,plan:clean(plan),at:Date.now()},...list]))alert(local('ルートを保存しました'));else alert(local('保存できませんでした'))
  }
  // A ride owns its independent copy. STOP clears the active selection but not history.
  const useRoads=read('roads',true)===true

@@ -1,6 +1,11 @@
 {
  "name": "Filipino",
  "table": {
+  "長押しで名前変更・書き出し": "Pindutin nang matagal para palitan ang pangalan o i-export",
+  "名前を変更": "Palitan ang pangalan",
+  "コースを書き出す": "I-export ang ruta",
+  "コースを読み込む": "Mag-import ng ruta",
+  "コースを読み込めません": "Hindi ma-import ang ruta",
   "日本語": "Filipino",
   "STARTを押してください。": "Pindutin ang START.",
   "1秒間静止してください。": "Huwag gumalaw nang isang segundo.",

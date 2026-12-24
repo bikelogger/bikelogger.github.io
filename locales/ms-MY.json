@@ -1,6 +1,11 @@
 {
  "name": "Bahasa Melayu",
  "table": {
+  "長押しで名前変更・書き出し": "Tekan lama untuk menamakan semula atau mengeksport",
+  "名前を変更": "Namakan semula",
+  "コースを書き出す": "Eksport laluan",
+  "コースを読み込む": "Import laluan",
+  "コースを読み込めません": "Tidak dapat mengimport laluan ini",
   "日本語": "Bahasa Melayu",
   "STARTを押してください。": "Tekan START.",
   "1秒間静止してください。": "Jangan bergerak selama satu saat.",

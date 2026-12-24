@@ -1,6 +1,11 @@
 {
  "name": "Deutsch",
  "table": {
+  "長押しで名前変更・書き出し": "Zum Umbenennen oder Exportieren gedrückt halten",
+  "名前を変更": "Umbenennen",
+  "コースを書き出す": "Route exportieren",
+  "コースを読み込む": "Route importieren",
+  "コースを読み込めません": "Route konnte nicht importiert werden",
   "日本語": "Deutsch",
   "STARTを押してください。": "START drücken.",
   "1秒間静止してください。": "Eine Sekunde stillhalten.",

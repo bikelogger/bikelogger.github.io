@@ -1,6 +1,11 @@
 {
  "name": "Bahasa Indonesia",
  "table": {
+  "長押しで名前変更・書き出し": "Tekan lama untuk mengganti nama atau mengekspor",
+  "名前を変更": "Ganti nama",
+  "コースを書き出す": "Ekspor rute",
+  "コースを読み込む": "Impor rute",
+  "コースを読み込めません": "Tidak dapat mengimpor rute ini",
   "日本語": "Bahasa Indonesia",
   "STARTを押してください。": "Tekan START.",
   "1秒間静止してください。": "Diam selama satu detik.",

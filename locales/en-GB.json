@@ -1,6 +1,10 @@
 {
  "name": "English (United Kingdom)",
  "table": {
+  "長押しで名前変更・書き出し": "Press and hold to rename or export",
+  "コースを書き出す": "Export course",
+  "コースを読み込む": "Import course",
+  "コースを読み込めません": "Unable to import this course",
   "日本語": "English",
   "STARTを押してください。": "Press START.",
   "1秒間静止してください。": "Hold still for one second.",

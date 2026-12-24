@@ -1,6 +1,11 @@
 {
  "name": "Español (Latinoamérica)",
  "table": {
+  "長押しで名前変更・書き出し": "Mantén presionado para cambiar el nombre o exportar",
+  "名前を変更": "Cambiar nombre",
+  "コースを書き出す": "Exportar recorrido",
+  "コースを読み込む": "Importar recorrido",
+  "コースを読み込めません": "No se pudo importar el recorrido",
   "日本語": "Español",
   "STARTを押してください。": "Pulsa START.",
   "1秒間静止してください。": "Mantente quieto un segundo.",

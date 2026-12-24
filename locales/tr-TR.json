@@ -1,6 +1,11 @@
 {
  "name": "Türkçe",
  "table": {
+  "長押しで名前変更・書き出し": "Adını değiştirmek veya dışa aktarmak için basılı tutun",
+  "名前を変更": "Yeniden adlandır",
+  "コースを書き出す": "Rotayı dışa aktar",
+  "コースを読み込む": "Rota içe aktar",
+  "コースを読み込めません": "Rota içe aktarılamadı",
   "日本語": "Türkçe",
   "STARTを押してください。": "START'a basın.",
   "1秒間静止してください。": "Bir saniye hareketsiz kalın.",

@@ -1,6 +1,11 @@
 {
  "name": "Français (France)",
  "table": {
+  "長押しで名前変更・書き出し": "Appui long pour renommer ou exporter",
+  "名前を変更": "Renommer",
+  "コースを書き出す": "Exporter le parcours",
+  "コースを読み込む": "Importer un parcours",
+  "コースを読み込めません": "Impossible d’importer ce parcours",
   "日本語": "Français",
   "STARTを押してください。": "Appuyez sur START.",
   "1秒間静止してください。": "Restez immobile une seconde.",

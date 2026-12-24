@@ -1,6 +1,11 @@
 {
  "name": "Tiếng Việt",
  "table": {
+  "長押しで名前変更・書き出し": "Nhấn giữ để đổi tên hoặc xuất",
+  "名前を変更": "Đổi tên",
+  "コースを書き出す": "Xuất lộ trình",
+  "コースを読み込む": "Nhập lộ trình",
+  "コースを読み込めません": "Không thể nhập lộ trình này",
   "日本語": "Tiếng Việt",
   "STARTを押してください。": "Nhấn START.",
   "1秒間静止してください。": "Giữ yên trong một giây.",

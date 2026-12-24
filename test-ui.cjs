@@ -243,6 +243,47 @@ mapHold(els.navCanvas,w*.7,h*.4);assert.equal(els.navSelected.hidden,false);asse
 els.navMapPick.onclick();els.navStart.onclick();assert.ok(run('NavUI.active'));assert.equal(run('NavUI.plan.via.length'),1);assert.equal(run('phase'),'waiting');assert.equal(els.start.textContent,'STOP')
 run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(run('NavUI.plan.goal'),null);assert.equal(run('phase'),'');assert.ok(JSON.parse(store['blnav:recent']).length===1)
 ; (async()=>{
+ // Save the ordered plan, rename with a long press, and round trip a shared course.
+ {
+  const original=JSON.parse(store['blnav:recent'])[0]
+  assert.equal(original.plan.via.length,1)
+  els.routeEdit.onclick();els.routeHistory.onclick()
+  const first=()=>els.routeListItems.children[0].children[0]
+  assert.ok(first().children[0].textContent.includes(original.address))
+  first().onpointerdown({button:0,clientX:1,clientY:2})
+  first().onpointermove({clientX:1,clientY:35})
+  assert.ok(!els.courseMenu.open)
+  first().onpointerdown({button:0,clientX:1,clientY:2})
+  Array.from(pressTimers.values()).at(-1)()
+  assert.ok(els.courseMenu.open)
+  scope.prompt=()=> '山道コース'
+  els.courseRename.onclick()
+  assert.match(first().children[0].textContent,/山道コース/)
+  els.routeListItems.children[0].children[1].onclick()
+  els.courseExport.onclick()
+  const file=downloads.pop()
+  assert.equal(file.name,'山道コース.bikelogger.json')
+  const data=JSON.parse(await file.blob.text())
+  assert.deepEqual(data.plan,original.plan)
+  assert.deepEqual(Object.keys(data).sort(),['format','plan','title','version'])
+  async function load(obj){
+   els.courseFile.files=[new Blob([JSON.stringify(obj)])]
+   await els.courseFile.onchange()
+  }
+  for(const bad of [{version:2},{plan:{...data.plan,via:Array(10).fill(data.plan.goal)}},{plan:{...data.plan,goal:{...data.plan.goal,lat:100}}}]){
+   await load({...data,...bad});assert.ok(els.routeListDialog.open);assert.equal(run('NavUI.plan.goal'),null)
+  }
+  await load(data)
+  assert.ok(els.navSearchDialog.open);assert.equal(run('phase'),'')
+  assert.match(els.navPlace.textContent,/山道コース/)
+  els.navSetGoal.onclick()
+  assert.deepEqual(JSON.parse(store['blnav:active']),original.plan)
+  const other={...data,title:'海岸コース',plan:{...data.plan,via:[{...data.plan.goal,name:'港',lat:35},...data.plan.via],mode:'time'}}
+  els.routeEdit.onclick();els.routeHistory.onclick();await load(other);els.navSetGoal.onclick()
+  assert.deepEqual(JSON.parse(store['blnav:active']),other.plan)
+  assert.deepEqual(JSON.parse(store['blnav:recent']).map(x=>x.title),['海岸コース','山道コース'])
+  els.routeEdit.onclick();els.routeClear.onclick();els.routeClose.onclick()
+ }
  // Drive a synthetic, non-networked route through the real navigation
  // controller. This fixture never enters the published app.
  const wait=()=>new Promise(resolve=>setImmediate(resolve))
