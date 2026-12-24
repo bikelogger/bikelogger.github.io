@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>行程表 | BikeLogger</title>
+<title>コース編集・行程表 | BikeLogger</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#17324b;font:15px/1.55 system-ui,sans-serif}
 header,nav,.tools,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -28,32 +28,57 @@ canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
 .panel p{font-size:13px;margin:8px 0}.line{justify-content:space-between}#meta{font-size:14px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.map{grid-row:1;min-height:42vh}#list{max-height:none}header{padding:10px}button,select{padding:8px 10px}}
 @media print{header,nav,.tools,.panel p,#error{display:none}main{padding:0}.grid{display:block}.panel{border:none;padding:0}#list{max-height:none;overflow:visible}.map{height:340px;min-height:0;break-inside:avoid}.stop{break-inside:avoid;padding:5px}.stop i{color:black;background:white;border:1px solid}}
+[hidden]{display:none!important}input:not([type=checkbox]),#mode{min-width:0;width:100%;font:inherit;padding:9px;border:1px solid #acbfcb;border-radius:7px;background:white;color:inherit}
+#search,.pair,.actions{display:flex;gap:6px;margin:8px 0}#pointForm label,details label{display:block;margin:7px 0;font-size:14px}
+details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height:175px;overflow:auto}
+#matches button{font-size:13px;text-align:left;width:100%}.actions button{font-size:13px;padding:5px 12px}
+.actions{margin:0 0 8px 44px}.editing canvas{cursor:crosshair}#list{max-height:42vh}#editor{overflow-wrap:anywhere}
+@media print{#list{max-height:none}.actions,details,#clear,footer{display:none}}
 </style>
-<header><div class="line"><b>BikeLogger</b><span>行程表</span></div><nav><a style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
+<header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
 <input type="file" hidden id="file" accept=".json,application/json">
 <main>
 <p id="error" role="alert"></p>
 <section id="empty">
 <svg width="104" height="64" viewBox="0 0 104 64" aria-hidden="true"><path d="M14 48H70Q90 48 90 32T70 16H36" fill="none" stroke="#1484ab" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="48" r="10" fill="#1666a2"/><circle cx="36" cy="16" r="14" fill="#c72b48"/><text x="36" y="22" fill="white" text-anchor="middle" font-weight="bold">G</text></svg>
-<h1>コースファイルをここにドロップ</h1>
-<p>経由地とゴールを、通る順番に地図と一覧で確認できます。</p>
-<button id="pick" class="primary">ファイルを選択</button> <button id="demo">浜名湖のサンプルを見る</button>
+<h1>旅のコースを作成・確認</h1>
+<p>地図で行き先を選ぶか、コースファイルをここにドロップしてください。</p>
+<button id="create" class="primary">新しいコースを作る</button> <button id="pick">ファイルを選択</button> <button id="demo">浜名湖のサンプルを見る</button>
 <small>BikeLogger の .bikelogger.json に対応。GPSは不要です。<br>ファイルは端末内で開き、背景地図は OpenStreetMap から取得します。</small>
 </section>
 <section id="sheet" hidden>
-<div class="line"><h1 id="name"></h1><nav><button id="csv">CSV保存</button><button id="print">印刷・PDF</button></nav></div>
+<div class="line"><h1 id="name"></h1><nav><button id="rename">名前を変更</button><button id="save" class="primary">スマホ用に保存</button><button id="csv">CSV保存</button><button id="print">印刷・PDF</button></nav></div>
 <div id="meta"></div>
 <div class="grid">
-<section class="panel"><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route">道路ルートを計算</button></nav>
+<section class="panel">
+<div id="editor" hidden>
+<b id="editTitle"></b>
+<form id="search"><input id="query" placeholder="地名・施設名・住所" aria-label="地名・施設名・住所" maxlength="120"><button>検索</button></form>
+<div id="matches"></div>
+<p>検索語は Photon に送信されます。地図をクリックするか、緯度・経度を直接入力しても指定できます。</p>
+<form id="pointForm">
+<label>地点名<input id="pointName" maxlength="100" placeholder="省略時は座標で表示"></label>
+<label>住所<input id="address" maxlength="200"></label>
+<div class="pair"><label>緯度<input type="number" step="any" min="-85" max="85" required id="lat"></label><label>経度<input type="number" step="any" min="-180" max="180" required id="lon"></label></div>
+<nav><button class="primary" id="apply">決定</button><button id="cancel" type="button">キャンセル</button></nav>
+</form></div>
+<div id="overview">
+<nav><button id="add">＋ 経由地</button><button id="append">＋ 次のゴール</button></nav>
+<details><summary>ルート検索条件</summary>
+<select id="mode" aria-label="検索条件"></select>
+<label><input type="checkbox" id="tolls">有料道路回避</label>
+<label><input type="checkbox" id="ferries">フェリー回避</label>
+<label><input type="checkbox" id="living">生活道路回避</label>
+</details><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route">道路ルートを計算</button></nav>
 <p>計算時のみ地点の座標と条件を Valhalla に送ります。実際のナビ経路は変わることがあります。</p>
 <div id="summary" role="status"></div>
-<p>地点をクリックすると地図が拡大します。地図を長押しすると確認用の出発地 S を指定できます。</p>
+<p>最後の地点がゴールです。地図の長押しで確認用の出発地 S を置けます。S はスマホ用ファイルに含まれません。</p>
 <button id="clear" hidden>出発地を外す</button>
-<div id="list"></div></section>
+<div id="list"></div></div></section>
 <section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
 <div class="tools"><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
 <span id="credit"></span><span id="tiles"></span></section>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.53</footer>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.54</footer>
 <script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js"></script><script src="course-file.js"></script><script src="course-view.js"></script>
 </html>

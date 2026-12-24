@@ -3,11 +3,125 @@
  const el=id=>document.getElementById(id),text=(id,value)=>{el(id).textContent=value}
  let course,origin,pins=[],route,task,serial=0
  const view=new BikeMap.View({canvas:el('map'),status:el('tiles'),credits:el('credit'),active:()=>!el('sheet').hidden,headingUp:false,
-  onLongPress:p=>{if(NavCore.valid(p)){origin={lat:p.lat,lon:p.lon,name:'出発地',address:''};refresh()}}})
+  canLongPress:()=>editing===null,onLongPress:p=>{if(NavCore.valid(p)){origin={lat:p.lat,lon:p.lon,name:'出発地',address:''};refresh()}}})
  const coords=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5)
  const label=p=>['地点','地図で指定した地点','地図で選択した地点'].includes(p.name)?p.address||coords(p):p.name
  const fit=()=>view.fit(pins.concat(route?.points||[]))
  const mode=()=>NavCore.modeForVehicle(course.plan.mode,el('vehicle').value)
+ let editing=null,lookup=null,dirty=false,lastSearch=-Infinity,down
+ const allStops=()=>course.plan.goal?[...course.plan.via,course.plan.goal]:[]
+ const confirmReplace=()=>!dirty&&editing===null||confirm('保存していない編集内容を破棄しますか？')
+ const buttons=(i,total)=>{
+  const bar=document.createElement('div');bar.className='actions'
+  function action(name,fn,disabled=false){
+   const b=document.createElement('button');b.textContent=name;b.disabled=disabled;b.onclick=fn;bar.append(b)
+  }
+  const move=delta=>{const a=allStops();[a[i],a[i+delta]]=[a[i+delta],a[i]];commit(a)}
+  action('編集',()=>edit(i));action('↑',()=>move(-1),!i);action('↓',()=>move(1),i===total-1)
+  action('削除',()=>{const a=allStops();if(confirm(label(a[i])+' を外しますか？')){a.splice(i,1);commit(a)}},total===1)
+  return bar
+ }
+ function commit(a){
+  if(!a.length||a.length>10||!a.every(NavCore.valid))return
+  const auto=!course.title||(course.plan.goal&&course.title===label(course.plan.goal))
+  course.plan.goal=a.at(-1);course.plan.via=a.slice(0,-1)
+  if(auto){course.title=label(course.plan.goal).slice(0,80);text('name',course.title)}
+  dirty=true;finishEdit();refresh()
+ }
+ function formPoint(p){
+  el('pointName').value=p?.name||'';el('address').value=p?.address||''
+  el('lat').value=p?.lat??'';el('lon').value=p?.lon??''
+ }
+ function selectPosition(p){
+  if(editing===null||!NavCore.valid(p))return
+  el('lat').value=p.lat.toFixed(7);el('lon').value=p.lon.toFixed(7)
+  view.setPlan([],pins.concat({...p,label:'＋',color:'#e37115'}))
+ }
+ function edit(index){
+  editing=index
+  const p=allStops()[index]
+  el('editor').hidden=false;el('overview').hidden=true
+  for(const id of ['save','print','csv'])el(id).disabled=true
+  document.body.classList.add('editing')
+  text('editTitle',p?'地点を編集':index==='via'?'経由地を追加':'ゴールを指定')
+  el('query').value='';el('matches').replaceChildren();formPoint(p)
+  if(p)view.fit([p])
+ }
+ function finishEdit(){
+  lookup?.abort();lookup=null;editing=null
+  el('editor').hidden=true;el('overview').hidden=false
+  for(const id of ['save','print','csv'])el(id).disabled=false
+  document.body.classList.remove('editing')
+ }
+ el('pointForm').onsubmit=e=>{
+  e.preventDefault()
+  if(editing===null||el('lat').value===''||el('lon').value==='')return
+  const p={lat:Number(el('lat').value),lon:Number(el('lon').value),name:el('pointName').value.trim()||'地点',address:el('address').value.trim()}
+  const a=allStops()
+  if(editing==='via')a.splice(a.length-1,0,p)
+  else if(editing==='goal')a.push(p)
+  else a[editing]=p
+  commit(a)
+ }
+ el('search').onsubmit=async e=>{
+  e.preventDefault()
+  const query=el('query').value.trim()
+  if(!query)return
+  if(performance.now()-lastSearch<1200){text('matches','少し待ってから検索してください。');return}
+  lastSearch=performance.now();lookup?.abort()
+  const req=lookup=new AbortController()
+  text('matches','検索中…')
+  try{
+   const results=await NavCore.search(query,view.center,req.signal)
+   if(lookup!==req)return
+   el('matches').replaceChildren()
+   if(!results.length)text('matches','候補が見つかりません。')
+   for(const p of results){
+    const b=document.createElement('button');b.textContent=p.name+'　'+p.address
+    b.onclick=()=>{formPoint(p);selectPosition(p);view.fit([p]);el('matches').replaceChildren()}
+    el('matches').append(b)
+   }
+  }catch{if(lookup===req)text('matches','検索できません。地図上で指定できます。')}
+ }
+ el('map').addEventListener('pointerdown',e=>{down=e.button===0&&e.isPrimary!==false?e:null})
+ el('map').addEventListener('pointerup',e=>{
+  if(editing!==null&&down&&down.pointerId===e.pointerId&&Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<5){
+   selectPosition(view.pointAt(e.clientX,e.clientY));el('address').value=''
+  }
+  down=null
+ })
+ window.addEventListener('beforeunload',e=>{if(dirty||editing!==null){e.preventDefault();e.returnValue=true}})
+ el('add').onclick=()=>edit('via')
+ el('append').onclick=()=>edit('goal')
+ el('cancel').onclick=()=>{
+  finishEdit()
+  if(course.plan.goal)refresh()
+  else {el('sheet').hidden=true;el('empty').hidden=false;dirty=false}
+ }
+ el('create').onclick=()=>{
+  ++serial;dirty=false;course={title:'',plan:{via:[],goal:null,mode:'normal',conditions:{tolls:false,ferries:false,living:false}}}
+  task?.abort();task=null;route=null;origin=null;pins=[]
+  el('empty').hidden=true;el('sheet').hidden=false;text('name','新しいコース');text('meta','最初にゴールを選んでください。経由地は後から追加できます。');text('error','')
+  view.setPlan([],[]);view.center={lat:36,lon:138};view.setZoom(5);view.schedule();edit('goal')
+ }
+ el('rename').onclick=()=>{
+  const name=prompt('コース名',course.title)?.trim().slice(0,80)
+  if(name){course.title=name;text('name',name);dirty=true}
+ }
+ for(const [k,v] of Object.entries(NavCore.modes)){
+  const o=document.createElement('option');o.value=k;o.textContent=v[0];el('mode').append(o)
+ }
+ const flags=['tolls','ferries','living']
+ el('mode').onchange=()=>{course.plan.mode=el('mode').value;dirty=true;refresh()}
+ for(const k of flags)el(k).onchange=()=>{course.plan.conditions[k]=el(k).checked;dirty=true;refresh()}
+ el('save').onclick=()=>{
+  if(editing!==null||!course.plan.goal)return
+  const point=({name,address,lat,lon})=>({name:name.slice(0,100),address:address.slice(0,200),lat,lon})
+  const p=course.plan
+  const out={format:'BikeLogger.Course',version:1,title:course.title.slice(0,80),plan:{goal:point(p.goal),via:p.via.map(point),mode:mode(),conditions:Object.fromEntries(flags.map(k=>[k,p.conditions[k]]))}}
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}))
+  a.download=out.title.replace(/[\\/:*?"<>|]/g,'_')+'.bikelogger.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);dirty=false
+ }
  function lines(){
   el('list').replaceChildren()
   pins.forEach((p,i)=>{
@@ -19,12 +133,19 @@
     details.push('前の地点から約 '+((route.distances[end]-route.distances[start])/1000).toFixed(1)+' km')
    }
    for(const value of details){const small=document.createElement('small');small.textContent=value;box.append(small)}
-   btn.className='stop';btn.append(n,box);btn.onclick=()=>view.fit([p]);el('list').append(btn)
+   btn.className='stop';btn.append(n,box);btn.onclick=()=>view.fit([p]);const row=document.createElement('div')
+   row.append(btn)
+   if(p.label!=='S'){const bar=buttons(i-(origin?1:0),pins.length-(origin?1:0));row.append(bar)}
+   el('list').append(row)
   })
  }
  function refresh(){
   task?.abort();task=null;route=null
   const {via,goal,conditions}=course.plan
+  el('mode').value=mode()
+  for(const opt of el('mode').children)if(opt.value==='curvy')opt.disabled=el('vehicle').value==='car'
+  for(const k of flags){el(k).checked=conditions[k];el(k).disabled=mode()==='short'}
+  el('add').disabled=el('append').disabled=via.length>=9
   pins=via.map((p,i)=>({...p,label:String(i+1),color:'#1864a4'}))
   pins.push({...goal,label:'G',color:'#bd2544'})
   if(origin)pins.unshift({...origin,label:'S',color:'#067564'})
@@ -47,7 +168,7 @@
   }catch{if(controller===task){route=null;view.setPlan([],pins);lines();text('summary','道路ルートを取得できません。地点のみ表示しています。')}}
   finally{if(controller===task){task=null;el('route').disabled=false}}
  }
- el('vehicle').onchange=refresh
+ el('vehicle').onchange=()=>{if(mode()!==course.plan.mode){course.plan.mode=mode();dirty=true}refresh()}
  el('clear').onclick=()=>{origin=null;refresh()}
  el('fit').onclick=fit
  el('plus').onclick=()=>view.setZoom(view.zoom+1)
@@ -65,7 +186,9 @@
   const id=++serial
   let data
   try{data=await readBikeCourse(file)}catch{if(id===serial)text('error','読み込めません。BikeLoggerで書き出したコースのJSONファイルを選んでください。');return}
-  if(id!==serial)return
+  if(id!==serial||!confirmReplace())return
+  if(data.plan.mode==='curvy')el('vehicle').value='bike'
+  finishEdit();dirty=false
   course=data;origin=null;text('error','');text('name',data.title)
   el('empty').hidden=true;el('sheet').hidden=false;refresh()
  }

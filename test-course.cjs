@@ -13,14 +13,14 @@ for(const ua of ['Windows NT 10.0','Macintosh','X11 Linux','CrOS']){
 }
 for(const ua of ['iPhone','iPad','Android 11','Macintosh'])assert.equal(redirect(ua,'',5),null)
 const els={},events={}
-function element(){return {children:[],style:{},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]}}}
+function element(){return {children:[],style:{},addEventListener(){},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]}}}
 for(const m of read('course.html').matchAll(/ id="(.*?)"/g))els[m[1]]=element()
 els.vehicle.value='bike'
 let view,output
 const NavCore={...require('./nav-core.js'),calculate:async pts=>({points:pts,km:2,seconds:180,distances:[0,1000,2000,3000],roadStops:pts.slice(1).map((p,i)=>({shapeIndex:i+1}))})}
 const scope={Blob,AbortController,NavCore,URL:{createObjectURL:b=>{output=b;return 'blob:1'},revokeObjectURL(){}},setTimeout(){},
- BikeMap:{View:class{constructor(opt){view=this;this.options=opt}fit(p){this.bounds=p}setPlan(p,pins){this.points=p;this.pins=pins}}},
- document:{getElementById:id=>els[id],createElement:()=>({...element(),click(){}}),body:{classList:{remove(){}}}},
+ BikeMap:{View:class{schedule(){}setZoom(){}constructor(opt){view=this;this.options=opt}fit(p){this.bounds=p}setPlan(p,pins){this.points=p;this.pins=pins}}},
+ document:{getElementById:id=>els[id],createElement:()=>({...element(),click(){}}),body:{classList:{add(){},remove(){}}}},
  window:{addEventListener:(k,f)=>events[k]=f}}
 for(const path of ['course-file.js','course-view.js'])vm.runInNewContext(read(path),scope)
 const tick=()=>new Promise(r=>setImmediate(r))
@@ -28,12 +28,21 @@ const tick=()=>new Promise(r=>setImmediate(r))
  els.demo.onclick();await tick()
  assert.equal(els.list.children.length,3);assert.equal(view.pins.map(p=>p.label).join(','),'1,2,G')
  assert.equal(view.points.length,0)
- els.list.children[0].onclick();assert.equal(view.bounds.length,1)
+ els.list.children[0].children[0].onclick();assert.equal(view.bounds.length,1)
  view.options.onLongPress({lat:35,lon:137});assert.equal(view.pins[0].label,'S')
  await els.route.onclick();assert.match(els.summary.textContent,/2.0 km/);assert.equal(view.points.length,4)
  els.clear.onclick();assert.equal(view.points.length,0)
  els.csv.onclick();assert.equal((await output.text()).split('\r\n').length,4)
  events.drop({preventDefault(){},dataTransfer:{files:[new Blob(['{}'])]}});await tick()
  assert.match(els.error.textContent,/読み込めません/);assert.equal(view.pins.length,3)
+ els.create.onclick()
+ function put(name,lat){els.pointName.value=name;els.lat.value=String(lat);els.lon.value='137';els.pointForm.onsubmit({preventDefault(){}})}
+ put('終点',35);els.add.onclick();put('公園',36);els.append.onclick();put('海岸',34)
+ els.list.children[1].children[1].children[1].onclick()
+ els.mode.value='time';els.mode.onchange();els.tolls.checked=true;els.tolls.onchange()
+ els.save.onclick()
+ const saved=await vm.runInNewContext('readBikeCourse(blob)',{...scope,blob:output})
+ assert.equal(saved.plan.via.map(p=>p.name).join(','),'終点,公園');assert.equal(saved.plan.goal.name,'海岸')
+ assert.equal(saved.plan.mode,'time');assert.equal(saved.plan.conditions.tolls,true)
  console.log('PC routing, mobile bypass, preview, optional start, road route, CSV, invalid drop passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
