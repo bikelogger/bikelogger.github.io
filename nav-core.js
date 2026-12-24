@@ -54,7 +54,7 @@
   if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true})
   try{
    const response=await fetch(url,{...options,credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal})
-   if(!response.ok)throw Error(response.status===429||response.status===503?'サーバーが混雑しています。時間をおいて再試行してください':'通信エラー（HTTP '+response.status+'）')
+   if(!response.ok)throw Object.assign(Error(response.status===429||response.status===503?'サーバーが混雑しています。時間をおいて再試行してください':'通信エラー（HTTP '+response.status+'）'),{status:response.status})
    if(+(response.headers.get('content-length')||0)>5000000)throw Error('応答が大きすぎます')
    let body
    if(response.body?.getReader){const reader=response.body.getReader(),decoder=new TextDecoder();let total=0;body=''
@@ -75,7 +75,26 @@
   const rank=s=>s.name.toLowerCase().includes(query.toLowerCase())?0:1
   return found.sort((a,b)=>rank(a)-rank(b)||(valid(origin)?geo.distance(a,origin)-geo.distance(b,origin):0)).slice(0,8)
  }
- const search=async(query,origin,signal)=>photonResults(await json('https://photon.komoot.io/api/?q='+encodeURIComponent(query),{method:'GET'},signal,15000),query,origin)
+ // Bias the server's candidate set before ranking. Never send an exact GPS fix.
+ function searchURL(query,origin){
+  let url='https://photon.komoot.io/api/?q='+encodeURIComponent(query.trim())+'&limit=40'
+  if(valid(origin))url+='&lat='+origin.lat.toFixed(2)+'&lon='+origin.lon.toFixed(2)
+  return url
+ }
+ async function search(query,origin,signal){
+  const get=async url=>photonResults(await json(url,{method:'GET'},signal,15000),query,origin)
+  const plain='https://photon.komoot.io/api/?q='+encodeURIComponent(query.trim())
+  if(!valid(origin))return get(plain)
+  try{
+   const hits=await get(searchURL(query,origin))
+   if(hits.length)return hits
+  }catch(e){
+   if(e.status!==400&&e.status!==422)throw e
+  }
+  // Retry a plain query only for empty or unsupported biased lookups.
+  if(signal?.aborted)throw Error('通信を中止またはタイムアウトしました')
+  return get(plain)
+ }
  // Native demo endpoint and identifying header. Deliberately no anonymous fallback.
  const calculate=async(points,mode,conditions,heading,signal,vehicle='bike')=>parseTrip(await json('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-Client-Id':'robot-jp.com/BikeLogger-Web'},body:JSON.stringify(request(points,mode,conditions,heading,vehicle))},signal),points.length)
  function turnDegrees(t){if(t.before==null||t.after==null)return null;const n=(t.after-t.before+540)%360-180;return n===-180&&t.type===12?180:n}

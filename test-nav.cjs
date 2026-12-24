@@ -79,3 +79,38 @@ assert.equal(arrival.diagram.zoom,16)
 assert.deepEqual(arrival.diagram.pin,[.5,.5])
 assert.ok(arrival.diagram.line.at(-1)[0]>.55)
 assert.ok(arrival.diagram.marker)
+
+// Exercise the actual transport, not just local sorting after the response.
+;(async()=>{
+ const requests=[],original=global.fetch
+ global.fetch=async url=>{
+  requests.push(new URL(url))
+  const features=Array.from({length:40},(_,i)=>({geometry:{coordinates:[137.7+i/1000,34.71]},properties:{name:'店'+i}}))
+  return {ok:true,headers:{get:()=>null},text:async()=>JSON.stringify({features})}
+ }
+ try{
+  const query='浜松 店 & +#',near=await N.search(query,{lat:34.71378,lon:137.73876,acc:4})
+  const params=requests[0].searchParams
+  assert.equal(params.get('q'),query);assert.equal(params.get('limit'),'40')
+  assert.equal(params.get('lat'),'34.71');assert.equal(params.get('lon'),'137.74')
+  assert.equal(near.length,8);assert.equal(near[0].name,'店39')
+  for(const pos of [null,{lat:NaN,lon:1},{lat:12,lon:181}]){
+   await N.search('東京駅',pos)
+   const p=requests.at(-1).searchParams
+   assert.ok(!p.has('lat')&&!p.has('lon')&&!p.has('bbox'))
+  }
+  await N.search('café',{lat:0,lon:-0.126})
+  assert.equal(requests.at(-1).searchParams.get('lon'),'-0.13')
+  assert.equal(requests.length,5)
+  const success=global.fetch
+  for(const status of [200,400,422,429,503]){
+   let count=0
+   global.fetch=async url=>{
+    if(++count>1){assert.equal(new URL(url).search,'?q=test');return success(url)}
+    return {ok:status===200,status,headers:{get:()=>null},text:async()=>'{"features":[]}'}
+   }
+   if(status===429||status===503){await assert.rejects(N.search('test',a));assert.equal(count,1)}
+   else{assert.equal((await N.search('test',a)).length,8);assert.equal(count,2)}
+  }
+ }finally{global.fetch=original}
+})().catch(e=>{console.error(e);process.exitCode=1})

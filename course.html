@@ -55,7 +55,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <b id="editTitle"></b>
 <form id="search"><input id="query" placeholder="地名・施設名・住所" aria-label="地名・施設名・住所" maxlength="120"><button>検索</button></form>
 <div id="matches"></div>
-<p>検索語は Photon に送信されます。地図をクリックするか、緯度・経度を直接入力しても指定できます。</p>
+<p>検索語と地図中心の概略座標（小数点以下2桁）を Photon に送信します。地図をクリックするか、緯度・経度を直接入力しても指定できます。</p>
 <form id="pointForm">
 <label>地点名<input id="pointName" maxlength="100" placeholder="省略時は座標で表示"></label>
 <label>住所<input id="address" maxlength="200"></label>
@@ -79,6 +79,6 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <div class="tools"><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
 <span id="credit"></span><span id="tiles"></span></section>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.54</footer>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.55</footer>
 <script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js"></script><script src="course-file.js"></script><script src="course-view.js"></script>
 </html>
