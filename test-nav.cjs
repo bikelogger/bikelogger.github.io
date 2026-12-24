@@ -114,3 +114,8 @@ assert.ok(arrival.diagram.marker)
   }
  }finally{global.fetch=original}
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+const stationHits=N.photonResults({features:['浜松駅前ビル','浜松駅前歯科','浜松駅','浜松駅'].map((name,i)=>({properties:{name},geometry:{coordinates:[137.6+i*.01,34.7]}}))},'浜松 駅',{lat:34.7,lon:137.6})
+assert.equal(stationHits[0].name,'浜松駅')
+assert.equal(stationHits[0].lon,137.62)
+assert.equal(stationHits[1].name,'浜松駅')

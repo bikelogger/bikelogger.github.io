@@ -72,7 +72,9 @@
    if(valid(stop)&&!found.some(s=>s.name===name&&s.lat===lat&&s.lon===lon))found.push(stop)
    if(found.length>=40)break
   }
-  const rank=s=>s.name.toLowerCase().includes(query.toLowerCase())?0:1
+  const normalize=name=>name.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
+  const term=normalize(query)
+  const rank=s=>{const name=normalize(s.name);return name===term?0:name.includes(term)?1:2}
   return found.sort((a,b)=>rank(a)-rank(b)||(valid(origin)?geo.distance(a,origin)-geo.distance(b,origin):0)).slice(0,8)
  }
  // Bias the server's candidate set before ranking. Never send an exact GPS fix.
