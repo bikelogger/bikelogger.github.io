@@ -1,6 +1,6 @@
 'use strict'
 const BikeLanguage=(()=>{
- const {langs,words,table}=BikeWords
+ const {langs,words,table,dynamic}=BikeWords
  // Follow the ordered browser preferences until the rider chooses a language.
  function systemDefault(){
   const browser=typeof navigator==='undefined'?{}:navigator
@@ -28,8 +28,9 @@ const BikeLanguage=(()=>{
   if(lang==='ja-JP'||typeof text!=='string')return original
   const lookup=text==='案内言語'?'言語':text
   const entry=Object.hasOwn(table,lookup)?table[lookup]:null
+  if(lang==='fr-FR'&&text.startsWith('音声案内：'))return {text:table['音声案内：'][lang],lang}
   const english=value=>({text:value,lang:'en-US'})
-  if(/^バージョン [\d.]+$/.test(text))return english(text.replace('バージョン','Version'))
+  if(/^バージョン [\d.]+$/.test(text))return {text:text.replace('バージョン','Version'),lang:lang==='fr-FR'?lang:'en-US'}
   if(/^\d{4}年\d+月分$/.test(text))return english(text.replace('年','/').replace('月分',''))
   if(/（自動保存）$|（再許可が必要）$/.test(text))return english(text.replace('（自動保存）',' (auto-save)').replace('（再許可が必要）',' (permission needed)'))
   if(text.startsWith('読込失敗：'))return english('Could not import traffic data. Check the file.')
@@ -37,33 +38,41 @@ const BikeLanguage=(()=>{
   if(text.startsWith('保存完了　'))return english(text.replace('保存完了　','Saved: '))
   if(text.startsWith('学習結果（次回から適用）'))return english(text.replace('学習結果（次回から適用）','Learned for next ride:'))
   if(text.startsWith('音声案内：'))return english('Check your device speech settings.')
-  if(/^(現在地付近の予報は|気温は約|この先12時間の予想|夕方まで、|今夜、)/.test(text)){
-   const sky={'晴れ':'clear','晴れ時々曇り':'partly cloudy','曇り':'cloudy','霧':'fog','霧雨':'drizzle','雨':'rain','雪':'snow','雷雨':'thunderstorms'}
-   return english(text.replace(/現在地付近の予報は(.+?)です。/,(_,k)=>'Local forecast: '+sky[k]+'. ')
-    .replace(/気温は約(-?\d+)度。/,'About $1°C. ')
-    .replace(/この先12時間の予想最高気温は約(-?\d+)度、最低気温は約(-?\d+)度です。/,'Next 12 hours: high $1°C, low $2°C. ')
-    .replace('夕方まで、','Until evening: ').replace('今夜、','Tonight: ')
-    .replace(/(\d+)時ごろには雨の可能性があります。/,'rain possible around $1:00. ')
-    .replace('深夜には雨の可能性があります。','rain possible around midnight. ')
-    .replace('にわか雨の可能性があります。','showers possible. ').replace('雨の可能性は低い予報です。','rain unlikely.')
-    .replace(/各時間帯の降水確率は最大(\d+)パーセントです。/,'Peak rain probability $1%.'))
-  }
   if(entry?.[lang])return {text:entry[lang],lang}
-  const key=lang==='zh-TW'?lang:lang.split('-')[0],terms=words[key]||words.en
-  const fill=(i,n,other={})=>({text:(terms[i]||words.en[i]).replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:other[k]),lang:terms[i]?lang:'en-US'})
-  const en=value=>({text:value,lang:key==='en'?lang:'en-US'})
-  const labels={'案内完了':'Guidance complete','計測は継続中':'Recording continues','参考速度':'Advisory speed','制限速度':'Speed limit','次の目的地を計算中':'Calculating next leg','経由地を通過':'Waypoint reached','一時停止に注意':'Stop ahead'}
-  if(Object.hasOwn(labels,text))return en(labels[text])
-  const dir=x=>terms[/右|みぎ/.test(x)?1:/左|ひだり/.test(x)?0:2]
+  const terms=words[lang]||words['en-US']
+  const fill=(i,n,other={})=>({text:terms[i].replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:other[k]),lang})
+  const idx=x=>/右|みぎ/.test(x)?1:/左|ひだり/.test(x)?0:2
+  const dir=x=>terms[idx(x)]
+  const pack=dynamic[lang]||dynamic['en-US'],patterns=pack.patterns
+  const out=value=>({text:value,lang:dynamic[lang]||lang.startsWith('en-')?lang:'en-US'})
+  const fmt=(key,n,values={})=>patterns[key].replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:values[k])
+  const num=x=>x.replace('.',patterns.decimal||'.')
+  if(/^(現在地付近の予報は|気温は約|この先12時間の予想|夕方まで、|今夜、)/.test(text)){
+   const skies=['晴れ','晴れ時々曇り','曇り','霧','霧雨','雨','雪','雷雨']
+   return out(text.replace(/現在地付近の予報は(.+?)です。/,(_,k)=>fmt('forecast',0,{sky:pack.sky[skies.indexOf(k)]}))
+    .replace(/気温は約(-?\d+)度。/,(_,n)=>fmt('temp',n))
+    .replace(/この先12時間の予想最高気温は約(-?\d+)度、最低気温は約(-?\d+)度です。/,(_,high,low)=>fmt('highLow',0,{high,low}))
+    .replace('夕方まで、',patterns.evening).replace('今夜、',patterns.night)
+    .replace(/(\d+)時ごろには雨の可能性があります。/,(_,n)=>fmt('rain',n))
+    .replace('深夜には雨の可能性があります。',patterns.midnight)
+    .replace('にわか雨の可能性があります。',patterns.showers).replace('雨の可能性は低い予報です。',patterns.dry)
+    .replace(/各時間帯の降水確率は最大(\d+)パーセントです。/,(_,n)=>fmt('peak',n)))
+  }
   let m
-  if((m=/^(参考、)?(\d+)キロ規制です$/.exec(text)))return en((m[1]?'Advisory speed':'Speed limit')+', '+m[2]+' kilometers per hour.')
-  if((m=/^次の(左折|右折|直進)まで、あと([\d.]+)キロメートル$/.exec(text)))return en('In '+m[2]+' kilometers, '+({'左折':'turn left','右折':'turn right','直進':'go straight'})[m[1]]+'.')
-  if((m=/^次の交差点[をで、\s]*(左|右|ひだり|みぎ|直進)(?:折)?(?:です)?。?$/.exec(text)))return en((/直進/.test(m[1])?'Go straight':/左|ひだり/.test(m[1])?'Turn left':'Turn right')+' at the next intersection.')
-  if((m=/^残り (\S+)\s+到着 (\S+)$/.exec(text)))return en(m[1]+' left\nETA '+m[2])
-  if((m=/^一時停止 (\d+)m$/.exec(text)))return en('Stop in '+m[1]+' m')
+  if((m=/^メモリ地点(?:　(.*))?$/.exec(text)))return out(fmt('history',0,{address:m[1]||''}).replace(/ · $/,''))
+  if((m=/^保存ルート・経由地 (\d+)件$/.exec(text)))return out(fmt('saved',m[1]))
+  if((m=/^経由地 (\d+)$/.exec(text)))return out(fmt('via',m[1]))
+  if((m=/^([★↻G\d○]+)\s+(地図で指定した地点|地図で選択した地点|地点)$/.exec(text)))return out(m[1]+' '+resolve(m[2],lang).text)
+  if((m=/^地点を順にタップ。(最後に選んだ地点がG。)?選ばなかった地点は除外。 (.+)$/.exec(text)))return out(patterns.order+' '+(m[1]?patterns.last+' ':'')+m[2])
+  if((m=/^(?:道路 )?([\d.]+) km \/ 約(\d+)分(.*)$/.exec(text)))return out(fmt('summary',num(m[1]),{min:m[2]})+(m[3]?' / '+patterns.ferry:''))
+  if((m=/^(参考、)?(\d+)キロ規制です$/.exec(text)))return out(fmt(m[1]?'reference':'limit',m[2]))
+  if((m=/^次の(左折|右折|直進)まで、あと([\d.]+)キロメートル$/.exec(text)))return out(fmt('km',num(m[2]),{dir:patterns.directions[idx(m[1])]}))
+  if((m=/^次の交差点[をで、\s]*(左|右|ひだり|みぎ|直進)(?:折)?(?:です)?。?$/.exec(text)))return out(fmt('next',0,{dir:patterns.directions[idx(m[1])]}))
+  if((m=/^残り (\S+)\s+到着 (\S+)$/.exec(text)))return out(fmt('remaining',num(m[1]),{eta:m[2]}))
+  if((m=/^一時停止 (\d+)m$/.exec(text)))return out(fmt('stop',m[1]))
   if((m=/^([\d.]+)(km|m)先、(.+)$/.exec(text))){
    const cue=resolve(m[3],lang)
-   return en('In '+m[1]+(m[2]==='km'?' kilometers, ':' meters, ')+(cue.lang==='ja-JP'&&/[ぁ-ヿ一-鿿]/.test(m[3])?'check the junction diagram.':cue.text))
+   return out(fmt('distance',num(m[1]),{unit:patterns.units[+(m[2]==='km')],cue:/[ぁ-ヿ一-鿿]/.test(cue.text)?patterns.check:cue.text}))
   }
   if(/^(左|右|直進|ひだり|みぎ|まっすぐ)$/.test(text))return {text:dir(text),lang}
   if((m=/^約1キロメートル先、(.+?)です$/.exec(text)))return fill(6,1,{dir:dir(m[1])})
@@ -83,7 +92,10 @@ const BikeLanguage=(()=>{
   let s=resolve(text)
   // An old cached route can still contain Japanese provider instructions.
   if(tag.startsWith('en-')&&(s.lang==='ja-JP'||/[ぁ-ヿ一-鿿]/.test(s.text))){
-   s={lang:tag,text:/[ぁ-ヿ一-鿿]/.test(s.text)?'Check the junction diagram.':s.text}
+   s={lang:tag,text:/[ぁ-ヿ一-鿿]/.test(s.text)?dynamic['en-US'].patterns.check:s.text}
+  }
+  if(dynamic[tag]?.patterns.unavailable&&s.lang!==tag){
+   s={lang:tag,text:s.lang==='en-US'?dynamic[tag].patterns.unavailable:/[ぁ-ヿ一-鿿]/.test(s.text)?dynamic[tag].patterns.check:s.text}
   }
   const u=new window.SpeechSynthesisUtterance(s.text)
   u.lang=s.lang
@@ -118,6 +130,8 @@ const BikeLanguage=(()=>{
    menu.value=manual||'auto';document.documentElement.lang=tag
    observer?.disconnect()
    translate(document.body)
+   const query=document.getElementById('navQuery')
+   if(query)query.placeholder=resolve('地名・施設名・住所').text
    if(tag==='ja-JP')return
    observer=new MutationObserver(changes=>{
     for(const change of changes){
@@ -136,6 +150,6 @@ const BikeLanguage=(()=>{
   window.addEventListener('languagechange',update)
   update()
  }
- return {resolve,speech,init,get routeLanguage(){return tag.startsWith('en-')?'en-US':'ja-JP'}}
+ return {resolve,speech,init,get routeLanguage(){return dynamic[tag]?.routeLanguage||(tag.startsWith('en-')?'en-US':'ja-JP')}}
 })()
 if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined')BikeLanguage.init()

@@ -27,7 +27,7 @@ const TrafficUI=(()=>{
  const enabled=()=>settings.speed||settings.diagrams||settings.stopVoice||settings.speedVoice
  function prepare(p,nav){
   if(!phase||phase==='demo'||!core.valid(p)||!core.inJapan(p)||!enabled()||!settings.auto)return jp
-  return domestic.update(p,nav,jp)
+  return domestic.update(p,nav,jp,r?.vehicle||vehicle)
  }
  const speedLabel=()=>{
   const alert=$t('stopAlert'),q=monitor.notice

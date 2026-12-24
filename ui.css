@@ -387,7 +387,7 @@ body.eco #junctionHost,body.eco #gauge>#junctionCard{display:none!important}
 }
 #app #trafficSpeed{left:8px;top:auto;bottom:36px;z-index:5}
 #trafficSpeed.triple{font-size:21px}
-#trafficSpeed.conditional{border-color:#667787;color:#435468;border-style:dashed}
+#trafficSpeed.conditional{border-color:#667787;color:#435468;border-style:solid}
 #app.guiding #trafficSpeed{bottom:101px}
 #app.guiding:not(.map-expanded) #mapOverview{left:76px}
 #app.guiding.map-expanded #trafficSpeed{bottom:96px}

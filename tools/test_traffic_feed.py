@@ -29,3 +29,23 @@ def test():
 
 if __name__ == "__main__":
     test()
+
+
+def test_vehicles():
+    def mask(a="", d="", ex_a="", ex_d="", ex_c=""):
+        return feed.vehicle_mask({"対象車両コード1_A":a,"対象車両コード1_D":d,
+            "除外車両コード1_A":ex_a,"除外車両コード1_D":ex_d,"除外車両コード1_C":ex_c})
+    assert mask("10") == 3
+    assert mask("1000") == mask("10000") == 2
+    assert mask(d="10") == mask(d="1") == 1
+    assert mask("1",ex_d="10") == 2
+    assert mask("10",ex_a="1000") == 1
+    assert mask(d="1000") == 0
+    assert mask(d="10000") == 4
+    assert mask("10",ex_d="10000") == 6
+    assert mask("10",ex_c="1000000000") == 12
+    assert mask("1",ex_d="100000000000000") == 12
+    assert feed.vehicle_mask({"対象車両コード1_D":"10","対象車両コード2_A":"1000"})==3
+
+if __name__ == "__main__":
+    test_vehicles()

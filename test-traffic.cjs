@@ -107,3 +107,19 @@ assert.deepEqual(domestic.index.notices(point(10),route,0).map(q=>q.meters),[55,
  for(const m of [0,2,4])for(const dt of [0,299,301])gap.observeBank(m*60000+dt,40)
  assert.equal(gap.result(1200000,p),null)
 }
+
+// Regional speed layers are decoded once and filtered when a ride selects its vehicle.
+const Japan=require('./traffic-japan')
+const windowIndex=new Japan.Loader(()=>{}).index
+const region=(...codes)=>C.decode(buf(Buffer.concat([...codes.map(v=>row(v,[a,b])),Buffer.alloc(2)])),undefined,false,true)
+const split=region(1040,2050)
+for(const [vehicle,part,limit,gray] of [
+ ['bike',split,40,false],['car',split,50,false],['car',region(1040),null,false],
+ ['bike',region(6040),40,true],['car',region(6040),40,false],
+ ['bike',region(40),40,true],['car',region(12040),40,true],
+ ['car',region(2040,2060),null,false],['bike',region(2050),null,false]
+]){
+ windowIndex.use([],[part],vehicle)
+ assert.equal(windowIndex.speed(here,0),limit)
+ assert.equal(windowIndex.reference,gray)
+}

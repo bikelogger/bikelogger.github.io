@@ -81,12 +81,23 @@ class Index{
 }
 // Native signed short code, unsigned short count, integer WGS84 microdegrees.
 // Strict EOF/size checks reject malformed imports without replacing a good index.
-function decode(buffer,index=new Index(),approaches=false){
+function decode(buffer,index=new Index(),approaches=false,vehicles=false){
  const d=new DataView(buffer);let off=0,rows=0;const need=n=>{if(off+n>d.byteLength)throw Error('交通規制データが途中で切れています')}
  const u8=()=>{need(1);return d.getUint8(off++)},u16=()=>{need(2);const v=d.getUint16(off);off+=2;return v},i16=()=>{need(2);const v=d.getInt16(off);off+=2;return v}
  const point=()=>{need(8);const p={lat:d.getInt32(off)/1e6,lon:d.getInt32(off+4)/1e6};off+=8;if(!valid(p))throw Error('座標が不正です');return p}
  while(true){const code=approaches?u8():i16();if(!code)break;const size=approaches?code:u16();if(size<1||size>20000||++rows>2000000)throw Error('データ形式が不正です');const pts=Array.from({length:size},point)
-  if(approaches||code===801)index.approach(pts)
+  if(vehicles&&code>=1000){
+   // Thousands digit mask: bike/car definite (1/2), unresolved (4/8).
+   const mask=Math.floor(code/1000),v=code%1000
+   if(![1,2,3,4,6,8,9,12].includes(mask)||!(v>=5&&v<=150||v>=205&&v<=350))throw Error('車両条件コードが不正です')
+   index.scoped??=new Map()
+   if(!index.scoped.has(mask))index.scoped.set(mask,new Index())
+   const part=index.scoped.get(mask)
+   if(v>=200)part.zone(pts,v-200)
+   else for(let i=1;i<pts.length;i++)part.line(pts[i-1],pts[i],v)
+   index.count++
+  }
+  else if(approaches||code===801)index.approach(pts)
   else if(code===-1||code>=400&&code<=760)index.stop(pts[0],code===-1?-1:code-400,pts[1])
   else if(code>=200&&code<400)index.zone(pts,code-200)
   else if(code>=5&&code<200)for(let i=1;i<pts.length;i++)index.line(pts[i-1],pts[i],code)

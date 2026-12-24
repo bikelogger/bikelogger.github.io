@@ -24,6 +24,49 @@ def block(code, a):
     )
 
 
+# JARTIC k_2.1, 別記2 共通コード表 10 対象コード (11–12/28).
+# Rightmost decimal digit is position 1. BIKE = motorcycle, CAR = 普乗.
+# Two modes can decide class, not displacement, special use or towing.
+def vehicle_mask(fields):
+    def match(raw, mode):
+        definite = {"A": {1, 2} if mode == 1 else {1, 2, 3, 4, 5},
+                    "D": {1, 2} if mode == 1 else set()}
+        unknown = False
+        for group, digits in raw.items():
+            if not re.fullmatch("[01]{0,15}", digits):
+                return None
+            for bit, flag in enumerate(digits[::-1], 1):
+                if flag != "1":
+                    continue
+                if bit in definite.get(group, ()):
+                    return True
+                if (group == "A" and (bit >= 13 or (bit == 10 and mode == 2))
+                    or group == "B" and bit >= 8
+                    or group == "C" and bit >= 10
+                    or group == "D" and (bit >= 12 or (bit == 5 and mode == 1))):
+                    unknown = True
+        return None if unknown else False
+
+    pairs = []
+    for n in range(1, 6):
+        target, excluded = ({k: fields.get(f"{kind}車両コード{n}_{k}", "").strip()
+                             for k in "ABCD"} for kind in ("対象", "除外"))
+        if any(target.values()) or any(excluded.values()):
+            pairs.append((target, excluded))
+    mask = 0
+    for mode in (1, 2):
+        for target, excluded in pairs:
+            yes = match(target, mode) if any(target.values()) else None
+            no = match(excluded, mode)
+            if yes is False or no is True:
+                continue
+            if yes is True and no is False:
+                mask = (mask & ~(mode << 2)) | mode
+                break
+            mask |= mode << 2
+    return mask
+
+
 def build(file):
     csv.field_size_limit(8000000)
     tally = collections.Counter()
@@ -82,26 +125,17 @@ def build(file):
                 ):
                     continue
                 reference = any(row[j] not in allowed for j, allowed in check)
-                if reference and code != "112":
+                if reference and (code == "63" or any(
+                    row[j] and "車両コード" not in k for j, _, k in check2
+                )):
                     continue
-                if reference and any(
-                    row[j] not in allowed
-                    and not (
-                        (
-                            k.startswith("対象車両コード")
-                            or k.startswith("除外車両コード")
-                        )
-                        and k.endswith("_C")
-                        and row[j] == "1000000000"
-                    )
-                    and not (
-                        k.startswith("除外車両コード")
-                        and k.endswith("_D")
-                        and row[j] == "100000000000000"
-                    )
-                    for j, allowed, k in check2
-                ):
-                    continue
+                # Preserve the legacy format for clients reading current.json.
+                legacy = not reference or (code == "112" and g("対象車両コード1_A") in ("1", "10")
+                    and all(row[j] in allowed
+                            or (k.endswith("_C") and row[j] == "1000000000")
+                            or (k.startswith("除外車両コード") and k.endswith("_D")
+                                and row[j] == "100000000000000")
+                            for j, allowed, k in check2))
                 if any(
                     (g("対象期間%d_開始" % i), g("対象期間%d_終了" % i))
                     not in (("", ""), ("0101", "1231"), ("101", "1231"))
@@ -110,7 +144,8 @@ def build(file):
                     for i in range(1, 6)
                 ):
                     continue
-                if reference and g("対象車両コード1_A") not in ("1", "10"):
+                mask = vehicle_mask({k:row[j] for j, _, k in check2}) if reference else 0
+                if not legacy and not mask:
                     continue
                 a = pts(g("規制場所の経度緯度"))
                 if not a:
@@ -143,11 +178,11 @@ def build(file):
                             continue
                         v += 200
                 for j in range(0, len(a) - 1, 31) if code == "112" else [0]:
-                    put(
-                        v,
-                        a[j : j + 32] if code == "112" else a,
-                        20000000 if reference else 0,
-                    )
+                    shape = a[j : j + 32] if code == "112" else a
+                    if legacy:
+                        put(v, shape, 20000000 if reference else 0)
+                    if mask:
+                        put(mask * 1000 + v, shape, 20000000, scoped)
                 tally[code] += 1
     if not tally and file.stem not in ("23",):
         raise ValueError(f"No eligible records in {file.name}")
@@ -155,10 +190,11 @@ def build(file):
 
 
 tiles = collections.defaultdict(bytearray)
+scoped = collections.defaultdict(bytearray)
 S = 125000
 
 
-def put(v, pts, offset):
+def put(v, pts, offset, output=tiles):
     xx, yy = zip(*pts)
     a, b, c, d = min(xx) // S, max(xx) // S, min(yy) // S, max(yy) // S
     if (b - a + 1) * (d - c + 1) > 100:
@@ -166,7 +202,7 @@ def put(v, pts, offset):
     raw = block(v, pts)
     for x in range(a, b + 1):
         for y in range(c, d + 1):
-            tiles[offset + x * 10000 + y].extend(raw)
+            output[offset + x * 10000 + y].extend(raw)
 
 
 BASE = Path(__file__).resolve().parents[1]
@@ -203,7 +239,7 @@ def publish(dest, fixture=None):
     meta = dest / "current.json"
     old = json.loads(meta.read_text()) if meta.exists() else {}
     rev = hashlib.sha256(
-        json.dumps(["inbound-v2", month, release, links], sort_keys=True).encode()
+        json.dumps(["vehicles-v1", month, release, links], sort_keys=True).encode()
     ).hexdigest()
     if old.get("revision") == rev:
         print("Already current", month)
@@ -211,6 +247,7 @@ def publish(dest, fixture=None):
     if month < old.get("month", "202610") or release < old.get("release", "20261201"):
         raise ValueError("Regressing catalog")
     tiles.clear()
+    scoped.clear()
     with tempfile.TemporaryDirectory() as tmp:
         for code, path in sorted(links.items()):
             if fixture:
@@ -229,8 +266,16 @@ def publish(dest, fixture=None):
     }
     if len(tiles) < max(2400, old.get("count", 0) * 0.8):
         raise ValueError("Incomplete regional data")
+    write_manifest(dest, meta, tiles, baseline, month, release, rev)
+    # Separate manifest so older decoders never see vehicle-tagged records.
+    combined = {k:v for k,v in tiles.items() if k < 20000000}
+    combined.update(scoped)
+    write_manifest(dest, dest / "vehicles.json", combined, baseline, month, release, rev)
+
+
+def write_manifest(dest, meta, records, baseline, month, release, rev):
     changes = {}
-    for key, buf in sorted(tiles.items()):
+    for key, buf in sorted(records.items()):
         data = bytes(buf) + b"\0\0"
         if (
             key in baseline
@@ -250,15 +295,16 @@ def publish(dest, fixture=None):
         month=month,
         release=release,
         revision=rev,
-        count=len(tiles),
+        count=len(records),
         changes=changes,
-        removed=sorted(set(baseline) - set(tiles)),
+        removed=sorted(set(baseline) - set(records)),
     )
     meta.write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
     print(
-        month, len(tiles), len(changes), "changed", len(manifest["removed"]), "removed"
+        month, len(records), len(changes), "changed", len(manifest["removed"]), "removed"
     )
 
 
 if __name__ == "__main__":
     publish(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+

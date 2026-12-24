@@ -52,3 +52,25 @@ for(const tag of ['en-US','en-GB']){
   assert.match(u.lang,/^en-/);assert.match(u.text,pattern,input);assert.doesNotMatch(u.text,/[ぁ-ヿ一-鿿]/)
  }
 }
+
+// Runtime bundle must exactly match the editable per-locale sources.
+assert.ok(require('./build-locales.cjs')===fs.readFileSync('translations.js','utf8'),'Rebuild with node build-locales.cjs')
+const fr=vm.runInNewContext(source+';BikeLanguage',{navigator:{language:'fr-FR'},window:{SpeechSynthesisUtterance:class{constructor(text){this.text=text}}}})
+assert.equal(fr.routeLanguage,'fr-FR')
+for(const [input,pattern] of [
+ ['記録を開始しました。',/Enregistrement démarré/],['計測を開始しました。ログは保存しません。',/sans enregistrement/],
+ ['40キロ規制です',/limitée à 40/],['参考、40キロ規制です',/indicatif, 40/],
+ ['次の交差点、左',/carrefour.*gauche/],['次の右折まで、あと2.5キロメートル',/2,5.*droite/],
+ ['現在地付近の予報は晴れ時々曇りです。気温は約9度。この先12時間の予想最高気温は約12度、最低気温は約-2度です。今夜、深夜には雨の可能性があります。各時間帯の降水確率は最大70パーセントです。',/éclaircies.*9 degrés.*12 degrés.*-2 degrés.*minuit.*70 %/],
+ ['夕方まで、18時ごろには雨の可能性があります。',/soir.*18 heures/],
+ ['今夜、雨の可能性は低い予報です。',/faible risque/],
+ ['今夜、にわか雨の可能性があります。',/averses/],['とまれ',/Stop/],['この先、踏切です',/niveau/],
+ ['目的地に到着しました。お疲れ様でした。',/destination/],['ルートを外れました',/itinéraire/]]){
+ const u=fr.speech(input,{getVoices:()=>[{lang:'en-US'},{lang:'fr-FR'}]})
+ assert.equal(u.lang,'fr-FR');assert.equal(u.voice.lang,'fr-FR')
+ assert.match(u.text,pattern);assert.doesNotMatch(u.text,/[ぁ-ヿ一-鿿]|undefined|Recording|forecast/)
+}
+for(const [input,pattern] of [['履歴・保存ルート',/Historique/],['★ 地図で指定した地点',/carte/],['メモリ地点　浜松',/enregistré.*浜松/],['最近の目的地・経由地なし',/récente/],['保存ルート・経由地 2件',/étapes : 2/],['残り 542m\n到着 18:54',/Reste 542m\nArrivée 18:54/],['全体',/Vue globale/]]){
+ assert.equal(fr.resolve(input).lang,'fr-FR');assert.match(fr.resolve(input).text,pattern)
+}
+assert.match(fs.readFileSync('ui.css','utf8'),/#trafficSpeed\.conditional\{[^}]*border-style:solid/)

@@ -142,7 +142,7 @@ const NavUI=(()=>{
  function closeSearch(){navView.cancelLongPress();invalidatePreview();invalidateSearch();searchDialog.close();RideMap.live.schedule()}
  function displaySelection(){
   show('navSelected',!!selected);if(!selected)return
-  say('navPlace',selected.name);say('navAddress',selected.address);say('navSearchStatus','');updateVia();resultList()
+  say('navPlace',selected.name==='地図で指定した地点'?local(selected.name):selected.name);say('navAddress',selected.address);say('navSearchStatus','');updateVia();resultList()
   previewMap({...draft,goal:selected});say('navRouteStatus','道路ルートを準備中…')
  }
  function selectMapPoint(p){
@@ -204,7 +204,8 @@ const NavUI=(()=>{
  }
  function openEditor(){if(!canEdit())return;updateEditor();editor.showModal()}
  const same=(a,b)=>BikeMap.distance(a,b)<1
- function savePoint(p){if(!p)return;const old=read('points',[]),a=Array.isArray(old)?old.map(point).filter(Boolean):[];if(a.length>=30&&!a.some(x=>same(x,p))){alert('メモリ地点は最大30件です');return}if(write('points',[p,...a.filter(x=>!same(x,p))].slice(0,30)))alert('メモリ地点に登録しました');else alert('保存できませんでした')}
+ const local=text=>typeof BikeLanguage==='undefined'?text:BikeLanguage.resolve(text).text
+ function savePoint(p){if(!p)return;const old=read('points',[]),a=Array.isArray(old)?old.map(point).filter(Boolean):[];if(a.length>=30&&!a.some(x=>same(x,p))){alert('メモリ地点は最大30件です');return}if(write('points',[p,...a.filter(x=>!same(x,p))].slice(0,30)))alert(local('メモリ地点に登録しました'));else alert(local('保存できませんでした'))}
  let order=null
  function openOrder(isDraft=false){
   const target=isDraft?{...draft,goal:selected}:plan,all=[...target.via,...(target.goal?[target.goal]:[])]
@@ -237,10 +238,10 @@ const NavUI=(()=>{
  }
  function saveNamed(){
   if(!plan.goal)return
-  const title=String(prompt('ルート名',plan.goal.name)||'').trim().slice(0,80);if(!title)return
+  const title=String(prompt(local('ルート名'),plan.goal.name)||'').trim().slice(0,80);if(!title)return
   const old=read('saved',[]),list=Array.isArray(old)?old.filter(x=>x.title!==title):[]
-  if(list.length>=20){alert('保存ルートは最大20件です');return}
-  if(write('saved',[{title,plan:clean(plan)},...list]))alert('ルートを保存しました');else alert('保存できませんでした')
+  if(list.length>=20){alert(local('保存ルートは最大20件です'));return}
+  if(write('saved',[{title,plan:clean(plan)},...list]))alert(local('ルートを保存しました'));else alert(local('保存できませんでした'))
  }
  // A ride owns its independent copy. STOP clears the active selection but not history.
  const useRoads=read('roads',true)===true
