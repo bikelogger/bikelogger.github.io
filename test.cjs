@@ -2,6 +2,8 @@ const assert=require('node:assert'),vm=require('node:vm')
 let t=1
 const noop=()=>{},el={style:{},getContext:()=>new Proxy({},{get:()=>noop}),classList:{add:noop,toggle:noop,remove:noop},setAttribute:noop,append:noop,replaceChildren:noop}
 const scope={performance:{now:()=>t},document:{getElementById:()=>el,createElement:()=>({...el}),createTextNode:noop,addEventListener:noop},window:{addEventListener:noop,removeEventListener:noop},navigator:{},localStorage:{setItem:noop},setInterval:noop,clearInterval:noop}
+const lifecycle={}
+for(const target of [scope.document,scope.window])target.addEventListener=(key,fn)=>{lifecycle[key]=fn}
 const run=s=>vm.runInNewContext(s,scope)
 run(require('fs').readFileSync('attitude.js','utf8'))
 run(require('fs').readFileSync('android-bank.js','utf8'))
@@ -157,7 +159,7 @@ run('begin(false)')
 lean(0,75);gps(0);lean(0,10)
 assert.ok(run('r.detail.count>0'))
 assert.ok(run("r.detail.rows.every(row=>row.split(',').length===detailHeader.split(',').length)"))
-assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.49')
+assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.50')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('bank_source')]"),'T04')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('gps_fix_id')]"),'1')
 t+=400;lean(0,1)
@@ -165,6 +167,16 @@ assert.equal(run('phase'),'live')
 assert.ok(run("r.detail.rows.some(row=>row.includes(',gap,sensor_gap,'))"))
 lean(0,2)
 assert.equal(run("r.detail.rows.at(-1).split(',')[3]"),'live')
+const rideId=run('r.id')
+for(const [event,persisted,reason] of [['blur',false,'BLUR'],['pagehide',true,'PAGE_CACHE'],['freeze',false,'FREEZE'],['pagehide',false,'PAGE_HIDE']]){
+ lifecycle[event]({persisted})
+ assert.equal(run('phase'),'live')
+ assert.equal(run('r.id'),rideId)
+ assert.ok(run('r.normal.rows.at(-1)').includes(',lifecycle,'+reason+','))
+ assert.equal(run('r.flush-r.seconds').toFixed(1),'5.0')
+}
+lifecycle.pageshow({persisted:true})
+assert.equal(run('r.id'),rideId)
 scope.document.hidden=true;run('visibility()');assert.equal(run('phase'),'live');t+=1500;run('tick()');assert.equal(run('imuGap'),true);scope.document.hidden=false;run('visibility()');lean(0,3);assert.equal(run('imuGap'),false);run('stop("test")')
 assert.ok(run("r.detail.rows.at(-1).includes(',stop,test,')"))
 console.log('Android BANK diagnostics and GPS fix identity OK')

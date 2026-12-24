@@ -111,6 +111,7 @@
    Object.assign(this,{canvas,credits,status,north,active,headingUp,source,zoom,onWidth,onInteract,onLongPress,canLongPress,center:null,point:null,course:null,route:[],routeParts:[],routeDirty:false,plan:[],planPins:[],planProgress:0,brakePoint:null,vehicle:'bike',markerLean:0,markerIndex:0,markerSign:0,follow:true,scheduled:false,lastWidth:null,angle:0,visibleCount:0})
    views.add(this);this.ctx=canvas.getContext('2d')
    this.updateNorth();this.bind()
+   canvas.addEventListener?.('contextrestored',()=>this.schedule())
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
   }
   setSource(source){if(!['osm','gsi_std','gsi_photo'].includes(source))return;this.source=source;this.schedule()}

@@ -6,12 +6,12 @@ async function workerTest(){
  const callbacks={},removed=[],assets=[]
  let skip=0,claimed=0,stale=true
  const cache={addAll:async requests=>assets.push(...requests),match:async url=>({text:async()=>stale?'old':read(new URL(url).pathname.slice(1))})}
- const context={self:{registration:{scope:'https://site.example/'},addEventListener:(e,f)=>callbacks[e]=f,skipWaiting:async()=>{skip++},clients:{claim:async()=>{claimed++}}},caches:{open:async()=>cache,keys:async()=>['bike-logger-web:https://site.example/0.2.2','bike-logger-web:https://site.example/0.2.10','bike-logger-web:https://site.example/0.2.49','other'],delete:async k=>removed.push(k)},URL,Request,fetch:async()=>{}}
+ const context={self:{registration:{scope:'https://site.example/'},addEventListener:(e,f)=>callbacks[e]=f,skipWaiting:async()=>{skip++},clients:{claim:async()=>{claimed++}}},caches:{open:async()=>cache,keys:async()=>['bike-logger-web:https://site.example/0.2.2','bike-logger-web:https://site.example/0.2.10','bike-logger-web:https://site.example/0.2.50','other'],delete:async k=>removed.push(k)},URL,Request,fetch:async()=>{}}
  vm.runInNewContext(read('sw.js'),context)
  let job;const waitUntil=p=>job=p
  callbacks.install({waitUntil});await assert.rejects(job,/Incomplete/);assert.equal(skip,0)
  stale=false;callbacks.install({waitUntil});await job
- assert.ok(assets.some(x=>x.url.endsWith('/index.html?bl=0.2.49')))
+ assert.ok(assets.some(x=>x.url.endsWith('/index.html?bl=0.2.50')))
  assert.equal(skip,1)
  assert.ok(!assets.some(x=>x.url.includes('update.html')||x.url.includes('update-client.js')))
  let intercepted=false
@@ -19,12 +19,12 @@ async function workerTest(){
  assert.equal(intercepted,false)
  let response
  callbacks.message({data:{type:'BIKELOGGER_VERSION'},ports:[{postMessage:m=>response=m}]})
- assert.equal(response.version,'0.2.49')
+ assert.equal(response.version,'0.2.50')
  callbacks.message({data:{type:'BIKELOGGER_ACTIVATE_UPDATE'},waitUntil});await job;assert.equal(skip,2)
  callbacks.activate({waitUntil});await job;assert.equal(claimed,1);assert.deepEqual(removed,['bike-logger-web:https://site.example/0.2.2','bike-logger-web:https://site.example/0.2.10'])
 }
 async function automaticTest(){
- function app({version='0.2.49',dialog='opening',phase='',offline=false}={}){
+ function app({version='0.2.50',dialog='opening',phase='',offline=false}={}){
   let checks=0,reloads=0
   const events={},timers={},nodes={offline:{},checkUpdate:{},updateStatus:{},mainDestination:{value:''}}
   const controller={postMessage(m,ports){
@@ -35,7 +35,7 @@ async function automaticTest(){
   const listen=(k,cb)=>events[k]=cb
   const reg={active:{state:'activated'},installing:null,waiting:null,addEventListener:listen,update:async()=>{checks++}}
   const sw={controller,register:async(path,options)=>{assert.equal(options.updateViaCache,'none');return reg},addEventListener:listen}
-  const scope={APP_VERSION:'0.2.49',MessageChannel:Channel,document:{hidden:false,getElementById:id=>nodes[id],addEventListener:listen,
+  const scope={APP_VERSION:'0.2.50',MessageChannel:Channel,document:{hidden:false,getElementById:id=>nodes[id],addEventListener:listen,
     querySelector:selector=>dialog&&!selector.includes(':not(#'+dialog+')')},window:{addEventListener:listen},
     navigator:{onLine:!offline,serviceWorker:sw},setTimeout,clearTimeout,setInterval:(f,ms)=>timers[ms]=f,
     location:{reload:()=>reloads++},phase,r:null,saved:true}
@@ -64,7 +64,7 @@ async function recoveryTest(){
  let clock=0,nav=null,promoted=0
  const reg={waiting:null,active:{},installing:null,update:async()=>{reg.waiting=worker}}
  const worker={state:'installed',postMessage(m,ports){
-  if(m.type==='BIKELOGGER_VERSION')ports[0].postMessage({version:'0.2.49'})
+  if(m.type==='BIKELOGGER_VERSION')ports[0].postMessage({version:'0.2.50'})
   if(m.type==='BIKELOGGER_ACTIVATE_UPDATE'){promoted++;worker.state='activated';reg.active=worker;reg.waiting=null}
  }}
  class Channel{constructor(){this.port1={close(){}};this.port2={postMessage:v=>this.port1.onmessage({data:v})}}}
@@ -72,7 +72,7 @@ async function recoveryTest(){
  const scope={document:{getElementById:id=>nodes[id]},navigator:{onLine:true,serviceWorker:{register:async()=>reg}},location:{replace:p=>nav=p},Date:{now:()=>clock},MessageChannel:Channel,setTimeout:(f,ms)=>{let id=++seq;timers.set(id,f);setImmediate(()=>{if(timers.has(id)){timers.delete(id);clock+=ms;f()}});return id},clearTimeout:id=>timers.delete(id)}
  vm.runInNewContext(read('update-client.js'),scope)
  await nodes.apply.onclick()
- assert.equal(promoted,1);assert.equal(nav,'./');assert.match(nodes.status.textContent,/更新完了：0.2.49/)
+ assert.equal(promoted,1);assert.equal(nav,'./');assert.match(nodes.status.textContent,/更新完了：0.2.50/)
  // Already active with no waiting worker: still opens app without forcing another activation.
  reg.update=async()=>{};nav=null;await nodes.apply.onclick();assert.equal(nav,'./');assert.equal(promoted,1)
  scope.navigator.onLine=false;nav=null;await nodes.apply.onclick();assert.equal(nav,null);assert.equal(nodes.apply.disabled,false)

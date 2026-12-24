@@ -41,6 +41,7 @@
    Object.assign(this,{canvas,credits,status,active,onRedraw,source:'osm',vehicle:'bike',data:null,bank:0,scheduled:false,markerPose:0})
    this.ctx=canvas.getContext('2d')
    map.onTiles(()=>this.schedule())
+   canvas.addEventListener?.('contextrestored',()=>this.schedule())
    if(typeof root.ResizeObserver==='function'){this.observer=new root.ResizeObserver(()=>this.schedule());this.observer.observe(canvas)}
   }
   setVehicle(mode){if(this.vehicle!==mode){this.vehicle=mode;this.schedule()}}

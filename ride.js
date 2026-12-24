@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.49',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.50',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -549,7 +549,7 @@ function position(p){
  if(isCarRide()&&phase==='waiting'){phase='live';put('note','GPS記録中')}
  if(!preview&&session&&stoppedBefore!==session.stopConfirmed){detailEvent('gps_stop',session.stopConfirmed?'STOP_START':'STOP_END');tick(true,'gps_stop',session.stopConfirmed?'STOP_START':'STOP_END')}
 }
-const prefix='blweb1:'
+const prefix='blweb1:',saveIntervalSec=5
 function save(x=r){
  if(x.noLog||x.deleted||x.extra?.deleted||x.detail?.deleted||x.normal?.deleted)return
  try{
@@ -588,14 +588,14 @@ function tick(force=false,event='',reason=''){
  r.avg=r.latest>r.first?((r.samples-1)*1000/(r.latest-r.first)).toFixed(1):null
  put('stats',r.demo?'デモ用の模擬データです。保存されません。':gpsText+'　／　'+(wake?'画面維持中':'画面維持なし')+(isCarRide()?'\nGPS記録 '+r.points+' 件':'\n平均 '+(r.avg??'—')+' Hz　最大間隔 '+Math.round(r.gap)+' ms　100 ms超 '+r.gaps+' 回')+(saved?'':'\n保存不可。停止後に ZIP をダウンロードしてください。')+normalStatus(r.normal)+detailStatus(r.detail))
  trace.push([t,bank]);while(trace.length&&trace[0][0]<t-30000)trace.shift()
- render()
+ if(!document.hidden&&event!=='lifecycle')render()
  const logAxis=attitude?.lastOutput?.source+':'+attitude?.lastOutput?.primary.mode
  if(!preview&&!r.demo&&!r.noLog&&(force||(!session?.stopConfirmed||r.detail)&&(s>=r.next||r.carSample&&r.carSample.t!==r.loggedCarTime||(t-lastLogTime>=100-1e-6&&(finite(bank)&&(!finite(lastLogBank)||Math.abs(bank-lastLogBank)>=.5)||logAxis!==lastLogAxis||mode!==normalMode||!!r.detail))))){
   const p=fix&&t-fix<6000?prev:null
   r.normal.append([new Date().toISOString(),s.toFixed(2),mode,bank?.toFixed(2),speed?.toFixed(1),r.m.toFixed(1),p?.lat,p?.lon,p?.acc,rate,r.samples,Math.round(r.gap),r.gaps,r.valid?r.left.toFixed(2):null,r.valid?r.right.toFixed(2):null,(isCarRide()?r.carSample?.rawF:forward)?.toFixed(isCarRide()?5:3),session?.status??'',session?.zeroCount??'',session?.frozen?1:0,document.hidden?0:1,event,String(reason).replace(/[\r\n,]/g,' '),p?.gpsId,p?.gpsElapsed>=0?p.gpsElapsed.toFixed(6):'',p?.gpsHeading,p?.gpsSpeed,finite(bank)&&finite(attitude?.lastOutput?.confidence)?attitude.lastOutput.confidence.toFixed(4):'',...(isCarRide()?[r.carSample?.rawRight.toFixed(5)]:[])].join(','))
   r.loggedCarTime=r.carSample?.t;r.next=s+1;lastLogTime=t;lastLogBank=bank;lastLogAxis=logAxis;normalMode=mode
  }
- if(!preview&&!r.demo&&!r.noLog&&s>=r.flush){r.flush=s+30;r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
+ if(!preview&&!r.demo&&!r.noLog&&(s>=r.flush||event==='lifecycle')){r.flush=s+saveIntervalSec;r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
 }
 async function begin(demo,checking=false){
  if(phase)return
@@ -605,7 +605,7 @@ async function begin(demo,checking=false){
  if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
  mount.moving=0
  const id=rideId(),noLog=!demo&&!checking&&logFolder()?.enabled===false
- r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30}
+ r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec}
  const current=r
  for(const d of [r.detail,r.normal,r.extra])if(d)d.onCommitted=()=>save(current)
  trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
@@ -645,7 +645,7 @@ function stop(reason){
  window.removeEventListener('deviceorientation',orientationSample)
  if(watch!=null)navigator.geolocation.clearWatch(watch)
  watch=null;wake?.release();wake=null
- if(typeof RideMap!=='undefined'&&reason!=='ページ終了')try{RideMap.finish()}catch(e){console.warn('map display:',e)}
+ if(typeof RideMap!=='undefined')try{RideMap.finish()}catch(e){console.warn('map display:',e)}
  $('zero').disabled=true
  put('start','START');$('start').classList.remove('stop')
  refreshDev()
@@ -766,7 +766,7 @@ function startLogging(){
  preview=false
  if(typeof RideMap!=='undefined')try{RideMap.start(true)}catch(e){console.warn('map display:',e)}
  const t=now(),id=rideId(),noLog=logFolder()?.enabled===false
- Object.assign(r,{id,noLog,normalHeader,idTime:t,tick:t,extra:newEvents(id,!noLog),normal:newNormal(id,!noLog),detail:newDetail(id,!noLog&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:30,first:null,latest:null,valid:false})
+ Object.assign(r,{id,noLog,normalHeader,idTime:t,tick:t,extra:newEvents(id,!noLog),normal:newNormal(id,!noLog),detail:newDetail(id,!noLog&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec,first:null,latest:null,valid:false})
  delete r.liftSeconds
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
@@ -791,14 +791,23 @@ async function requestWake(){
   else lock.release()
  }catch{}finally{wakePending=false}
 }
+// An overlay or a page transition must never behave like the user's STOP.
+function checkpoint(reason){
+ if(!phase||r.demo||preview||r.noLog)return
+ detailEvent('lifecycle',reason)
+ tick(true,'lifecycle',reason)
+}
 function visibility(){
  if(!phase||r.demo)return
- detailEvent('lifecycle',document.hidden?'ACTIVITY_STOP':'ACTIVITY_START')
- if(!preview){tick(true,'lifecycle',document.hidden?'ACTIVITY_STOP':'ACTIVITY_START');r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
- if(!document.hidden){requestWake();put('note','記録継続／センサー更新待ち')}
+ checkpoint(document.hidden?'ACTIVITY_STOP':'ACTIVITY_START')
+ if(!document.hidden){requestWake();render();put('note','記録継続／センサー更新待ち')}
 }
 document.addEventListener('visibilitychange',visibility)
-window.addEventListener('pagehide',e=>{if(!e.persisted)stop('ページ終了');else visibility()})
+document.addEventListener('freeze',()=>checkpoint('FREEZE'))
+document.addEventListener('resume',()=>{if(!document.hidden)visibility()})
+window.addEventListener('blur',()=>{if(!document.hidden)checkpoint('BLUR')})
+window.addEventListener('focus',()=>{if(!document.hidden)requestWake()})
+window.addEventListener('pagehide',e=>checkpoint(e.persisted?'PAGE_CACHE':'PAGE_HIDE'))
 window.addEventListener('pageshow',e=>{if(e.persisted)visibility()})
 let replay=null,playTimer=null,factor=1
 function closeReplay(){
