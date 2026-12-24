@@ -66,6 +66,30 @@
  // Shared bounded in-memory images; browser HTTP cache honors tile expiry.
  // No offline region download, prefetch, or service-worker tile cache.
  const cache=new Map(),views=new Set(),tileListeners=new Set();let pending=0
+ // Keep the visible base, rain and junction layers even on large screens.
+ // Hold only a small LRU reserve when driving out of a previously drawn area.
+ const frames=new Map()
+ let painting=null
+ function paintTiles(view,draw){
+  const before=painting
+  painting=new Set();frames.set(view,painting)
+  try{return draw()}finally{painting=before;trimTiles()}
+ }
+ function trimTiles(limit=32){
+  if(cache.size<=limit)return
+  const visible=new Set()
+  for(const [view,keys] of frames){
+   if(!view.active()){frames.delete(view);continue}
+   for(const k of keys)visible.add(k)
+  }
+  for(const [k,v] of cache){
+   if(cache.size<=limit)break
+   if(v.state==='loading'||visible.has(k))continue
+   if(v.ink){v.ink.width=v.ink.height=0;v.ink=null}
+   cache.delete(k)
+  }
+ }
+ root.addEventListener?.('blur',()=>trimTiles(0))
  const sprites=[]
  if(typeof root.Image==='function')for(const path of ['map-bike-0.webp','map-bike-1.webp','map-bike-2.webp','map-car-0.webp','map-car-1.webp','map-car-2.webp']){const i=new root.Image();i.onload=()=>invalidate();i.src=path;sprites.push(i)}
  // Web bank is left-negative. Android's vehicle art mirrors on positive right G.
@@ -80,6 +104,7 @@
  function tile(address,cors=false){
   if(!address)return null
   const key=cors?address+"|cors":address
+  painting?.add(key)
   let item=cache.get(key)
   if(item&&item.state==='error'&&Date.now()>=item.retry){cache.delete(key);item=null}
   if(item){cache.delete(key);cache.set(key,item);return item}
@@ -88,7 +113,7 @@
   item.image.referrerPolicy='strict-origin-when-cross-origin';if(cors)item.image.crossOrigin='anonymous'
   const done=(ok)=>{if(item.state!=='loading')return;clearTimeout(timer);pending--;item.state=ok?'ready':'error';item.retry=Date.now()+60000;item.image.onload=item.image.onerror=null
    if(!ok){item.image.src='';item.image=null}
-   for(const [k,v] of cache){if(cache.size<=128)break;if(v.state!=='loading')cache.delete(k)}
+   trimTiles()
    invalidate()
   }
   item.image.onload=()=>done(true);item.image.onerror=()=>done(false)
@@ -211,7 +236,8 @@
    if(this.onLongPress)c.addEventListener('contextmenu',e=>e.preventDefault())
    c.addEventListener('wheel',e=>{e.preventDefault();cancel();this.onInteract();this.setZoom(this.zoom+(e.deltaY<0?1:-1))},{passive:false})
   }
-  draw(){
+  draw(){return paintTiles(this,()=>this.drawFrame())}
+  drawFrame(){
    const rect=bounds(this.canvas),w=rect.width,h=rect.height;if(w<1||h<1||!this.center)return
    const ratio=Math.min(root.devicePixelRatio||1,2),ctx=this.ctx
    if(this.canvas.width!==Math.round(w*ratio)||this.canvas.height!==Math.round(h*ratio)){this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio)}
@@ -286,6 +312,6 @@
    const width=w*mpp(this.center.lat,this.zoom);if(this.lastWidth==null||Math.abs(this.lastWidth-width)>1){this.lastWidth=width;this.onWidth(width)}
   }
  }
- const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,markerSprite,mirrorPose,drawCarMarker,View,tile,onTiles}
+ const api={valid,world,project,unproject,nearX,delta,bearing,distance,japan,effective,url,mpp,visibleTiles,components,csvPoints,kml,poseIndex,markerSprite,mirrorPose,drawCarMarker,View,tile,onTiles,paintTiles}
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.BikeMap=api
 })(typeof globalThis!=='undefined'?globalThis:this)

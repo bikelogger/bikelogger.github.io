@@ -80,3 +80,30 @@ for(const sign of [-1,1]){
  assert.equal(map.mirrorPose('car',sign),sign>0)
  assert.equal(map.mirrorPose('bike',sign),sign<0)
 }
+
+// A long drive releases old images, while large, simultaneous views stay pinned.
+{
+ const scope={Image:class{},setTimeout(){},clearTimeout(){},addEventListener(k,cb){this[k]=cb}}
+ require('node:vm').runInNewContext(require('node:fs').readFileSync('map.js','utf8'),scope)
+ const m=scope.BikeMap,live={active:()=>true},junction={active:()=>true}
+ function load(i){
+  const tile=m.tile('tile'+i)
+  if(tile.state==='loading')tile.image.onload()
+  return tile
+ }
+ const old=load(0)
+ old.ink={width:256,height:256}
+ const overlay=old.ink
+ for(let i=1;i<150;i++)load(i)
+ assert.equal(overlay.width,0)
+ assert.notEqual(load(0),old)
+ const render=(v,n,start)=>m.paintTiles(v,()=>Array.from({length:n},(_,i)=>load(start+i)))
+ const a=render(live,30,201),b=render(junction,24,301)
+ scope.blur()
+ render(live,30,201).forEach((v,i)=>assert.equal(v,a[i]))
+ render(junction,24,301).forEach((v,i)=>assert.equal(v,b[i]))
+ junction.active=()=>false
+ scope.blur()
+ assert.notEqual(load(301),b[0])
+ assert.equal(load(201),a[0])
+}

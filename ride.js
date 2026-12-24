@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.50',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.51',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -550,6 +550,22 @@ function position(p){
  if(!preview&&session&&stoppedBefore!==session.stopConfirmed){detailEvent('gps_stop',session.stopConfirmed?'STOP_START':'STOP_END');tick(true,'gps_stop',session.stopConfirmed?'STOP_START':'STOP_END')}
 }
 const prefix='blweb1:',saveIntervalSec=5
+// A single local interruption marker, without coordinates, route or ride ID.
+const interruptionKey='bl-last-interruption'
+try{
+ const prior=localStorage.getItem(interruptionKey),line=$('rideDiagnostic')
+ if(line&&prior&&/^BL-[A-Z_]+-[0-9]+$/.test(prior)){
+  line.textContent=prior+(document.wasDiscarded?'-DISCARD':'')
+  line.hidden=false
+  localStorage.removeItem(interruptionKey)
+ }
+}catch{}
+function interruption(code){
+ try{
+  if(code)localStorage.setItem(interruptionKey,'BL-'+code+'-'+Math.floor(r.seconds||0))
+  else localStorage.removeItem(interruptionKey)
+ }catch{}
+}
 function save(x=r){
  if(x.noLog||x.deleted||x.extra?.deleted||x.detail?.deleted||x.normal?.deleted)return
  try{
@@ -595,7 +611,8 @@ function tick(force=false,event='',reason=''){
   r.normal.append([new Date().toISOString(),s.toFixed(2),mode,bank?.toFixed(2),speed?.toFixed(1),r.m.toFixed(1),p?.lat,p?.lon,p?.acc,rate,r.samples,Math.round(r.gap),r.gaps,r.valid?r.left.toFixed(2):null,r.valid?r.right.toFixed(2):null,(isCarRide()?r.carSample?.rawF:forward)?.toFixed(isCarRide()?5:3),session?.status??'',session?.zeroCount??'',session?.frozen?1:0,document.hidden?0:1,event,String(reason).replace(/[\r\n,]/g,' '),p?.gpsId,p?.gpsElapsed>=0?p.gpsElapsed.toFixed(6):'',p?.gpsHeading,p?.gpsSpeed,finite(bank)&&finite(attitude?.lastOutput?.confidence)?attitude.lastOutput.confidence.toFixed(4):'',...(isCarRide()?[r.carSample?.rawRight.toFixed(5)]:[])].join(','))
   r.loggedCarTime=r.carSample?.t;r.next=s+1;lastLogTime=t;lastLogBank=bank;lastLogAxis=logAxis;normalMode=mode
  }
- if(!preview&&!r.demo&&!r.noLog&&(s>=r.flush||event==='lifecycle')){r.flush=s+saveIntervalSec;r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
+ if(!preview&&!r.demo&&!r.noLog&&(s>=r.flush||event==='lifecycle')){if(event!=='stop')interruption(event==='lifecycle'?reason:'LIVE')
+  r.flush=s+saveIntervalSec;r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
 }
 async function begin(demo,checking=false){
  if(phase)return
@@ -608,7 +625,7 @@ async function begin(demo,checking=false){
  r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec}
  const current=r
  for(const d of [r.detail,r.normal,r.extra])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');if(!r.noLog)interruption('LIVE');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
  put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
  gpsText='GPS 待機中'
@@ -653,6 +670,7 @@ function stop(reason){
  if(r.demo||preview){preview=false;forward=null;r=null;put('note','端末を固定し START');bank=speed=rate=null;trace=[];render();put('time','00:00:00');put('imu','IMU　未測定');put('stats','直近30秒の傾き　／　上が右、下が左');put('state','● 待機中');put('note','計測準備でセンサー確認 ／ START で記録');if(typeof uiSync==='function')uiSync();return}
  r.reason=reason==='USER_BUTTON'?'停止':reason
  const ended=r
+ if(!ended.noLog)interruption(null)
  if(ended.noLog){
   rideVoice()?.clear();rideVoice()?.show('計測を終了しました。')
   put('note','計測終了 ／ LOG OFF');r=null;bank=speed=rate=forward=null;trace=[];prev=null;render()
@@ -771,7 +789,7 @@ function startLogging(){
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal,r.extra])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');if(!r.noLog)interruption('LIVE');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')
  tick(true,'start','USER_BUTTON')

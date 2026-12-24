@@ -61,7 +61,8 @@
   }
   lean(bank){const next=map.poseIndex(bank,this.vehicle)*Math.sign(bank||0);if(this.markerPose!==next){this.markerPose=next;this.bank=bank;this.schedule()}}
   schedule(){if(this.scheduled||!this.active()||!hasCard(this.data))return;this.scheduled=true;root.requestAnimationFrame(()=>{this.scheduled=false;if(this.active()&&hasCard(this.data))this.draw()})}
-  draw(){
+  draw(){return map.paintTiles(this,()=>this.drawFrame())}
+  drawFrame(){
    const d=this.data,r=(typeof driveRect==='function'&&this.canvas.closest?.('#app,#viewer')?driveRect(this.canvas):this.canvas.getBoundingClientRect()),w=r.width,h=r.height;if(w<1||h<1)return
    const ratio=Math.min(root.devicePixelRatio||1,2),ctx=this.ctx
    if(this.canvas.width!==Math.round(w*ratio)||this.canvas.height!==Math.round(h*ratio)){this.canvas.width=Math.round(w*ratio);this.canvas.height=Math.round(h*ratio)}

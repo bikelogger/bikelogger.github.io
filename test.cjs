@@ -159,7 +159,7 @@ run('begin(false)')
 lean(0,75);gps(0);lean(0,10)
 assert.ok(run('r.detail.count>0'))
 assert.ok(run("r.detail.rows.every(row=>row.split(',').length===detailHeader.split(',').length)"))
-assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.50')
+assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('app_version')]"),'0.2.51')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('bank_source')]"),'T04')
 assert.equal(run("r.detail.rows.at(-1).split(',')[detailHeader.split(',').indexOf('gps_fix_id')]"),'1')
 t+=400;lean(0,1)
@@ -167,9 +167,13 @@ assert.equal(run('phase'),'live')
 assert.ok(run("r.detail.rows.some(row=>row.includes(',gap,sensor_gap,'))"))
 lean(0,2)
 assert.equal(run("r.detail.rows.at(-1).split(',')[3]"),'live')
+let lastCode
+scope.localStorage.setItem=(key,val)=>{if(key==='bl-last-interruption')lastCode=val}
+scope.localStorage.removeItem=key=>{if(key==='bl-last-interruption')lastCode=null}
 const rideId=run('r.id')
 for(const [event,persisted,reason] of [['blur',false,'BLUR'],['pagehide',true,'PAGE_CACHE'],['freeze',false,'FREEZE'],['pagehide',false,'PAGE_HIDE']]){
  lifecycle[event]({persisted})
+ assert.ok(lastCode.startsWith("BL-"+reason+"-"))
  assert.equal(run('phase'),'live')
  assert.equal(run('r.id'),rideId)
  assert.ok(run('r.normal.rows.at(-1)').includes(',lifecycle,'+reason+','))
@@ -179,6 +183,7 @@ lifecycle.pageshow({persisted:true})
 assert.equal(run('r.id'),rideId)
 scope.document.hidden=true;run('visibility()');assert.equal(run('phase'),'live');t+=1500;run('tick()');assert.equal(run('imuGap'),true);scope.document.hidden=false;run('visibility()');lean(0,3);assert.equal(run('imuGap'),false);run('stop("test")')
 assert.ok(run("r.detail.rows.at(-1).includes(',stop,test,')"))
+assert.strictEqual(lastCode,null)
 console.log('Android BANK diagnostics and GPS fix identity OK')
 
 // Android maximums are trusted only when GPS is fresh and speed >=15 km/h.
