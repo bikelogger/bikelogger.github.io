@@ -485,3 +485,5 @@ body.turnLeft dialog:not(.fullDialog,#opening){transform:translate(-50%,-50%) ro
 #app.guiding:not(.map-expanded) #mapSurface.has-map:has(#curveCard:not([hidden])) #guideBanner{
  padding:3px 5px;line-height:1.12
 }
+
+.settingsLine .chips button[id^="nav"][aria-pressed="true"]{background:#205b77;color:#fff;border-color:#205b77;font-weight:700}

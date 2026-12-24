@@ -44,7 +44,12 @@ const NavUI=(()=>{
   for(const [key,id] of Object.entries(sourceIds))$n(id).checked=key===value
   write('junctionSource',value);junction.setSource(value)
  }
+ // A swipe only changes the current ride. Settings are per vehicle.
+ let ridePage=null,shownCard=null,localCard=null
+ const wantsMap=()=>ridePage??roadbookPreferences[vehicle]
+ const localAvailable=()=>!!phase&&phase!=='demo'&&!r?.demo&&fresh()&&performance.now()/1000-lastFix.t<=6&&NavCore.valid(lastFix)
  function setRoadbookPage(preferred,mode=vehicle){
+  if(mode===vehicle)ridePage=null
   roadbookPreferences[mode]=!!preferred;write(mode==='car'?'roadbookPrimaryCar':'roadbookPrimary',!!preferred)
   updatePageControls();syncRoadbook()
  }
@@ -54,15 +59,25 @@ const NavUI=(()=>{
   }
  }
  function toggleRoadbookPage(){
-  if(!roadbookVisible||(!active&&!arrived&&!roadbookData?.traffic)||$n('app').classList.contains('map-expanded'))return false
-  setRoadbookPage(!roadbookPreferences[vehicle]);return true
+  if(eco||$n('viewer').open||$n('app').classList.contains('map-expanded')||(!roadbookVisible&&!localAvailable()))return false
+  ridePage=!wantsMap();syncRoadbook();return true
+ }
+ function displayCard(){
+  if(roadbookData)return roadbookData
+  if(!wantsMap()||!localAvailable())return null
+  const heading=Number.isFinite(RideMap.live.course)?RideMap.live.course:0
+  if(localCard?.diagram.center!==lastFix||localCard.diagram.heading!==heading){
+   localCard={local:true,diagram:{center:lastFix,heading,marker:[.5,.5]}}
+  }
+  return localCard
  }
  function syncRoadbook(){
   $n('app').classList.toggle('guiding',active)
   if(RideMap.live.guidance!==active){RideMap.live.guidance=active;RideMap.live.schedule()}
   show('mapOverview',active&&!!tracker?.route?.points?.length)
-  const enabled=(active||roadbookData?.traffic||(arrived&&roadbookData?.event==='arrived'))&&!eco&&JunctionMap.hasCard(roadbookData)&&!$n('viewer').open
-  const primary=!!(enabled&&roadbookPreferences[vehicle]&&!$n('app').classList.contains('map-expanded'))
+  const card=displayCard()
+  const enabled=!!card&&!eco&&!$n('viewer').open
+  const primary=!!(enabled&&wantsMap()&&!$n('app').classList.contains('map-expanded'))
   if(primary!==roadbookPrimary){
    roadbookPrimary=primary;(primary?$n('gauge'):$n('junctionHost')).append($n('junctionCard'))
   }
@@ -76,7 +91,7 @@ const NavUI=(()=>{
   show('junctionHost',roadbookVisible);show('junctionCard',roadbookVisible);show('compactBike',primary&&vehicle==='bike');show('compactCar',primary&&vehicle==='car')
   show('bikeInstrument',vehicle==='bike'&&!primary);show('carInstrument',vehicle==='car'&&!primary)
   $n('mapSurface').classList.toggle('with-junction',roadbookVisible)
-  $n('junctionSwap').setAttribute('aria-label',primary?(vehicle==='car'?'車両表示に戻す':'バンク角表示に戻す'):'交差点案内図をメイン表示')
+  $n('junctionSwap').setAttribute('aria-label',primary?(vehicle==='car'?'車両表示に戻す':'バンク角表示に戻す'):'案内図をメイン表示')
   show('navInstruction',!roadbookVisible&&!$n('navSummary').classList.contains('progressBox'))
   const navSpeed=active&&!eco&&vehicle==='bike'&&(primary||$n('app').classList.contains('map-expanded'))
   show('navSpeed',navSpeed)
@@ -91,6 +106,13 @@ const NavUI=(()=>{
    say('compactSpeed',Number.isFinite(speed)?Math.round(speed)+' km/h':'—')
    $n('compactZero').disabled=$n('zero').disabled
   }
+  if(shownCard!==card){
+   shownCard=card
+   show('junctionNumbers',!!card&&!card.local)
+   say('junctionDistance',!card||card.local?'':card.event==='arrived'?'到着':JunctionMap.distanceLabel(card.turnMeters))
+   say('junctionAngle',!card||card.local||card.finalApproach?'':Number.isFinite(card.turnAngle)?Math.abs(card.turnAngle)+'°':card.turnDirection||'—')
+   junction.set(card)
+  }
   if(roadbookVisible){junction.setVehicle(vehicle);junction.lean(vehicle==='car'?r?.carSample?.right:bank);if(changed||primary!==syncRoadbook.previousPrimary)junction.schedule()}
   syncRoadbook.previousPrimary=primary
  }
@@ -101,11 +123,7 @@ const NavUI=(()=>{
   const decorated=data?.event==='arrived'?data:TrafficUI.decorate(data,active)
   roadbookData=JunctionMap.hasCard(decorated)?decorated:null
   curveData=data?.curve??null;RideMap.live.setBrakePoint(CurveUI.settings().brake?curveData?.brakePoint:null)
-  if(roadbookData){
-   say('junctionDistance',roadbookData.event==='arrived'?'到着':JunctionMap.distanceLabel(roadbookData.turnMeters))
-   say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')
-  }
-  syncRoadbook();junction.set(roadbookData)
+  syncRoadbook()
  }
  const routeSummary=r=>r.km.toFixed(1)+' km / 約'+Math.round(r.seconds/60)+'分'+(r.hasFerry?' / ⛴ フェリーあり（要乗船確認）':'')
  function saveActive(){write('active',plan)}
@@ -351,6 +369,7 @@ const NavUI=(()=>{
   d.roads=side.ways
  }
  function start(){
+  ridePage=null;localCard=null
   TrafficUI.reset()
   if(fresh())TrafficUI.prepare(lastFix,{active:false})
   if(!plan.goal)return
@@ -368,6 +387,7 @@ const NavUI=(()=>{
   }else if(fresh())requestRide(lastFix,lastCourse,'initial')
  }
  function stop(){
+  ridePage=null;localCard=null
   cancelRoads();TrafficUI.reset()
   const had=active||arrived||!!plan.goal||plan.via.length>0
   rideSerial++;rideAbort?.abort();rideAbort=null;pending=false;active=false;arrived=false;tracker=null;ridePlan=null;displayTurn=null;show('navActions',false)
@@ -455,7 +475,10 @@ const NavUI=(()=>{
   syncRoadbook()
  }
  function sync(){
-  TrafficUI.sync();if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null;if(roadbookData){say('junctionDistance',roadbookData.event==='arrived'?'到着':JunctionMap.distanceLabel(roadbookData.turnMeters));say('junctionAngle',roadbookData.finalApproach?'':Number.isFinite(roadbookData.turnAngle)?Math.abs(roadbookData.turnAngle)+'°':roadbookData.turnDirection||'—')}junction.set(roadbookData)}
+  TrafficUI.sync()
+  if((roadbookData?.traffic&&!TrafficUI.notice)||(roadbookData?.trafficSigns?.length&&!TrafficUI.validData)){
+   roadbookData=JunctionMap.hasCard(baseRoadbook)?baseRoadbook:null
+  }
   CurveUI.syncSpeed()
   const edit=canEdit();$n('curveParamsOpen').disabled=!edit||vehicle==='car';$n('brakeGuideEnabled').disabled=vehicle==='car'
   for(const id of ['routeEdit','mainSearch','mainDestination'])$n(id).disabled=!edit

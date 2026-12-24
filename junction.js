@@ -21,8 +21,8 @@
  }
  const screen=(q,w,h)=>[w/2+(q[0]-.5)*Math.min(w,h),h/2+(q[1]-.5)*Math.min(w,h)]
  const distanceLabel=m=>m>=1000?(m/1000).toFixed(1)+'km':Math.max(0,Math.round(m))+'m'
- const rasterEligible=d=>!!d?.diagram&&finite(d.turnMeters)&&d.turnMeters>=0&&(d.finalApproach||d.turnMeters<=2500)
- const hasCard=d=>!!d&&finite(d.turnMeters)&&d.turnMeters>=0
+ const rasterEligible=d=>!!d?.diagram&&hasCard(d)&&(d.local||d.finalApproach||d.turnMeters<=2500)
+ const hasCard=d=>d?.local===true?map.valid(d.diagram?.center):!!d&&finite(d.turnMeters)&&d.turnMeters>=0
  // Read pixels only from CORS-enabled GSI tiles; if unavailable, use the
  // aerial image as-is, not a fabricated standard-map overlay.
  function ink(item){
@@ -52,7 +52,7 @@
    const prev=this.data?.diagram,next=data?.diagram
    if(next!==prev){
     this.motion=null
-    if(!data?.finalApproach&&!this.data?.finalApproach&&next?.marker&&prev?.marker&&prev.center&&next.center&&prev.center.lat===next.center.lat&&prev.center.lon===next.center.lon&&
+    if(!data?.local&&!this.data?.local&&!data?.finalApproach&&!this.data?.finalApproach&&next?.marker&&prev?.marker&&prev.center&&next.center&&prev.center.lat===next.center.lat&&prev.center.lon===next.center.lon&&
        this.canvas.id==='junctionCanvas'&&typeof root.performance?.now==='function'){
      this.motion={from:this.lastMarker||prev.marker,t:root.performance.now()}
     }else this.lastMarker=null
@@ -114,7 +114,11 @@
      diagram.line.forEach((q,i)=>{const [x,y]=project(q);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()
     }
     if(!goal){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(w/2,h/2,7*scale,0,2*Math.PI);ctx.fill();ctx.fillStyle='#1c79d6';ctx.beginPath();ctx.arc(w/2,h/2,4*scale,0,2*Math.PI);ctx.fill()}
-    if(diagram.marker){
+   }else if(!goal&&!d.local){
+    const symbol=d.turnDirection==='左'?'↰':d.turnDirection==='右'?'↱':'↑'
+    ctx.fillStyle='#1c79d6';ctx.font='900 '+Math.round(Math.min(w,h)*.48)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(symbol,w/2,h/2)
+   }
+   if(diagram?.marker){
      let marker=diagram.marker
      if(this.motion){
       const t=clamp((root.performance.now()-this.motion.t)/850,0,1),k=t*t*(3-2*t)
@@ -122,7 +126,7 @@
       if(t<1)this.schedule();else this.motion=null
      }
      this.lastMarker=marker
-     const [x,y]=project(marker),size=clamp(common*.23,24,52)
+     const [x,y]=project(marker),size=clamp(Math.min(w,h)*.23,24,52)
      // Do not pin a distant vehicle to the edge or invent lateral position.
      if(x>=size*.35&&x<=w-size*.35&&y>=size*.35&&y<=h-size*.35){
       ctx.save();ctx.translate(x,y);ctx.rotate((diagram.markerHeading||0)*R)
@@ -133,10 +137,6 @@
       ctx.restore()
      }
     }
-   }else if(!goal){
-    const symbol=d.turnDirection==='左'?'↰':d.turnDirection==='右'?'↱':'↑'
-    ctx.fillStyle='#1c79d6';ctx.font='900 '+Math.round(Math.min(w,h)*.48)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(symbol,w/2,h/2)
-   }
    // Native sign placement uses the same normalized inbound-up road frame.
    for(const sign of d.trafficSigns||[]){
     const [x,y]=project([sign.x,sign.y]),r=clamp(Math.min(w,h)*.075,10,20)
@@ -159,7 +159,7 @@
    const credit=(osm?'osm':'')+(gsi?'gsi':'')
    if(this.credits.dataset.source!==credit){this.credits.dataset.source=credit;this.credits.innerHTML=[gsi?'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">© 国土地理院</a>':'',osm?'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>':''].filter(Boolean).join(' / ')}
    this.credits.hidden=!credit
-   this.status.textContent=rasterEligible(d)?ready?(photo&&!inkReady?'航空写真（地図文字なし）':''):'地図未取得・経路表示':'経路表示'
+   this.status.textContent=rasterEligible(d)?ready?(photo&&!inkReady?'航空写真（地図文字なし）':''):d.local?'…':'地図未取得・経路表示':'経路表示'
   }
  }
  const api={inkAlpha,geometry,screen,distanceLabel,rasterEligible,hasCard,View}

@@ -451,7 +451,8 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  assert.equal(els.junctionCard.parentNode,els.gauge);assert.ok(!els.compactCar.hidden&&els.compactBike.hidden)
  assert.ok(els.carInstrument.hidden);assert.equal(els.brakeGuideEnabled.disabled,true)
  els.junctionSwap.onclick();assert.equal(els.junctionCard.parentNode,els.junctionHost);assert.ok(!els.carInstrument.hidden)
- assert.equal(JSON.parse(store['blnav:roadbookPrimaryCar']),false)
+ assert.equal(store['blnav:roadbookPrimaryCar'],undefined,'temporary swap keeps CAR default')
+ assert.equal(els.navCarJunction.attrs['aria-pressed'],'true')
  assert.equal(JSON.parse(store['blnav:roadbookPrimary']),false)
  els.navCarJunction.onclick();assert.ok(!els.compactCar.hidden)
  t+=1000;const carStart=run('testLine[2]');gpsCallback({coords:{latitude:carStart.lat,longitude:carStart.lon,accuracy:4,speed:10,heading:null},timestamp:100})
@@ -509,6 +510,24 @@ run('stop("USER_BUTTON")');assert.equal(run('NavUI.active'),false);assert.equal(
  }
  assert.throws(()=>run('openReplay({id:1,points:3,rows:[]})'),/有効な走行データがありません/)
  els.viewer.close()
+ // With no route and no traffic alert, the saved main map still follows the rider.
+ const nonNavFix=()=>{t+=1000;run('NavUI.fix({lat:34.7,lon:137.72,acc:4,speed:36,t:now()/1000},0,true);NavUI.sync()')}
+ els.navBikeJunction.onclick();els.navCarGauge.onclick()
+ for(const pick of [bike,car]){
+  pick.onclick();run('begin(false)');nonNavFix()
+  assert.equal(run('NavUI.active'),false)
+  assert.equal(els.app.classList.contains('roadbook-primary'),pick===bike)
+  assert.equal(els.junctionDistance.textContent,'')
+  assert.equal(els.junctionAngle.textContent,'')
+  assert.ok(run('NavUI.toggleRoadbookPage()'));nonNavFix()
+  assert.equal(els.app.classList.contains('roadbook-primary'),pick===car)
+  assert.equal(store['blnav:roadbookPrimary'],'true')
+  assert.equal(store['blnav:roadbookPrimaryCar'],'false')
+  run('stop("USER_BUTTON");begin(false)');nonNavFix()
+  assert.equal(els.app.classList.contains('roadbook-primary'),pick===bike)
+  t+=7000;run('NavUI.sync()');assert.ok(els.junctionCard.hidden)
+  run('stop("USER_BUTTON")')
+ }
  console.log('Log list buttons: saved IndexedDB/legacy replay plus combined ZIP export for BIKE, CAR and detail')
  console.log('CAR: vehicle-specific route cache, GPS-only START, arrival without STOP, independent roadbook, CSV replay and BIKE switch passed')
  console.log('UI: native replay tire geometry and signed text, independent replay route, voice, scrub, arrival, offline; live route and roadbook regression passed')
