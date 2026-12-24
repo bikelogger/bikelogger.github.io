@@ -1,0 +1,39 @@
+'use strict'
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
+const read=p=>fs.readFileSync(p,'utf8')
+const entry=read('index.html').split('<script id="desktop-entry">')[1].split('</script>')[0]
+function redirect(userAgent,search='',maxTouchPoints=0){
+ let url=null
+ vm.runInNewContext(entry,{navigator:{userAgent,maxTouchPoints},matchMedia:()=>({matches:true}),location:{search,hash:'',replace:u=>url=u}})
+ return url
+}
+for(const ua of ['Windows NT 10.0','Macintosh','X11 Linux','CrOS']){
+ assert.equal(redirect(ua),'./course.html')
+ assert.equal(redirect(ua,'?app=1'),null)
+}
+for(const ua of ['iPhone','iPad','Android 11','Macintosh'])assert.equal(redirect(ua,'',5),null)
+const els={},events={}
+function element(){return {children:[],style:{},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]}}}
+for(const m of read('course.html').matchAll(/ id="(.*?)"/g))els[m[1]]=element()
+els.vehicle.value='bike'
+let view,output
+const NavCore={...require('./nav-core.js'),calculate:async pts=>({points:pts,km:2,seconds:180,distances:[0,1000,2000,3000],roadStops:pts.slice(1).map((p,i)=>({shapeIndex:i+1}))})}
+const scope={Blob,AbortController,NavCore,URL:{createObjectURL:b=>{output=b;return 'blob:1'},revokeObjectURL(){}},setTimeout(){},
+ BikeMap:{View:class{constructor(opt){view=this;this.options=opt}fit(p){this.bounds=p}setPlan(p,pins){this.points=p;this.pins=pins}}},
+ document:{getElementById:id=>els[id],createElement:()=>({...element(),click(){}}),body:{classList:{remove(){}}}},
+ window:{addEventListener:(k,f)=>events[k]=f}}
+for(const path of ['course-file.js','course-view.js'])vm.runInNewContext(read(path),scope)
+const tick=()=>new Promise(r=>setImmediate(r))
+;(async()=>{
+ els.demo.onclick();await tick()
+ assert.equal(els.list.children.length,3);assert.equal(view.pins.map(p=>p.label).join(','),'1,2,G')
+ assert.equal(view.points.length,0)
+ els.list.children[0].onclick();assert.equal(view.bounds.length,1)
+ view.options.onLongPress({lat:35,lon:137});assert.equal(view.pins[0].label,'S')
+ await els.route.onclick();assert.match(els.summary.textContent,/2.0 km/);assert.equal(view.points.length,4)
+ els.clear.onclick();assert.equal(view.points.length,0)
+ els.csv.onclick();assert.equal((await output.text()).split('\r\n').length,4)
+ events.drop({preventDefault(){},dataTransfer:{files:[new Blob(['{}'])]}});await tick()
+ assert.match(els.error.textContent,/読み込めません/);assert.equal(view.pins.length,3)
+ console.log('PC routing, mobile bypass, preview, optional start, road route, CSV, invalid drop passed')
+})().catch(e=>{console.error(e);process.exitCode=1})

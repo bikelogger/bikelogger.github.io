@@ -316,12 +316,7 @@ const NavUI=(()=>{
   if(!file||!canEdit())return
   let course
   try{
-   if(file.size>65536)throw Error()
-   course=JSON.parse(await file.text())
-   const p=course.plan
-   if(course.format!=='BikeLogger.Course'||course.version!==1||!titleOf(course.title)||
-      !Array.isArray(p.via)||p.via.length>9||![...p.via,p.goal].every(x=>NavCore.valid(x)&&typeof x.name==='string'&&typeof x.address==='string')||
-      typeof p.mode!=='string'||!Object.hasOwn(NavCore.modes,p.mode)||!['tolls','living','ferries'].every(k=>typeof p.conditions?.[k]==='boolean'))throw Error()
+   course=await readBikeCourse(file)
   }catch{alert(local('コースを読み込めません'));return}
   if(!canEdit()||!listDialog.open||order)return
   listDialog.close();openSearch(true,'',clean(course.plan),titleOf(course.title))

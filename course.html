@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行程表 | BikeLogger</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#17324b;font:15px/1.55 system-ui,sans-serif}
+header,nav,.tools,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#153651;color:white;padding:14px 3vw;justify-content:space-between}
+header b{font-size:21px;font-style:italic}header span{border-left:1px solid #7192a9;padding-left:14px}
+button,select{font:inherit;font-weight:600;border:1px solid #c8d7df;color:#164768;background:white;border-radius:9px;padding:9px 14px;cursor:pointer}
+button:hover{background:#e4f3fc}button:disabled{opacity:.5;cursor:default}
+.primary{background:#086988;color:white;border-color:#086988}.primary:hover{background:#094962}
+main{max-width:1550px;margin:0 auto;padding:24px 3vw}
+#empty{max-width:740px;margin:9vh auto;text-align:center;background:white;padding:clamp(24px,5vw,66px) 20px;border-radius:20px;border:2px dashed #90afbc}
+body.drag main{outline:4px dashed #087496;outline-offset:-6px;background:#e1f3ff}
+h1{font-size:clamp(20px,2vw,30px);line-height:1.35;margin:10px 0;overflow-wrap:anywhere}
+small,p,#meta{color:#506778}#empty p{margin:10px 0 22px}#empty small{display:block;margin-top:20px}
+.grid{display:grid;grid-template-columns:minmax(300px,34%) 1fr;gap:18px;margin-top:18px}
+.panel,.map{background:white;overflow:hidden;border:1px solid #d6e1e7;border-radius:14px}
+.panel{padding:16px}#list{max-height:51vh;overflow:auto}
+.stop{width:100%;border:0;border-bottom:1px solid #dae4ea;border-radius:0;text-align:left;display:flex;align-items:start;gap:12px;padding:14px 6px;overflow-wrap:anywhere}
+.stop i{flex:none;border-radius:50%;background:#1864a4;color:white;font-style:normal;text-align:center;line-height:30px;width:30px}
+.stop small{display:block;font-weight:400;margin-top:3px}.map{position:relative;min-height:480px;background:#dce7e9}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+.tools{position:absolute;top:12px;right:12px;gap:5px}.tools button{box-shadow:0 1px 4px #30465824}
+#credit,#tiles{position:absolute;bottom:0;font-size:12px;background:#fffd;padding:3px 6px}#tiles{right:0}
+#summary{font-size:17px;font-weight:700;color:#065f72;margin:12px 0 0}
+#error{color:#ac2139;font-weight:600;text-align:center}#error:empty{display:none}
+.panel p{font-size:13px;margin:8px 0}.line{justify-content:space-between}#meta{font-size:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.map{grid-row:1;min-height:42vh}#list{max-height:none}header{padding:10px}button,select{padding:8px 10px}}
+@media print{header,nav,.tools,.panel p,#error{display:none}main{padding:0}.grid{display:block}.panel{border:none;padding:0}#list{max-height:none;overflow:visible}.map{height:340px;min-height:0;break-inside:avoid}.stop{break-inside:avoid;padding:5px}.stop i{color:black;background:white;border:1px solid}}
+</style>
+<header><div class="line"><b>BikeLogger</b><span>行程表</span></div><nav><a style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
+<input type="file" hidden id="file" accept=".json,application/json">
+<main>
+<p id="error" role="alert"></p>
+<section id="empty">
+<svg width="104" height="64" viewBox="0 0 104 64" aria-hidden="true"><path d="M14 48H70Q90 48 90 32T70 16H36" fill="none" stroke="#1484ab" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="48" r="10" fill="#1666a2"/><circle cx="36" cy="16" r="14" fill="#c72b48"/><text x="36" y="22" fill="white" text-anchor="middle" font-weight="bold">G</text></svg>
+<h1>コースファイルをここにドロップ</h1>
+<p>経由地とゴールを、通る順番に地図と一覧で確認できます。</p>
+<button id="pick" class="primary">ファイルを選択</button> <button id="demo">浜名湖のサンプルを見る</button>
+<small>BikeLogger の .bikelogger.json に対応。GPSは不要です。<br>ファイルは端末内で開き、背景地図は OpenStreetMap から取得します。</small>
+</section>
+<section id="sheet" hidden>
+<div class="line"><h1 id="name"></h1><nav><button id="csv">CSV保存</button><button id="print">印刷・PDF</button></nav></div>
+<div id="meta"></div>
+<div class="grid">
+<section class="panel"><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route">道路ルートを計算</button></nav>
+<p>計算時のみ地点の座標と条件を Valhalla に送ります。実際のナビ経路は変わることがあります。</p>
+<div id="summary" role="status"></div>
+<p>地点をクリックすると地図が拡大します。地図を長押しすると確認用の出発地 S を指定できます。</p>
+<button id="clear" hidden>出発地を外す</button>
+<div id="list"></div></section>
+<section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
+<div class="tools"><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
+<span id="credit"></span><span id="tiles"></span></section>
+</div></section></main>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.53</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js"></script><script src="course-file.js"></script><script src="course-view.js"></script>
+</html>
