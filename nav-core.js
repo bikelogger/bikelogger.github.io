@@ -195,7 +195,7 @@
  }
  // Keep the road endpoint and the selected destination separate.
  // Follow the local road at junction scale. Interpolate even on sparse routes.
- function goalDiagram(route,goal,gps,remaining){
+ function goalDiagram(route,goal,gps,remaining,arrived=false){
   const points=route.points,d=route.distances,last=points.length-1,end=points[last]
   const destination=valid(goal)?{lat:goal.lat,lon:goal.lon}:end
   const along=Math.max(0,d[last]-remaining)
@@ -217,7 +217,7 @@
   // Avoid dragging the view away from the road for a distant off-road pin.
   const near=geo.distance(pos,destination)
   const blend=clamp((140-Math.max(remaining,near))/75,0,1)
-  const center=blend===1?destination:{
+  const center=arrived||blend===1?destination:{
    lat:pos.lat+(1-blend)*60*c/111195+blend*(destination.lat-pos.lat),
    lon:pos.lon+(1-blend)*60*s/eastAtPos+blend*geo.delta(destination.lon,pos.lon)}
   const east=111195*Math.cos(center.lat*rad)
@@ -227,11 +227,22 @@
    return [.5+(x*c-y*s)*.44/120,.5-(x*s+y*c)*.44/120]
   }
   const marker=gps.acc<=35?xy(gps):null,line=path.map(xy)
-  const pin=remaining<=140&&near<=140?xy(destination):null
-  return {center,heading,marker,markerHeading:0,line,zoom:16,pin}
+  // Select the actual pin, never the last routable point. Keep local detail
+  // on long approaches and allow for a building set back from the road.
+  const pin=arrived||remaining<=140?xy(destination):null
+  let zoom=16
+  if(pin){
+   const extent=Math.max(...[pin,marker,line.at(-1)].filter(Boolean).flat().map(v=>Math.abs(v-.5)))
+   while(zoom>14&&extent/2**(16-zoom)>.40)zoom--
+  }
+  return {center,heading,marker,markerHeading:0,line,zoom,pin}
  }
  class Tracker{
   constructor(route,goal,remainingVia,replayMode=false){this.motion=new JunctionMotion();this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}
+  arrivalCard(gps){
+   return {event:'arrived',events:[],remaining:0,turnMeters:0,finalApproach:true,
+    diagram:goalDiagram(this.route,this.goal,gps,0,true),progress:this.maxProgress}
+  }
   fix(gps,clock,curveConfig=null){
    if(!valid(gps)||!finite(gps.acc)||gps.acc<0||gps.acc>100)return null
    const r=this.route,d=r.distances,match=projection(r,gps,this.index);if(!match)return null
@@ -240,7 +251,7 @@
    if(this.via>0){this.waypoint=waypointQualifies(r.roadStops[0],r,gps,match)?this.waypoint+1:0;if(this.waypoint>=2)return {event:'waypoint',events:[],remaining}}
    let required=goalFixes(gps.acc,geo.distance(gps,r.roadStops.at(-1).point),geo.distance(gps,this.goal),remaining,off,spd,this.via)
    if(!this.replayMode&&!this.via&&gps.acc<=15&&spd>=0&&spd<=1.4&&geo.distance(gps,this.goal)<=540&&this.block?.(gps))required=Math.min(required||4,4)
-   this.arrival=required>0?this.arrival+1:0;if(required>0&&this.arrival>=required)return {event:'arrived',events:[],remaining:0,turnMeters:0,finalApproach:true,diagram:goalDiagram(r,this.goal,gps,remaining),progress:this.maxProgress}
+   this.arrival=required>0?this.arrival+1:0;if(required>0&&this.arrival>=required)return this.arrivalCard(gps)
    this.missed=!this.replayMode&&gps.acc<=35&&off>100?this.missed+1:0
    this.stable=gps.acc<=35&&off<=Math.max(40,gps.acc*1.5)?this.stable+1:0
    if(this.off&&this.stable>=5){this.off=false;this.missed=0;events.push({text:'ルートに戻りました'})}

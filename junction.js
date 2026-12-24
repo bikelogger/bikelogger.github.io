@@ -46,6 +46,8 @@
   setVehicle(mode){if(this.vehicle!==mode){this.vehicle=mode;this.schedule()}}
   setSource(s){if(this.source!==s){this.source=s;this.schedule()}}
   set(data){
+   // An incomplete final fix must not erase the last valid map.
+   if(data?.finalApproach&&!data.diagram?.center)return
    const prev=this.data?.diagram,next=data?.diagram
    if(next!==prev){
     this.motion=null
@@ -141,9 +143,9 @@
     else{ctx.moveTo(-r,-r*.75);ctx.lineTo(r,-r*.75);ctx.lineTo(0,r)}
     ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=sign.rail?'#302d20':'#fff';ctx.font='900 '+Math.round(r*.7)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign.rail?'踏':'止',0,sign.rail?0:-r*.2);ctx.restore()
    }
-   if(goal&&(diagram?.pin||(!diagram&&d.turnMeters<=140))){
+   if(goal&&diagram?.pin){
     // Keep the tip fixed. Shift the badge away from a nearby vehicle.
-    const [x,y]=project(diagram?.pin??[.5,.5]),r=Math.min(19,Math.min(w,h)*.095)
+    const [x,y]=project(diagram.pin),r=Math.min(19,Math.min(w,h)*.095)
     const m=diagram?.marker&&project(diagram.marker)
     const close=m&&Math.hypot(m[0]-x,m[1]-y)<3.4*r
     const cx=clamp(x+(close?(m[0]<x?1:-1)*1.85*r:0),r+2,w-r-2),cy=y<3*r?y+1.85*r:y-1.85*r

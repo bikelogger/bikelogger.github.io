@@ -30,7 +30,7 @@ const tile=G.tile;try{
  let calls=0;G.tile=()=>{calls++;return {state:'error'}}
  view.draw();assert.ok(calls>0);assert.ok(methods.some(x=>x[0]==='stroke'));assert.equal(status.textContent,'地図未取得・経路表示')
  methods.length=0;calls=0;view.data.turnMeters=2600;view.draw();assert.equal(calls,0);assert.ok(methods.some(x=>x[0]==='stroke'))
- view.data={finalApproach:true,turnMeters:30};methods.length=0;view.draw();assert.ok(methods.some(x=>x[0]==='fillText'&&x[1]==='G'))
+ view.set({finalApproach:true,turnMeters:30});assert.equal(view.data.diagram,diagram)
 }finally{G.tile=tile}
 console.log('Roadbook fixed approach rotation, raster alignment, ink mask, bounded tiles, route-only fallback and G display OK')
 // Ground and overlays stay aligned at local zoom; the badge floats
@@ -54,4 +54,21 @@ try{
  methods.length=0;view.draw()
  assert.ok(methods.some(x=>x[0]==='moveTo'&&x[1]===100&&x[2]===75))
  assert.ok(methods.some(x=>x[0]==='fillText'&&x[1]==='G'&&x[2]!==100&&x[3]<75))
+}finally{G.tile=tile}
+
+// Arrival keeps the background, route and selected pin, even after the GPS moves.
+try{
+ G.tile=()=>({state:'ready',image:{}})
+ const goal=p(75,200),tracker=new N.Tracker({...route,turns:[]},goal,0)
+ const card=tracker.arrivalCard({...p(0,190),acc:5})
+ view.set(card);methods.length=0;view.draw()
+ const draw=methods.map(x=>x[0])
+ assert.ok(draw.includes('drawImage')&&draw.includes('lineTo')&&draw.indexOf('drawImage')<draw.indexOf('fillText'))
+ assert.ok(methods.some(x=>x[0]==='fillText'&&x[1]==='G'))
+ assert.deepEqual(card.diagram.center,goal)
+ assert.deepEqual(card.diagram.pin,[.5,.5])
+ assert.notDeepEqual(card.diagram.line.at(-1),card.diagram.pin)
+ const next=tracker.arrivalCard({...p(60,200),acc:5})
+ assert.notDeepEqual(next.diagram.marker,card.diagram.marker)
+ assert.deepEqual(next.diagram.pin,card.diagram.pin)
 }finally{G.tile=tile}
