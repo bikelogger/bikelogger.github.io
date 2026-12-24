@@ -46,3 +46,8 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(saved.plan.mode,'time');assert.equal(saved.plan.conditions.tolls,true)
  console.log('PC routing, mobile bypass, preview, optional start, road route, CSV, invalid drop passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
+for(const page of ['index.html','course.html']){
+ const html=read(page)
+ const v=html.match(/Web (\d+\.\d+\.\d+)/)[1]
+ assert.ok(html.includes('src="nav-core.js?bl='+v+'"'))
+}
