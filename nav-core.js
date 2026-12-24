@@ -194,37 +194,41 @@
   return json.elements.filter(e=>e.type==='way'&&Array.isArray(e.geometry)&&e.geometry.length>1&&e.geometry.every(valid)).map(e=>e.geometry)
  }
  // Keep the road endpoint and the selected destination separate.
- // Same fixed inbound-up frame as Android. No invented last segment.
+ // Follow the local road at junction scale. Interpolate even on sparse routes.
  function goalDiagram(route,goal,gps,remaining){
   const points=route.points,d=route.distances,last=points.length-1,end=points[last]
-  const center=valid(goal)?{lat:goal.lat,lon:goal.lon}:end
-  let first=last
-  while(first>0&&d[last]-d[first]<Math.max(300,remaining+150))first--
-  const step=Math.max(1,Math.floor((last-first)/350)),path=[]
-  for(let i=first;i<last;i+=step)path.push(points[i])
-  path.push(end)
-  const east=111195*Math.cos(center.lat*rad)
-  let dx=0,dy=0
-  for(let i=path.length-2;i>=0;i--){
-   dx=geo.delta(end.lon,path[i].lon)*east;dy=(end.lat-path[i].lat)*111195
-   if(Math.hypot(dx,dy)>=35)break
+  const destination=valid(goal)?{lat:goal.lat,lon:goal.lon}:end
+  const along=Math.max(0,d[last]-remaining)
+  function indexAt(m){
+   let lo=0,hi=last
+   while(lo<hi){const mid=(lo+hi)>>1;if(d[mid]<m)lo=mid+1;else hi=mid}
+   return lo
   }
+  function at(m){
+   const i=indexAt(m),k=Math.max(0,i-1),f=d[i]>d[k]?clamp((m-d[k])/(d[i]-d[k]),0,1):0
+   return {lat:points[k].lat+(points[i].lat-points[k].lat)*f,
+    lon:points[k].lon+geo.delta(points[i].lon,points[k].lon)*f}
+  }
+  const pos=at(along)
+  const eastAtPos=111195*Math.cos(pos.lat*rad)
+  const from=at(Math.min(along,d[last]-35)),to=at(along+35)
+  const dx=geo.delta(to.lon,from.lon)*eastAtPos,dy=(to.lat-from.lat)*111195
   const a=Math.hypot(dx,dy)<2?0:Math.atan2(dx,dy),heading=a/rad,c=Math.cos(a),s=Math.sin(a)
+  // Avoid dragging the view away from the road for a distant off-road pin.
+  const near=geo.distance(pos,destination)
+  const blend=clamp((140-Math.max(remaining,near))/75,0,1)
+  const center=blend===1?destination:{
+   lat:pos.lat+(1-blend)*60*c/111195+blend*(destination.lat-pos.lat),
+   lon:pos.lon+(1-blend)*60*s/eastAtPos+blend*geo.delta(destination.lon,pos.lon)}
+  const east=111195*Math.cos(center.lat*rad)
+  const path=points.slice(Math.max(0,indexAt(along-160)-1),indexAt(along+450)+1)
   const xy=p=>{
    const x=geo.delta(p.lon,center.lon)*east,y=(p.lat-center.lat)*111195
    return [.5+(x*c-y*s)*.44/120,.5-(x*s+y*c)*.44/120]
   }
   const marker=gps.acc<=35?xy(gps):null,line=path.map(xy)
-  let zoom=16,markerHeading=0
-  if(marker){
-   let extent=Math.max(...marker.map(v=>Math.abs(v-.5))),best=Infinity
-   while(extent>.32&&zoom>6){zoom--;extent/=2}
-   for(let i=1;i<line.length;i++){
-    const [x,y]=line[i-1],[u,v]=line[i],dist=Math.hypot((x+u)/2-marker[0],(y+v)/2-marker[1])
-    if(dist<best){best=dist;markerHeading=Math.atan2(u-x,y-v)/rad}
-   }
-  }
-  return {center,heading,marker,markerHeading,line,zoom}
+  const pin=remaining<=140&&near<=140?xy(destination):null
+  return {center,heading,marker,markerHeading:0,line,zoom:16,pin}
  }
  class Tracker{
   constructor(route,goal,remainingVia,replayMode=false){this.motion=new JunctionMotion();this.replayMode=replayMode;this.route=route;this.goal=goal;this.via=remainingVia;this.index=0;this.maxProgress=0;this.waypoint=0;this.arrival=0;this.missed=0;this.stable=0;this.off=false;this.announced=new Set();this.lastPeriodic=null;this.turns=route.turns.filter(t=>t.beginIndex>1&&t.beginIndex<route.points.length&&(t.type<0||t.type>6))}

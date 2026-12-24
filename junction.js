@@ -1,5 +1,5 @@
 // Native BikeLoggerIntersectionMiniMap + JunctionRasterTiles, Web renderer.
-// Junctions use a 273 m frame. Goals zoom out in powers of two. Both share
+// Junctions use a 273 m frame. Goals follow the same frame. Both share
 // one metres/pixel scale. No raster is used as a routing instruction.
 (function(root){
  'use strict'
@@ -141,12 +141,12 @@
     else{ctx.moveTo(-r,-r*.75);ctx.lineTo(r,-r*.75);ctx.lineTo(0,r)}
     ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=sign.rail?'#302d20':'#fff';ctx.font='900 '+Math.round(r*.7)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(sign.rail?'踏':'止',0,sign.rail?0:-r*.2);ctx.restore()
    }
-   if(goal){
+   if(goal&&(diagram?.pin||(!diagram&&d.turnMeters<=140))){
     // Keep the tip fixed. Shift the badge away from a nearby vehicle.
-    const x=w/2,y=h/2,r=Math.min(19,Math.min(w,h)*.095)
+    const [x,y]=project(diagram?.pin??[.5,.5]),r=Math.min(19,Math.min(w,h)*.095)
     const m=diagram?.marker&&project(diagram.marker)
     const close=m&&Math.hypot(m[0]-x,m[1]-y)<3.4*r
-    const cx=x+(close?(m[0]<x?1:-1)*1.85*r:0),cy=y-1.85*r
+    const cx=clamp(x+(close?(m[0]<x?1:-1)*1.85*r:0),r+2,w-r-2),cy=y<3*r?y+1.85*r:y-1.85*r
     ctx.save();ctx.fillStyle='#ca263e';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineJoin='round'
     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx-.85*r,cy-.15*r);ctx.lineTo(cx+.85*r,cy-.15*r);ctx.closePath();ctx.stroke();ctx.fill()
     ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);ctx.stroke();ctx.fill()
