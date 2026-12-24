@@ -70,6 +70,22 @@ assert.equal(els.angle.textContent,'25.5°')
 for(let i=0;i<90;i++)previewSample(0,null)
 assert.ok(Math.abs(run('idleTilt.value'))<.2)
 assert.ok(run("phase===''&&bank===null&&r===null&&RideMap.live.point")===idlePoint)
+// Tilted START must not make easing back toward upright reverse the horizon.
+for(const side of [-1,1]){
+ previewSample(20*side,0,400)
+ const before=els.ground.attrs.transform
+ run('startLogging();motion(previewEvent);render()')
+ assert.equal(els.ground.attrs.transform,before)
+ for(let j=1;j<=10;j++){
+  previewSample((20-j)*side,50*side,20)
+  run('motion(previewEvent);render()')
+ }
+ assert.ok(parseFloat(els.ground.attrs.transform.slice(7))*side<0)
+ assert.ok(run('bank')*side<0)
+ run('departed=true;render()')
+ assert.ok(parseFloat(els.ground.attrs.transform.slice(7))*side>0)
+ run('stop("tilt test")')
+}
 w=380;h=280;run('render()');assert.equal(els.bikeSky.attrs.viewBox,'0 0 380 280')
 car.onclick();assert.equal(els.start.disabled,false);assert.ok(!els.carInstrument.hidden);assert.ok(els.bikeInstrument.hidden)
 run('startLogging()');assert.equal(run('phase'),'waiting');assert.ok(run('isCarRide()'));assert.equal(run('session'),null)

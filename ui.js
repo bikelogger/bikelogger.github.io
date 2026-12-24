@@ -12,7 +12,17 @@ function idleMotion(event){
  const t=finite(event.timeStamp)&&event.timeStamp>0?event.timeStamp:now()
  observeMount(raw,now())
  if(vehicle!=='bike')return
- const q=frameAngle(),[x,y]=screenAxes(raw.x,raw.y,q),z=raw.z
+ if(!updateStandTilt(raw,rot,t,frameAngle()))return
+ uiShow('tiltAccess',false)
+ drawAndroidBike()
+}
+// Keep the same screen reference while parked, independent of automatic ZERO.
+function showStandTilt(){
+ return !phase||!!(r&&!r.demo&&r.vehicle==='bike'&&!departed&&!r.manualDisplayZero&&
+  (now()-r.idTime<15000||session?.parked(now()/1000)))
+}
+function updateStandTilt(raw,rot,t,q){
+ const [x,y]=screenAxes(raw.x,raw.y,q),z=raw.z
  const n=Math.hypot(x,y,z),dt=t-idleTilt.last
  if(n<2||!finite(n))return
  const reset=!idleTilt.g||idleTilt.frame!==q||dt>300||dt<0
@@ -30,22 +40,24 @@ function idleMotion(event){
  }
  idleTilt.g=g;idleTilt.frame=q;idleTilt.last=t
  if(!reset&&t-idleTilt.drawn<100)return
- if(Math.hypot(g.x,g.y)<.15||Math.abs(g.y)<.025)return
+ if(Math.hypot(g.x,g.y)<.15||Math.abs(g.y)<.025){if(phase)idleTilt.value=null;return}
  const target=Math.atan2(-g.x*Math.sign(g.y),Math.abs(g.y))/rad
  idleTilt.drawn=t
  if(!reset&&idleTilt.value!=null&&Math.abs(target-idleTilt.value)<.12)return
- idleTilt.value=target
- uiShow('tiltAccess',false)
- drawAndroidBike()
+ idleTilt.value=target;return true
 }
 function syncIdleTilt(){
  const on=!phase&&!document.hidden&&!uiGet('viewer').open
  uiShow('tiltAccess',on&&vehicle==='bike'&&!idleTilt.denied&&idleTilt.value==null&&!!window.DeviceMotionEvent?.requestPermission)
  if(on===idleTilt.listening)return
  idleTilt.listening=on
- if(on)window.addEventListener('devicemotion',idleMotion)
+ if(on){
+  idleTilt.value=null;idleTilt.g=null;idleTilt.last=idleTilt.drawn=-Infinity
+  window.addEventListener('devicemotion',idleMotion)
+ }
  else{
   window.removeEventListener('devicemotion',idleMotion)
+  if(phase&&showStandTilt())return
   idleTilt.value=null;idleTilt.g=null;idleTilt.last=idleTilt.drawn=-Infinity
  }
 }
@@ -301,7 +313,7 @@ function drawAndroidBike(){
  const rect=driveRect(uiGet('gauge')),w=rect.width,h=rect.height
  if(w<=0||h<=0)return
  const c=w/2,baseY=h*.78,th=Math.min(h*(h<225?.59:.72),224*.72,w*.54/.75),tw=th*.75,x0=c-tw/2,y0=baseY-th
- const shown=!phase&&idleTilt.value!=null?idleTilt.value:bank
+ const shown=showStandTilt()&&idleTilt.value!=null?idleTilt.value:bank
  uiText('angle',finite(shown)?Math.abs(shown).toFixed(1)+'°':'—')
  const angle=-Math.max(-90,Math.min(90,shown??0)),radians=angle*Math.PI/180,ca=Math.cos(radians),sa=Math.sin(radians)
  let touchX=c,touchY=baseY,best=-Infinity

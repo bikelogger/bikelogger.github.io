@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.45',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.46',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -187,7 +187,6 @@ function applyZero(p){
   put('note','車体を起こした姿勢を自動設定済')
   rideVoice()?.show('基準姿勢を更新しました。');return
  }
- if(p.origin==='MANUAL_TAP_ZERO')rideVoice()?.show('基準姿勢を更新しました。')
  put('note',p.origin==='T07_STRAIGHT_PROVISIONAL_ZERO'?'直線から仮ZEROを更新':p.origin==='MANUAL_TAP_ZERO'?'基準姿勢を再設定しました':'静止姿勢でZEROを更新しました（発進前は自動更新）')
 }
 function trustedBank(t){
@@ -446,6 +445,7 @@ function motion(e){
   if(r.frame!=null){detailEvent('orientation','pre_departure_rotation',t);attitude=null;session.still.reset();session.stand.reset();session.straight.reset();session.zeroCount=0;session.prior=null;session.shortActive=false;session.status='PROVISIONAL';platformSample=null}
   r.frame=q;r.polarity=0
  }
+ if(typeof showStandTilt==='function'&&showStandTilt())updateStandTilt(raw,rot,finite(e.timeStamp)&&e.timeStamp>0?e.timeStamp:t,r.frame)
  const [x,y]=screenAxes(raw.x,raw.y,r.frame)
  const sign=r.polarity||Math.sign(y)||1
  const g={x:x*sign,y:y*sign,z:raw.z*sign}
@@ -473,7 +473,8 @@ function motion(e){
  const gyroDt=lastGyroT?(t-lastGyroT)/1000:0;lastGyroT=t
  const estimate=AndroidBank.step(attitude,g,w,t/1000,gyroDt<=.1?gyroDt:0,false,!session.frozen&&session.zeroCount>0)
  bank=estimate.bank;rest=attitude.rest
- const p=session.add(t/1000,g,w,attitude.startPredictionValid?attitude.model.up:null);if(p)applyZero(p)
+ const manual=session.tap!=null,p=session.add(t/1000,g,w,attitude.startPredictionValid?attitude.model.up:null)
+ if(p){if(manual)r.manualDisplayZero=true;applyZero(p)}
  if(session.rejectedZero)detailEvent('zero_rejected','PRE_RIDE_GYRO_MISMATCH_'+session.rejectedZero.discrepancy.toFixed(2)+'deg',t,null,session.rejectedZero)
  bias=attitude.bias.y*Math.sin(r.pitch)-attitude.bias.z*Math.cos(r.pitch)
  captureDetail(t,dt,raw,rot,g,w,angle,estimate.integrated,estimate.correction)
