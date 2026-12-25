@@ -13,15 +13,17 @@ const BikeLanguage=(()=>{
    }catch{continue}
    const exact=codes.find(code=>code.toLowerCase()===parts.join('-'))
    if(exact)return exact
-   const base=parts[0]==='tl'?'fil':parts[0]==='in'?'id':parts[0]
-   if(base==='zh')return parts.includes('hant')||(!parts.includes('hans')&&parts.some(x=>['tw','hk','mo'].includes(x)))?'zh-TW':'zh-CN'
+   const base=parts[0]
+   if(base==='zh'&&Object.hasOwn(langs,'zh-TW'))return 'zh-TW'
    const match=codes.find(code=>code.split('-')[0]===base)
    if(match)return match
   }
   return 'en-US'
  }
  let manual=null
- try{const saved=localStorage.getItem('blLanguage');if(Object.hasOwn(langs,saved))manual=saved}catch{}
+ try{const saved=localStorage.getItem('blLanguage');if(Object.hasOwn(langs,saved))manual=saved
+  else if(saved==='en-IN'||saved==='en-GB')manual='en-US'
+  else if(saved==='zh-CN')manual='zh-TW'}catch{}
  let tag=manual||systemDefault()
  function resolve(text,lang=tag){
   const original={text,lang:'ja-JP'}
@@ -29,16 +31,23 @@ const BikeLanguage=(()=>{
   const lookup=text==='案内言語'?'言語':text
   const entry=Object.hasOwn(table,lookup)?table[lookup]:null
   if(text.startsWith('音声案内：')&&table['音声案内：']?.[lang])return {text:table['音声案内：'][lang],lang}
-  const english=value=>({text:value,lang:'en-US'})
-  if(/^バージョン [\d.]+$/.test(text))return {text:text.replace('バージョン','Version'),lang:lang==='fr-FR'?lang:'en-US'}
-  if(/^\d{4}年\d+月分$/.test(text))return english(text.replace('年','/').replace('月分',''))
-  if(/（自動保存）$|（再許可が必要）$/.test(text))return english(text.replace('（自動保存）',' (auto-save)').replace('（再許可が必要）',' (permission needed)'))
-  if(text.startsWith('読込失敗：'))return english('Could not import traffic data. Check the file.')
-  if(text.startsWith('直近の走行・一時停止　'))return english(text.replace('直近の走行・一時停止　半径250mの収録方向数（最大）','Last ride: stop approaches within 250 m (max) ').replace('進路一致','matches ').replace('回（GPS更新単位）',' GPS fixes').replace('発声開始 ','voice alerts ').replace('回',''))
-  if(text.startsWith('保存完了　'))return english(text.replace('保存完了　','Saved: '))
-  if(text.startsWith('学習結果（次回から適用）'))return english(text.replace('学習結果（次回から適用）','Learned for next ride:'))
-  if(text.startsWith('音声案内：'))return english('Check your device speech settings.')
   if(entry?.[lang])return {text:entry[lang],lang}
+  const local=key=>table[key]?.[lang]||key
+  const result=text=>({text,lang})
+  if(/^バージョン [\d.]+$/.test(text))return result(local('バージョン')+text.slice(5))
+  if(/^\d{4}年\d+月分$/.test(text))return result(text.replace('年','/').replace('月分',''))
+  if(/^\d+ 件$/.test(text))return result(text.replace('件',local('件')))
+  for(const suffix of ['（自動保存）','（再許可が必要）']){
+   if(text.endsWith(suffix))return result(text.slice(0,-suffix.length)+local(suffix))
+  }
+  if(text.startsWith('読込失敗：'))return result(local('読込失敗：')+text.slice(5))
+  if(text.startsWith('直近の走行・一時停止　')){
+   let msg=text
+   for(const part of ['直近の走行・一時停止　半径250mの収録方向数（最大）','進路一致','回（GPS更新単位）','発声開始','回'])msg=msg.replace(part,local(part))
+   return result(msg)
+  }
+  if(text.startsWith('保存完了　'))return result(local('保存完了')+' '+text.slice(5))
+  if(text.startsWith('学習結果（次回から適用）'))return result(text.replace('学習結果（次回から適用）',local('学習結果（次回から適用）')))
   const terms=words[lang]||words['en-US']
   const fill=(i,n,other={})=>({text:terms[i].replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:other[k]),lang})
   const idx=x=>/右|みぎ/.test(x)?1:/左|ひだり/.test(x)?0:2
@@ -106,7 +115,7 @@ const BikeLanguage=(()=>{
  function speech(text,synth){
   let s=resolve(text)
   // An old cached route can still contain Japanese provider instructions.
-  if(tag.startsWith('en-')&&(s.lang==='ja-JP'||/[ぁ-ヿ一-鿿]/.test(s.text))){
+  if(tag.startsWith('en-')&&s.lang==='ja-JP'){
    s={lang:tag,text:/[ぁ-ヿ一-鿿]/.test(s.text)?dynamic['en-US'].patterns.check:s.text}
   }
   if(!tag.startsWith('en-')&&tag!=='ja-JP'&&dynamic[tag]?.patterns.unavailable&&s.lang!==tag){
@@ -124,18 +133,24 @@ const BikeLanguage=(()=>{
   const auto=new Option("Auto","auto")
   menu.add(auto)
   for(const [code,name] of Object.entries(langs))menu.add(new Option(name,code))
-  const original=new WeakMap()
+  const original=new WeakMap(),labels=new WeakMap()
   let observer
   function translate(node){
    if(node.nodeType===3){
     const old=original.get(node),raw=old?.shown===node.data?old.raw:node.data
-    if(!/[ぁ-ヿ一-鿿]/.test(raw))return
+    if(!/[ぁ-ヿ一-鿿]/.test(raw)&&!Object.hasOwn(table,raw.trim()))return
     const key=raw.trim().replace(/^[▶▷Ⅱ⏸]\s*/,'')
     const shown=raw.replace(key,()=>resolve(key).text)
     if(shown!==node.data){original.set(node,{shown,raw});node.data=shown}
     return
    }
    if(node.nodeType!==1||node.matches('script,style,svg,canvas,textarea,#language,#viewerFile,#navResults,#navPlace,#navAddress'))return
+   const label=node.getAttribute?.('aria-label')
+   if(label){
+    const old=labels.get(node),raw=old?.shown===label?old.raw:label
+    const shown=resolve(raw).text
+    if(shown!==label){labels.set(node,{raw,shown});node.setAttribute('aria-label',shown)}
+   }
    for(const child of node.childNodes)translate(child)
   }
   function update(){
@@ -146,8 +161,6 @@ const BikeLanguage=(()=>{
    observer?.disconnect()
    translate(document.body)
    const query=document.getElementById('navQuery')
-   const mode=document.getElementById('navMode')
-   mode?.setAttribute?.('aria-label',resolve('ルート検索モード').text)
    if(query)query.placeholder=resolve('地名・施設名・住所').text
    if(tag==='ja-JP')return
    observer=new MutationObserver(changes=>{

@@ -3,4390 +3,5316 @@ const BikeWords={
  "langs": {
   "ja-JP": "日本語（日本）",
   "en-US": "English (United States)",
-  "en-GB": "English (United Kingdom)",
-  "en-IN": "English (India)",
-  "zh-CN": "简体中文（中国）",
+  "ko-KR": "한국어",
   "zh-TW": "繁體中文（台灣）",
   "fr-FR": "Français (France)",
-  "id-ID": "Bahasa Indonesia",
-  "pt-BR": "Português (Brasil)",
-  "hi-IN": "हिन्दी（भारत）",
-  "fil-PH": "Filipino",
-  "ne-NP": "नेपाली",
-  "es-419": "Español (Latinoamérica)",
   "de-DE": "Deutsch",
-  "it-IT": "Italiano",
-  "ko-KR": "한국어",
-  "th-TH": "ไทย",
-  "vi-VN": "Tiếng Việt",
-  "ms-MY": "Bahasa Melayu",
-  "bn-BD": "বাংলা",
-  "ta-IN": "தமிழ்",
-  "te-IN": "తెలుగు",
-  "tr-TR": "Türkçe",
-  "ar": "العربية"
+  "es-419": "Español (Latinoamérica)"
  },
  "table": {
   "長押しで名前変更・書き出し": {
    "en-US": "Press and hold to rename or export",
-   "en-GB": "Press and hold to rename or export",
-   "en-IN": "Press and hold to rename or export",
-   "zh-CN": "长按可重命名或导出",
+   "ko-KR": "길게 눌러 이름 변경 또는 내보내기",
    "zh-TW": "長按可重新命名或匯出",
    "fr-FR": "Appui long pour renommer ou exporter",
-   "id-ID": "Tekan lama untuk mengganti nama atau mengekspor",
-   "pt-BR": "Toque e segure para renomear ou exportar",
-   "hi-IN": "नाम बदलने या निर्यात करने के लिए दबाकर रखें",
-   "fil-PH": "Pindutin nang matagal para palitan ang pangalan o i-export",
-   "ne-NP": "नाम फेर्न वा निर्यात गर्न थिचिराख्नुहोस्",
-   "es-419": "Mantén presionado para cambiar el nombre o exportar",
    "de-DE": "Zum Umbenennen oder Exportieren gedrückt halten",
-   "it-IT": "Tieni premuto per rinominare o esportare",
-   "ko-KR": "길게 눌러 이름 변경 또는 내보내기",
-   "th-TH": "กดค้างเพื่อเปลี่ยนชื่อหรือส่งออก",
-   "vi-VN": "Nhấn giữ để đổi tên hoặc xuất",
-   "ms-MY": "Tekan lama untuk menamakan semula atau mengeksport",
-   "bn-BD": "নাম বদলাতে বা রপ্তানি করতে চেপে ধরুন",
-   "ta-IN": "பெயரை மாற்ற அல்லது ஏற்றுமதி செய்ய அழுத்திப் பிடிக்கவும்",
-   "te-IN": "పేరు మార్చడానికి లేదా ఎగుమతి చేయడానికి నొక్కి పట్టుకోండి",
-   "tr-TR": "Adını değiştirmek veya dışa aktarmak için basılı tutun",
-   "ar": "اضغط مطولًا لتغيير الاسم أو التصدير"
+   "es-419": "Mantén presionado para cambiar el nombre o exportar"
   },
   "コースを書き出す": {
    "en-US": "Export course",
-   "en-GB": "Export course",
-   "en-IN": "Export course",
-   "zh-CN": "导出路线",
+   "ko-KR": "코스 내보내기",
    "zh-TW": "匯出路線",
    "fr-FR": "Exporter le parcours",
-   "id-ID": "Ekspor rute",
-   "pt-BR": "Exportar percurso",
-   "hi-IN": "मार्ग निर्यात करें",
-   "fil-PH": "I-export ang ruta",
-   "ne-NP": "मार्ग निर्यात गर्नुहोस्",
-   "es-419": "Exportar recorrido",
    "de-DE": "Route exportieren",
-   "it-IT": "Esporta percorso",
-   "ko-KR": "코스 내보내기",
-   "th-TH": "ส่งออกเส้นทาง",
-   "vi-VN": "Xuất lộ trình",
-   "ms-MY": "Eksport laluan",
-   "bn-BD": "রুট রপ্তানি করুন",
-   "ta-IN": "வழித்தடத்தை ஏற்றுமதி செய்",
-   "te-IN": "మార్గాన్ని ఎగుమతి చేయండి",
-   "tr-TR": "Rotayı dışa aktar",
-   "ar": "تصدير المسار"
+   "es-419": "Exportar recorrido"
   },
   "コースを読み込む": {
    "en-US": "Import course",
-   "en-GB": "Import course",
-   "en-IN": "Import course",
-   "zh-CN": "导入路线",
+   "ko-KR": "코스 가져오기",
    "zh-TW": "匯入路線",
    "fr-FR": "Importer un parcours",
-   "id-ID": "Impor rute",
-   "pt-BR": "Importar percurso",
-   "hi-IN": "मार्ग आयात करें",
-   "fil-PH": "Mag-import ng ruta",
-   "ne-NP": "मार्ग आयात गर्नुहोस्",
-   "es-419": "Importar recorrido",
    "de-DE": "Route importieren",
-   "it-IT": "Importa percorso",
-   "ko-KR": "코스 가져오기",
-   "th-TH": "นำเข้าเส้นทาง",
-   "vi-VN": "Nhập lộ trình",
-   "ms-MY": "Import laluan",
-   "bn-BD": "রুট আমদানি করুন",
-   "ta-IN": "வழித்தடத்தை இறக்குமதி செய்",
-   "te-IN": "మార్గాన్ని దిగుమతి చేయండి",
-   "tr-TR": "Rota içe aktar",
-   "ar": "استيراد مسار"
+   "es-419": "Importar recorrido"
   },
   "コースを読み込めません": {
    "en-US": "Unable to import this course",
-   "en-GB": "Unable to import this course",
-   "en-IN": "Unable to import this course",
-   "zh-CN": "无法导入此路线",
+   "ko-KR": "코스를 가져올 수 없습니다",
    "zh-TW": "無法匯入此路線",
    "fr-FR": "Impossible d’importer ce parcours",
-   "id-ID": "Tidak dapat mengimpor rute ini",
-   "pt-BR": "Não foi possível importar o percurso",
-   "hi-IN": "मार्ग आयात नहीं हो सका",
-   "fil-PH": "Hindi ma-import ang ruta",
-   "ne-NP": "मार्ग आयात गर्न सकिएन",
-   "es-419": "No se pudo importar el recorrido",
    "de-DE": "Route konnte nicht importiert werden",
-   "it-IT": "Impossibile importare il percorso",
-   "ko-KR": "코스를 가져올 수 없습니다",
-   "th-TH": "ไม่สามารถนำเข้าเส้นทางนี้ได้",
-   "vi-VN": "Không thể nhập lộ trình này",
-   "ms-MY": "Tidak dapat mengimport laluan ini",
-   "bn-BD": "রুট আমদানি করা যায়নি",
-   "ta-IN": "வழித்தடத்தை இறக்குமதி செய்ய முடியவில்லை",
-   "te-IN": "మార్గాన్ని దిగుమతి చేయలేకపోయాము",
-   "tr-TR": "Rota içe aktarılamadı",
-   "ar": "تعذر استيراد المسار"
+   "es-419": "No se pudo importar el recorrido"
   },
   "日本語": {
    "en-US": "English",
-   "en-GB": "English",
-   "en-IN": "English",
-   "zh-CN": "普通话",
-   "zh-TW": "普通话",
-   "fr-FR": "Français",
-   "id-ID": "Bahasa Indonesia",
-   "pt-BR": "Português brasileiro",
-   "hi-IN": "हिन्दी",
-   "fil-PH": "Filipino",
-   "ne-NP": "नेपाली",
-   "es-419": "Español",
-   "de-DE": "Deutsch",
-   "it-IT": "Italiano",
    "ko-KR": "한국어",
-   "th-TH": "ภาษาไทย",
-   "vi-VN": "Tiếng Việt",
-   "ms-MY": "Bahasa Melayu",
-   "bn-BD": "বাংলা",
-   "ta-IN": "தமிழ்",
-   "te-IN": "తెలుగు",
-   "tr-TR": "Türkçe",
-   "ar": "العربية"
+   "zh-TW": "繁體中文",
+   "fr-FR": "Français",
+   "de-DE": "Deutsch",
+   "es-419": "Español"
   },
   "STARTを押してください。": {
    "en-US": "Press START.",
-   "en-GB": "Press START.",
-   "en-IN": "Press START.",
-   "zh-CN": "请按开始。",
-   "zh-TW": "请按开始。",
+   "ko-KR": "START를 누르세요.",
+   "zh-TW": "請按 START。",
    "fr-FR": "Appuyez sur START.",
-   "id-ID": "Tekan START.",
-   "pt-BR": "Pressione START.",
-   "hi-IN": "स्टार्ट दबाएँ।",
-   "fil-PH": "Pindutin ang START.",
-   "ne-NP": "START थिच्नुहोस्।",
-   "es-419": "Pulsa START.",
    "de-DE": "START drücken.",
-   "it-IT": "Premi START.",
-   "ko-KR": "시작을 누르세요.",
-   "th-TH": "กด START",
-   "vi-VN": "Nhấn START.",
-   "ms-MY": "Tekan START.",
-   "bn-BD": "START চাপুন।",
-   "ta-IN": "START ஐ அழுத்தவும்.",
-   "te-IN": "START నొక్కండి.",
-   "tr-TR": "START'a basın.",
-   "ar": "اضغط بدء."
+   "es-419": "Pulsa START."
   },
   "1秒間静止してください。": {
    "en-US": "Hold still for one second.",
-   "en-GB": "Hold still for one second.",
-   "en-IN": "Hold still for one second.",
-   "zh-CN": "请保持静止一秒。",
-   "zh-TW": "请保持静止一秒。",
-   "fr-FR": "Restez immobile une seconde.",
-   "id-ID": "Diam selama satu detik.",
-   "pt-BR": "Fique parado por um segundo.",
-   "hi-IN": "एक सेकंड स्थिर रहें।",
-   "fil-PH": "Huwag gumalaw nang isang segundo.",
-   "ne-NP": "एक सेकेन्ड स्थिर रहनुहोस्।",
-   "es-419": "Mantente quieto un segundo.",
-   "de-DE": "Eine Sekunde stillhalten.",
-   "it-IT": "Resta fermo per un secondo.",
    "ko-KR": "1초 동안 움직이지 마세요.",
-   "th-TH": "อยู่นิ่งหนึ่งวินาที",
-   "vi-VN": "Giữ yên trong một giây.",
-   "ms-MY": "Jangan bergerak selama satu saat.",
-   "bn-BD": "এক সেকেন্ড স্থির থাকুন।",
-   "ta-IN": "ஒரு வினாடி அசையாமல் இருங்கள்.",
-   "te-IN": "ఒక సెకను కదలకుండా ఉండండి.",
-   "tr-TR": "Bir saniye hareketsiz kalın.",
-   "ar": "ابق ثابتًا لثانية واحدة."
+   "zh-TW": "請保持靜止一秒。",
+   "fr-FR": "Restez immobile une seconde.",
+   "de-DE": "Eine Sekunde stillhalten.",
+   "es-419": "Mantente quieto un segundo."
   },
   "もう一度静止してください。": {
    "en-US": "Hold still again.",
-   "en-GB": "Hold still again.",
-   "en-IN": "Hold still again.",
-   "zh-CN": "请再次保持静止。",
-   "zh-TW": "请再次保持静止。",
-   "fr-FR": "Restez immobile à nouveau.",
-   "id-ID": "Diam sekali lagi.",
-   "pt-BR": "Fique parado novamente.",
-   "hi-IN": "फिर से स्थिर रहें।",
-   "fil-PH": "Huwag munang gumalaw.",
-   "ne-NP": "फेरि स्थिर रहनुहोस्।",
-   "es-419": "Quédate quieto de nuevo.",
-   "de-DE": "Bitte erneut stillhalten.",
-   "it-IT": "Resta di nuovo fermo.",
    "ko-KR": "다시 잠시 멈춰 주세요.",
-   "th-TH": "โปรดอยู่นิ่งอีกครั้ง",
-   "vi-VN": "Giữ yên thêm lần nữa.",
-   "ms-MY": "Jangan bergerak sekali lagi.",
-   "bn-BD": "আবার স্থির থাকুন।",
-   "ta-IN": "மீண்டும் அசையாமல் இருங்கள்.",
-   "te-IN": "మళ్లీ కదలకుండా ఉండండి.",
-   "tr-TR": "Tekrar hareketsiz kalın.",
-   "ar": "ابق ثابتًا مرة أخرى."
+   "zh-TW": "請再次保持靜止。",
+   "fr-FR": "Restez immobile à nouveau.",
+   "de-DE": "Bitte erneut stillhalten.",
+   "es-419": "Quédate quieto de nuevo."
   },
   "基準姿勢を設定しました。": {
    "en-US": "Reference position set.",
-   "en-GB": "Reference position set.",
-   "en-IN": "Reference position set.",
-   "zh-CN": "基准姿态已设置。",
-   "zh-TW": "基准姿态已设置。",
-   "fr-FR": "Position de référence définie.",
-   "id-ID": "Posisi acuan ditetapkan.",
-   "pt-BR": "Posição de referência definida.",
-   "hi-IN": "संदर्भ स्थिति सेट हो गई।",
-   "fil-PH": "Naitakda ang reference na posisyon.",
-   "ne-NP": "सन्दर्भ अवस्था सेट भयो।",
-   "es-419": "Posición de referencia establecida.",
-   "de-DE": "Referenzlage festgelegt.",
-   "it-IT": "Posizione di riferimento impostata.",
    "ko-KR": "기준 자세를 설정했습니다.",
-   "th-TH": "ตั้งค่าท่าอ้างอิงแล้ว",
-   "vi-VN": "Đã thiết lập tư thế chuẩn.",
-   "ms-MY": "Kedudukan rujukan ditetapkan.",
-   "bn-BD": "রেফারেন্স অবস্থান সেট হয়েছে।",
-   "ta-IN": "குறிப்பு நிலை அமைக்கப்பட்டது.",
-   "te-IN": "సూచన స్థితి సెట్ చేయబడింది.",
-   "tr-TR": "Referans duruş ayarlandı.",
-   "ar": "تم ضبط الوضع المرجعي."
+   "zh-TW": "基準姿態已設置。",
+   "fr-FR": "Position de référence définie.",
+   "de-DE": "Referenzlage festgelegt.",
+   "es-419": "Posición de referencia establecida."
   },
   "基準姿勢を更新しました。": {
    "en-US": "Reference position updated.",
-   "en-GB": "Reference position updated.",
-   "en-IN": "Reference position updated.",
-   "zh-CN": "基准姿态已更新。",
-   "zh-TW": "基准姿态已更新。",
-   "fr-FR": "Position de référence mise à jour.",
-   "id-ID": "Posisi acuan diperbarui.",
-   "pt-BR": "Posição de referência atualizada.",
-   "hi-IN": "संदर्भ स्थिति अपडेट हो गई।",
-   "fil-PH": "Na-update ang reference na posisyon.",
-   "ne-NP": "सन्दर्भ अवस्था अद्यावधिक भयो।",
-   "es-419": "Posición de referencia actualizada.",
-   "de-DE": "Referenzlage aktualisiert.",
-   "it-IT": "Posizione di riferimento aggiornata.",
    "ko-KR": "기준 자세를 업데이트했습니다.",
-   "th-TH": "อัปเดตท่าอ้างอิงแล้ว",
-   "vi-VN": "Đã cập nhật tư thế chuẩn.",
-   "ms-MY": "Kedudukan rujukan dikemas kini.",
-   "bn-BD": "রেফারেন্স অবস্থান আপডেট হয়েছে।",
-   "ta-IN": "குறிப்பு நிலை புதுப்பிக்கப்பட்டது.",
-   "te-IN": "సూచన స్థితి నవీకరించబడింది.",
-   "tr-TR": "Referans duruş güncellendi.",
-   "ar": "تم تحديث الوضع المرجعي."
+   "zh-TW": "基準姿態已更新。",
+   "fr-FR": "Position de référence mise à jour.",
+   "de-DE": "Referenzlage aktualisiert.",
+   "es-419": "Posición de referencia actualizada."
   },
   "重力方向を設定しました。": {
    "en-US": "Gravity reference set.",
-   "en-GB": "Gravity reference set.",
-   "en-IN": "Gravity reference set.",
-   "zh-CN": "重力基准已设置。",
-   "zh-TW": "重力基准已设置。",
-   "fr-FR": "Référence de gravité définie.",
-   "id-ID": "Acuan gravitasi ditetapkan.",
-   "pt-BR": "Referência da gravidade definida.",
-   "hi-IN": "गुरुत्व संदर्भ सेट हो गया।",
-   "fil-PH": "Naitakda ang gravity reference.",
-   "ne-NP": "गुरुत्व सन्दर्भ सेट भयो।",
-   "es-419": "Referencia de gravedad establecida.",
-   "de-DE": "Schwerkraftreferenz festgelegt.",
-   "it-IT": "Riferimento di gravità impostato.",
    "ko-KR": "중력 기준을 설정했습니다.",
-   "th-TH": "ตั้งค่าทิศแรงโน้มถ่วงแล้ว",
-   "vi-VN": "Đã thiết lập hướng trọng lực.",
-   "ms-MY": "Rujukan graviti ditetapkan.",
-   "bn-BD": "মাধ্যাকর্ষণ রেফারেন্স সেট হয়েছে।",
-   "ta-IN": "ஈர்ப்பு குறிப்பு அமைக்கப்பட்டது.",
-   "te-IN": "గురుత్వ సూచన సెట్ చేయబడింది.",
-   "tr-TR": "Yerçekimi referansı ayarlandı.",
-   "ar": "تم ضبط مرجع الجاذبية."
+   "zh-TW": "重力基準已設置。",
+   "fr-FR": "Référence de gravité définie.",
+   "de-DE": "Schwerkraftreferenz festgelegt.",
+   "es-419": "Referencia de gravedad establecida."
   },
   "車体を起こしたようです。静止してください。": {
    "en-US": "Bike may have been raised. Hold still.",
-   "en-GB": "Bike may have been raised. Hold still.",
-   "en-IN": "Bike may have been raised. Hold still.",
-   "zh-CN": "车辆似乎已扶正。请保持静止。",
-   "zh-TW": "车辆似乎已扶正。请保持静止。",
-   "fr-FR": "La moto semble relevée. Restez immobile.",
-   "id-ID": "Motor tampaknya sudah ditegakkan. Harap diam.",
-   "pt-BR": "A moto parece ter sido erguida. Fique parado.",
-   "hi-IN": "बाइक सीधी की गई लगती है। स्थिर रहें।",
-   "fil-PH": "Mukhang naitayo ang motorsiklo. Huwag gumalaw.",
-   "ne-NP": "मोटरसाइकल उठाइएको जस्तो छ। स्थिर रहनुहोस्।",
-   "es-419": "Parece que se ha enderezado la moto. Quédate quieto.",
-   "de-DE": "Motorrad scheint aufgerichtet. Bitte stillhalten.",
-   "it-IT": "Sembra che la moto sia stata sollevata. Resta fermo.",
    "ko-KR": "오토바이를 세운 것 같습니다. 정지해 주세요.",
-   "th-TH": "ดูเหมือนยกรถขึ้นแล้ว โปรดอยู่นิ่ง",
-   "vi-VN": "Có vẻ xe đã được dựng lên. Hãy giữ yên.",
-   "ms-MY": "Motosikal mungkin sudah ditegakkan. Jangan bergerak.",
-   "bn-BD": "মোটরসাইকেল সোজা করা হয়েছে মনে হচ্ছে। স্থির থাকুন।",
-   "ta-IN": "வண்டி நிமிர்த்தப்பட்டிருக்கலாம். அசையாமல் இருங்கள்.",
-   "te-IN": "బైక్ నిలబెట్టినట్లు ఉంది. కదలకుండా ఉండండి.",
-   "tr-TR": "Motosiklet kaldırılmış olabilir. Hareketsiz kalın.",
-   "ar": "يبدو أن الدراجة قد رُفعت. ابق ثابتًا."
+   "zh-TW": "車輛似乎已扶正。請保持靜止。",
+   "fr-FR": "La moto semble relevée. Restez immobile.",
+   "de-DE": "Motorrad scheint aufgerichtet. Bitte stillhalten.",
+   "es-419": "Parece que se ha enderezado la moto. Quédate quieto."
   },
   "ロール軸を設定しました。": {
    "en-US": "Roll axis calibrated.",
-   "en-GB": "Roll axis calibrated.",
-   "en-IN": "Roll axis calibrated.",
-   "zh-CN": "侧倾轴已校准。",
-   "zh-TW": "侧倾轴已校准。",
-   "fr-FR": "Axe de roulis calibré.",
-   "id-ID": "Sumbu kemiringan dikalibrasi.",
-   "pt-BR": "Eixo de inclinação calibrado.",
-   "hi-IN": "रोल अक्ष सेट हो गया।",
-   "fil-PH": "Naitakda ang roll axis.",
-   "ne-NP": "रोल अक्ष सेट भयो।",
-   "es-419": "Eje de inclinación calibrado.",
-   "de-DE": "Rollachse kalibriert.",
-   "it-IT": "Asse di rollio calibrato.",
    "ko-KR": "롤 축을 설정했습니다.",
-   "th-TH": "ปรับเทียบแกนเอียงแล้ว",
-   "vi-VN": "Đã hiệu chuẩn trục nghiêng.",
-   "ms-MY": "Paksi condong ditentukur.",
-   "bn-BD": "রোল অক্ষ সেট হয়েছে।",
-   "ta-IN": "சாய்வு அச்சு அளவீடு செய்யப்பட்டது.",
-   "te-IN": "రోల్ అక్షం సెట్ చేయబడింది.",
-   "tr-TR": "Yatış ekseni kalibre edildi.",
-   "ar": "تمت معايرة محور الميل."
+   "zh-TW": "側傾軸已校准。",
+   "fr-FR": "Axe de roulis calibré.",
+   "de-DE": "Rollachse kalibriert.",
+   "es-419": "Eje de inclinación calibrado."
   },
   "記録を保存しました。": {
    "en-US": "Log saved.",
-   "en-GB": "Log saved.",
-   "en-IN": "Log saved.",
-   "zh-CN": "记录已保存。",
-   "zh-TW": "记录已保存。",
-   "fr-FR": "Journal enregistré.",
-   "id-ID": "Log tersimpan.",
-   "pt-BR": "Registro salvo.",
-   "hi-IN": "लॉग सहेजा गया।",
-   "fil-PH": "Na-save ang log.",
-   "ne-NP": "लग सुरक्षित भयो।",
-   "es-419": "Registro guardado.",
-   "de-DE": "Protokoll gespeichert.",
-   "it-IT": "Registro salvato.",
    "ko-KR": "로그를 저장했습니다.",
-   "th-TH": "บันทึกข้อมูลแล้ว",
-   "vi-VN": "Đã lưu nhật ký.",
-   "ms-MY": "Log disimpan.",
-   "bn-BD": "লগ সংরক্ষিত হয়েছে।",
-   "ta-IN": "பதிவு சேமிக்கப்பட்டது.",
-   "te-IN": "లాగ్ సేవ్ అయింది.",
-   "tr-TR": "Kayıt kaydedildi.",
-   "ar": "تم حفظ السجل."
+   "zh-TW": "記錄已保存。",
+   "fr-FR": "Journal enregistré.",
+   "de-DE": "Protokoll gespeichert.",
+   "es-419": "Registro guardado."
   },
   "記録を保存します。": {
    "en-US": "Saving log.",
-   "en-GB": "Saving log.",
-   "en-IN": "Saving log.",
-   "zh-CN": "正在保存记录。",
-   "zh-TW": "正在保存记录。",
-   "fr-FR": "Enregistrement du journal.",
-   "id-ID": "Menyimpan log.",
-   "pt-BR": "Salvando registro.",
-   "hi-IN": "लॉग सहेजा जा रहा है।",
-   "fil-PH": "Sine-save ang log.",
-   "ne-NP": "लग सुरक्षित हुँदैछ।",
-   "es-419": "Guardando registro.",
-   "de-DE": "Protokoll wird gespeichert.",
-   "it-IT": "Salvataggio del registro.",
    "ko-KR": "로그를 저장합니다.",
-   "th-TH": "กำลังบันทึกข้อมูล",
-   "vi-VN": "Đang lưu nhật ký.",
-   "ms-MY": "Sedang menyimpan log.",
-   "bn-BD": "লগ সংরক্ষণ হচ্ছে।",
-   "ta-IN": "பதிவு சேமிக்கப்படுகிறது.",
-   "te-IN": "లాగ్ సేవ్ అవుతోంది.",
-   "tr-TR": "Kayıt kaydediliyor.",
-   "ar": "جارٍ حفظ السجل."
+   "zh-TW": "正在保存記錄。",
+   "fr-FR": "Enregistrement du journal.",
+   "de-DE": "Protokoll wird gespeichert.",
+   "es-419": "Guardando registro."
   },
   "保存に失敗しました。": {
    "en-US": "Failed to save log.",
-   "en-GB": "Failed to save log.",
-   "en-IN": "Failed to save log.",
-   "zh-CN": "保存失败。",
-   "zh-TW": "保存失败。",
-   "fr-FR": "Échec de l’enregistrement.",
-   "id-ID": "Gagal menyimpan log.",
-   "pt-BR": "Falha ao salvar.",
-   "hi-IN": "लॉग सहेजा नहीं जा सका।",
-   "fil-PH": "Hindi na-save ang log.",
-   "ne-NP": "लग सुरक्षित गर्न सकिएन।",
-   "es-419": "No se pudo guardar.",
-   "de-DE": "Speichern fehlgeschlagen.",
-   "it-IT": "Salvataggio non riuscito.",
    "ko-KR": "저장에 실패했습니다.",
-   "th-TH": "บันทึกไม่สำเร็จ",
-   "vi-VN": "Lưu thất bại.",
-   "ms-MY": "Gagal menyimpan log.",
-   "bn-BD": "লগ সংরক্ষণ ব্যর্থ হয়েছে।",
-   "ta-IN": "சேமிக்க முடியவில்லை.",
-   "te-IN": "సేవ్ విఫలమైంది.",
-   "tr-TR": "Kaydetme başarısız.",
-   "ar": "فشل حفظ السجل."
+   "zh-TW": "保存失敗。",
+   "fr-FR": "Échec de l’enregistrement.",
+   "de-DE": "Speichern fehlgeschlagen.",
+   "es-419": "No se pudo guardar."
   },
   "音声案内を有効にしました。": {
    "en-US": "Voice guidance enabled.",
-   "en-GB": "Voice guidance enabled.",
-   "en-IN": "Voice guidance enabled.",
-   "zh-CN": "语音提示已开启。",
-   "zh-TW": "语音提示已开启。",
-   "fr-FR": "Guidage vocal activé.",
-   "id-ID": "Panduan suara aktif.",
-   "pt-BR": "Orientação por voz ativada.",
-   "hi-IN": "आवाज़ निर्देश चालू हैं।",
-   "fil-PH": "Naka-on ang gabay na boses.",
-   "ne-NP": "आवाज निर्देशन सक्रिय भयो।",
-   "es-419": "Guía por voz activada.",
-   "de-DE": "Sprachführung aktiviert.",
-   "it-IT": "Guida vocale attivata.",
    "ko-KR": "음성 안내를 켰습니다.",
-   "th-TH": "เปิดคำแนะนำเสียงแล้ว",
-   "vi-VN": "Đã bật hướng dẫn bằng giọng nói.",
-   "ms-MY": "Panduan suara diaktifkan.",
-   "bn-BD": "ভয়েস নির্দেশনা চালু হয়েছে।",
-   "ta-IN": "குரல் வழிகாட்டல் இயக்கப்பட்டது.",
-   "te-IN": "వాయిస్ మార్గదర్శనం ఆన్ అయింది.",
-   "tr-TR": "Sesli rehber açıldı.",
-   "ar": "تم تفعيل الإرشاد الصوتي."
+   "zh-TW": "語音提示已開啟。",
+   "fr-FR": "Guidage vocal activé.",
+   "de-DE": "Sprachführung aktiviert.",
+   "es-419": "Guía por voz activada."
   },
   "バッテリー30%。Ecoモードに切り替えました。": {
    "en-US": "Battery at 30 percent. Switching to Eco mode.",
-   "en-GB": "Battery at 30 percent. Switching to Eco mode.",
-   "en-IN": "Battery at 30 percent. Switching to Eco mode.",
-   "fr-FR": "Batterie à 30 %. Mode éco activé."
+   "ko-KR": "배터리 30% 에코 모드로 전환",
+   "zh-TW": "電池電量為30% 切換到節能模式",
+   "fr-FR": "Batterie à 30 %. Mode éco activé.",
+   "de-DE": "Batterie bei 30 Prozent. Umschalten in den Eco-Modus.",
+   "es-419": "Batería al 30%. Cambio al modo Eco."
   },
   "記録を開始しました。": {
    "en-US": "Recording started.",
-   "en-GB": "Recording started.",
-   "en-IN": "Recording started.",
-   "zh-CN": "已开始记录。",
+   "ko-KR": "기록을 시작했습니다.",
    "zh-TW": "已開始記錄。",
    "fr-FR": "Enregistrement démarré.",
-   "id-ID": "Perekaman dimulai.",
-   "pt-BR": "Registro iniciado.",
-   "hi-IN": "यात्रा की रिकॉर्डिंग शुरू हो गई है।",
-   "fil-PH": "Nagsimula na ang pagtatala.",
-   "ne-NP": "यात्राको रेकर्डिङ सुरु भयो।",
-   "es-419": "Se inició el registro.",
    "de-DE": "Aufzeichnung gestartet.",
-   "it-IT": "Registrazione avviata.",
-   "ko-KR": "기록을 시작했습니다.",
-   "th-TH": "เริ่มบันทึกการเดินทางแล้ว",
-   "vi-VN": "Đã bắt đầu ghi hành trình.",
-   "ms-MY": "Rakaman bermula.",
-   "bn-BD": "যাত্রার রেকর্ডিং শুরু হয়েছে।",
-   "ta-IN": "பயணப் பதிவு தொடங்கியது.",
-   "te-IN": "ప్రయాణ నమోదు ప్రారంభమైంది.",
-   "tr-TR": "Kayıt başladı.",
-   "ar": "بدأ تسجيل الرحلة."
+   "es-419": "Se inició el registro."
   },
   "基準姿勢が未設定です。": {
    "en-US": "Reference posture was not set.",
-   "en-GB": "Reference posture was not set.",
-   "en-IN": "Reference posture was not set.",
-   "fr-FR": "La position de référence n’est pas définie."
+   "ko-KR": "기준 자세가 설정되지 않았습니다.",
+   "zh-TW": "參考姿勢未設定。",
+   "fr-FR": "La position de référence n’est pas définie.",
+   "de-DE": "Die Referenzhaltung wurde nicht festgelegt.",
+   "es-419": "No se estableció la postura de referencia."
   },
   "言語": {
    "en-US": "Language",
-   "en-GB": "Language",
-   "en-IN": "Language",
-   "zh-CN": "语言",
-   "zh-TW": "语言",
-   "fr-FR": "Langue",
-   "id-ID": "Bahasa",
-   "pt-BR": "Idioma",
-   "hi-IN": "भाषा",
-   "fil-PH": "Wika",
-   "ne-NP": "भाषा",
-   "es-419": "Idioma",
-   "de-DE": "Sprache",
-   "it-IT": "Lingua",
    "ko-KR": "언어",
-   "th-TH": "ภาษา",
-   "vi-VN": "Ngôn ngữ",
-   "ms-MY": "Bahasa",
-   "bn-BD": "ভাষা",
-   "ta-IN": "மொழி",
-   "te-IN": "భాష",
-   "tr-TR": "Dil",
-   "ar": "اللغة"
+   "zh-TW": "語言",
+   "fr-FR": "Langue",
+   "de-DE": "Sprache",
+   "es-419": "Idioma"
   },
   "音声": {
    "en-US": "Voice",
-   "en-GB": "Voice",
-   "en-IN": "Voice",
-   "zh-CN": "语音",
-   "zh-TW": "语音",
-   "fr-FR": "Voix",
-   "id-ID": "Suara",
-   "pt-BR": "Voz",
-   "hi-IN": "आवाज़",
-   "fil-PH": "Boses",
-   "ne-NP": "आवाज",
-   "es-419": "Voz",
-   "de-DE": "Stimme",
-   "it-IT": "Voce",
    "ko-KR": "음성",
-   "th-TH": "เสียง",
-   "vi-VN": "Giọng nói",
-   "ms-MY": "Suara",
-   "bn-BD": "কণ্ঠ",
-   "ta-IN": "குரல்",
-   "te-IN": "వాయిస్",
-   "tr-TR": "Ses",
-   "ar": "الصوت"
+   "zh-TW": "語音",
+   "fr-FR": "Voix",
+   "de-DE": "Stimme",
+   "es-419": "Voz"
   },
   "Help / Privacy": {
    "en-US": "Help / Privacy",
-   "en-GB": "Help / Privacy",
-   "en-IN": "Help / Privacy",
-   "zh-CN": "帮助 / 隐私",
-   "zh-TW": "帮助 / 隐私",
-   "fr-FR": "Aide / Confidentialité",
-   "id-ID": "Bantuan / Privasi",
-   "pt-BR": "Ajuda / Privacidade",
-   "hi-IN": "सहायता / गोपनीयता",
-   "fil-PH": "Tulong / Privacy",
-   "ne-NP": "मद्दत / गोपनीयता",
-   "es-419": "Ayuda / Privacidad",
-   "de-DE": "Hilfe / Datenschutz",
-   "it-IT": "Aiuto / Privacy",
    "ko-KR": "도움말 / 개인정보",
-   "th-TH": "ช่วยเหลือ / ความเป็นส่วนตัว",
-   "vi-VN": "Trợ giúp / Quyền riêng tư",
-   "ms-MY": "Bantuan / Privasi",
-   "bn-BD": "সহায়তা / গোপনীয়তা",
-   "ta-IN": "உதவி / தனியுரிமை",
-   "te-IN": "సహాయం / గోప్యత",
-   "tr-TR": "Yardım / Gizlilik",
-   "ar": "المساعدة / الخصوصية"
+   "zh-TW": "幫助 / 隱私",
+   "fr-FR": "Aide / Confidentialité",
+   "de-DE": "Hilfe / Datenschutz",
+   "es-419": "Ayuda / Privacidad"
   },
   "共有": {
    "en-US": "Share",
-   "en-GB": "Share",
-   "en-IN": "Share",
-   "zh-CN": "分享",
+   "ko-KR": "공유",
    "zh-TW": "分享",
    "fr-FR": "Partager",
-   "id-ID": "Bagikan",
-   "pt-BR": "Compartilhar",
-   "hi-IN": "साझा करें",
-   "fil-PH": "Ibahagi",
-   "ne-NP": "साझेदारी",
-   "es-419": "Compartir",
    "de-DE": "Teilen",
-   "it-IT": "Condividi",
-   "ko-KR": "공유",
-   "th-TH": "แชร์",
-   "vi-VN": "Chia sẻ",
-   "ms-MY": "Kongsi",
-   "bn-BD": "শেয়ার",
-   "ta-IN": "பகிர்",
-   "te-IN": "షేర్",
-   "tr-TR": "Paylaş",
-   "ar": "مشاركة"
+   "es-419": "Compartir"
   },
   "Log Viewer": {
    "en-US": "Log Viewer",
-   "en-GB": "Log Viewer",
-   "en-IN": "Log Viewer",
-   "zh-CN": "日志查看",
-   "zh-TW": "日志查看",
-   "fr-FR": "Journaux",
-   "id-ID": "Lihat Log",
-   "pt-BR": "Ver registros",
-   "hi-IN": "लॉग देखें",
-   "fil-PH": "Tingnan ang Log",
-   "ne-NP": "लग हेर्नुहोस्",
-   "es-419": "Ver registros",
-   "de-DE": "Protokolle",
-   "it-IT": "Visualizza registro",
    "ko-KR": "로그 보기",
-   "th-TH": "ดูบันทึก",
-   "vi-VN": "Xem nhật ký",
-   "ms-MY": "Lihat Log",
-   "bn-BD": "লগ দেখুন",
-   "ta-IN": "பதிவைக் காண்க",
-   "te-IN": "లాగ్ చూడండి",
-   "tr-TR": "Kayıtları görüntüle",
-   "ar": "عرض السجل"
+   "zh-TW": "查看紀錄",
+   "fr-FR": "Journaux",
+   "de-DE": "Protokolle",
+   "es-419": "Ver registros"
   },
   "保存先": {
    "en-US": "Save location",
-   "en-GB": "Save location",
-   "en-IN": "Save location",
-   "zh-CN": "保存位置",
-   "zh-TW": "保存位置",
-   "fr-FR": "Emplacement de sauvegarde",
-   "id-ID": "Lokasi penyimpanan",
-   "pt-BR": "Local de salvamento",
-   "hi-IN": "सेव स्थान",
-   "fil-PH": "Lokasyon ng save",
-   "ne-NP": "सुरक्षित गर्ने स्थान",
-   "es-419": "Ubicación de guardado",
-   "de-DE": "Speicherort",
-   "it-IT": "Percorso salvataggio",
    "ko-KR": "저장 위치",
-   "th-TH": "ที่จัดเก็บ",
-   "vi-VN": "Vị trí lưu",
-   "ms-MY": "Lokasi simpan",
-   "bn-BD": "সংরক্ষণের স্থান",
-   "ta-IN": "சேமிக்கும் இடம்",
-   "te-IN": "సేవ్ చేసే స్థానం",
-   "tr-TR": "Kayıt konumu",
-   "ar": "مكان الحفظ"
+   "zh-TW": "儲存位置",
+   "fr-FR": "Emplacement de sauvegarde",
+   "de-DE": "Speicherort",
+   "es-419": "Ubicación de guardado"
   },
   "設定": {
    "en-US": "Settings",
-   "en-GB": "Settings",
-   "en-IN": "Settings",
-   "fr-FR": "Paramètres"
+   "ko-KR": "설정",
+   "zh-TW": "設定",
+   "fr-FR": "Paramètres",
+   "de-DE": "Einstellung",
+   "es-419": "Configuración"
   },
   "車両": {
    "en-US": "Vehicle",
-   "en-GB": "Vehicle",
-   "en-IN": "Vehicle",
-   "fr-FR": "Véhicule"
+   "ko-KR": "차량",
+   "zh-TW": "車輛",
+   "fr-FR": "Véhicule",
+   "de-DE": "Fahrzeug",
+   "es-419": "Vehículo"
   },
   "CAR 前後反転": {
    "en-US": "Reverse car mounting",
-   "en-GB": "Reverse car mounting",
-   "en-IN": "Reverse car mounting"
+   "ko-KR": "CAR 앞뒤 반전",
+   "zh-TW": "CAR 前後反轉",
+   "fr-FR": "CAR : inverser avant et arrière",
+   "de-DE": "CAR: vorne und hinten tauschen",
+   "es-419": "CAR: invertir adelante y atrás"
   },
   "G表示範囲": {
    "en-US": "G display range",
-   "en-GB": "G display range",
-   "en-IN": "G display range",
-   "fr-FR": "Échelle des G"
+   "ko-KR": "G 표시 범위",
+   "zh-TW": "G 顯示範圍",
+   "fr-FR": "Échelle des G",
+   "de-DE": "G Anzeigebereich",
+   "es-419": "Rango de visualización G"
   },
   "直立・静止を確認して開始": {
    "en-US": "Set upright reference",
-   "en-GB": "Set upright reference",
-   "en-IN": "Set upright reference"
+   "ko-KR": "바이크를 똑바로 세우고 정지 상태에서 시작",
+   "zh-TW": "確認車身直立且靜止後開始",
+   "fr-FR": "Définir une référence verticale",
+   "de-DE": "Aufrechte Referenz festlegen",
+   "es-419": "Establecer referencia vertical"
   },
   "機能": {
    "en-US": "Features",
-   "en-GB": "Features",
-   "en-IN": "Features"
+   "ko-KR": "기능",
+   "zh-TW": "功能",
+   "fr-FR": "Fonctions",
+   "de-DE": "Funktionen",
+   "es-419": "Funciones"
   },
   "FFT横軸": {
    "en-US": "FFT horizontal axis",
-   "en-GB": "FFT horizontal axis",
-   "en-IN": "FFT horizontal axis"
+   "ko-KR": "FFT 수평축",
+   "zh-TW": "FFT水平軸",
+   "fr-FR": "Axe horizontal FFT",
+   "de-DE": "FFT horizontale Achse",
+   "es-419": "Eje horizontal de FFT"
   },
   "保存先を選択": {
    "en-US": "Choose folder",
-   "en-GB": "Choose folder",
-   "en-IN": "Choose folder"
+   "ko-KR": "폴더 선택",
+   "zh-TW": "選擇資料夾",
+   "fr-FR": "Choisir un dossier",
+   "de-DE": "Ordner auswählen",
+   "es-419": "Elige una carpeta"
   },
   "本体内に戻す": {
    "en-US": "Use internal storage",
-   "en-GB": "Use internal storage",
-   "en-IN": "Use internal storage"
+   "ko-KR": "내부 저장소 사용",
+   "zh-TW": "使用內部儲存",
+   "fr-FR": "Utiliser le stockage interne",
+   "de-DE": "Internen Speicher verwenden",
+   "es-419": "Usar almacenamiento interno"
   },
   "KML保存": {
    "en-US": "Save KML",
-   "en-GB": "Save KML",
-   "en-IN": "Save KML"
+   "ko-KR": "KML 저장",
+   "zh-TW": "儲存 KML",
+   "fr-FR": "Enregistrer le KML",
+   "de-DE": "KML speichern",
+   "es-419": "Guardar KML"
   },
   "残量30%で自動Eco": {
    "en-US": "Auto ECO at 30% battery",
-   "en-GB": "Auto ECO at 30% battery",
-   "en-IN": "Auto ECO at 30% battery"
+   "ko-KR": "30% 배터리에서 자동 ECO",
+   "zh-TW": "30% 電量時自動 ECO",
+   "fr-FR": "Auto ECO à 30% de batterie",
+   "de-DE": "Auto ECO bei 30% Akkuladung",
+   "es-419": "Auto ECO al 30% de batería"
   },
   "記録中は画面を消さない": {
    "en-US": "Keep screen on while recording",
-   "en-GB": "Keep screen on while recording",
-   "en-IN": "Keep screen on while recording"
+   "ko-KR": "기록하는 동안 화면 켜짐 유지",
+   "zh-TW": "記錄時保持螢幕開啟",
+   "fr-FR": "Gardez l'écran allumé pendant l'enregistrement",
+   "de-DE": "Bildschirm während der Aufnahme eingeschaltet lassen",
+   "es-419": "Mantener la pantalla encendida durante la grabación"
   },
   "ECO＋FFT中は画面を消さない": {
    "en-US": "Keep screen on in ECO + FFT",
-   "en-GB": "Keep screen on in ECO + FFT",
-   "en-IN": "Keep screen on in ECO + FFT"
+   "ko-KR": "ECO + FFT에서 화면 켜짐 유지",
+   "zh-TW": "在 ECO + FFT 中保持螢幕開啟",
+   "fr-FR": "Maintenir l'écran allumé en mode ECO + FFT",
+   "de-DE": "Bildschirm in ECO + FFT eingeschaltet lassen",
+   "es-419": "Mantener la pantalla encendida en ECO + FFT"
   },
   "画面常時点灯（ECO中は無効）": {
    "en-US": "Keep screen awake (unavailable in ECO)",
-   "en-GB": "Keep screen awake (unavailable in ECO)",
-   "en-IN": "Keep screen awake (unavailable in ECO)"
+   "ko-KR": "화면 깨우기 유지(ECO에서는 사용할 수 없음)",
+   "zh-TW": "保持螢幕處於醒狀態(ECO 模式下不可用)",
+   "fr-FR": "Maintenir l'écran allumé (indisponible en mode ECO)",
+   "de-DE": "Bildschirm wach halten (im ECO-Modus nicht verfügbar)",
+   "es-419": "Mantener la pantalla activa (no disponible en ECO)"
   },
   "音声案内": {
    "en-US": "Voice guidance",
-   "en-GB": "Voice guidance",
-   "en-IN": "Voice guidance",
-   "fr-FR": "Guidage vocal"
+   "ko-KR": "음성 안내",
+   "zh-TW": "語音導航",
+   "fr-FR": "Guidage vocal",
+   "de-DE": "Sprachführung",
+   "es-419": "Guía de voz"
   },
   "案内中は音楽を小さくする": {
    "en-US": "Lower music during guidance",
-   "en-GB": "Lower music during guidance",
-   "en-IN": "Lower music during guidance"
+   "ko-KR": "안내 중 음악 낮추기",
+   "zh-TW": "導航播報時降低音樂音量",
+   "fr-FR": "Baisser la musique pendant le guidage",
+   "de-DE": "Tiefere Musik während der Führung",
+   "es-419": "Bajar la música durante la orientación"
   },
   "音声案内の音量": {
    "en-US": "Voice volume",
-   "en-GB": "Voice volume",
-   "en-IN": "Voice volume",
-   "fr-FR": "Volume des annonces"
+   "ko-KR": "음성 볼륨",
+   "zh-TW": "語音音量",
+   "fr-FR": "Volume des annonces",
+   "de-DE": "Lautstärke der Stimme",
+   "es-419": "Volumen de voz"
   },
   "操作：STARTでGPS・IMU記録開始。画面OFFや他アプリ中も記録します。STOPで終了します。": {
    "en-US": "Recording: START begins GPS/IMU logging. Recording continues with the screen off or other apps open. STOP ends it.",
-   "en-GB": "Recording: START begins GPS/IMU logging. Recording continues with the screen off or other apps open. STOP ends it.",
-   "en-IN": "Recording: START begins GPS/IMU logging. Recording continues with the screen off or other apps open. STOP ends it."
+   "ko-KR": "START로 GPS와 IMU 기록을 시작합니다. 화면을 끄거나 다른 앱을 사용해도 계속 기록하며 STOP으로 종료합니다.",
+   "zh-TW": "按 START 開始記錄 GPS 與 IMU。關閉螢幕或使用其他應用程式時仍會記錄。按 STOP 結束。",
+   "fr-FR": "START lance l’enregistrement GPS et IMU. Il continue écran éteint ou dans une autre application. STOP y met fin.",
+   "de-DE": "START beginnt die GPS- und IMU-Aufzeichnung. Sie läuft bei ausgeschaltetem Bildschirm und in anderen Apps weiter. STOP beendet sie.",
+   "es-419": "START inicia el registro de GPS e IMU. Continúa con la pantalla apagada o al usar otras aplicaciones. STOP lo finaliza."
   },
   "ログ：ZIPの中にCSVが入っています。Log Viewerで表示、共有からメール・LINE・Teams等へ送信、KML保存でGoogle Earthに利用できます。": {
    "en-US": "Logs: ZIP files contain CSV data. Use Log Viewer, Share to send by email, LINE or Teams, or Save KML for Google Earth.",
-   "en-GB": "Logs: ZIP files contain CSV data. Use Log Viewer, Share to send by email, LINE or Teams, or Save KML for Google Earth.",
-   "en-IN": "Logs: ZIP files contain CSV data. Use Log Viewer, Share to send by email, LINE or Teams, or Save KML for Google Earth."
+   "ko-KR": "ZIP 안에는 CSV 파일이 있습니다. LogViewer에서 확인하고 공유 기능으로 메일, LINE, Teams에 보내거나 KML로 저장해 Google Earth에서 열 수 있습니다.",
+   "zh-TW": "ZIP 內含 CSV，可用 LogViewer 檢視，透過分享傳送至電子郵件、LINE 或 Teams，或儲存 KML 供 Google Earth 使用。",
+   "fr-FR": "Utilisez le Visualiseur de journaux, Partager pour envoyer par e-mail, LINE ou Teams, ou Enregistrer le KML pour Google Earth.",
+   "de-DE": "Protokolle: ZIP-Dateien enthalten CSV-Daten. Verwenden Sie Log Viewer, Teilen, um per E-Mail, LINE oder Teams zu senden, oder Speichern Sie KML für Google Earth.",
+   "es-419": "Registros: los archivos ZIP contienen datos CSV.Utilice el visor de registros, compartir para enviar por correo electrónico, LINE o equipos, o guardar KML para Google Earth."
   },
   "FFT：Hzは周波数、PPMは1分間の振動回数（Hz×60）です。エンジンRPMそのものではありません。": {
    "en-US": "FFT: Hz is frequency. PPM is vibration pulses per minute (Hz × 60), not engine RPM.",
-   "en-GB": "FFT: Hz is frequency. PPM is vibration pulses per minute (Hz × 60), not engine RPM.",
-   "en-IN": "FFT: Hz is frequency. PPM is vibration pulses per minute (Hz × 60), not engine RPM."
+   "ko-KR": "FFT: Hz는 주파수입니다. PPM은 분당 진동 펄스(Hz × 60)이며, 엔진 rpm이 아닙니다.",
+   "zh-TW": "FFT: Hz 是頻率，PPM 是每分鐘振動脈衝(Hz × 60 ) , 而不是發動機轉速。",
+   "fr-FR": "FFT: Hz est la fréquence, PPM est le nombre d'impulsions vibratoires par minute (Hz × 60), pas le régime moteur.",
+   "de-DE": "FFT: Hz ist Frequenz, PPM sind Schwingungsimpulse pro Minute (Hz × 60), nicht Motordrehzahl.",
+   "es-419": "FFT: Hz es frecuencia, PPM son pulsos de vibración por minuto (Hz × 60), no RPM del motor."
   },
   "ログは端末のDocuments/BikeLogger等に保存され、開発者のサーバーへ自動アップロードしません。": {
    "en-US": "Logs are stored on your device (Documents/BikeLogger or your chosen folder). They are not automatically uploaded to the developer.",
-   "en-GB": "Logs are stored on your device (Documents/BikeLogger or your chosen folder). They are not automatically uploaded to the developer.",
-   "en-IN": "Logs are stored on your device (Documents/BikeLogger or your chosen folder). They are not automatically uploaded to the developer."
+   "ko-KR": "로그는 장치에 저장됩니다 (문서 / BikeLogger 또는 선택한 폴더). 그들은 자동으로 개발자에게 업로드되지 않습니다.",
+   "zh-TW": "紀錄儲存在您的裝置上(文檔/BikeLogger 或您選擇的資料夾 ) , 它們不會自動上傳到開發人員。",
+   "fr-FR": "Les journaux sont stockés sur votre appareil (Documents/BikeLogger ou le dossier de votre choix) et ne sont pas automatiquement téléchargés vers le développeur.",
+   "de-DE": "Protokolle werden auf Ihrem Gerät gespeichert (Dokumente/BikeLogger oder in einem von Ihnen gewählten Ordner) und nicht automatisch an den Entwickler hochgeladen.",
+   "es-419": "Los registros se almacenan en tu dispositivo (Documentos/BikeLogger o en la carpeta que elijas) y no se cargan automáticamente al desarrollador."
   },
   "地図の表示ではOpenStreetMap、RAIN表示では気象庁へタイル取得通信を行います。通信先はアクセス時刻、IPアドレス、表示地域を推測できる場合があります。": {
    "en-US": "Map and RAIN imagery is fetched from OpenStreetMap and Japan Meteorological Agency servers. These providers may infer access times, IP address and viewed region.",
-   "en-GB": "Map and RAIN imagery is fetched from OpenStreetMap and Japan Meteorological Agency servers. These providers may infer access times, IP address and viewed region.",
-   "en-IN": "Map and RAIN imagery is fetched from OpenStreetMap and Japan Meteorological Agency servers. These providers may infer access times, IP address and viewed region."
+   "ko-KR": "지도 및 RAIN 이미지는 OpenStreetMap 및 일본 기상청 서버에서 가져온 것입니다. 이러한 공급자는 액세스 시간, IP 주소 및 조회 지역을 추론할 수 있습니다.",
+   "zh-TW": "地圖和RAIN圖像從OpenStreetMap和日本氣象廳伺服器中獲取。這些提供商可能會推斷存取時間、IP地址和瀏覽區域。",
+   "fr-FR": "La carte et les images RAIN sont extraites des serveurs d'OpenStreetMap et de l'Agence météorologique du Japon. Ces fournisseurs peuvent déduire les heures d'accès, l'adresse IP et la région consultée.",
+   "de-DE": "Karten- und Regenbilder werden von OpenStreetMap und den Servern der Japan Meteorological Agency abgerufen. Diese Anbieter können Zugriffszeiten, IP-Adresse und angesehene Region ableiten.",
+   "es-419": "El mapa y las imágenes de RAIN se obtienen de los servidores de OpenStreetMap y de la Agencia Meteorológica de Japón. Estos proveedores pueden inferir los tiempos de acceso, la dirección IP y la región vista."
   },
   "雨域は実況値であり、予報・安全保証ではありません。運転中は画面を操作しないでください。": {
    "en-US": "RAIN shows observations, not a forecast or safety guarantee. Do not operate the screen while riding.",
-   "en-GB": "RAIN shows observations, not a forecast or safety guarantee. Do not operate the screen while riding.",
-   "en-IN": "RAIN shows observations, not a forecast or safety guarantee. Do not operate the screen while riding."
+   "ko-KR": "강수 지도는 관측 자료입니다. 예보나 안전을 보장하는 정보가 아닙니다. 운전 중에는 화면을 조작하지 마세요.",
+   "zh-TW": "降雨圖顯示實際觀測結果，無法預測天氣或保證安全。行駛中請勿操作螢幕。",
+   "fr-FR": "La carte de pluie présente des observations. Elle ne fournit aucune prévision ni garantie de sécurité. Ne manipulez pas l’écran en conduisant.",
+   "de-DE": "Die Regenkarte zeigt Messdaten. Sie bietet weder eine Vorhersage noch eine Sicherheitsgarantie. Während der Fahrt den Bildschirm nicht bedienen.",
+   "es-419": "La capa de lluvia muestra observaciones. No ofrece un pronóstico ni garantiza seguridad. No manipules la pantalla al conducir."
   },
   "閉じる": {
    "en-US": "Close",
-   "en-GB": "Close",
-   "en-IN": "Close",
-   "fr-FR": "Fermer"
+   "ko-KR": "닫기",
+   "zh-TW": "關閉",
+   "fr-FR": "Fermer",
+   "de-DE": "Schließen",
+   "es-419": "Cerrar"
   },
   "了解": {
    "en-US": "OK",
-   "en-GB": "OK",
-   "en-IN": "OK"
+   "ko-KR": "좋아요",
+   "zh-TW": "好吧",
+   "fr-FR": "OK",
+   "de-DE": "OK",
+   "es-419": "OK"
   },
   "キャンセル": {
    "en-US": "Cancel",
-   "en-GB": "Cancel",
-   "en-IN": "Cancel"
+   "ko-KR": "취소",
+   "zh-TW": "取消",
+   "fr-FR": "Annuler",
+   "de-DE": "Abbrechen",
+   "es-419": "Cancelar"
   },
   "終了": {
    "en-US": "Exit",
-   "en-GB": "Exit",
-   "en-IN": "Exit"
+   "ko-KR": "종료",
+   "zh-TW": "結束",
+   "fr-FR": "Quitter",
+   "de-DE": "Beenden",
+   "es-419": "Salir"
   },
   "BikeLoggerを閉じますか？": {
    "en-US": "Exit BikeLogger?",
-   "en-GB": "Exit BikeLogger?",
-   "en-IN": "Exit BikeLogger?"
+   "ko-KR": "BikeLogger를 종료하시겠습니까?",
+   "zh-TW": "退出 BikeLogger?",
+   "fr-FR": "Quitter BikeLogger ?",
+   "de-DE": "BikeLogger beenden?",
+   "es-419": "¿Salir de BikeLogger?"
   },
   "記録中です": {
    "en-US": "Recording in progress",
-   "en-GB": "Recording in progress",
-   "en-IN": "Recording in progress"
+   "ko-KR": "기록 중",
+   "zh-TW": "正在記錄",
+   "fr-FR": "Enregistrement en cours",
+   "de-DE": "Aufnahme in Bearbeitung",
+   "es-419": "Grabación en curso"
   },
   "戻るスワイプでは記録画面を終了しません。記録を終える場合はSTOPを押してください。": {
    "en-US": "The Back gesture will not stop recording. Press STOP to finish logging.",
-   "en-GB": "The Back gesture will not stop recording. Press STOP to finish logging.",
-   "en-IN": "The Back gesture will not stop recording. Press STOP to finish logging."
+   "ko-KR": "뒤로 가기 동작으로는 기록이 종료되지 않습니다. 종료하려면 STOP을 누르세요.",
+   "zh-TW": "返回手勢不會結束記錄，請按 STOP 結束。",
+   "fr-FR": "Le geste Retour n'arrête pas l'enregistrement. Appuyez sur STOP pour terminer l'enregister.",
+   "de-DE": "Mit der Zurück-Geste wird die Aufzeichnung nicht beendet. Drücken Sie STOP, um die Protokollierung zu beenden.",
+   "es-419": "El gesto Atrás no detendrá la grabación. Pulse STOP para finalizar la grabación."
   },
   "終了しても保存済みの走行ログは残ります。": {
    "en-US": "Saved ride logs are retained after you exit.",
-   "en-GB": "Saved ride logs are retained after you exit.",
-   "en-IN": "Saved ride logs are retained after you exit."
+   "ko-KR": "저장된 주행 로그는 종료 후에도 유지됩니다.",
+   "zh-TW": "儲存的騎乘紀錄在您退出後仍會保留。",
+   "fr-FR": "Les journaux de trajet enregistrés sont conservés après la sortie.",
+   "de-DE": "Gespeicherte Fahrtprotokolle bleiben nach dem Beenden erhalten.",
+   "es-419": "Los registros de viaje guardados se conservan después de salir."
   },
   "保存済みZIP・旧CSV": {
    "en-US": "Saved ZIP / old CSV",
-   "en-GB": "Saved ZIP / old CSV",
-   "en-IN": "Saved ZIP / old CSV"
+   "ko-KR": "저장된 ZIP / 이전 CSV",
+   "zh-TW": "儲存的 ZIP / 舊的 CSV",
+   "fr-FR": "Sauvegardé ZIP / ancien CSV",
+   "de-DE": "Gespeicherte ZIP / alte CSV",
+   "es-419": "ZIP guardado / CSV antiguo"
   },
   "ZIPまたは旧CSVを選択": {
    "en-US": "Select ZIP or legacy CSV",
-   "en-GB": "Select ZIP or legacy CSV",
-   "en-IN": "Select ZIP or legacy CSV"
+   "ko-KR": "ZIP 또는 레거시 CSV 선택",
+   "zh-TW": "選擇 ZIP 或傳統 CSV",
+   "fr-FR": "Sélectionner ZIP ou CSV hérité",
+   "de-DE": "ZIP oder Legacy CSV auswählen",
+   "es-419": "Seleccione ZIP o CSV heredado"
   },
   "保存されたCSVは見つかりません。": {
    "en-US": "No saved CSV found.",
-   "en-GB": "No saved CSV found.",
-   "en-IN": "No saved CSV found."
+   "ko-KR": "저장된 CSV를 찾을 수 없습니다.",
+   "zh-TW": "沒有找到已儲存的 CSV。",
+   "fr-FR": "Aucun fichier CSV enregistré trouvé.",
+   "de-DE": "Keine gespeicherte CSV gefunden.",
+   "es-419": "No se encontró ningún CSV guardado."
   },
   "更新": {
    "en-US": "Refresh",
-   "en-GB": "Refresh",
-   "en-IN": "Refresh"
+   "ko-KR": "새로 고침",
+   "zh-TW": "重新整理",
+   "fr-FR": "Actualiser",
+   "de-DE": "Aktualisieren",
+   "es-419": "Actualizar"
   },
   "ファイル操作": {
    "en-US": "File actions",
-   "en-GB": "File actions",
-   "en-IN": "File actions"
+   "ko-KR": "파일 동작",
+   "zh-TW": "檔案操作",
+   "fr-FR": "Actions de fichier",
+   "de-DE": "Dateiaktionen",
+   "es-419": "Acciones de archivo"
   },
   "元の名前:": {
    "en-US": "Original name:",
-   "en-GB": "Original name:",
-   "en-IN": "Original name:"
+   "ko-KR": "원래 이름",
+   "zh-TW": "原始名稱",
+   "fr-FR": "Nom d’origine",
+   "de-DE": "Ursprünglicher Name",
+   "es-419": "Nombre original"
   },
   "新しいファイル名（拡張子は自動付加）": {
    "en-US": "New file name (extension added automatically)",
-   "en-GB": "New file name (extension added automatically)",
-   "en-IN": "New file name (extension added automatically)"
+   "ko-KR": "새 파일 이름 (확장자 자동 추가)",
+   "zh-TW": "新檔案名(擴展名自動添加)",
+   "fr-FR": "Nouveau nom de fichier (extension ajoutée automatiquement)",
+   "de-DE": "Neuer Dateiname (Erweiterung wird automatisch hinzugefügt)",
+   "es-419": "Nuevo nombre de archivo (extensión agregada automáticamente)"
   },
   "走行場所やメモをファイル名に追加できます。": {
    "en-US": "You can add the ride location or a note to the file name.",
-   "en-GB": "You can add the ride location or a note to the file name.",
-   "en-IN": "You can add the ride location or a note to the file name."
+   "ko-KR": "파일 이름에 주행 위치 또는 메모를 추가할 수 있습니다.",
+   "zh-TW": "您可以在檔案名中添加乘車位置或備注。",
+   "fr-FR": "Vous pouvez ajouter l'emplacement du trajet ou une note au nom du fichier.",
+   "de-DE": "Sie können den Fahrtstandort oder eine Notiz zum Dateinamen hinzufügen.",
+   "es-419": "Puedes añadir la ubicación del trayecto o una nota al nombre del archivo."
   },
   "このログをKML保存": {
    "en-US": "Export this log to KML",
-   "en-GB": "Export this log to KML",
-   "en-IN": "Export this log to KML"
+   "ko-KR": "이 로그를 KML로 내보내기",
+   "zh-TW": "將此紀錄匯出到 KML",
+   "fr-FR": "Exporter ce journal au format KML",
+   "de-DE": "Dieses Protokoll als KML exportieren",
+   "es-419": "Exportar este registro a KML"
   },
   "地図表示": {
    "en-US": "View map",
-   "en-GB": "View map",
-   "en-IN": "View map"
+   "ko-KR": "지도 보기",
+   "zh-TW": "查看地圖",
+   "fr-FR": "Voir la carte",
+   "de-DE": "Karte anzeigen",
+   "es-419": "Ver el mapa"
   },
   "ZIPを共有": {
    "en-US": "Share ZIP",
-   "en-GB": "Share ZIP",
-   "en-IN": "Share ZIP"
+   "ko-KR": "ZIP 공유",
+   "zh-TW": "分享ZIP",
+   "fr-FR": "Partager ZIP",
+   "de-DE": "Teilen Sie ZIP",
+   "es-419": "Compartir ZIP"
   },
   "旧CSVをZIP化": {
    "en-US": "ZIP old CSV",
-   "en-GB": "ZIP old CSV",
-   "en-IN": "ZIP old CSV"
+   "ko-KR": "ZIP 오래된 CSV",
+   "zh-TW": "ZIP 舊 CSV 格式",
+   "fr-FR": "ZIP ancien CSV",
+   "de-DE": "ZIP alte CSV-Datei",
+   "es-419": "ZIP viejo CSV"
   },
   "名前を変更": {
    "en-US": "Rename",
-   "en-GB": "Rename",
-   "en-IN": "Rename",
-   "zh-CN": "重命名",
+   "ko-KR": "이름 변경",
    "zh-TW": "重新命名",
    "fr-FR": "Renommer",
-   "id-ID": "Ganti nama",
-   "pt-BR": "Renomear",
-   "hi-IN": "नाम बदलें",
-   "fil-PH": "Palitan ang pangalan",
-   "ne-NP": "नाम फेर्नुहोस्",
-   "es-419": "Cambiar nombre",
    "de-DE": "Umbenennen",
-   "it-IT": "Rinomina",
-   "ko-KR": "이름 변경",
-   "th-TH": "เปลี่ยนชื่อ",
-   "vi-VN": "Đổi tên",
-   "ms-MY": "Namakan semula",
-   "bn-BD": "নাম বদলান",
-   "ta-IN": "பெயரை மாற்று",
-   "te-IN": "పేరు మార్చండి",
-   "tr-TR": "Yeniden adlandır",
-   "ar": "تغيير الاسم"
+   "es-419": "Cambiar nombre"
   },
   "準備中：": {
    "en-US": "Preparing:",
-   "en-GB": "Preparing:",
-   "en-IN": "Preparing:"
+   "ko-KR": "준비 중:",
+   "zh-TW": "準備：",
+   "fr-FR": "Préparation :",
+   "de-DE": "Vorbereitung:",
+   "es-419": "Preparando:"
   },
   "校正中": {
    "en-US": "Calibrating",
-   "en-GB": "Calibrating",
-   "en-IN": "Calibrating"
+   "ko-KR": "보정 중",
+   "zh-TW": "校正中",
+   "fr-FR": "Étalonnage",
+   "de-DE": "Kalibrierung",
+   "es-419": "Calibración"
   },
   "安全な場所に停車してください。": {
    "en-US": "Stop in a safe place.",
-   "en-GB": "Stop in a safe place.",
-   "en-IN": "Stop in a safe place."
+   "ko-KR": "안전한 곳에 멈춰",
+   "zh-TW": "停在一個安全的地方。",
+   "fr-FR": "Arrêtez-vous dans un endroit sûr.",
+   "de-DE": "Halte an einem sicheren Ort an.",
+   "es-419": "Para en un lugar seguro."
   },
   "記録準備": {
    "en-US": "Recording setup",
-   "en-GB": "Recording setup",
-   "en-IN": "Recording setup",
-   "fr-FR": "Préparation"
+   "ko-KR": "기록 준비",
+   "zh-TW": "準備記錄",
+   "fr-FR": "Préparer l’enregistrement",
+   "de-DE": "Aufzeichnung vorbereiten",
+   "es-419": "Preparar el registro"
   },
   "GPS位置を取得中": {
    "en-US": "Waiting for GPS position",
-   "en-GB": "Waiting for GPS position",
-   "en-IN": "Waiting for GPS position",
-   "fr-FR": "Localisation GPS…"
+   "ko-KR": "GPS 위치를 기다리는 중",
+   "zh-TW": "等待 GPS 位置",
+   "fr-FR": "Localisation GPS…",
+   "de-DE": "Warten auf GPS-Position",
+   "es-419": "Esperando la posición GPS"
   },
   "道路地図待機中": {
    "en-US": "Waiting for map",
-   "en-GB": "Waiting for map",
-   "en-IN": "Waiting for map"
+   "ko-KR": "지도를 기다리는 중",
+   "zh-TW": "等待地圖",
+   "fr-FR": "En attente de carte",
+   "de-DE": "Warten auf Karte",
+   "es-419": "Esperando por el mapa"
   },
   "記録開始・地図を準備しています": {
    "en-US": "Preparing map",
-   "en-GB": "Preparing map",
-   "en-IN": "Preparing map"
+   "ko-KR": "지도 준비 중",
+   "zh-TW": "製作地圖",
+   "fr-FR": "Préparation de la carte",
+   "de-DE": "Vorbereitung der Karte",
+   "es-419": "Preparando el mapa"
   },
   "センサ基準確認中": {
    "en-US": "Checking sensor reference",
-   "en-GB": "Checking sensor reference",
-   "en-IN": "Checking sensor reference"
+   "ko-KR": "센서 참조 확인",
+   "zh-TW": "檢查感測器基準",
+   "fr-FR": "Vérification de la référence du capteur",
+   "de-DE": "Sensorreferenz prüfen",
+   "es-419": "Comprobación de la referencia del sensor"
   },
   "GPS・IMUのログ記録は継続中": {
    "en-US": "GPS/IMU logging continues",
-   "en-GB": "GPS/IMU logging continues",
-   "en-IN": "GPS/IMU logging continues"
+   "ko-KR": "GPS 및 IMU 기록 계속",
+   "zh-TW": "繼續記錄 GPS／IMU",
+   "fr-FR": "Enregistrement GPS et IMU en cours",
+   "de-DE": "GPS- und IMU-Aufzeichnung läuft",
+   "es-419": "El registro GPS e IMU continúa"
   },
   "道路地図取得中": {
    "en-US": "Loading map",
-   "en-GB": "Loading map",
-   "en-IN": "Loading map"
+   "ko-KR": "지도 로드 중",
+   "zh-TW": "正在載入地圖",
+   "fr-FR": "Chargement de la carte",
+   "de-DE": "Karte wird geladen",
+   "es-419": "Cargando el mapa"
   },
   "地図タイル通信不可": {
    "en-US": "Map unavailable",
-   "en-GB": "Map unavailable",
-   "en-IN": "Map unavailable"
+   "ko-KR": "지도를 사용할 수 없음",
+   "zh-TW": "地圖不可用",
+   "fr-FR": "Carte non disponible",
+   "de-DE": "Karte nicht verfügbar",
+   "es-419": "Mapa no disponible"
   },
   "道路表示中": {
    "en-US": "Map ready",
-   "en-GB": "Map ready",
-   "en-IN": "Map ready"
+   "ko-KR": "지도 준비됨",
+   "zh-TW": "地圖準備就緒",
+   "fr-FR": "Carte prête",
+   "de-DE": "Karte bereit",
+   "es-419": "Mapa listo"
   },
   "重力方向 設定済": {
    "en-US": "Gravity reference ready",
-   "en-GB": "Gravity reference ready",
-   "en-IN": "Gravity reference ready"
+   "ko-KR": "중력 참조 준비됨",
+   "zh-TW": "重力參考準備",
+   "fr-FR": "Gravité de référence prête",
+   "de-DE": "Gravity-Referenz bereit",
+   "es-419": "Referencia de gravedad lista"
   },
   "重力方向 未設定": {
    "en-US": "Gravity reference missing",
-   "en-GB": "Gravity reference missing",
-   "en-IN": "Gravity reference missing"
+   "ko-KR": "중력 참조 누락됨",
+   "zh-TW": "重力參考缺失",
+   "fr-FR": "Référence de gravité manquante",
+   "de-DE": "Gravitationsreferenz fehlt",
+   "es-419": "Falta la referencia de gravedad"
   },
   "方向不明": {
    "en-US": "Heading unknown",
-   "en-GB": "Heading unknown",
-   "en-IN": "Heading unknown"
+   "ko-KR": "알 수 없는 헤더",
+   "zh-TW": "標題不明",
+   "fr-FR": "Titre inconnu",
+   "de-DE": "Titel unbekannt",
+   "es-419": "Título desconocido"
   },
   "ログ変更": {
    "en-US": "Change log",
-   "en-GB": "Change log",
-   "en-IN": "Change log"
+   "ko-KR": "다른 기록 선택",
+   "zh-TW": "切換行程紀錄",
+   "fr-FR": "Changer de trajet",
+   "de-DE": "Andere Fahrt wählen",
+   "es-419": "Cambiar de registro"
   },
   "別のログを選ぶ": {
    "en-US": "Choose another log",
-   "en-GB": "Choose another log",
-   "en-IN": "Choose another log"
+   "ko-KR": "다른 로그 선택",
+   "zh-TW": "選擇另一個紀錄",
+   "fr-FR": "Choisir un autre journal",
+   "de-DE": "Ein anderes Protokoll auswählen",
+   "es-419": "Elegir otro registro"
   },
   "KMLファイルを保存": {
    "en-US": "Save KML file",
-   "en-GB": "Save KML file",
-   "en-IN": "Save KML file"
+   "ko-KR": "KML 파일 저장",
+   "zh-TW": "儲存 KML 檔案",
+   "fr-FR": "Enregistrer le fichier KML",
+   "de-DE": "KML-Datei speichern",
+   "es-419": "Guardar archivo KML"
   },
   "走行ログを共有": {
    "en-US": "Share ride log",
-   "en-GB": "Share ride log",
-   "en-IN": "Share ride log"
+   "ko-KR": "주행 로그 공유",
+   "zh-TW": "分享騎乘紀錄",
+   "fr-FR": "Partager le journal de trajet",
+   "de-DE": "Fahrprotokoll teilen",
+   "es-419": "Compartir registro de viaje"
   },
   "走行ログを選択（新しい順）": {
    "en-US": "Select ride log (newest first)",
-   "en-GB": "Select ride log (newest first)",
-   "en-IN": "Select ride log (newest first)"
+   "ko-KR": "주행 로그 선택 (최신 먼저)",
+   "zh-TW": "選擇騎乘紀錄(最新的首先)",
+   "fr-FR": "Sélectionner le journal de trajet (le plus récent en premier)",
+   "de-DE": "Fahrtenbuch auswählen (neueste zuerst)",
+   "es-419": "Seleccionar registro de recorrido (primero el más reciente)"
   },
   "他のフォルダから選ぶ": {
    "en-US": "Browse another folder",
-   "en-GB": "Browse another folder",
-   "en-IN": "Browse another folder"
+   "ko-KR": "다른 폴더 찾아보기",
+   "zh-TW": "瀏覽另一個資料夾",
+   "fr-FR": "Parcourir un autre dossier",
+   "de-DE": "Einen anderen Ordner durchsuchen",
+   "es-419": "Explorar otra carpeta"
   },
   "保存済み走行ZIPが見つかりません": {
    "en-US": "No ride ZIP found",
-   "en-GB": "No ride ZIP found",
-   "en-IN": "No ride ZIP found"
+   "ko-KR": "저장된 주행 ZIP 파일이 없습니다",
+   "zh-TW": "找不到已儲存的行程 ZIP 檔",
+   "fr-FR": "Aucun fichier ZIP de trajet enregistré",
+   "de-DE": "Keine gespeicherten Fahrt-ZIP-Dateien gefunden",
+   "es-419": "No se encontraron archivos ZIP de recorridos guardados"
   },
   "最新の走行ログを検索中…": {
    "en-US": "Looking for latest ride log…",
-   "en-GB": "Looking for latest ride log…",
-   "en-IN": "Looking for latest ride log…"
+   "ko-KR": "최신 주행 로그를 찾고 있습니다...",
+   "zh-TW": "正在尋找最新的騎乘紀錄 . .",
+   "fr-FR": "Recherche du dernier carnet de route…",
+   "de-DE": "Auf der Suche nach dem neuesten Fahrprotokoll…",
+   "es-419": "Buscando el último registro de viaje…"
   },
   "保存済み走行ZIPを検索中…": {
    "en-US": "Looking for saved ride ZIPs…",
-   "en-GB": "Looking for saved ride ZIPs…",
-   "en-IN": "Looking for saved ride ZIPs…"
+   "ko-KR": "저장된 주행 ZIP 파일 검색 중…",
+   "zh-TW": "搜尋已儲存的行程 ZIP 檔…",
+   "fr-FR": "Recherche des fichiers ZIP de trajet…",
+   "de-DE": "Suche gespeicherte Fahrt-ZIP-Dateien…",
+   "es-419": "Buscando archivos ZIP de recorridos…"
   },
   "対象の走行ZIPがありません。保存先の接続状態を確認するか、別のフォルダから選択してください。": {
    "en-US": "No ride ZIP found. Check the selected folder or choose another folder.",
-   "en-GB": "No ride ZIP found. Check the selected folder or choose another folder.",
-   "en-IN": "No ride ZIP found. Check the selected folder or choose another folder."
+   "ko-KR": "주행 ZIP 파일이 없습니다. 저장 위치 연결을 확인하거나 다른 폴더를 선택하세요.",
+   "zh-TW": "找不到行程 ZIP 檔。請確認儲存位置是否連線，或改選其他資料夾。",
+   "fr-FR": "Aucun ZIP de trajet trouvé. Vérifiez le dossier sélectionné ou choisissez un autre.",
+   "de-DE": "Keine ZIP-Datei gefunden. Überprüfen Sie den ausgewählten Ordner oder wählen Sie einen anderen aus.",
+   "es-419": "No se encontró el archivo ZIP del viaje. Compruebe la carpeta seleccionada o elija otra carpeta."
   },
   "走行ログのZIPファイルだけを選択してください": {
    "en-US": "Select a ride ZIP file.",
-   "en-GB": "Select a ride ZIP file.",
-   "en-IN": "Select a ride ZIP file."
+   "ko-KR": "주행 ZIP 파일을 선택합니다.",
+   "zh-TW": "選擇一個乘車 ZIP 檔案。",
+   "fr-FR": "Sélectionnez un fichier ZIP de trajet.",
+   "de-DE": "Wählen Sie eine ZIP-Datei aus.",
+   "es-419": "Selecciona un archivo ZIP de viaje."
   },
   "読み込み中：": {
    "en-US": "Loading:",
-   "en-GB": "Loading:",
-   "en-IN": "Loading:"
+   "ko-KR": "불러오는 중:",
+   "zh-TW": "裝載：",
+   "fr-FR": "Chargement :",
+   "de-DE": "Laden:",
+   "es-419": "Cargando:"
   },
   "読み込み失敗：": {
    "en-US": "Failed to load:",
-   "en-GB": "Failed to load:",
-   "en-IN": "Failed to load:"
+   "ko-KR": "불러올 수 없음:",
+   "zh-TW": "無法載入模塊:",
+   "fr-FR": "Échec de chargement:",
+   "de-DE": "Fehler beim Laden:",
+   "es-419": "No se pudo cargar:"
   },
   "KML作成失敗：": {
    "en-US": "KML export failed:",
-   "en-GB": "KML export failed:",
-   "en-IN": "KML export failed:"
+   "ko-KR": "KML 내보내기 실패:",
+   "zh-TW": "KML 匯出失敗:",
+   "fr-FR": "L'exportation KML a échoué:",
+   "de-DE": "KML-Export fehlgeschlagen:",
+   "es-419": "La exportación de KML falló:"
   },
   "KMLを作成中…": {
    "en-US": "Creating KML…",
-   "en-GB": "Creating KML…",
-   "en-IN": "Creating KML…"
+   "ko-KR": "KML 생성 중...",
+   "zh-TW": "創建 KML 檔案",
+   "fr-FR": "Création de KML…",
+   "de-DE": "KML wird erstellt…",
+   "es-419": "Creando un KML…"
   },
   "KML保存完了：": {
    "en-US": "KML saved:",
-   "en-GB": "KML saved:",
-   "en-IN": "KML saved:"
+   "ko-KR": "저장된 KML:",
+   "zh-TW": "儲存的 KML:",
+   "fr-FR": "KML enregistré:",
+   "de-DE": "KML gespeichert:",
+   "es-419": "KML guardado:"
   },
   "KML出力できません：GPS軌跡が不足しています": {
    "en-US": "Cannot export KML: insufficient GPS points.",
-   "en-GB": "Cannot export KML: insufficient GPS points.",
-   "en-IN": "Cannot export KML: insufficient GPS points."
+   "ko-KR": "KML을 내보낼 수 없습니다: GPS 포인트가 부족합니다.",
+   "zh-TW": "無法匯出 KML:GPS 點不足。",
+   "fr-FR": "Impossible d'exporter KML: points GPS insuffisants.",
+   "de-DE": "KML kann nicht exportiert werden: unzureichende GPS-Punkte.",
+   "es-419": "No se puede exportar KML: puntos GPS insuficientes."
   },
   "KML保存はAndroid 10以降に対応しています": {
    "en-US": "KML export requires Android 10 or newer.",
-   "en-GB": "KML export requires Android 10 or newer.",
-   "en-IN": "KML export requires Android 10 or newer."
+   "ko-KR": "KML 내보내기에는 Android 10 이상이 필요합니다.",
+   "zh-TW": "KML 匯出需要 Android 10 或更高版本。",
+   "fr-FR": "L'exportation KML nécessite Android 10 ou version ultérieure.",
+   "de-DE": "KML-Export erfordert Android 10 oder neuer.",
+   "es-419": "La exportación de KML requiere Android 10 o posterior."
   },
   "KML出力：ZIPまたはCSVを選択してください": {
    "en-US": "KML export: select ZIP or CSV.",
-   "en-GB": "KML export: select ZIP or CSV.",
-   "en-IN": "KML export: select ZIP or CSV."
+   "ko-KR": "KML 내보내기: ZIP 또는 CSV를 선택합니다.",
+   "zh-TW": "KML 匯出:選擇 ZIP 或 CSV。",
+   "fr-FR": "Exportation KML: sélectionnez ZIP ou CSV.",
+   "de-DE": "KML-Export: Wählen Sie ZIP oder CSV.",
+   "es-419": "Exportación KML: seleccione ZIP o CSV."
   },
   "ZIPまたはCSVを選択してください": {
    "en-US": "Select a ZIP or CSV file.",
-   "en-GB": "Select a ZIP or CSV file.",
-   "en-IN": "Select a ZIP or CSV file."
+   "ko-KR": "ZIP 또는 CSV 파일을 선택합니다.",
+   "zh-TW": "選擇 ZIP 或 CSV 檔案。",
+   "fr-FR": "Sélectionnez un fichier ZIP ou CSV.",
+   "de-DE": "Wählen Sie eine ZIP- oder CSV-Datei aus.",
+   "es-419": "Seleccione un archivo ZIP o CSV."
   },
   "前後・左右Gを反転": {
    "en-US": "Reverse longitudinal and lateral G",
-   "fr-FR": "Inverser les axes longitudinal et latéral"
+   "ko-KR": "반전 종단 및 측면 G",
+   "zh-TW": "反向縱向和橫向 G",
+   "fr-FR": "Inverser les axes longitudinal et latéral",
+   "de-DE": "Umgekehrte Längs- und Quer-G",
+   "es-419": "Reverso longitudinal y lateral G"
   },
   "縦向き（上下逆）": {
-   "en-US": "Portrait (upside down)"
+   "en-US": "Portrait (upside down)",
+   "ko-KR": "세로 (거꾸로)",
+   "zh-TW": "縱向(倒置)",
+   "fr-FR": "Portrait (à l'envers)",
+   "de-DE": "Hochformat (kopfüber)",
+   "es-419": "Retrato (al revés)"
   },
   "消灯時は記録が中断する場合があります。": {
    "en-US": "Screen off may interrupt recording.",
-   "fr-FR": "L’enregistrement peut s’interrompre si l’écran s’éteint."
+   "ko-KR": "화면이 꺼지면 기록가 중단될 수 있습니다.",
+   "zh-TW": "螢幕關閉可能會中斷記錄。",
+   "fr-FR": "L’enregistrement peut s’interrompre si l’écran s’éteint.",
+   "de-DE": "Das Ausschalten des Bildschirms kann die Aufnahme unterbrechen.",
+   "es-419": "Apagar la pantalla puede interrumpir la grabación."
   },
   "案内の注意事項": {
    "en-US": "Guidance limitations",
-   "fr-FR": "Précautions"
+   "ko-KR": "가이드 제한 사항",
+   "zh-TW": "指導的局限性",
+   "fr-FR": "Précautions",
+   "de-DE": "Einschränkungen der Orientierungshilfe",
+   "es-419": "Limitaciones de la orientación"
   },
   "現地の標識・信号を優先してください。": {
    "en-US": "Always follow local signs and signals.",
-   "fr-FR": "Respectez en priorité les panneaux et les feux sur place."
+   "ko-KR": "항상 지역 표지판과 신호를 따르십시오.",
+   "zh-TW": "始終遵循當地的標誌和信號。",
+   "fr-FR": "Respectez en priorité les panneaux et les feux sur place.",
+   "de-DE": "Folgen Sie immer den örtlichen Schildern und Signalen.",
+   "es-419": "Siga siempre las señales y señales locales."
   },
   "ON時は目的地・交差点をOverpass APIへ送信": {
-   "en-US": "Sends destination and junctions to Overpass API when enabled."
+   "en-US": "Sends destination and junctions to Overpass API when enabled.",
+   "ko-KR": "활성화되면 대상 및 연결점을 Overpass API로 보냅니다.",
+   "zh-TW": "啟用時將目的地和交叉點傳送到 Overpass API。",
+   "fr-FR": "Envoie la destination et les jonctions à l'API Overpass lorsqu'elle est activée.",
+   "de-DE": "Sendet Ziel und Abzweigungen an Overpass API, wenn aktiviert.",
+   "es-419": "Envía destinos y cruces a Overpass API cuando está habilitado."
   },
   "Overpass API利用時は現在地（小数2桁）を送信": {
-   "en-US": "Overpass API receives your location rounded to two decimals."
+   "en-US": "Overpass API receives your location rounded to two decimals.",
+   "ko-KR": "Overpass API는 소수점 이하 2자리로 반올림된 위치를 수신합니다.",
+   "zh-TW": "Overpass API 將您的位置四捨五入到小數點後兩位。",
+   "fr-FR": "Overpass API reçoit votre emplacement arrondi à deux décimales.",
+   "de-DE": "Die Overpass API erhält Ihren Standort auf zwei Dezimalstellen gerundet.",
+   "es-419": "Overpass API recibe tu ubicación redondeada a dos decimales."
   },
   "出発地（小数2桁）を1回送信　提供": {
    "en-US": "Sends departure coordinates (2 decimals) once when enabled. Forecast by",
-   "fr-FR": "Position de départ arrondie à deux décimales, transmise une seule fois à"
+   "ko-KR": "출발지 좌표를 소수점 둘째 자리까지 반올림하여 한 번 전송합니다. 예보 제공",
+   "zh-TW": "傳送一次出發地座標（取小數點後兩位）。預報來源",
+   "fr-FR": "Coordonnées de départ transmises une fois, à deux décimales. Prévisions fournies par",
+   "de-DE": "Startkoordinaten einmalig auf zwei Nachkommastellen gerundet senden. Wetter von",
+   "es-419": "Se envían las coordenadas de salida una vez, con dos decimales. Pronóstico de"
   },
   "地理院": {
    "en-US": "GSI",
-   "fr-FR": "GSI"
+   "ko-KR": "글로벌 사이언스 인스티튜트",
+   "zh-TW": "GSI 全球資訊系統",
+   "fr-FR": "GSI",
+   "de-DE": "GSI",
+   "es-419": "GSI"
   },
   "写真": {
    "en-US": "Aerial",
-   "fr-FR": "Vue aérienne"
+   "ko-KR": "항공사진",
+   "zh-TW": "航照圖",
+   "fr-FR": "Vue aérienne",
+   "de-DE": "Luftbild",
+   "es-419": "Vista aérea"
   },
   "交通規制": {
    "en-US": "Traffic regulations",
-   "fr-FR": "Réglementation routière"
+   "ko-KR": "교통 규제",
+   "zh-TW": "交通管制",
+   "fr-FR": "Réglementation routière",
+   "de-DE": "Verkehrsregeln",
+   "es-419": "Normas de tránsito"
   },
   "最高速度を表示": {
    "en-US": "Show speed limits",
-   "fr-FR": "Afficher la limitation de vitesse"
+   "ko-KR": "속도 제한 보이기",
+   "zh-TW": "顯示速限",
+   "fr-FR": "Afficher la limitation de vitesse",
+   "de-DE": "Geschwindigkeitsbegrenzungen anzeigen",
+   "es-419": "Mostrar límites de velocidad"
   },
   "制限速度の変更を音声案内": {
    "en-US": "Announce speed limit changes",
-   "fr-FR": "Annoncer les changements de limitation"
+   "ko-KR": "제한 속도 변경 음성 안내",
+   "zh-TW": "語音提示速限變更",
+   "fr-FR": "Annoncer les changements de limitation",
+   "de-DE": "Änderungen des Tempolimits ansagen",
+   "es-419": "Anunciar cambios del límite de velocidad"
   },
   "一時停止・踏切を音声案内": {
    "en-US": "Announce stop signs and railway crossings",
-   "fr-FR": "Annoncer les stops et les passages à niveau"
+   "ko-KR": "일시정지 및 철길 건널목 음성 안내",
+   "zh-TW": "語音提醒停車再開及鐵路平交道",
+   "fr-FR": "Signaler les stops et passages à niveau",
+   "de-DE": "Vor Stoppschildern und Bahnübergängen warnen",
+   "es-419": "Avisar de señales de alto y cruces ferroviarios"
   },
   "直進・非ナビ時も一時停止と踏切を案内": {
    "en-US": "Include stops and crossings on straight roads and without navigation",
-   "fr-FR": "Signaler les stops et passages à niveau même en ligne droite ou sans guidage"
+   "ko-KR": "내비게이션 없이 직선 도로에서 정차 및 교차로 포함",
+   "zh-TW": "包括直線道路上的停車點和交叉路口，但不包括導航",
+   "fr-FR": "Signaler les stops et passages à niveau même en ligne droite ou sans guidage",
+   "de-DE": "Haltestellen und Kreuzungen auf geraden Straßen und ohne Navigation einschließen",
+   "es-419": "Incluir paradas y cruces en carreteras rectas y sin navegación"
   },
   "手動データの追加・保存データの削除": {
    "en-US": "Manage local traffic data",
-   "fr-FR": "Importer ou supprimer des données"
+   "ko-KR": "로컬 트래픽 데이터 관리",
+   "zh-TW": "管理本地交通資料",
+   "fr-FR": "Importer ou supprimer des données",
+   "de-DE": "Lokale Verkehrsdaten verwalten",
+   "es-419": "Gestionar datos de tráfico local"
   },
   "規制データ（加工済み .bin ／ まとめファイル）": {
    "en-US": "Traffic data (.bin or bundle)",
-   "fr-FR": "Réglementation (fichier .bin ou archive)"
+   "ko-KR": "트래픽 데이터(.bin 또는 번들)",
+   "zh-TW": "流量資料(.bin 或捆綁)",
+   "fr-FR": "Réglementation (fichier .bin ou archive)",
+   "de-DE": "Verkehrsdaten (.bin oder bundle)",
+   "es-419": "Datos de tráfico (.bin o bundle)"
   },
   "非ナビ接近データ": {
    "en-US": "Approach data for rides without navigation",
-   "fr-FR": "Données d’approche hors guidage"
+   "ko-KR": "내비게이션이 없는 주행에 대한 접근 데이터",
+   "zh-TW": "未導航時的接近提示資料",
+   "fr-FR": "Données d’approche hors guidage",
+   "de-DE": "Anfahrtsdaten für Fahrten ohne Navigation",
+   "es-419": "Datos de aproximación para recorridos sin navegación"
   },
   "保存データ削除": {
    "en-US": "Delete saved traffic data",
-   "fr-FR": "Effacer les données enregistrées"
+   "ko-KR": "저장된 트래픽 데이터 삭제",
+   "zh-TW": "刪除儲存的流量資料",
+   "fr-FR": "Effacer les données enregistrées",
+   "de-DE": "Gespeicherte Verkehrsdaten löschen",
+   "es-419": "Eliminar datos de tráfico guardados"
   },
   "ナビと計測は継続します。ログは保存しません。": {
    "en-US": "Navigation and measurement continue without saving a log.",
-   "fr-FR": "Le guidage et les mesures continuent sans sauvegarde du trajet."
+   "ko-KR": "로그를 저장하지 않고도 탐색 및 측정이 계속됩니다.",
+   "zh-TW": "導航和測量繼續進行而不儲存紀錄。",
+   "fr-FR": "Le guidage et les mesures continuent sans sauvegarde du trajet.",
+   "de-DE": "Navigation und Messung werden fortgesetzt, ohne dass ein Protokoll gespeichert wird.",
+   "es-419": "La navegación y la medición continúan sin guardar un registro."
   },
   "記録中、充電せず残量30%以下で自動ECO": {
    "en-US": "Auto ECO at 30% battery or less when recording on battery power",
-   "fr-FR": "Mode éco automatique à 30 % ou moins pendant l’enregistrement, hors charge"
+   "ko-KR": "배터리 전원으로 기록할 때 배터리 30% 이하에서 자동 ECO",
+   "zh-TW": "使用電池電源記錄時，電池電量為30%或更低時自動ECO",
+   "fr-FR": "Mode éco automatique à 30 % ou moins pendant l’enregistrement, hors charge",
+   "de-DE": "Auto ECO bei 30% Akkuladung oder weniger bei Aufnahmen mit Akkubetrieb",
+   "es-419": "Auto ECO al 30% de batería o menos al grabar con batería"
   },
   "自動ECOは電池残量を取得できる端末で利用できます。": {
    "en-US": "Auto ECO requires battery level access.",
-   "fr-FR": "Le mode éco automatique nécessite l’accès au niveau de batterie."
+   "ko-KR": "자동 ECO는 배터리 레벨 액세스가 필요합니다.",
+   "zh-TW": "Auto ECO 需要電池電量存取。",
+   "fr-FR": "Le mode éco automatique nécessite l’accès au niveau de batterie.",
+   "de-DE": "Auto ECO erfordert Zugriff auf den Batteriestand.",
+   "es-419": "Auto ECO requiere acceso al nivel de la batería."
   },
   "記録中は画面を維持": {
    "en-US": "Keep screen on while recording",
-   "fr-FR": "Garder l’écran allumé"
+   "ko-KR": "기록하는 동안 화면 켜짐 유지",
+   "zh-TW": "記錄時保持螢幕開啟",
+   "fr-FR": "Garder l’écran allumé",
+   "de-DE": "Bildschirm während der Aufnahme eingeschaltet lassen",
+   "es-419": "Mantener la pantalla encendida durante la grabación"
   },
   "圏外起動の準備中": {
    "en-US": "Preparing offline access",
-   "fr-FR": "Préparation du mode hors ligne"
+   "ko-KR": "오프라인 액세스 준비",
+   "zh-TW": "準備離線存取",
+   "fr-FR": "Préparation du mode hors ligne",
+   "de-DE": "Offline-Zugriff vorbereiten",
+   "es-419": "Preparación del acceso sin conexión"
   },
   "更新する": {
    "en-US": "Update",
-   "fr-FR": "Mettre à jour"
+   "ko-KR": "업데이트",
+   "zh-TW": "更新",
+   "fr-FR": "Mettre à jour",
+   "de-DE": "Aktualisieren",
+   "es-419": "Actualizar"
   },
   "手動で最新版を確認": {
    "en-US": "Check for updates",
-   "fr-FR": "Vérifier les mises à jour"
+   "ko-KR": "업데이트 확인",
+   "zh-TW": "檢查更新",
+   "fr-FR": "Vérifier les mises à jour",
+   "de-DE": "Nach Updates suchen",
+   "es-419": "Buscar actualizaciones"
   },
   "ヘルプ": {
-   "en-US": "Help"
+   "en-US": "Help",
+   "ko-KR": "도움말",
+   "zh-TW": "幫助",
+   "fr-FR": "Aide",
+   "de-DE": "Hilfe",
+   "es-419": "Ayuda"
   },
   "出典：「交通規制情報」": {
-   "en-US": "Source: Traffic regulation data"
+   "en-US": "Source: Traffic regulation data",
+   "ko-KR": "출처: 교통 규제 데이터",
+   "zh-TW": "資料來源：交通規則資料",
+   "fr-FR": "Source : Données relatives au règlement de la circulation",
+   "de-DE": "Quelle: Verkehrsregelungsdaten",
+   "es-419": "Fuente: Datos de regulación de tráfico"
   },
   "公益財団法人日本道路交通情報センター": {
-   "en-US": "Japan Road Traffic Information Center"
+   "en-US": "Japan Road Traffic Information Center",
+   "ko-KR": "일본도로교통정보센터",
+   "zh-TW": "日本道路交通資訊中心",
+   "fr-FR": "Centre d'information sur la circulation routière du Japon",
+   "de-DE": "Japan Road Traffic Information Center",
+   "es-419": "Centro de Información de Tráfico de Japón"
   },
   "）をBikeLoggerが加工。国内補完・海外：": {
-   "en-US": "), processed by BikeLogger. Supplemental and international data:"
+   "en-US": "), processed by BikeLogger. Supplemental and international data:",
+   "ko-KR": "), BikeLogger에 의해 처리됩니다. 보충 및 국제 데이터:",
+   "zh-TW": ") , 由 BikeLogger 處理。補充和國際資料:",
+   "fr-FR": "), traitées par BikeLogger. Données complémentaires et internationales:",
+   "de-DE": "), verarbeitet durch BikeLogger. Ergänzende und internationale Daten:",
+   "es-419": "), procesados por BikeLogger. Datos complementarios e internacionales:"
   },
   "OSM加工データ": {
-   "en-US": "Processed OSM data"
+   "en-US": "Processed OSM data",
+   "ko-KR": "처리된 OSM 데이터",
+   "zh-TW": "處理的OSM資料",
+   "fr-FR": "Données OSM traitées",
+   "de-DE": "Verarbeitete OSM Daten",
+   "es-419": "Datos OSM procesados"
   },
   "R・ブレーキングポイントは道路形状をもとにした参考値です。安全な速度・制動を保証しません。": {
-   "en-US": "Curve radii and braking points are estimates based on road geometry. They cannot guarantee safe speeds or braking."
+   "en-US": "Curve radii and braking points are estimates based on road geometry. They cannot guarantee safe speeds or braking.",
+   "ko-KR": "커브 반경과 제동 지점은 도로 기하학을 기반으로 한 추정치이며 안전한 속도 또는 제동을 보장할 수 없습니다.",
+   "zh-TW": "曲線半徑和制動點是基於道路幾何形狀的估計值，不能保證安全的速度或制動。",
+   "fr-FR": "Les rayons de courbe et les points de freinage sont des estimations basées sur la géométrie de la route et ne peuvent garantir des vitesses ou des freinages sûrs.",
+   "de-DE": "Kurvenradien und Bremspunkte sind Schätzungen, die auf der Straßengeometrie basieren und keine Garantie für sichere Geschwindigkeiten oder sicheres Bremsen darstellen.",
+   "es-419": "Los radios de curva y los puntos de frenado son estimaciones basadas en la geometría de la carretera y no pueden garantizar velocidades o frenadas seguras."
   },
   "追加余裕距離 (m)": {
-   "en-US": "Extra distance (m)"
+   "en-US": "Extra distance (m)",
+   "ko-KR": "추가 거리(m)",
+   "zh-TW": "額外距離(公尺)",
+   "fr-FR": "Distance supplémentaire (m)",
+   "de-DE": "Zusätzlicher Abstand (m)",
+   "es-419": "Distancia adicional (m)"
   },
   "全画面": {
-   "en-US": "Full screen"
+   "en-US": "Full screen",
+   "ko-KR": "전체 화면",
+   "zh-TW": "全螢幕",
+   "fr-FR": "Plein écran",
+   "de-DE": "Vollbild",
+   "es-419": "Pantalla completa"
   },
   "元に戻す": {
-   "en-US": "Exit full screen"
+   "en-US": "Exit full screen",
+   "ko-KR": "전체 화면 종료",
+   "zh-TW": "離開全螢幕",
+   "fr-FR": "Quitter le mode plein écran",
+   "de-DE": "Vollbildmodus verlassen",
+   "es-419": "Salir de pantalla completa"
   },
   "全画面にできない場合はホーム画面に追加して起動してください。": {
-   "en-US": "If full screen is unavailable, try launching from your home screen."
+   "en-US": "If full screen is unavailable, try launching from your home screen.",
+   "ko-KR": "전체 화면을 사용할 수 없는 경우 홈 화면에서 실행해 보십시오.",
+   "zh-TW": "如果無法使用全螢幕模式，請嘗試從主螢幕啟動。",
+   "fr-FR": "Si le mode plein écran n'est pas disponible, essayez de lancer depuis votre écran d'accueil.",
+   "de-DE": "Wenn der Vollbildmodus nicht verfügbar ist, versuchen Sie, von Ihrem Startbildschirm aus zu starten.",
+   "es-419": "Si la pantalla completa no está disponible, intente iniciar desde la pantalla de inicio."
   },
   "ECO：OFF（画面維持）": {
-   "en-US": "ECO off (screen on)"
+   "en-US": "ECO off (screen on)",
+   "ko-KR": "ECO 꺼짐(화면 켜짐)",
+   "zh-TW": "ECO關閉(螢幕開啟)",
+   "fr-FR": "ECO off (écran allumé)",
+   "de-DE": "ECO aus (Bildschirm ein)",
+   "es-419": "ECO apagado (pantalla encendida)"
   },
   "気象庁の観測雨域を地図に重ねます。拡大地図では2本指の左右スワイプでも切り替えられます。": {
-   "en-US": "Show JMA rainfall on the map. Swipe sideways with two fingers on the expanded map to toggle."
+   "en-US": "Show JMA rainfall on the map. Swipe sideways with two fingers on the expanded map to toggle.",
+   "ko-KR": "지도에 JMA 강수량 표시 확장된 지도에서 두 손가락으로 옆으로 쓸어넘겨 전환합니다.",
+   "zh-TW": "在地圖上顯示 JMA 降雨量。在展開的地圖上用兩根手指向側面滑動以切換。",
+   "fr-FR": "Afficher les précipitations de JMA sur la carte Balayez la carte agrandie avec deux doigts pour basculer.",
+   "de-DE": "Streichen Sie mit zwei Fingern seitlich auf der erweiterten Karte, um die Karte zu öffnen oder zu schließen.",
+   "es-419": "Desliza el dedo hacia los lados con dos dedos en el mapa expandido para activar o desactivar la visualización de la lluvia."
   },
   "確認中…": {
-   "en-US": "Checking…"
+   "en-US": "Checking…",
+   "ko-KR": "검사 중...",
+   "zh-TW": "正在檢查",
+   "fr-FR": "En cours de vérification…",
+   "de-DE": "Wird geprüft…",
+   "es-419": "Comprobando..."
   },
   "フォルダ指定に非対応です。LogViewerの「ZIP」で取り出せます。": {
-   "en-US": "Use ZIP in LogViewer to export logs on this browser."
+   "en-US": "Use ZIP in LogViewer to export logs on this browser.",
+   "ko-KR": "이 브라우저에서 로그를 내보내려면 LogViewer에서 ZIP을 사용합니다.",
+   "zh-TW": "在 LogViewer 中使用 ZIP 匯出此瀏覽器上的紀錄。",
+   "fr-FR": "Utilisez ZIP dans LogViewer pour exporter des journaux sur ce navigateur.",
+   "de-DE": "Verwenden Sie ZIP in LogViewer, um Protokolle in diesem Browser zu exportieren.",
+   "es-419": "Utilice ZIP en LogViewer para exportar registros en este navegador."
   },
   "保存先を確認できません。ブラウザ内に保存します。": {
-   "en-US": "Folder unavailable. Logs will be saved in this browser."
+   "en-US": "Folder unavailable. Logs will be saved in this browser.",
+   "ko-KR": "폴더를 사용할 수 없습니다. 로그는 이 브라우저에 저장됩니다.",
+   "zh-TW": "資料夾不可用。紀錄將儲存在此瀏覽器中。",
+   "fr-FR": "Dossier indisponible. Les journaux seront enregistrés dans ce navigateur.",
+   "de-DE": "Ordner nicht verfügbar. Protokolle werden in diesem Browser gespeichert.",
+   "es-419": "La carpeta no está disponible. Los registros se guardarán en este navegador."
   },
   "標準のブラウザ内保存に戻しました。": {
-   "en-US": "Browser storage restored."
+   "en-US": "Browser storage restored.",
+   "ko-KR": "브라우저 저장소 복원.",
+   "zh-TW": "瀏覽器儲存恢復。",
+   "fr-FR": "Stockage du navigateur restauré.",
+   "de-DE": "Browser-Speicher wiederhergestellt.",
+   "es-419": "Almacenamiento del navegador restaurado."
   },
   "STOP時にZIPを保存します。ブラウザ内にも残ります。": {
-   "en-US": "STOP saves a ZIP and keeps the browser copy."
+   "en-US": "STOP saves a ZIP and keeps the browser copy.",
+   "ko-KR": "STOP은 ZIP 파일을 저장하고 브라우저 복사본을 유지합니다.",
+   "zh-TW": "STOP 儲存一個 ZIP 檔案並保留瀏覽器副本。",
+   "fr-FR": "STOP enregistre un ZIP et conserve la copie du navigateur.",
+   "de-DE": "STOP speichert eine ZIP-Datei und behält die Browser-Kopie.",
+   "es-419": "STOP guarda un ZIP y mantiene la copia del navegador."
   },
   "保存先は今回の起動中のみ有効です。": {
-   "en-US": "This folder is available for this session only."
+   "en-US": "This folder is available for this session only.",
+   "ko-KR": "이 폴더는 이 세션에서만 사용할 수 있습니다.",
+   "zh-TW": "此資料夾僅適用於此會話。",
+   "fr-FR": "Ce dossier est disponible pour cette session uniquement.",
+   "de-DE": "Dieser Ordner ist nur für diese Sitzung verfügbar.",
+   "es-419": "Esta carpeta solo está disponible para esta sesión."
   },
   "保存先を変更できません。フォルダと書き込み許可を確認してください。": {
-   "en-US": "Check the folder and write permissions."
+   "en-US": "Check the folder and write permissions.",
+   "ko-KR": "폴더와 쓰기 권한을 확인합니다.",
+   "zh-TW": "檢查資料夾和寫入權限。",
+   "fr-FR": "Vérifiez le dossier et les autorisations d'écriture.",
+   "de-DE": "Überprüfen Sie den Ordner und die Schreibberechtigungen.",
+   "es-419": "Compruebe la carpeta y los permisos de escritura."
   },
   "ZIP保存中…": {
-   "en-US": "Saving ZIP…"
+   "en-US": "Saving ZIP…",
+   "ko-KR": "ZIP 저장 중...",
+   "zh-TW": "儲存ZIP檔案",
+   "fr-FR": "Sauvegarde du ZIP…",
+   "de-DE": "ZIP wird gespeichert…",
+   "es-419": "Guardando el ZIP…"
   },
   "フォルダ保存に失敗しました。許可と空き容量を確認し、LogViewerから再保存してください。": {
-   "en-US": "Check permissions and free space, then save again from LogViewer."
+   "en-US": "Check permissions and free space, then save again from LogViewer.",
+   "ko-KR": "권한과 여유 공간을 확인한 다음 LogViewer에서 다시 저장하십시오.",
+   "zh-TW": "檢查權限和可用空間，然後從 LogViewer 再次儲存。",
+   "fr-FR": "Vérifiez les autorisations et l'espace libre, puis enregistrez à nouveau à partir de LogViewer.",
+   "de-DE": "Überprüfen Sie die Berechtigungen und den freien Speicherplatz, und speichern Sie dann erneut aus LogViewer.",
+   "es-419": "Compruebe los permisos y el espacio libre, luego guarde de nuevo desde LogViewer."
   },
   "自動更新待ち": {
-   "en-US": "Automatic update pending"
+   "en-US": "Automatic update pending",
+   "ko-KR": "자동 업데이트 대기 중",
+   "zh-TW": "自動更新待定",
+   "fr-FR": "Mise à jour automatique en cours",
+   "de-DE": "Automatische Aktualisierung ausstehend",
+   "es-419": "Actualización automática pendiente"
   },
   "新しいバージョンを準備しました。操作終了・ログ保存後に自動更新します。": {
-   "en-US": "Update ready. It will install automatically when you finish and save your logs."
+   "en-US": "Update ready. It will install automatically when you finish and save your logs.",
+   "ko-KR": "업데이트 준비. 로그를 완료하고 저장하면 자동으로 설치됩니다.",
+   "zh-TW": "更新就緒。當您完成並儲存紀錄時，它將自動安裝。",
+   "fr-FR": "La mise à jour est prête. Elle s'installera automatiquement lorsque vous aurez terminé et sauvegardé vos journaux.",
+   "de-DE": "Das Update wird automatisch installiert, wenn Sie fertig sind und Ihre Protokolle gespeichert haben.",
+   "es-419": "La actualización se instalará automáticamente cuando termines y guardes tus registros."
   },
   "停止し、ログの保存を確認してから更新してください。": {
-   "en-US": "Stop and check that your logs are saved before updating."
+   "en-US": "Stop and check that your logs are saved before updating.",
+   "ko-KR": "업데이트하기 전에 로그가 저장되었는지 멈추고 확인하십시오.",
+   "zh-TW": "在更新之前停止並檢查您的紀錄是否已儲存。",
+   "fr-FR": "Arrêtez et vérifiez que vos journaux sont sauvegardés avant de mettre à jour.",
+   "de-DE": "Halten Sie an und überprüfen Sie, ob Ihre Protokolle gespeichert wurden, bevor Sie aktualisieren.",
+   "es-419": "Deténgase y compruebe que sus registros se guardan antes de actualizar."
   },
   "オンラインで更新してください。": {
-   "en-US": "Connect to the internet to update."
+   "en-US": "Connect to the internet to update.",
+   "ko-KR": "인터넷에 연결하여 업데이트합니다.",
+   "zh-TW": "連接到互聯網進行更新。",
+   "fr-FR": "Connectez-vous à Internet pour mettre à jour.",
+   "de-DE": "Stellen Sie zum Aktualisieren eine Verbindung zum Internet her.",
+   "es-419": "Conéctese a Internet para actualizar."
   },
   "STOP・ログ保存後に更新してください。": {
-   "en-US": "Stop and save your logs before updating."
+   "en-US": "Stop and save your logs before updating.",
+   "ko-KR": "업데이트하기 전에 로그를 중지하고 저장하십시오.",
+   "zh-TW": "在更新之前停止並儲存紀錄。",
+   "fr-FR": "Arrêtez et enregistrez vos journaux avant de mettre à jour.",
+   "de-DE": "Beenden und speichern Sie Ihre Protokolle, bevor Sie aktualisieren.",
+   "es-419": "Detenga y guarde sus registros antes de actualizar."
   },
   "最新版を確認中…": {
-   "en-US": "Checking for updates…"
+   "en-US": "Checking for updates…",
+   "ko-KR": "업데이트 확인 중...",
+   "zh-TW": "正在檢查更新",
+   "fr-FR": "Vérification des mises à jour…",
+   "de-DE": "Nach Updates suchen…",
+   "es-419": "Buscando actualizaciones…"
   },
   "更新を準備中です。準備後に更新ボタンが表示されます。": {
-   "en-US": "Preparing the update. The update button will appear when ready."
+   "en-US": "Preparing the update. The update button will appear when ready.",
+   "ko-KR": "업데이트 준비 중입니다. 업데 이트 단추가 나타납니다.",
+   "zh-TW": "準備更新。更新按鈕將在準備就緒時出現。",
+   "fr-FR": "Préparation de la mise à jour. Le bouton de mise à jour apparaîtra lorsque vous serez prêt.",
+   "de-DE": "Die Schaltfläche zum Aktualisieren wird angezeigt, wenn Sie bereit sind, das Update durchzuführen.",
+   "es-419": "Aparecerá el botón de actualización cuando esté listo."
   },
   "現在のバージョンは最新です。": {
    "en-US": "You are up to date.",
-   "fr-FR": "La version actuelle est à jour."
+   "ko-KR": "당신은 최신입니다.",
+   "zh-TW": "你是最新的。",
+   "fr-FR": "La version actuelle est à jour.",
+   "de-DE": "Sie sind auf dem Laufenden.",
+   "es-419": "Estás al día."
   },
   "確認できませんでした。通信を確認してください。": {
-   "en-US": "Update check failed. Check your connection."
+   "en-US": "Update check failed. Check your connection.",
+   "ko-KR": "업데이트 확인에 실패했습니다. 연결 상태를 확인하십시오.",
+   "zh-TW": "更新檢查失敗，請檢查您的連接。",
+   "fr-FR": "La vérification de mise à jour a échoué.",
+   "de-DE": "Die Aktualisierungsprüfung ist fehlgeschlagen. Überprüfen Sie Ihre Verbindung.",
+   "es-419": "La comprobación de actualización falló. Compruebe su conexión."
   },
   "圏外起動は未対応": {
-   "en-US": "Offline startup unavailable"
+   "en-US": "Offline startup unavailable",
+   "ko-KR": "오프라인 시작을 사용할 수 없음",
+   "zh-TW": "離線啟動不可用",
+   "fr-FR": "Démarrage hors ligne indisponible",
+   "de-DE": "Offline-Start nicht verfügbar",
+   "es-419": "Inicio sin conexión no disponible"
   },
   "更新済み・待機中": {
-   "en-US": "Updated and waiting"
+   "en-US": "Updated and waiting",
+   "ko-KR": "업데이트 및 기다림",
+   "zh-TW": "更新和等待",
+   "fr-FR": "Mis à jour et en attente",
+   "de-DE": "Aktualisiert und wartet",
+   "es-419": "Actualizado y esperando"
   },
   "圏外起動の準備完了": {
    "en-US": "Ready for offline use",
-   "fr-FR": "Mode hors ligne prêt"
+   "ko-KR": "오프라인 사용 준비",
+   "zh-TW": "可離線使用",
+   "fr-FR": "Mode hors ligne prêt",
+   "de-DE": "Bereit für den Offline-Einsatz",
+   "es-419": "Listo para el uso fuera de línea"
   },
   "圏外起動の準備ができませんでした": {
    "en-US": "Offline setup failed",
-   "fr-FR": "Mode hors ligne indisponible"
+   "ko-KR": "오프라인 설정 실패",
+   "zh-TW": "離線設定失敗",
+   "fr-FR": "Mode hors ligne indisponible",
+   "de-DE": "Offline-Setup fehlgeschlagen",
+   "es-419": "Falló la configuración sin conexión"
   },
   "音声合成を利用できません": {
    "en-US": "Speech synthesis unavailable",
-   "fr-FR": "Synthèse vocale indisponible"
+   "ko-KR": "음성 합성을 사용할 수 없음",
+   "zh-TW": "無法使用語音合成",
+   "fr-FR": "Synthèse vocale indisponible",
+   "de-DE": "Sprachsynthese nicht verfügbar",
+   "es-419": "Síntesis de voz no disponible"
   },
   "音声の応答がありません": {
    "en-US": "Speech service did not respond",
-   "fr-FR": "Aucune réponse de la synthèse vocale"
+   "ko-KR": "음성 서비스가 응답하지 않음Name",
+   "zh-TW": "語音服務沒有回應",
+   "fr-FR": "Aucune réponse de la synthèse vocale",
+   "de-DE": "Der Sprachdienst hat nicht reagiert",
+   "es-419": "El servicio de voz no respondió"
   },
   "出発地点のGPSを待っています。": {
    "en-US": "Waiting for your starting position.",
-   "fr-FR": "En attente du signal GPS au départ."
+   "ko-KR": "출발 위치를 기다리고 있어요",
+   "zh-TW": "等待你的起始位置。",
+   "fr-FR": "En attente du signal GPS au départ.",
+   "de-DE": "Warten auf Ihre Startposition.",
+   "es-419": "Esperando su posición inicial."
   },
   "出発地点のGPSを取得できませんでした。": {
    "en-US": "Starting position unavailable.",
+   "ko-KR": "출발지 GPS 위치를 확인할 수 없습니다.",
+   "zh-TW": "起始位置不可用。",
    "fr-FR": "Position GPS de départ indisponible.",
-   "ko-KR": "출발지 GPS 위치를 확인할 수 없습니다."
+   "de-DE": "Startposition nicht verfügbar.",
+   "es-419": "Posición inicial no disponible."
   },
   "出発地の予報を取得中…": {
    "en-US": "Getting the forecast…",
+   "ko-KR": "출발지 예보를 가져오는 중…",
+   "zh-TW": "獲取預報 . . ,",
    "fr-FR": "Récupération des prévisions au départ…",
-   "ko-KR": "출발지 예보를 가져오는 중…"
+   "de-DE": "Die Vorhersage wird abgerufen…",
+   "es-419": "Obteniendo el pronóstico…"
   },
   "予報を取得できませんでした。記録は継続します。": {
    "en-US": "Forecast unavailable. Recording continues.",
+   "ko-KR": "예보를 가져올 수 없습니다. 기록은 계속됩니다.",
+   "zh-TW": "預報無法提供，記錄仍在繼續。",
    "fr-FR": "Prévisions indisponibles. L’enregistrement continue.",
-   "ko-KR": "예보를 가져올 수 없습니다. 기록은 계속됩니다."
+   "de-DE": "Vorhersage nicht verfügbar. Aufzeichnung geht weiter.",
+   "es-419": "El pronóstico no está disponible."
   },
   "開発者モード ON": {
-   "en-US": "Developer mode on"
+   "en-US": "Developer mode on",
+   "ko-KR": "개발자 모드 켜짐",
+   "zh-TW": "開啟開發者模式",
+   "fr-FR": "Mode développeur activé",
+   "de-DE": "Entwicklermodus an",
+   "es-419": "Modo de desarrollador activado"
   },
   "開発者モード OFF": {
-   "en-US": "Developer mode off"
+   "en-US": "Developer mode off",
+   "ko-KR": "개발자 모드 꺼짐",
+   "zh-TW": "開發者模式關閉",
+   "fr-FR": "Mode développeur désactivé",
+   "de-DE": "Entwicklermodus deaktiviert",
+   "es-419": "Modo desarrollador desactivado"
   },
   "開発者モードの切替はSTOP後に行ってください": {
-   "en-US": "Stop before changing developer mode."
+   "en-US": "Stop before changing developer mode.",
+   "ko-KR": "개발자 모드를 변경하기 전에 중지합니다.",
+   "zh-TW": "在更改開發者模式之前停止。",
+   "fr-FR": "Arrêtez-vous avant de changer de mode développeur.",
+   "de-DE": "Stopp vor dem Wechsel in den Entwicklermodus.",
+   "es-419": "Detener antes de cambiar el modo de desarrollador."
   },
   "手動データ：未読込": {
-   "en-US": "No manual data loaded"
+   "en-US": "No manual data loaded",
+   "ko-KR": "수동 데이터 로드되지 않음",
+   "zh-TW": "無需手動載入資料",
+   "fr-FR": "Aucune donnée manuelle chargée",
+   "de-DE": "Keine manuellen Daten geladen",
+   "es-419": "No se cargan datos manuales"
   },
   "日本：更新確認済み・STARTで周辺を取得": {
-   "en-US": "Japan data checked. Nearby data loads at START."
+   "en-US": "Japan data checked. Nearby data loads at START.",
+   "ko-KR": "일본 자료 업데이트 확인 완료. START를 누르면 주변 자료를 받습니다.",
+   "zh-TW": "日本資料已檢查更新，按 START 取得周邊資料",
+   "fr-FR": "Données du Japon vérifiées. Chargement des données à proximité à START.",
+   "de-DE": "Japan-Daten geprüft. Nahe gelegene Daten werden bei START geladen.",
+   "es-419": "Los datos de Japón se han verificado. Los datos cercanos se cargan en START."
   },
   "日本：更新を確認できません。保存済みのデータを利用します": {
-   "en-US": "Cannot check for Japan data updates. Using saved data."
+   "en-US": "Cannot check for Japan data updates. Using saved data.",
+   "ko-KR": "일본 데이터 업데이트를 확인할 수 없습니다. 저장된 데이터 사용 중입니다.",
+   "zh-TW": "無法檢查日本資料更新。使用已儲存的資料。",
+   "fr-FR": "Impossible de vérifier les mises à jour des données pour le Japon.",
+   "de-DE": "Kann nicht nach Datenaktualisierungen für Japan suchen. Gespeicherte Daten werden verwendet.",
+   "es-419": "No se puede comprobar si hay actualizaciones de datos de Japón."
   },
   "日本：自動取得OFF": {
-   "en-US": "Automatic Japan downloads off"
+   "en-US": "Automatic Japan downloads off",
+   "ko-KR": "자동 일본 다운로드 꺼짐",
+   "zh-TW": "自動日本下載",
+   "fr-FR": "Automatique Japon téléchargements off",
+   "de-DE": "Automatische Japan-Downloads ausgeschaltet",
+   "es-419": "Descargas automáticas de Japón"
   },
   "予告位置は速度・減速G・GPS精度から求めた目安です。標識の見落としや誤判定、音声の遅れがあります。": {
    "en-US": "Warnings are estimated from speed, deceleration and GPS accuracy. Signs may be missed or misidentified and audio may be delayed.",
-   "fr-FR": "La position des alertes dépend de la vitesse, de la décélération et de la précision GPS. Des panneaux peuvent être manqués ou mal identifiés et les annonces retardées."
+   "ko-KR": "경고는 속도, 감속 및 GPS 정확도를 기반으로 추정됩니다. 표지판이 놓치거나 잘못 식별될 수 있으며 오디오가 지연될 수 있습니다.",
+   "zh-TW": "警告是根據速度、減速和 GPS 精度估計的，可能會錯過或誤認標誌，並且音頻可能會延遲。",
+   "fr-FR": "La position des alertes dépend de la vitesse, de la décélération et de la précision GPS. Des panneaux peuvent être manqués ou mal identifiés et les annonces retardées.",
+   "de-DE": "Warnungen werden anhand der Geschwindigkeit, der Verzögerung und der GPS-Genauigkeit geschätzt. Schilder können übersehen oder falsch identifiziert werden und der Ton kann verzögert werden.",
+   "es-419": "Las advertencias se estiman a partir de la velocidad, la desaceleración y la precisión del GPS, por lo que es posible que se pierdan señales o se identifiquen incorrectamente y que el audio se retrase."
   },
   "モーション・GPSの取得は端末の許可が必要です。Log保存がONの場合、走行ログはブラウザ内に保存され、ZIPで取り出せます。保存先を選択すると、STOP時にそのフォルダにもZIPを保存します。走行ログを外部サーバーに自動送信しません。端末から開いたZIP・CSVもブラウザ内で解析します。雨表示をONにすると、表示範囲の雨域画像と観測時刻を気象庁にリクエストします。天気予報を有効にすると、出発地の緯度・経度を小数第2位に丸め、記録開始ごとに最大1回Open-Meteoに送信します。ナビで周辺道路を補う際は、目的地と交差点の座標をOverpass APIに送ります。目的地検索では検索語と、取得できた場合は現在地の概略座標（小数点以下2桁）をPhotonへ、経路計算時は出発位置・経由地・目的地と検索条件をValhallaへ送信します。LogViewerのナビをONにしたときは再生位置とログ終点（または登録目的地）を送信して経路を計算します。ログ全体は送信しません。海外で交通規制を案内する際は、現在地と半径2kmの範囲をOverpass APIに送信して規制を取得します。国内の自動取得では地域別ファイル（JARTIC・OSM）と更新情報をGitHub PagesおよびGitHubから読み込み、端末に保存します。国内で規制データが不足すると、自動補完のため現在地を小数第2位に丸め、半径2kmの範囲をOverpass APIに送信します。手動で読み込んだ規制データは端末内だけに保存されます。地図表示時は表示範囲の地図タイルをOpenStreetMapまたは国土地理院から読み込みます。ブラウザのデータ削除でログが消える場合があります。": {
-   "en-US": "Motion and GPS require permission. Saved logs stay in your browser and can be exported as ZIP files. If you select a folder, STOP also saves a ZIP there. Imported ZIP and CSV files are processed locally. Full logs are never uploaded automatically. Clearing browser data may erase logs. Rain overlays request images and observation times from JMA. When enabled, forecasts send the departure coordinates rounded to two decimals once per recording to Open-Meteo. Nearby road lookup sends destination and junction coordinates to Overpass API. Searches send keywords and, when available, approximate coordinates (two decimal places) to Photon. Routing sends your start, waypoints, destination and route preferences to Valhalla. LogViewer navigation sends the playback position and log endpoint or selected destination for routing. Traffic guidance outside Japan requests regulations within 2 km of your position from Overpass API. Japan data and updates are downloaded from GitHub Pages and GitHub and stored locally. If local data is incomplete, automatic lookup sends your coordinates rounded to two decimals and a 2 km radius to Overpass API. Imported traffic data stays on your device. Map tiles are requested from OpenStreetMap or GSI for the visible area."
+   "en-US": "Motion and GPS require permission. Saved logs stay in your browser and can be exported as ZIP files. If you select a folder, STOP also saves a ZIP there. Imported ZIP and CSV files are processed locally. Full logs are never uploaded automatically. Clearing browser data may erase logs. Rain overlays request images and observation times from JMA. When enabled, forecasts send the departure coordinates rounded to two decimals at most once per recording to Open-Meteo. Nearby road lookup sends destination and junction coordinates to Overpass API. Searches send keywords and, when available, approximate coordinates (two decimal places) to Photon. Routing sends your start, waypoints, destination and route preferences to Valhalla. LogViewer navigation sends the playback position and log endpoint or selected destination for routing. Traffic guidance outside Japan requests regulations within 2 km of your position from Overpass API. Regional JARTIC and OSM files for Japan and their updates are downloaded from GitHub Pages and GitHub and stored locally. If local data is incomplete, automatic lookup sends your coordinates rounded to two decimals and a 2 km radius to Overpass API. Imported traffic data stays on your device. Map tiles are requested from OpenStreetMap or GSI for the visible area.",
+   "ko-KR": "모션 센서와 GPS 사용에는 기기 권한이 필요합니다. 로그 저장을 켜면 주행 기록이 브라우저에 저장되며 ZIP으로 내보낼 수 있습니다. 폴더를 지정하면 STOP을 누를 때 해당 폴더에도 ZIP이 저장됩니다. 주행 기록은 외부 서버로 자동 전송되지 않습니다. 기기에서 연 ZIP과 CSV도 브라우저 안에서 분석합니다. 강수 지도를 켜면 일본 기상청에 표시 범위의 강수 영상과 관측 시각을 요청합니다. 날씨 예보를 켜면 기록을 시작할 때마다 최대 한 번 출발지 위도와 경도를 소수점 둘째 자리까지 반올림해 Open-Meteo에 전송합니다. 주변 도로 정보를 보완할 때는 목적지와 교차로 좌표를 Overpass API에 보냅니다. 목적지 검색 시 검색어와 가능한 경우 현재 위치의 근사 좌표(소수점 두 자리)를 Photon에 보냅니다. 경로 계산 시 출발지, 경유지, 목적지와 검색 조건을 Valhalla에 보냅니다. LogViewer에서 안내를 켜면 재생 위치와 기록 종료 지점 또는 등록된 목적지를 전송해 경로를 계산합니다. 기록 전체는 보내지 않습니다. 일본 이외 지역의 교통 규제를 조회할 때 현재 위치와 반경 2km를 Overpass API에 보냅니다. 일본에서는 GitHub Pages와 GitHub에서 지역별 JARTIC·OSM 파일과 업데이트 정보를 받아 기기에 저장합니다. 자료가 부족하면 소수점 둘째 자리까지 반올림한 현재 위치와 반경 2km를 Overpass API에 보냅니다. 수동으로 불러온 교통 자료는 기기에만 저장됩니다. 지도 표시 시 OpenStreetMap 또는 일본 국토지리원에서 표시 범위의 지도 타일을 받습니다. 브라우저 데이터를 지우면 기록이 사라질 수 있습니다.",
+   "zh-TW": "使用動作感測器和 GPS 需要裝置授權。啟用儲存紀錄後，行程會保存在瀏覽器中，可匯出 ZIP。選擇資料夾後，按 STOP 時也會在該處儲存 ZIP。行程紀錄不會自動上傳到外部伺服器。從裝置開啟的 ZIP 和 CSV 也在瀏覽器內分析。開啟降雨圖時，會向日本氣象廳要求可見範圍的降雨影像和觀測時間。啟用天氣預報時，每次開始記錄最多會向 Open-Meteo 傳送一次出發地經緯度，四捨五入至小數點後兩位。導航補充周邊道路時，會向 Overpass API 傳送目的地及路口座標。搜尋目的地時，會向 Photon 傳送關鍵字，以及可用時的概略位置（小數點後兩位）。規劃路線時，會向 Valhalla 傳送起點、中途點、目的地和搜尋條件。開啟 LogViewer 導航時，只傳送播放位置和行程終點或指定目的地來規劃路線，不傳送完整紀錄。在日本以外查詢交通規定時，會向 Overpass API 傳送目前位置與 2 公里搜尋半徑。在日本會從 GitHub Pages 和 GitHub 取得 JARTIC、OSM 地區檔案和更新資訊並儲存在裝置上。資料不足時會向 Overpass API 傳送取至小數點後兩位的目前位置與 2 公里搜尋半徑。手動匯入的交通資料只儲存在裝置上。地圖顯示時會向 OpenStreetMap 或日本國土地理院要求可見範圍的圖磚。清除瀏覽器資料可能導致行程紀錄遺失。",
+   "fr-FR": "L’accès aux capteurs de mouvement et au GPS nécessite votre autorisation. Si la sauvegarde est activée, les trajets restent dans le navigateur et sont exportables en ZIP. Si vous choisissez un dossier, STOP y dépose aussi un ZIP. Aucun journal de trajet n’est envoyé automatiquement à un serveur externe. Les ZIP et CSV ouverts depuis l’appareil sont analysés dans le navigateur. La couche de pluie demande à l’agence météo japonaise les images de la zone affichée et leurs heures d’observation. Avec les prévisions activées, les coordonnées de départ arrondies à deux décimales sont envoyées à Open-Meteo au plus une fois par enregistrement. Pour compléter les routes voisines, les coordonnées de la destination et des carrefours sont envoyées à Overpass API. Photon reçoit les mots recherchés et, si disponible, la position approximative à deux décimales. Valhalla reçoit le départ, les étapes, la destination et les préférences de calcul. Le guidage dans LogViewer envoie la position de lecture et la fin du trajet ou la destination choisie, jamais le journal complet. Hors du Japon, la recherche de restrictions transmet à Overpass API la position actuelle et un rayon de 2 km. Au Japon, les fichiers régionaux JARTIC et OSM et les mises à jour proviennent de GitHub Pages et GitHub et sont stockés sur l’appareil. En cas de données manquantes, Overpass API reçoit la position arrondie à deux décimales et un rayon de 2 km. Les données importées manuellement restent sur l’appareil. Les tuiles de la zone visible proviennent d’OpenStreetMap ou du GSI japonais. Effacer les données du navigateur peut supprimer vos trajets.",
+   "de-DE": "Bewegungssensoren und GPS erfordern eine Berechtigung. Bei aktivierter Speicherung bleiben Fahrten im Browser und lassen sich als ZIP exportieren. Ist ein Ordner gewählt, wird beim Drücken von STOP auch dort eine ZIP-Datei gespeichert. Fahrtdaten werden nicht automatisch an externe Server gesendet. Geöffnete ZIP- und CSV-Dateien werden im Browser ausgewertet. Die Regenanzeige fragt Bilder und Beobachtungszeiten für den sichtbaren Bereich beim japanischen Wetterdienst ab. Bei aktivierter Vorhersage gehen die auf zwei Nachkommastellen gerundeten Startkoordinaten höchstens einmal pro Aufzeichnung an Open-Meteo. Zur Ergänzung der Straßen werden Ziel- und Kreuzungskoordinaten an die Overpass API übermittelt. Photon erhält den Suchbegriff und, falls verfügbar, die ungefähre Position mit zwei Nachkommastellen. Valhalla erhält Start, Zwischenziele, Ziel und Suchoptionen. Zur Navigation im LogViewer werden die Wiedergabeposition und das Fahrtende oder das gewählte Ziel übertragen, nie das gesamte Protokoll. Außerhalb Japans werden für Verkehrsregeln die aktuelle Position und ein Radius von 2 km an die Overpass API übermittelt. In Japan werden regionale JARTIC- und OSM-Daten sowie Aktualisierungen von GitHub Pages und GitHub lokal gespeichert. Fehlen Daten, erhält die Overpass API die auf zwei Nachkommastellen gerundete Position und einen Radius von 2 km. Manuell importierte Verkehrsdaten bleiben auf dem Gerät. Kartenkacheln für den sichtbaren Bereich stammen von OpenStreetMap oder dem japanischen GSI. Beim Löschen der Browserdaten können Fahrten verloren gehen.",
+   "es-419": "Los sensores de movimiento y el GPS requieren permiso. Si activas el guardado, los recorridos se almacenan en el navegador y se pueden exportar como ZIP. Si eliges una carpeta, STOP también guarda un ZIP allí. Los registros no se envían automáticamente a servidores externos. Los archivos ZIP y CSV del dispositivo se analizan en el navegador. La capa de lluvia solicita a la agencia meteorológica de Japón imágenes y horas de observación del área visible. Con el pronóstico activo, al iniciar cada registro se envían a Open-Meteo las coordenadas de salida redondeadas a dos decimales, como máximo una vez. Para completar las vías cercanas, se envían a Overpass API las coordenadas del destino y de los cruces. Photon recibe los términos de búsqueda y, si está disponible, la ubicación aproximada con dos decimales. Valhalla recibe el origen, las paradas, el destino y los criterios de la ruta. Al activar la navegación de LogViewer se envían la posición de reproducción y el final del recorrido o el destino elegido, nunca el registro completo. Fuera de Japón, se envían la posición actual y un radio de 2 km a Overpass API para consultar restricciones. En Japón, los archivos regionales de JARTIC y OSM y sus actualizaciones se descargan de GitHub Pages y GitHub y se guardan en el dispositivo. Si faltan datos, se envían a Overpass API la posición redondeada a dos decimales y un radio de 2 km. Los datos de tráfico importados manualmente permanecen en el dispositivo. El mapa solicita mosaicos del área visible a OpenStreetMap o al GSI de Japón. Borrar los datos del navegador puede eliminar los recorridos."
   },
   "先に規制データを選んでください": {
-   "en-US": "Select traffic data first."
+   "en-US": "Select traffic data first.",
+   "ko-KR": "먼저 트래픽 데이터를 선택합니다.",
+   "zh-TW": "首先選擇交通資料。",
+   "fr-FR": "Sélectionnez d'abord les données de trafic.",
+   "de-DE": "Wählen Sie zuerst Verkehrsdaten aus.",
+   "es-419": "Seleccione primero los datos de tráfico."
   },
   "交通規制データを読み込み中": {
-   "en-US": "Loading traffic data"
+   "en-US": "Loading traffic data",
+   "ko-KR": "트래픽 데이터 로드 중",
+   "zh-TW": "載入流量資料",
+   "fr-FR": "Chargement des données de trafic",
+   "de-DE": "Verkehrsdaten laden",
+   "es-419": "Carga de datos de tráfico"
   },
   "日本データ：端末保存済み": {
-   "en-US": "Japan data saved"
+   "en-US": "Japan data saved",
+   "ko-KR": "일본 데이터 저장",
+   "zh-TW": "日本資料儲存",
+   "fr-FR": "Données du Japon enregistrées",
+   "de-DE": "Japan Daten gespeichert",
+   "es-419": "Datos de Japón guardados"
   },
   "日本データ：端末保存済み（非ナビ接近データなし）": {
-   "en-US": "Japan data saved without approach data"
+   "en-US": "Japan data saved without approach data",
+   "ko-KR": "접근 데이터 없이 저장된 일본 데이터",
+   "zh-TW": "日本資料儲存不含接近資料",
+   "fr-FR": "Données du Japon enregistrées sans données d'approche",
+   "de-DE": "Japan Daten ohne Anflugdaten gespeichert",
+   "es-419": "Datos de Japón guardados sin datos de acercamiento"
   },
   "日本データ：今回のみ利用（端末保存不可）": {
-   "en-US": "Japan data available for this session only"
+   "en-US": "Japan data available for this session only",
+   "ko-KR": "이 세션에만 사용 가능한 일본 데이터",
+   "zh-TW": "日本 僅為本屆會議提供資料",
+   "fr-FR": "Japon Données disponibles pour cette session uniquement",
+   "de-DE": "Japan Daten nur für diese Sitzung verfügbar",
+   "es-419": "Japón Datos disponibles solo para esta sesión"
   },
   "日本データ：未読込": {
-   "en-US": "No local data loaded"
+   "en-US": "No local data loaded",
+   "ko-KR": "로컬 데이터가 로드되지 않음",
+   "zh-TW": "沒有載入本地資料",
+   "fr-FR": "Aucune donnée locale chargée",
+   "de-DE": "Keine lokalen Daten geladen",
+   "es-419": "No se cargaron datos locales"
   },
   "日本：OSM補完データ取得済み": {
-   "en-US": "Supplemental data loaded"
+   "en-US": "Supplemental data loaded",
+   "ko-KR": "보충 데이터 로드됨",
+   "zh-TW": "載入的補充資料",
+   "fr-FR": "Données supplémentaires chargées",
+   "de-DE": "Zusätzliche Daten geladen",
+   "es-419": "Datos suplementarios cargados"
   },
   "日本：OSM補完データ取得失敗": {
-   "en-US": "Supplemental data unavailable"
+   "en-US": "Supplemental data unavailable",
+   "ko-KR": "보충 데이터를 사용할 수 없음",
+   "zh-TW": "日本：無法取得 OSM 補充資料",
+   "fr-FR": "Données supplémentaires non disponibles",
+   "de-DE": "Ergänzende Daten nicht verfügbar",
+   "es-419": "No se dispone de datos complementarios"
   },
   "海外OSM規制：取得済み（参考）": {
-   "en-US": "International data loaded (advisory)"
+   "en-US": "International data loaded (advisory)",
+   "ko-KR": "국제 데이터 로드 (조언)",
+   "zh-TW": "國際資料載入(咨詢)",
+   "fr-FR": "Données internationales chargées (conseiller)",
+   "de-DE": "Internationale Daten geladen (Ratgeber)",
+   "es-419": "Datos internacionales cargados (asesoramiento)"
   },
   "海外OSM規制：取得できません": {
-   "en-US": "International data unavailable"
+   "en-US": "International data unavailable",
+   "ko-KR": "국제 데이터를 사용할 수 없음",
+   "zh-TW": "海外：無法取得 OSM 交通規定",
+   "fr-FR": "Données internationales non disponibles",
+   "de-DE": "Internationale Daten nicht verfügbar",
+   "es-419": "Datos internacionales no disponibles"
   },
   "日本：通信できないため保存済みの旧データを使用中": {
-   "en-US": "Offline. Using previous traffic data."
+   "en-US": "Offline. Using previous traffic data.",
+   "ko-KR": "이전 트래픽 데이터를 사용합니다.",
+   "zh-TW": "離線。使用以前的流量資料。",
+   "fr-FR": "Hors ligne. Utilisation des données de trafic précédentes.",
+   "de-DE": "Offline. Verwendung vorheriger Verkehrsdaten.",
+   "es-419": "Desconectado. Usando datos de tráfico anteriores."
   },
   "日本：一部取得失敗・再試行待ち": {
-   "en-US": "Some traffic data unavailable. Waiting to retry."
+   "en-US": "Some traffic data unavailable. Waiting to retry.",
+   "ko-KR": "일부 트래픽 데이터를 사용할 수 없습니다. 다시 시도하는 중입니다.",
+   "zh-TW": "某些流量資料不可用。等待重試。",
+   "fr-FR": "Certaines données de trafic ne sont pas disponibles.",
+   "de-DE": "Einige Verkehrsdaten sind nicht verfügbar. Wir warten auf einen Neuversuch.",
+   "es-419": "Algunos datos de tráfico no están disponibles. Esperando a volver a intentarlo."
   },
   "日本：周辺データ取得済み": {
-   "en-US": "Nearby data loaded"
+   "en-US": "Nearby data loaded",
+   "ko-KR": "근처 데이터 로드됨",
+   "zh-TW": "附近資料載入",
+   "fr-FR": "Données à proximité chargées",
+   "de-DE": "In der Nähe Daten geladen",
+   "es-419": "Datos cercanos cargados"
   },
   "日本：この地域の収録なし": {
-   "en-US": "No data for this area"
+   "en-US": "No data for this area",
+   "ko-KR": "이 지역에 대한 데이터가 없습니다",
+   "zh-TW": "此區域沒有資料",
+   "fr-FR": "Aucune donnée pour cette zone",
+   "de-DE": "Keine Daten für diesen Bereich",
+   "es-419": "No hay datos para esta área"
   },
   "日本：ルート沿いを準備中": {
-   "en-US": "Loading route data"
+   "en-US": "Loading route data",
+   "ko-KR": "경로 데이터 로드 중",
+   "zh-TW": "載入路線資料",
+   "fr-FR": "Chargement des données d'itinéraire",
+   "de-DE": "Routendaten laden",
+   "es-419": "Cargando datos de ruta"
   },
   "日本：周辺データを準備中": {
-   "en-US": "Loading nearby data"
+   "en-US": "Loading nearby data",
+   "ko-KR": "인근 데이터 로드 중",
+   "zh-TW": "載入附近資料",
+   "fr-FR": "Chargement des données à proximité",
+   "de-DE": "Daten aus der Nähe laden",
+   "es-419": "Cargando datos cercanos"
   },
   "案内言語": {
    "en-US": "Language",
-   "en-GB": "Language",
-   "en-IN": "Language"
+   "ko-KR": "언어",
+   "zh-TW": "語言",
+   "fr-FR": "Langues",
+   "de-DE": "Sprache",
+   "es-419": "Idioma"
   },
   "音声エンジンを準備中です": {
    "en-US": "Preparing voice engine",
-   "en-GB": "Preparing voice engine",
-   "en-IN": "Preparing voice engine"
+   "ko-KR": "음성 엔진 준비 중",
+   "zh-TW": "準備語音引擎",
+   "fr-FR": "Préparation du moteur vocal",
+   "de-DE": "Vorbereiten der Sprach-Engine",
+   "es-419": "Preparación del motor de voz"
   },
   "音声を利用できません。別の言語を選んでください": {
    "en-US": "Voice unavailable. Choose another language.",
-   "en-GB": "Voice unavailable. Choose another language.",
-   "en-IN": "Voice unavailable. Choose another language."
+   "ko-KR": "음성을 사용할 수 없습니다. 다른 언어를 선택하십시오.",
+   "zh-TW": "語音不可用，請選擇另一種語言。",
+   "fr-FR": "Voix indisponible. Choisissez une autre langue.",
+   "de-DE": "Stimme nicht verfügbar. Wählen Sie eine andere Sprache.",
+   "es-419": "La voz no está disponible. Elige otro idioma."
   },
   "Language /": {
    "en-US": "Language /",
-   "en-GB": "Language /",
-   "en-IN": "Language /"
+   "ko-KR": "언어 / 한국어",
+   "zh-TW": "語言/",
+   "fr-FR": "Langue / langues",
+   "de-DE": "Sprache / Deutsch",
+   "es-419": "Idioma / idioma"
   },
   "-": {
    "en-US": "-",
-   "en-GB": "-",
-   "en-IN": "-"
+   "ko-KR": "- 괜찮아요",
+   "zh-TW": "- 甚麼？",
+   "fr-FR": "- Oui.",
+   "de-DE": "- Ja.",
+   "es-419": "- ¿Por qué?"
   },
   "本体内": {
    "en-US": "Internal storage",
-   "en-GB": "Internal storage",
-   "en-IN": "Internal storage"
+   "ko-KR": "내부 저장 장치",
+   "zh-TW": "內部儲存",
+   "fr-FR": "Capacité de stockage interne",
+   "de-DE": "Interner Speicher 16 GB",
+   "es-419": "Almacenamiento interno de 128 GB"
   },
   "SDカード等の外部ストレージ": {
    "en-US": "SD/external storage",
-   "en-GB": "SD/external storage",
-   "en-IN": "SD/external storage"
+   "ko-KR": "SD/외부 저장 장치",
+   "zh-TW": "SD/外部儲存",
+   "fr-FR": "SD / stockage externe",
+   "de-DE": "SD / externer Speicher",
+   "es-419": "SD/almacenamiento externo"
   },
   "選択した保存先": {
    "en-US": "Selected folder",
-   "en-GB": "Selected folder",
-   "en-IN": "Selected folder"
+   "ko-KR": "선택한 폴더",
+   "zh-TW": "選定的資料夾",
+   "fr-FR": "Dossier sélectionné",
+   "de-DE": "Ausgewählter Ordner",
+   "es-419": "Carpeta seleccionada"
   },
   "標準": {
    "en-US": "Default",
-   "en-GB": "Default",
-   "en-IN": "Default"
+   "ko-KR": "기본값",
+   "zh-TW": "預設",
+   "fr-FR": "Par défaut",
+   "de-DE": "Standard",
+   "es-419": "Predeterminado"
   },
   "STOPPED": {
    "en-US": "STOPPED",
-   "en-GB": "STOPPED",
-   "en-IN": "STOPPED"
+   "ko-KR": "정지됨",
+   "zh-TW": "已停止",
+   "fr-FR": "À L’ARRÊT",
+   "de-DE": "ANGEHALTEN",
+   "es-419": "DETENIDO"
   },
   "重力方向": {
    "en-US": "Gravity reference",
-   "en-GB": "Gravity reference",
-   "en-IN": "Gravity reference"
+   "ko-KR": "중력 참조",
+   "zh-TW": "重力參考系",
+   "fr-FR": "Référence de gravité",
+   "de-DE": "Gravitationsreferenz",
+   "es-419": "Referencia de gravedad"
   },
   "保存完了": {
    "en-US": "Saved",
-   "en-GB": "Saved",
-   "en-IN": "Saved",
-   "fr-FR": "Enregistré"
+   "ko-KR": "저장 완료",
+   "zh-TW": "已儲存",
+   "fr-FR": "Enregistré",
+   "de-DE": "Gespeichert",
+   "es-419": "Guardado"
   },
   "共有できません:": {
    "en-US": "Unable to share:",
-   "en-GB": "Unable to share:",
-   "en-IN": "Unable to share:"
+   "ko-KR": "공유할 수 없음:",
+   "zh-TW": "無法分享:",
+   "fr-FR": "Impossible de partager:",
+   "de-DE": "Kann nicht freigeben:",
+   "es-419": "No se puede compartir:"
   },
   "別のログを選択してください": {
    "en-US": "Choose another log",
-   "en-GB": "Choose another log",
-   "en-IN": "Choose another log"
+   "ko-KR": "다른 로그 선택",
+   "zh-TW": "選擇另一個紀錄",
+   "fr-FR": "Choisir un autre journal",
+   "de-DE": "Ein anderes Protokoll auswählen",
+   "es-419": "Elegir otro registro"
   },
   "Google Earthで「端末からKMLを開く」を選択してください。": {
    "en-US": "In Google Earth, choose Open KML from device.",
-   "en-GB": "In Google Earth, choose Open KML from device.",
-   "en-IN": "In Google Earth, choose Open KML from device."
+   "ko-KR": "Google Earth에서 기기의 KML 파일 열기를 선택하세요.",
+   "zh-TW": "請在 Google Earth 選取「從裝置開啟 KML」。",
+   "fr-FR": "Dans Google Earth, choisissez Ouvrir le fichier KML à partir de l'appareil.",
+   "de-DE": "Wählen Sie in Google Earth KML vom Gerät öffnen aus.",
+   "es-419": "En Google Earth, selecciona Abrir KML desde el dispositivo."
   },
   "準備中": {
    "en-US": "Preparing",
-   "en-GB": "Preparing",
-   "en-IN": "Preparing",
-   "fr-FR": "Préparation"
+   "ko-KR": "준비 중",
+   "zh-TW": "準備",
+   "fr-FR": "Préparation",
+   "de-DE": "Vorbereitung",
+   "es-419": "Preparación"
   },
   "受信中": {
    "en-US": "Receiving",
-   "en-GB": "Receiving",
-   "en-IN": "Receiving",
-   "fr-FR": "Réception"
+   "ko-KR": "수신 중",
+   "zh-TW": "接收中",
+   "fr-FR": "Réception",
+   "de-DE": "Empfang aktiv",
+   "es-419": "Recibiendo"
   },
   "待機": {
    "en-US": "Waiting",
-   "en-GB": "Waiting",
-   "en-IN": "Waiting",
-   "fr-FR": "En attente"
+   "ko-KR": "대기",
+   "zh-TW": "待機",
+   "fr-FR": "En attente",
+   "de-DE": "Warten",
+   "es-419": "En espera"
   },
   "設定済": {
    "en-US": "Ready",
-   "en-GB": "Ready",
-   "en-IN": "Ready"
+   "ko-KR": "설정 완료",
+   "zh-TW": "已設定",
+   "fr-FR": "Prêt",
+   "de-DE": "Bereit",
+   "es-419": "Listo"
   },
   "静止待ち": {
    "en-US": "Hold still",
-   "en-GB": "Hold still",
-   "en-IN": "Hold still",
-   "fr-FR": "Attente de l’arrêt"
+   "ko-KR": "가만히 있어",
+   "zh-TW": "別動",
+   "fr-FR": "Attente de l’arrêt",
+   "de-DE": "Halten Sie sich still",
+   "es-419": "Mantente quieto"
   },
   "未取得": {
    "en-US": "Not set",
-   "en-GB": "Not set",
-   "en-IN": "Not set"
+   "ko-KR": "설정되지 않음",
+   "zh-TW": "未設定",
+   "fr-FR": "Non fixé",
+   "de-DE": "Nicht festgelegt",
+   "es-419": "No establecido"
   },
   "基準姿勢": {
    "en-US": "Reference pose",
-   "en-GB": "Reference pose",
-   "en-IN": "Reference pose",
-   "fr-FR": "Référence"
+   "ko-KR": "기준 자세",
+   "zh-TW": "基準姿勢",
+   "fr-FR": "Position de référence",
+   "de-DE": "Referenzposition",
+   "es-419": "Posición de referencia"
   },
   "ロール軸": {
    "en-US": "Roll axis",
-   "en-GB": "Roll axis",
-   "en-IN": "Roll axis",
-   "fr-FR": "Axe de roulis"
+   "ko-KR": "롤 축",
+   "zh-TW": "側傾軸",
+   "fr-FR": "Axe de roulis",
+   "de-DE": "Rollachse",
+   "es-419": "Eje de balanceo"
   },
   "学習待ち": {
    "en-US": "Learning",
-   "en-GB": "Learning",
-   "en-IN": "Learning"
+   "ko-KR": "학습",
+   "zh-TW": "學習",
+   "fr-FR": "Apprentissage",
+   "de-DE": "Lernen",
+   "es-419": "Aprendizaje"
   },
   "軌跡をタップして前後10秒を表示": {
    "en-US": "Tap the track to view the surrounding 10 seconds",
-   "en-GB": "Tap the track to view the surrounding 10 seconds",
-   "en-IN": "Tap the track to view the surrounding 10 seconds"
+   "ko-KR": "주변 10초를 보려면 트랙을 살짝 누르십시오",
+   "zh-TW": "輕按軌道以查看周圍 10 秒",
+   "fr-FR": "Appuyez sur la piste pour afficher les 10 secondes environnantes",
+   "de-DE": "Tippen Sie auf den Track, um die umliegenden 10 Sekunden anzuzeigen",
+   "es-419": "Toque la pista para ver los 10 segundos circundantes"
   },
   "四輪G：左右＝赤、前後＝青、両方＝紫（0.5Gで最大）": {
    "en-US": "Car G: lateral red, longitudinal blue, combined purple (max at 0.5G)",
-   "en-GB": "Car G: lateral red, longitudinal blue, combined purple (max at 0.5G)",
-   "en-IN": "Car G: lateral red, longitudinal blue, combined purple (max at 0.5G)"
+   "ko-KR": "자동차 G: 측면 빨간색, 길이 파란색, 결합 보라색 (0.5G에서 최대)",
+   "zh-TW": "Car G: 橫向紅色，縱向藍色，組合紫色(0.5G時最大值)",
+   "fr-FR": "Voiture G: rouge latéral, bleu longitudinal, violet combiné (max à 0.5G)",
+   "de-DE": "Auto G: seitlich rot, längs blau, kombiniert violett (max bei 0.5G)",
+   "es-419": "Coche G: rojo lateral, azul longitudinal, púrpura combinado (máximo a 0.5G)"
   },
   "四輪G未記録（灰色）": {
    "en-US": "Car G unavailable (gray)",
-   "en-GB": "Car G unavailable (gray)",
-   "en-IN": "Car G unavailable (gray)"
+   "ko-KR": "자동차 G 사용할 수 없음 (회색)",
+   "zh-TW": "汽車 G 不可用(灰色)",
+   "fr-FR": "Voiture G indisponible (gris)",
+   "de-DE": "Auto G nicht verfügbar (grau)",
+   "es-419": "Coche G no disponible (gris)"
   },
   "二輪BANK角：青0° → 緑10° → 黄20° → 橙30° → 赤40° → 紫50°": {
-   "en-US": "Bike bank: blue 0° → green 10° → yellow 20° → orange 30° → red 40° → purple 50°",
-   "en-GB": "Bike bank: blue 0° → green 10° → yellow 20° → orange 30° → red 40° → purple 50°",
-   "en-IN": "Bike bank: blue 0° → green 10° → yellow 20° → orange 30° → red 40° → purple 50°"
+   "en-US": "Motorcycle lean angle: blue 0° → green 10° → yellow 20° → orange 30° → red 40° → purple 50°",
+   "ko-KR": "바이크 뱅크각: 파랑 0° → 초록 10° → 노랑 20° → 주황 30° → 빨강 40° → 보라 50°",
+   "zh-TW": "機車傾角：藍 0° → 綠 10° → 黃 20° → 橙 30° → 紅 40° → 紫 50°",
+   "fr-FR": "Inclinaison moto : bleu 0° → vert 10° → jaune 20° → orange 30° → rouge 40° → violet 50°",
+   "de-DE": "Schräglage: Blau 0° → Grün 10° → Gelb 20° → Orange 30° → Rot 40° → Violett 50°",
+   "es-419": "Inclinación de la moto: azul 0° → verde 10° → amarillo 20° → naranja 30° → rojo 40° → violeta 50°"
   },
   "BANK角未記録（灰色）": {
    "en-US": "BANK not recorded (gray)",
-   "en-GB": "BANK not recorded (gray)",
-   "en-IN": "BANK not recorded (gray)"
+   "ko-KR": "뱅크각 기록 없음(회색)",
+   "zh-TW": "未記錄傾角（灰色）",
+   "fr-FR": "Inclinaison non enregistrée (gris)",
+   "de-DE": "Schräglage nicht erfasst (grau)",
+   "es-419": "Sin datos de inclinación (gris)"
   },
   "左右G": {
    "en-US": "Lateral G",
-   "en-GB": "Lateral G",
-   "en-IN": "Lateral G",
-   "fr-FR": "G latéral"
+   "ko-KR": "좌우 G",
+   "zh-TW": "左右 G 值",
+   "fr-FR": "Accélération latérale (G)",
+   "de-DE": "Querbeschleunigung (G)",
+   "es-419": "Aceleración lateral (G)"
   },
   "前後G": {
    "en-US": "Longitudinal G",
-   "en-GB": "Longitudinal G",
-   "en-IN": "Longitudinal G",
-   "fr-FR": "G longitudinal"
+   "ko-KR": "앞뒤 G",
+   "zh-TW": "前後 G 值",
+   "fr-FR": "Accélération longitudinale (G)",
+   "de-DE": "Längsbeschleunigung (G)",
+   "es-419": "Aceleración longitudinal (G)"
   },
   "四輪G 記録なし": {
    "en-US": "Car G unavailable",
-   "en-GB": "Car G unavailable",
-   "en-IN": "Car G unavailable"
+   "ko-KR": "자동차 G 사용할 수 없음",
+   "zh-TW": "車G不可用",
+   "fr-FR": "Voiture G indisponible",
+   "de-DE": "Auto G nicht verfügbar",
+   "es-419": "Coche G no disponible"
   },
   "記録なし": {
    "en-US": "No data",
-   "en-GB": "No data",
-   "en-IN": "No data"
+   "ko-KR": "데이터 없음",
+   "zh-TW": "無資料",
+   "fr-FR": "Aucune donnée",
+   "de-DE": "Keine Daten verfügbar",
+   "es-419": "No hay datos"
   },
   "速度": {
    "en-US": "Speed",
-   "en-GB": "Speed",
-   "en-IN": "Speed"
+   "ko-KR": "속도",
+   "zh-TW": "速度",
+   "fr-FR": "Vitesse",
+   "de-DE": "Geschwindigkeit",
+   "es-419": "Velocidad"
   },
   "累積": {
    "en-US": "Total",
-   "en-GB": "Total",
-   "en-IN": "Total"
+   "ko-KR": "합계",
+   "zh-TW": "共計",
+   "fr-FR": "Total :",
+   "de-DE": "Gesamt",
+   "es-419": "Total 2000-2001"
   },
   "左右G赤・前後G青": {
    "en-US": "Lateral G red / Longitudinal G blue",
-   "en-GB": "Lateral G red / Longitudinal G blue",
-   "en-IN": "Lateral G red / Longitudinal G blue"
+   "ko-KR": "측면 G 빨간색 / 길이 G 파란색",
+   "zh-TW": "橫向 G 紅色/縱向 G 藍色",
+   "fr-FR": "G latéral rouge / G longitudinal bleu",
+   "de-DE": "Quer G rot / Längs G blau",
+   "es-419": "G lateral rojo / G longitudinal azul"
   },
   "秒": {
    "en-US": "s",
-   "en-GB": "s",
-   "en-IN": "s"
+   "ko-KR": "초",
+   "zh-TW": "秒",
+   "fr-FR": "s",
+   "de-DE": "s",
+   "es-419": "s"
   },
   "四輪G": {
    "en-US": "Car G",
-   "en-GB": "Car G",
-   "en-IN": "Car G"
+   "ko-KR": "자동차 G",
+   "zh-TW": "汽車 G 值",
+   "fr-FR": "Accélérations en voiture (G)",
+   "de-DE": "G-Kräfte (Auto)",
+   "es-419": "Fuerzas G del auto"
   },
   "二輪BANK": {
-   "en-US": "Bike BANK",
-   "en-GB": "Bike BANK",
-   "en-IN": "Bike BANK"
+   "en-US": "Motorcycle lean angle",
+   "ko-KR": "바이크 뱅크각",
+   "zh-TW": "機車傾角",
+   "fr-FR": "Inclinaison moto",
+   "de-DE": "Motorrad-Schräglage",
+   "es-419": "Inclinación de la moto"
   },
   "点": {
    "en-US": "points",
-   "en-GB": "points",
-   "en-IN": "points"
+   "ko-KR": "포인트",
+   "zh-TW": "點數",
+   "fr-FR": "points",
+   "de-DE": "Punkte",
+   "es-419": "puntos"
   },
   "灰色": {
    "en-US": "gray",
-   "en-GB": "gray",
-   "en-IN": "gray"
+   "ko-KR": "회색color",
+   "zh-TW": "灰色",
+   "fr-FR": "gris",
+   "de-DE": "grau",
+   "es-419": "gris"
   },
   "二輪BANK未記録（灰色）": {
    "en-US": "Bike BANK unavailable (gray)",
-   "en-GB": "Bike BANK unavailable (gray)",
-   "en-IN": "Bike BANK unavailable (gray)"
+   "ko-KR": "바이크 뱅크각 기록 없음(회색)",
+   "zh-TW": "未記錄機車傾角（灰色）",
+   "fr-FR": "Inclinaison moto non enregistrée (gris)",
+   "de-DE": "Schräglage nicht erfasst (grau)",
+   "es-419": "Sin registro de inclinación de la moto (gris)"
   },
   "四輪G未記録": {
    "en-US": "Car G unavailable",
-   "en-GB": "Car G unavailable",
-   "en-IN": "Car G unavailable"
+   "ko-KR": "자동차 G 사용할 수 없음",
+   "zh-TW": "車G不可用",
+   "fr-FR": "Voiture G indisponible",
+   "de-DE": "Auto G nicht verfügbar",
+   "es-419": "Coche G no disponible"
   },
   "GPS軌跡（BANK未記録）": {
    "en-US": "GPS track (BANK unavailable)",
-   "en-GB": "GPS track (BANK unavailable)",
-   "en-IN": "GPS track (BANK unavailable)"
+   "ko-KR": "GPS 경로(뱅크각 기록 없음)",
+   "zh-TW": "GPS 軌跡（無傾角紀錄）",
+   "fr-FR": "Trace GPS sans données d’inclinaison",
+   "de-DE": "GPS-Spur ohne Schräglagendaten",
+   "es-419": "Trayecto GPS sin datos de inclinación"
   },
   "40°以上": {
    "en-US": "40° and above",
-   "en-GB": "40° and above",
-   "en-IN": "40° and above"
+   "ko-KR": "40° 이상",
+   "zh-TW": "40°及以上",
+   "fr-FR": "40° et au-dessus",
+   "de-DE": "40° und höher",
+   "es-419": "40° y más"
   },
   "選択したログ保存先": {
    "en-US": "Selected log folder",
-   "en-GB": "Selected log folder",
-   "en-IN": "Selected log folder"
+   "ko-KR": "선택한 로그 폴더",
+   "zh-TW": "選定的紀錄資料夾",
+   "fr-FR": "Dossier de journal sélectionné",
+   "de-DE": "Ausgewählter Protokollordner",
+   "es-419": "Carpeta de registro seleccionada"
   },
   "選択した保存先にKMLを作成できません": {
    "en-US": "Could not create KML in the selected folder",
-   "en-GB": "Could not create KML in the selected folder",
-   "en-IN": "Could not create KML in the selected folder"
+   "ko-KR": "선택한 폴더에서 KML을 만들 수 없습니다",
+   "zh-TW": "無法在所選資料夾中創建 KML",
+   "fr-FR": "Impossible de créer un fichier KML dans le dossier sélectionné",
+   "de-DE": "KML konnte im ausgewählten Ordner nicht erstellt werden",
+   "es-419": "No se pudo crear KML en la carpeta seleccionada"
   },
   "KMLを書き込めません": {
    "en-US": "Could not write KML",
-   "en-GB": "Could not write KML",
-   "en-IN": "Could not write KML"
+   "ko-KR": "KML을 쓸 수 없음",
+   "zh-TW": "無法寫入 KML",
+   "fr-FR": "Impossible d'écrire KML",
+   "de-DE": "KML konnte nicht geschrieben werden",
+   "es-419": "No se pudo escribir KML"
   },
   "有効なGPSが2点未満です": {
    "en-US": "Fewer than two valid GPS positions",
-   "en-GB": "Fewer than two valid GPS positions",
-   "en-IN": "Fewer than two valid GPS positions"
+   "ko-KR": "유효한 GPS 위치가 2개 미만",
+   "zh-TW": "少於兩個有效 GPS 位置",
+   "fr-FR": "Moins de deux positions GPS valides",
+   "de-DE": "Weniger als zwei gültige GPS-Positionen",
+   "es-419": "Menos de dos posiciones GPS válidas"
   },
   "ファイルを開けません": {
    "en-US": "Unable to open file",
-   "en-GB": "Unable to open file",
-   "en-IN": "Unable to open file"
+   "ko-KR": "파일을 열 수 없음",
+   "zh-TW": "無法打開檔案",
+   "fr-FR": "Impossible d'ouvrir le fichier",
+   "de-DE": "Datei nicht öffnen",
+   "es-419": "No se puede abrir el archivo"
   },
   "KMLの保存先を作成できません": {
    "en-US": "Cannot create KML save destination",
-   "en-GB": "Cannot create KML save destination",
-   "en-IN": "Cannot create KML save destination"
+   "ko-KR": "KML 저장 대상을 만들 수 없음",
+   "zh-TW": "無法創建 KML 儲存目標",
+   "fr-FR": "Impossible de créer une destination de sauvegarde KML",
+   "de-DE": "KML-Speicherziel kann nicht erstellt werden",
+   "es-419": "No se puede crear el destino de guardado de KML"
   },
   "このテスト版には広告・広告SDK・広告ID収集機能はありません。今後広告を導入する場合は、公開情報と必要な同意手段を更新します。": {
    "en-US": "This test build has no ads, ad SDK or advertising-ID collection. Before enabling ads, we will update disclosures and the required consent options.",
-   "en-GB": "This test build has no ads, ad SDK or advertising-ID collection. Before enabling ads, we will update disclosures and the required consent options.",
-   "en-IN": "This test build has no ads, ad SDK or advertising-ID collection. Before enabling ads, we will update disclosures and the required consent options."
+   "ko-KR": "이 테스트 빌드에는 광고, 광고 SDK 또는 광고 ID 컬렉션이 없습니다. 광고를 사용하도록 설정하기 전에 공개 정보 및 필요한 동의 옵션을 업데이트합니다.",
+   "zh-TW": "在啟用廣告之前，我們將更新披露資訊和所需的同意選項，並在此基礎上更新廣告 SDK。",
+   "fr-FR": "Avant d'activer les annonces, nous mettrons à jour les informations à fournir et les options de consentement requises, et nous vous en informerons par e-mail.",
+   "de-DE": "Bevor wir Anzeigen aktivieren, aktualisieren wir die Offenlegungsinformationen und die erforderlichen Einwilligungsoptionen, um sicherzustellen, dass die Anzeigen in der App angezeigt werden.",
+   "es-419": "Esta compilación de prueba no tiene anuncios, SDK de anuncios ni recopilación de identificadores de publicidad. Antes de habilitar los anuncios, actualizaremos las divulgaciones y las opciones de consentimiento requeridas."
   },
   "プライバシーポリシー": {
    "en-US": "Privacy Policy",
-   "en-GB": "Privacy Policy",
-   "en-IN": "Privacy Policy",
-   "fr-FR": "Confidentialité"
+   "ko-KR": "개인정보 처리방침",
+   "zh-TW": "隱私權政策",
+   "fr-FR": "Politique de confidentialité",
+   "de-DE": "Datenschutz",
+   "es-419": "Política de privacidad"
   },
   "出発時の天気と雨の予報を案内": {
    "en-US": "Weather and rain forecast at START",
-   "en-GB": "Weather and rain forecast at START",
-   "en-IN": "Weather and rain forecast at START",
-   "zh-CN": "出发时播报天气和降雨预报",
+   "ko-KR": "출발 시 날씨와 비 예보 안내",
    "zh-TW": "出發時播報天氣與降雨預報",
    "fr-FR": "Annoncer la météo et les risques de pluie au départ",
-   "id-ID": "Umumkan cuaca dan prakiraan hujan saat berangkat",
-   "pt-BR": "Anunciar o tempo e a previsão de chuva ao sair",
-   "hi-IN": "चलते समय मौसम और बारिश का पूर्वानुमान सुनाएँ",
-   "fil-PH": "Ibalita ang lagay ng panahon at posibilidad ng ulan sa pag-alis",
-   "ne-NP": "यात्रा सुरु गर्दा मौसम र वर्षाको पूर्वानुमान सुनाउनुहोस्",
-   "es-419": "Anunciar el tiempo y el pronóstico de lluvia al salir",
    "de-DE": "Wetter und Regenrisiko beim Start ansagen",
-   "it-IT": "Annuncia il meteo e il rischio di pioggia alla partenza",
-   "ko-KR": "출발 시 날씨와 비 예보 안내",
-   "th-TH": "แจ้งสภาพอากาศและโอกาสฝนตกเมื่อออกเดินทาง",
-   "vi-VN": "Thông báo thời tiết và dự báo mưa khi khởi hành",
-   "ms-MY": "Umumkan cuaca dan ramalan hujan ketika bertolak",
-   "bn-BD": "যাত্রার শুরুতে আবহাওয়া ও বৃষ্টির পূর্বাভাস শুনুন",
-   "ta-IN": "புறப்படும்போது வானிலை மற்றும் மழை முன்னறிவிப்பைச் சொல்லவும்",
-   "te-IN": "బయలుదేరేటప్పుడు వాతావరణం, వర్ష సూచన వినిపించు",
-   "tr-TR": "Yola çıkarken hava ve yağış tahminini seslendir",
-   "ar": "إعلان الطقس واحتمال المطر عند الانطلاق"
+   "es-419": "Anunciar el tiempo y el pronóstico de lluvia al salir"
   },
   "有効時だけ現在地を約1km単位に丸めて予報サービスに送信します。": {
    "en-US": "When enabled, your location is rounded to about 1 km and sent to the weather provider.",
-   "en-GB": "When enabled, your location is rounded to about 1 km and sent to the weather provider.",
-   "en-IN": "When enabled, your location is rounded to about 1 km and sent to the weather provider."
+   "ko-KR": "활성화되면 위치가 약 1km로 정렬되고 날씨 제공업체로 전송됩니다.",
+   "zh-TW": "啟用後，您的位置將四捨五入至約 1 公里，併傳送給天氣提供商。",
+   "fr-FR": "Lorsque cette option est activée, votre position est arrondie à environ 1 km et envoyée au fournisseur météo.",
+   "de-DE": "Wenn aktiviert, wird Ihr Standort auf etwa 1 km gerundet und an den Wetterdienst gesendet.",
+   "es-419": "Cuando está habilitado, su ubicación se redondea a aproximadamente 1 km y se envía al proveedor del tiempo."
   },
   "ゴール付近で案内を終了しました。記録は継続します。": {
    "en-US": "Navigation ended near the destination. Recording continues.",
-   "en-GB": "Navigation ended near the destination. Recording continues.",
-   "en-IN": "Navigation ended near the destination. Recording continues.",
-   "fr-FR": "Guidage terminé près de la destination. L’enregistrement continue."
+   "ko-KR": "목적지 근처에서 안내를 종료했습니다. 기록은 계속됩니다.",
+   "zh-TW": "接近目的地，導航已結束。繼續記錄行程。",
+   "fr-FR": "Guidage terminé près de la destination. L’enregistrement continue.",
+   "de-DE": "Zielführung in Zielnähe beendet. Die Aufzeichnung läuft weiter.",
+   "es-419": "Finalizó la navegación cerca del destino. El registro continúa."
   },
   "目的地に到着しました。お疲れ様でした。": {
    "en-US": "Well done. You have reached your destination.",
-   "en-GB": "Well done. You have reached your destination.",
-   "en-IN": "Well done. You have reached your destination.",
-   "zh-CN": "辛苦了。您已到达目的地。",
-   "zh-TW": "辛苦了。您已抵達目的地。",
-   "fr-FR": "Bravo. Vous êtes arrivé à destination.",
-   "id-ID": "Perjalanan selesai. Anda telah tiba di tujuan.",
-   "pt-BR": "Você chegou ao destino. Parabéns!",
-   "hi-IN": "आप गंतव्य पर पहुँच गए हैं। यात्रा पूरी हुई।",
-   "fil-PH": "Nakarating ka na sa destinasyon. Salamat!",
-   "ne-NP": "तपाईं गन्तव्यमा पुग्नुभयो। यात्रा पूरा भयो।",
-   "es-419": "Llegaste a tu destino. ¡Buen trabajo!",
-   "de-DE": "Geschafft. Sie haben Ihr Ziel erreicht.",
-   "it-IT": "Hai raggiunto la destinazione. Ben fatto!",
-   "ko-KR": "수고하셨습니다. 목적지에 도착했습니다.",
-   "th-TH": "ถึงจุดหมายแล้ว การเดินทางเสร็จสิ้น",
-   "vi-VN": "Bạn đã đến nơi. Chúc mừng!",
-   "ms-MY": "Anda telah tiba di destinasi. Syabas!",
-   "bn-BD": "আপনি গন্তব্যে পৌঁছেছেন। যাত্রা সম্পন্ন।",
-   "ta-IN": "நீங்கள் இலக்கை அடைந்துவிட்டீர்கள். பயணம் முடிந்தது.",
-   "te-IN": "మీరు గమ్యస్థానానికి చేరుకున్నారు. ప్రయాణం పూర్తయింది.",
-   "tr-TR": "Hedefinize ulaştınız. İyi iş çıkardınız!",
-   "ar": "لقد وصلت إلى وجهتك. أحسنت."
+   "ko-KR": "목적지에 도착했습니다. 수고하셨습니다.",
+   "zh-TW": "已抵達目的地，辛苦了！",
+   "fr-FR": "Vous êtes à destination. Bonne fin de journée !",
+   "de-DE": "Ziel erreicht. Gute Ankunft!",
+   "es-419": "Llegaste a tu destino. ¡Buen descanso!"
   },
   "走行開始から1時間です。そろそろ休憩はいかがですか？": {
    "en-US": "You have been riding for one hour. Consider taking a break.",
-   "en-GB": "You have been riding for one hour. Consider taking a break.",
-   "en-IN": "You have been riding for one hour. Consider taking a break."
+   "ko-KR": "출발한 지 한 시간이 지났습니다. 잠시 쉬어 가실까요?",
+   "zh-TW": "已經行駛一小時了，要不要休息一下？",
+   "fr-FR": "Déjà une heure de route. Et si on faisait une pause ?",
+   "de-DE": "Schon eine Stunde unterwegs. Wie wäre es mit einer Pause?",
+   "es-419": "Llevas una hora de viaje. ¿Qué tal una pausa?"
   },
   "ログを保存せずに終了しました。": {
    "en-US": "Journey ended without saving a log.",
-   "en-GB": "Journey ended without saving a log.",
-   "en-IN": "Journey ended without saving a log."
+   "ko-KR": "여행이 로그를 저장하지 않고 끝났습니다.",
+   "zh-TW": "行程結束時未儲存紀錄。",
+   "fr-FR": "Le voyage s'est terminé sans enregistrer de journal.",
+   "de-DE": "Die Reise wurde ohne Speichern eines Protokolls beendet.",
+   "es-419": "El viaje terminó sin guardar un registro."
   },
   "ナビ": {
    "en-US": "Navigation",
-   "en-GB": "Navigation",
-   "en-IN": "Navigation",
-   "zh-CN": "导航",
+   "ko-KR": "내비게이션",
    "zh-TW": "導航",
    "fr-FR": "Navigation",
-   "id-ID": "Navigasi",
-   "pt-BR": "Navegação",
-   "hi-IN": "नेविगेशन",
-   "fil-PH": "Nabigasyon",
-   "ne-NP": "नेभिगेसन",
-   "es-419": "Navegación",
    "de-DE": "Navigation",
-   "it-IT": "Navigazione",
-   "ko-KR": "내비게이션",
-   "th-TH": "การนำทาง",
-   "vi-VN": "Điều hướng",
-   "ms-MY": "Navigasi",
-   "bn-BD": "নেভিগেশন",
-   "ta-IN": "வழிசெலுத்தல்",
-   "te-IN": "నావిగేషన్",
-   "tr-TR": "Navigasyon",
-   "ar": "الملاحة"
+   "es-419": "Navegación"
   },
   "メイン表示": {
    "en-US": "Main display",
-   "en-GB": "Main display",
-   "en-IN": "Main display",
-   "zh-CN": "主画面",
+   "ko-KR": "기본 화면",
    "zh-TW": "主畫面",
    "fr-FR": "Affichage principal",
-   "id-ID": "Tampilan utama",
-   "pt-BR": "Tela principal",
-   "hi-IN": "मुख्य प्रदर्शन",
-   "fil-PH": "Pangunahing display",
-   "ne-NP": "मुख्य प्रदर्शन",
-   "es-419": "Pantalla principal",
    "de-DE": "Hauptanzeige",
-   "it-IT": "Schermata principale",
-   "ko-KR": "기본 화면",
-   "th-TH": "หน้าจอหลัก",
-   "vi-VN": "Màn hình chính",
-   "ms-MY": "Paparan utama",
-   "bn-BD": "মূল প্রদর্শন",
-   "ta-IN": "முதன்மைக் காட்சி",
-   "te-IN": "ప్రధాన ప్రదర్శన",
-   "tr-TR": "Ana ekran",
-   "ar": "الشاشة الرئيسية"
+   "es-419": "Pantalla principal"
   },
   "車両G": {
    "en-US": "Vehicle G",
-   "en-GB": "Vehicle G",
-   "en-IN": "Vehicle G",
-   "zh-CN": "车辆 G 值",
+   "ko-KR": "차량 G",
    "zh-TW": "車輛 G 值",
    "fr-FR": "Accélération G",
-   "id-ID": "G kendaraan",
-   "pt-BR": "Aceleração G",
-   "hi-IN": "वाहन G",
-   "fil-PH": "G ng sasakyan",
-   "ne-NP": "सवारी G",
-   "es-419": "Fuerza G",
    "de-DE": "Fahrzeug-G",
-   "it-IT": "Accelerazione G",
-   "ko-KR": "차량 G",
-   "th-TH": "ค่า G ของรถ",
-   "vi-VN": "Gia tốc G",
-   "ms-MY": "G kenderaan",
-   "bn-BD": "গাড়ির G",
-   "ta-IN": "வாகன G",
-   "te-IN": "వాహన G",
-   "tr-TR": "Araç G",
-   "ar": "تسارع المركبة"
+   "es-419": "Fuerza G"
   },
   "バンク角": {
    "en-US": "Lean angle",
-   "en-GB": "Lean angle",
-   "en-IN": "Lean angle",
-   "zh-CN": "倾斜角",
-   "zh-TW": "傾斜角",
-   "fr-FR": "Angle d'inclinaison",
-   "id-ID": "Sudut kemiringan",
-   "pt-BR": "Ângulo de inclinação",
-   "hi-IN": "झुकाव कोण",
-   "fil-PH": "Anggulo ng pagkahilig",
-   "ne-NP": "झुकाव कोण",
-   "es-419": "Ángulo de inclinación",
-   "de-DE": "Schräglage",
-   "it-IT": "Angolo di piega",
    "ko-KR": "뱅크각",
-   "th-TH": "มุมเอียง",
-   "vi-VN": "Góc nghiêng",
-   "ms-MY": "Sudut condong",
-   "bn-BD": "হেলন কোণ",
-   "ta-IN": "சாய்வு கோணம்",
-   "te-IN": "వంపు కోణం",
-   "tr-TR": "Yatış açısı",
-   "ar": "زاوية الميل"
+   "zh-TW": "傾角",
+   "fr-FR": "Angle d’inclinaison",
+   "de-DE": "Schräglage",
+   "es-419": "Ángulo de inclinación"
   },
   "案内図": {
    "en-US": "Guidance map",
-   "en-GB": "Guidance map",
-   "en-IN": "Guidance map",
-   "zh-CN": "引导图",
-   "zh-TW": "導引圖",
-   "fr-FR": "Carte de guidage",
-   "id-ID": "Peta panduan",
-   "pt-BR": "Mapa de orientação",
-   "hi-IN": "मार्गदर्शन नक्शा",
-   "fil-PH": "Mapa ng gabay",
-   "ne-NP": "मार्गदर्शन नक्सा",
-   "es-419": "Mapa de guía",
-   "de-DE": "Navigationskarte",
-   "it-IT": "Mappa di guida",
-   "ko-KR": "안내도",
-   "th-TH": "แผนที่นำทาง",
-   "vi-VN": "Bản đồ dẫn đường",
-   "ms-MY": "Peta panduan",
-   "bn-BD": "নির্দেশনা মানচিত্র",
-   "ta-IN": "வழிகாட்டி வரைபடம்",
-   "te-IN": "మార్గదర్శక పటం",
-   "tr-TR": "Yol haritası",
-   "ar": "خريطة الإرشاد"
+   "ko-KR": "교차로 안내도",
+   "zh-TW": "路口示意圖",
+   "fr-FR": "Plan du carrefour",
+   "de-DE": "Kreuzungsskizze",
+   "es-419": "Esquema del cruce"
   },
   "カーブの半径": {
    "en-US": "Curve radius",
-   "en-GB": "Curve radius",
-   "en-IN": "Curve radius",
-   "zh-CN": "弯道半径",
+   "ko-KR": "커브 반경",
    "zh-TW": "彎道半徑",
    "fr-FR": "Rayon des virages",
-   "id-ID": "Radius tikungan",
-   "pt-BR": "Raio da curva",
-   "hi-IN": "मोड़ की त्रिज्या",
-   "fil-PH": "Radius ng kurbada",
-   "ne-NP": "मोडको त्रिज्या",
-   "es-419": "Radio de curva",
    "de-DE": "Kurvenradius",
-   "it-IT": "Raggio della curva",
-   "ko-KR": "커브 반경",
-   "th-TH": "รัศมีโค้ง",
-   "vi-VN": "Bán kính cua",
-   "ms-MY": "Jejari selekoh",
-   "bn-BD": "বাঁকের ব্যাসার্ধ",
-   "ta-IN": "வளைவு ஆரம்",
-   "te-IN": "మలుపు వ్యాసార్థం",
-   "tr-TR": "Viraj yarıçapı",
-   "ar": "نصف قطر المنعطف"
+   "es-419": "Radio de curva"
   },
   "表示": {
    "en-US": "Display",
-   "en-GB": "Display",
-   "en-IN": "Display",
-   "zh-CN": "显示",
+   "ko-KR": "표시",
    "zh-TW": "顯示",
    "fr-FR": "Afficher",
-   "id-ID": "Tampilkan",
-   "pt-BR": "Exibir",
-   "hi-IN": "दिखाएँ",
-   "fil-PH": "Ipakita",
-   "ne-NP": "देखाउनुहोस्",
-   "es-419": "Mostrar",
    "de-DE": "Anzeigen",
-   "it-IT": "Mostra",
-   "ko-KR": "표시",
-   "th-TH": "แสดง",
-   "vi-VN": "Hiển thị",
-   "ms-MY": "Papar",
-   "bn-BD": "দেখান",
-   "ta-IN": "காட்டு",
-   "te-IN": "చూపించు",
-   "tr-TR": "Göster",
-   "ar": "عرض"
+   "es-419": "Mostrar"
   },
   "ブレーキングポイントを音声案内": {
    "en-US": "Announce braking point",
-   "en-GB": "Announce braking point",
-   "en-IN": "Announce braking point",
-   "zh-CN": "语音提示制动点",
+   "ko-KR": "제동 지점 음성 안내",
    "zh-TW": "語音提示煞車點",
    "fr-FR": "Annonce vocale du point de freinage",
-   "id-ID": "Panduan suara titik pengereman",
-   "pt-BR": "Avisar ponto de frenagem por voz",
-   "hi-IN": "ब्रेकिंग पॉइंट की आवाज़ में सूचना",
-   "fil-PH": "Ipahayag ang punto ng pagpreno",
-   "ne-NP": "ब्रेकिङ बिन्दुमा आवाज सूचना",
-   "es-419": "Avisar punto de frenado",
    "de-DE": "Bremspunkt ansagen",
-   "it-IT": "Annuncia punto di frenata",
-   "ko-KR": "제동 지점 음성 안내",
-   "th-TH": "แจ้งจุดเบรกด้วยเสียง",
-   "vi-VN": "Thông báo điểm phanh bằng giọng nói",
-   "ms-MY": "Sebut titik membrek",
-   "bn-BD": "ব্রেকিং পয়েন্ট ঘোষণা",
-   "ta-IN": "பிரேக் இடத்தை குரலில் அறிவி",
-   "te-IN": "బ్రేకింగ్ పాయింట్‌ను చెప్పు",
-   "tr-TR": "Fren noktasını sesli bildir",
-   "ar": "الإعلان الصوتي عن نقطة الكبح"
+   "es-419": "Avisar punto de frenado"
   },
   "各種パラメータ": {
    "en-US": "Parameters",
-   "en-GB": "Parameters",
-   "en-IN": "Parameters",
-   "zh-CN": "各项参数",
+   "ko-KR": "매개변수",
    "zh-TW": "各項參數",
    "fr-FR": "Paramètres",
-   "id-ID": "Parameter",
-   "pt-BR": "Parâmetros",
-   "hi-IN": "पैरामीटर",
-   "fil-PH": "Mga parametro",
-   "ne-NP": "प्यारामिटर",
-   "es-419": "Parámetros",
    "de-DE": "Parameter",
-   "it-IT": "Parametri",
-   "ko-KR": "매개변수",
-   "th-TH": "พารามิเตอร์",
-   "vi-VN": "Thông số",
-   "ms-MY": "Parameter",
-   "bn-BD": "পরামিতি",
-   "ta-IN": "அளவுருக்கள்",
-   "te-IN": "పారామితులు",
-   "tr-TR": "Parametreler",
-   "ar": "المعلمات"
+   "es-419": "Parámetros"
   },
   "開発者モード": {
    "en-US": "Developer mode",
-   "en-GB": "Developer mode",
-   "en-IN": "Developer mode",
-   "zh-CN": "开发者模式",
+   "ko-KR": "개발자 모드",
    "zh-TW": "開發者模式",
    "fr-FR": "Mode développeur",
-   "id-ID": "Mode pengembang",
-   "pt-BR": "Modo de desenvolvedor",
-   "hi-IN": "डेवलपर मोड",
-   "fil-PH": "Developer mode",
-   "ne-NP": "विकासकर्ता मोड",
-   "es-419": "Modo de desarrollador",
    "de-DE": "Entwicklermodus",
-   "it-IT": "Modalità sviluppatore",
-   "ko-KR": "개발자 모드",
-   "th-TH": "โหมดนักพัฒนา",
-   "vi-VN": "Chế độ nhà phát triển",
-   "ms-MY": "Mod pembangun",
-   "bn-BD": "ডেভেলপার মোড",
-   "ta-IN": "உருவாக்குநர் பயன்முறை",
-   "te-IN": "డెవలపర్ మోడ్",
-   "tr-TR": "Geliştirici modu",
-   "ar": "وضع المطور"
+   "es-419": "Modo de desarrollador"
   },
   "GPSログ再生": {
    "en-US": "Replay GPS log",
-   "en-GB": "Replay GPS log",
-   "en-IN": "Replay GPS log",
-   "zh-CN": "回放 GPS 日志",
+   "ko-KR": "GPS 로그 재생",
    "zh-TW": "重播 GPS 紀錄",
    "fr-FR": "Rejouer le journal GPS",
-   "id-ID": "Putar ulang log GPS",
-   "pt-BR": "Reproduzir registro GPS",
-   "hi-IN": "GPS लॉग पुनः चलाएँ",
-   "fil-PH": "I-replay ang GPS log",
-   "ne-NP": "GPS लग पुनः चलाउनुहोस्",
-   "es-419": "Reproducir registro GPS",
    "de-DE": "GPS-Protokoll abspielen",
-   "it-IT": "Riproduci registro GPS",
-   "ko-KR": "GPS 로그 재생",
-   "th-TH": "เล่นบันทึก GPS",
-   "vi-VN": "Phát lại nhật ký GPS",
-   "ms-MY": "Main semula log GPS",
-   "bn-BD": "জিপিএস লগ পুনরায় চালান",
-   "ta-IN": "GPS பதிவை மீண்டும் இயக்கு",
-   "te-IN": "GPS లాగ్‌ను మళ్లీ ప్లే చేయి",
-   "tr-TR": "GPS kaydını oynat",
-   "ar": "إعادة تشغيل سجل GPS"
+   "es-419": "Reproducir registro GPS"
   },
   "詳細LOG（200Hz）": {
    "en-US": "Detailed log (200 Hz)",
-   "en-GB": "Detailed log (200 Hz)",
-   "en-IN": "Detailed log (200 Hz)",
-   "zh-CN": "详细日志（200 Hz）",
+   "ko-KR": "상세 로그 (200 Hz)",
    "zh-TW": "詳細紀錄（200 Hz）",
    "fr-FR": "Journal détaillé (200 Hz)",
-   "id-ID": "Log rinci (200 Hz)",
-   "pt-BR": "Registro detalhado (200 Hz)",
-   "hi-IN": "विस्तृत लॉग (200 Hz)",
-   "fil-PH": "Detalyadong log (200 Hz)",
-   "ne-NP": "विस्तृत लग (200 Hz)",
-   "es-419": "Registro detallado (200 Hz)",
    "de-DE": "Detailprotokoll (200 Hz)",
-   "it-IT": "Registro dettagliato (200 Hz)",
-   "ko-KR": "상세 로그 (200 Hz)",
-   "th-TH": "บันทึกละเอียด (200 Hz)",
-   "vi-VN": "Nhật ký chi tiết (200 Hz)",
-   "ms-MY": "Log terperinci (200 Hz)",
-   "bn-BD": "বিস্তারিত লগ (200 Hz)",
-   "ta-IN": "விரிவான பதிவு (200 Hz)",
-   "te-IN": "వివరణాత్మక లాగ్ (200 Hz)",
-   "tr-TR": "Ayrıntılı kayıt (200 Hz)",
-   "ar": "سجل تفصيلي (200 Hz)"
+   "es-419": "Registro detallado (200 Hz)"
   },
   "カーブ進入速度を音声案内": {
    "en-US": "Announce corner-entry speed",
-   "en-GB": "Announce corner-entry speed",
-   "en-IN": "Announce corner-entry speed",
-   "zh-CN": "语音提示入弯速度",
+   "ko-KR": "코너 진입 속도 음성 안내",
    "zh-TW": "語音提示入彎速度",
    "fr-FR": "Annonce vocale de la vitesse d'entrée en virage",
-   "id-ID": "Sebut kecepatan masuk tikungan",
-   "pt-BR": "Anunciar velocidade de entrada na curva",
-   "hi-IN": "मोड़ में प्रवेश गति बताएँ",
-   "fil-PH": "Sabihin ang bilis sa pagpasok sa kurbada",
-   "ne-NP": "मोड प्रवेश गति बताउनुहोस्",
-   "es-419": "Avisar velocidad de entrada en curva",
    "de-DE": "Kurveneinfahrgeschwindigkeit ansagen",
-   "it-IT": "Annuncia velocità d'ingresso curva",
-   "ko-KR": "코너 진입 속도 음성 안내",
-   "th-TH": "บอกความเร็วเข้าโค้ง",
-   "vi-VN": "Thông báo tốc độ vào cua",
-   "ms-MY": "Sebut kelajuan masuk selekoh",
-   "bn-BD": "বাঁকে প্রবেশের গতি বলুন",
-   "ta-IN": "வளைவு நுழைவு வேகத்தை அறிவி",
-   "te-IN": "మలుపులో ప్రవేశ వేగాన్ని చెప్పు",
-   "tr-TR": "Viraja giriş hızını sesli bildir",
-   "ar": "الإعلان عن سرعة دخول المنعطف"
+   "es-419": "Avisar velocidad de entrada en curva"
   },
   "Log保存": {
    "en-US": "Save logs",
-   "en-GB": "Save logs",
-   "en-IN": "Save logs",
-   "zh-CN": "保存日志",
+   "ko-KR": "로그 저장",
    "zh-TW": "儲存紀錄",
    "fr-FR": "Enregistrer les journaux",
-   "id-ID": "Simpan log",
-   "pt-BR": "Salvar registros",
-   "hi-IN": "लॉग सहेजें",
-   "fil-PH": "I-save ang log",
-   "ne-NP": "लग बचत गर्नुहोस्",
-   "es-419": "Guardar registros",
    "de-DE": "Logs speichern",
-   "it-IT": "Salva registri",
-   "ko-KR": "로그 저장",
-   "th-TH": "บันทึกข้อมูล",
-   "vi-VN": "Lưu nhật ký",
-   "ms-MY": "Simpan log",
-   "bn-BD": "লগ সংরক্ষণ",
-   "ta-IN": "பதிவைச் சேமி",
-   "te-IN": "లాగ్‌ను సేవ్ చేయి",
-   "tr-TR": "Günlükleri kaydet",
-   "ar": "حفظ السجلات"
+   "es-419": "Guardar registros"
   },
   "標準フォルダに戻す": {
    "en-US": "Restore default folder",
-   "en-GB": "Restore default folder",
-   "en-IN": "Restore default folder",
-   "zh-CN": "恢复默认文件夹",
+   "ko-KR": "기본 폴더로 복원",
    "zh-TW": "還原預設資料夾",
    "fr-FR": "Rétablir le dossier par défaut",
-   "id-ID": "Kembalikan folder bawaan",
-   "pt-BR": "Restaurar pasta padrão",
-   "hi-IN": "डिफ़ॉल्ट फ़ोल्डर बहाल करें",
-   "fil-PH": "Ibalik ang default na folder",
-   "ne-NP": "पूर्वनिर्धारित फोल्डरमा फर्काउनुहोस्",
-   "es-419": "Restablecer carpeta predeterminada",
    "de-DE": "Standardordner wiederherstellen",
-   "it-IT": "Ripristina cartella predefinita",
-   "ko-KR": "기본 폴더로 복원",
-   "th-TH": "คืนค่าโฟลเดอร์เริ่มต้น",
-   "vi-VN": "Khôi phục thư mục mặc định",
-   "ms-MY": "Pulihkan folder lalai",
-   "bn-BD": "ডিফল্ট ফোল্ডার পুনরুদ্ধার",
-   "ta-IN": "இயல்புநிலை அடைவை மீட்டமை",
-   "te-IN": "డిఫాల్ట్ ఫోల్డర్‌ను పునరుద్ధరించు",
-   "tr-TR": "Varsayılan klasöre dön",
-   "ar": "استعادة المجلد الافتراضي"
+   "es-419": "Restablecer carpeta predeterminada"
   },
   "ルート編集": {
    "en-US": "Edit route",
-   "en-GB": "Edit route",
-   "en-IN": "Edit route",
-   "zh-CN": "编辑路线",
+   "ko-KR": "경로 편집",
    "zh-TW": "編輯路線",
    "fr-FR": "Modifier l'itinéraire",
-   "id-ID": "Edit rute",
-   "pt-BR": "Editar rota",
-   "hi-IN": "रूट संपादित करें",
-   "fil-PH": "I-edit ang ruta",
-   "ne-NP": "मार्ग सम्पादन",
-   "es-419": "Editar ruta",
    "de-DE": "Route bearbeiten",
-   "it-IT": "Modifica percorso",
-   "ko-KR": "경로 편집",
-   "th-TH": "แก้ไขเส้นทาง",
-   "vi-VN": "Sửa lộ trình",
-   "ms-MY": "Edit laluan",
-   "bn-BD": "রুট সম্পাদনা",
-   "ta-IN": "பாதையைத் திருத்து",
-   "te-IN": "మార్గాన్ని సవరించు",
-   "tr-TR": "Rotayı düzenle",
-   "ar": "تعديل المسار"
+   "es-419": "Editar ruta"
   },
   "行き先を入力": {
    "en-US": "Enter destination",
-   "en-GB": "Enter destination",
-   "en-IN": "Enter destination",
-   "zh-CN": "输入目的地",
+   "ko-KR": "목적지 입력",
    "zh-TW": "輸入目的地",
    "fr-FR": "Saisir la destination",
-   "id-ID": "Masukkan tujuan",
-   "pt-BR": "Digite o destino",
-   "hi-IN": "गंतव्य दर्ज करें",
-   "fil-PH": "Ilagay ang destinasyon",
-   "ne-NP": "गन्तव्य लेख्नुहोस्",
-   "es-419": "Escribir destino",
    "de-DE": "Ziel eingeben",
-   "it-IT": "Inserisci destinazione",
-   "ko-KR": "목적지 입력",
-   "th-TH": "ป้อนจุดหมาย",
-   "vi-VN": "Nhập điểm đến",
-   "ms-MY": "Masukkan destinasi",
-   "bn-BD": "গন্তব্য লিখুন",
-   "ta-IN": "இலக்கை உள்ளிடு",
-   "te-IN": "గమ్యాన్ని నమోదు చేయండి",
-   "tr-TR": "Hedef girin",
-   "ar": "أدخل الوجهة"
+   "es-419": "Escribir destino"
   },
   "検索": {
    "en-US": "Search",
-   "en-GB": "Search",
-   "en-IN": "Search",
-   "zh-CN": "搜索",
+   "ko-KR": "검색",
    "zh-TW": "搜尋",
    "fr-FR": "Rechercher",
-   "id-ID": "Cari",
-   "pt-BR": "Pesquisar",
-   "hi-IN": "खोजें",
-   "fil-PH": "Hanapin",
-   "ne-NP": "खोज्नुहोस्",
-   "es-419": "Buscar",
    "de-DE": "Suchen",
-   "it-IT": "Cerca",
-   "ko-KR": "검색",
-   "th-TH": "ค้นหา",
-   "vi-VN": "Tìm kiếm",
-   "ms-MY": "Cari",
-   "bn-BD": "খুঁজুন",
-   "ta-IN": "தேடு",
-   "te-IN": "శోధించు",
-   "tr-TR": "Ara",
-   "ar": "بحث"
+   "es-419": "Buscar"
   },
   "ルート保存": {
    "en-US": "Save route",
-   "en-GB": "Save route",
-   "en-IN": "Save route",
-   "zh-CN": "保存路线",
+   "ko-KR": "경로 저장",
    "zh-TW": "儲存路線",
    "fr-FR": "Enregistrer l'itinéraire",
-   "id-ID": "Simpan rute",
-   "pt-BR": "Salvar rota",
-   "hi-IN": "रूट सहेजें",
-   "fil-PH": "I-save ang ruta",
-   "ne-NP": "मार्ग बचत",
-   "es-419": "Guardar ruta",
    "de-DE": "Route speichern",
-   "it-IT": "Salva percorso",
-   "ko-KR": "경로 저장",
-   "th-TH": "บันทึกเส้นทาง",
-   "vi-VN": "Lưu lộ trình",
-   "ms-MY": "Simpan laluan",
-   "bn-BD": "রুট সংরক্ষণ",
-   "ta-IN": "பாதையைச் சேமி",
-   "te-IN": "మార్గాన్ని సేవ్ చేయి",
-   "tr-TR": "Rotayı kaydet",
-   "ar": "حفظ المسار"
+   "es-419": "Guardar ruta"
   },
   "読込": {
    "en-US": "Load",
-   "en-GB": "Load",
-   "en-IN": "Load",
-   "zh-CN": "加载",
+   "ko-KR": "불러오기",
    "zh-TW": "載入",
    "fr-FR": "Charger",
-   "id-ID": "Muat",
-   "pt-BR": "Carregar",
-   "hi-IN": "लोड करें",
-   "fil-PH": "Buksan",
-   "ne-NP": "लोड गर्नुहोस्",
-   "es-419": "Cargar",
    "de-DE": "Laden",
-   "it-IT": "Carica",
-   "ko-KR": "불러오기",
-   "th-TH": "โหลด",
-   "vi-VN": "Tải",
-   "ms-MY": "Muat",
-   "bn-BD": "লোড",
-   "ta-IN": "ஏற்று",
-   "te-IN": "లోడ్ చేయి",
-   "tr-TR": "Yükle",
-   "ar": "تحميل"
+   "es-419": "Cargar"
   },
   "ルート検索モード": {
    "en-US": "Route mode",
-   "en-GB": "Route mode",
-   "en-IN": "Route mode",
-   "zh-CN": "路线模式",
+   "ko-KR": "경로 검색 방식",
    "zh-TW": "路線模式",
    "fr-FR": "Mode de calcul de l’itinéraire",
-   "id-ID": "Mode rute",
-   "pt-BR": "Modo de rota",
-   "hi-IN": "मार्ग मोड",
-   "fil-PH": "Uri ng ruta",
-   "ne-NP": "मार्ग मोड",
-   "es-419": "Tipo de ruta",
    "de-DE": "Routenmodus",
-   "it-IT": "Modalità percorso",
-   "ko-KR": "경로 검색 방식",
-   "th-TH": "โหมดเส้นทาง",
-   "vi-VN": "Chế độ lộ trình",
-   "ms-MY": "Mod laluan",
-   "bn-BD": "রুট মোড",
-   "ta-IN": "பாதை முறை",
-   "te-IN": "మార్గం విధానం",
-   "tr-TR": "Rota modu",
-   "ar": "وضع المسار"
+   "es-419": "Tipo de ruta"
   },
   "ここを経由して次へ": {
    "en-US": "Via here, then continue",
-   "en-GB": "Via here, then continue",
-   "en-IN": "Via here, then continue",
-   "zh-CN": "经此继续",
+   "ko-KR": "여기를 경유하여 다음으로",
    "zh-TW": "經此繼續",
    "fr-FR": "Passer ici puis continuer",
-   "id-ID": "Lewat sini, lalu lanjut",
-   "pt-BR": "Passar por aqui e continuar",
-   "hi-IN": "यहाँ होकर आगे",
-   "fil-PH": "Dumaan dito, saka magpatuloy",
-   "ne-NP": "यहाँ हुँदै अगाडि",
-   "es-419": "Pasar por aquí y seguir",
    "de-DE": "Über hier weiter",
-   "it-IT": "Passa qui e prosegui",
-   "ko-KR": "여기를 경유하여 다음으로",
-   "th-TH": "ผ่านที่นี่แล้วไปต่อ",
-   "vi-VN": "Đi qua đây rồi tiếp tục",
-   "ms-MY": "Lalui sini, kemudian teruskan",
-   "bn-BD": "এখানে হয়ে এগোন",
-   "ta-IN": "இவ்வழியாகத் தொடர்ந்து செல்",
-   "te-IN": "ఇక్కడి మీదుగా కొనసాగు",
-   "tr-TR": "Buradan geç ve devam et",
-   "ar": "مرّ من هنا ثم تابع"
+   "es-419": "Pasar por aquí y seguir"
   },
   "目的地": {
    "en-US": "Destination",
-   "en-GB": "Destination",
-   "en-IN": "Destination",
-   "zh-CN": "目的地",
+   "ko-KR": "목적지",
    "zh-TW": "目的地",
    "fr-FR": "Destination",
-   "id-ID": "Tujuan",
-   "pt-BR": "Destino",
-   "hi-IN": "गंतव्य",
-   "fil-PH": "Destinasyon",
-   "ne-NP": "गन्तव्य",
-   "es-419": "Destino",
    "de-DE": "Ziel",
-   "it-IT": "Destinazione",
-   "ko-KR": "목적지",
-   "th-TH": "จุดหมาย",
-   "vi-VN": "Điểm đến",
-   "ms-MY": "Destinasi",
-   "bn-BD": "গন্তব্য",
-   "ta-IN": "இலக்கு",
-   "te-IN": "గమ్యం",
-   "tr-TR": "Hedef",
-   "ar": "الوجهة"
+   "es-419": "Destino"
   },
   "履歴": {
    "en-US": "History",
-   "en-GB": "History",
-   "en-IN": "History",
-   "zh-CN": "历史",
+   "ko-KR": "기록",
    "zh-TW": "歷史",
    "fr-FR": "Historique",
-   "id-ID": "Riwayat",
-   "pt-BR": "Histórico",
-   "hi-IN": "इतिहास",
-   "fil-PH": "Kasaysayan",
-   "ne-NP": "इतिहास",
-   "es-419": "Historial",
    "de-DE": "Verlauf",
-   "it-IT": "Cronologia",
-   "ko-KR": "기록",
-   "th-TH": "ประวัติ",
-   "vi-VN": "Lịch sử",
-   "ms-MY": "Sejarah",
-   "bn-BD": "ইতিহাস",
-   "ta-IN": "வரலாறு",
-   "te-IN": "చరిత్ర",
-   "tr-TR": "Geçmiş",
-   "ar": "السجل"
+   "es-419": "Historial"
   },
   "ナビ操作": {
    "en-US": "Nav controls",
-   "en-GB": "Nav controls",
-   "en-IN": "Nav controls",
-   "zh-CN": "导航操作",
+   "ko-KR": "내비게이션 조작",
    "zh-TW": "導航操作",
    "fr-FR": "Commandes de navigation",
-   "id-ID": "Kontrol navigasi",
-   "pt-BR": "Controles de navegação",
-   "hi-IN": "नेविगेशन नियंत्रण",
-   "fil-PH": "Mga kontrol ng nabigasyon",
-   "ne-NP": "नेभिगेसन नियन्त्रण",
-   "es-419": "Controles de navegación",
    "de-DE": "Navigationssteuerung",
-   "it-IT": "Comandi navigazione",
-   "ko-KR": "내비게이션 조작",
-   "th-TH": "ควบคุมการนำทาง",
-   "vi-VN": "Điều khiển điều hướng",
-   "ms-MY": "Kawalan navigasi",
-   "bn-BD": "নেভিগেশন নিয়ন্ত্রণ",
-   "ta-IN": "வழிசெலுத்தல் கட்டுப்பாடு",
-   "te-IN": "నావిగేషన్ నియంత్రణలు",
-   "tr-TR": "Navigasyon kontrolleri",
-   "ar": "عناصر التحكم بالملاحة"
+   "es-419": "Controles de navegación"
   },
   "行先を入力": {
    "en-US": "Enter destination",
-   "en-GB": "Enter destination",
-   "en-IN": "Enter destination",
-   "zh-CN": "输入目的地",
+   "ko-KR": "목적지 입력",
    "zh-TW": "輸入目的地",
    "fr-FR": "Saisir la destination",
-   "id-ID": "Masukkan tujuan",
-   "pt-BR": "Digite o destino",
-   "hi-IN": "गंतव्य दर्ज करें",
-   "fil-PH": "Ilagay ang destinasyon",
-   "ne-NP": "गन्तव्य लेख्नुहोस्",
-   "es-419": "Escribir destino",
    "de-DE": "Ziel eingeben",
-   "it-IT": "Inserisci destinazione",
-   "ko-KR": "목적지 입력",
-   "th-TH": "ป้อนจุดหมาย",
-   "vi-VN": "Nhập điểm đến",
-   "ms-MY": "Masukkan destinasi",
-   "bn-BD": "গন্তব্য লিখুন",
-   "ta-IN": "இலக்கை உள்ளிடு",
-   "te-IN": "గమ్యాన్ని నమోదు చేయండి",
-   "tr-TR": "Hedef girin",
-   "ar": "أدخل الوجهة"
+   "es-419": "Escribir destino"
   },
   "行先": {
    "en-US": "Destination",
-   "en-GB": "Destination",
-   "en-IN": "Destination"
+   "ko-KR": "목적지",
+   "zh-TW": "目的地",
+   "fr-FR": "Destination",
+   "de-DE": "Ziel",
+   "es-419": "Destino"
   },
   "拡大": {
    "en-US": "Enlarge map",
-   "en-GB": "Enlarge map",
-   "en-IN": "Enlarge map"
+   "ko-KR": "지도 확대",
+   "zh-TW": "放大地圖",
+   "fr-FR": "Agrandir la carte",
+   "de-DE": "Karte vergrößern",
+   "es-419": "Agrandar el mapa"
   },
   "経路計算中…": {
    "en-US": "Calculating route…",
-   "en-GB": "Calculating route…",
-   "en-IN": "Calculating route…"
+   "ko-KR": "경로 계산 중...",
+   "zh-TW": "正在計算路線",
+   "fr-FR": "Calcul de l'itinéraire…",
+   "de-DE": "Route wird berechnet…",
+   "es-419": "Calculando la ruta…"
   },
   "経路を計算しています…": {
    "en-US": "Calculating route…",
-   "en-GB": "Calculating route…",
-   "en-IN": "Calculating route…"
+   "ko-KR": "경로 계산 중...",
+   "zh-TW": "正在計算路線",
+   "fr-FR": "Calcul de l'itinéraire…",
+   "de-DE": "Route wird berechnet…",
+   "es-419": "Calculando la ruta…"
   },
   "再検索": {
    "en-US": "Retry search",
-   "en-GB": "Retry search",
-   "en-IN": "Retry search"
+   "ko-KR": "검색을 다시 시도",
+   "zh-TW": "重試搜索",
+   "fr-FR": "Réessayer la recherche",
+   "de-DE": "Versuchen Sie die Suche erneut",
+   "es-419": "Vuelve a intentar la búsqueda"
   },
   "最後の目的地を選んだらSTART": {
    "en-US": "Select the final destination, then press START",
-   "en-GB": "Select the final destination, then press START",
-   "en-IN": "Select the final destination, then press START",
-   "zh-CN": "选择最终目的地后点击 START",
+   "ko-KR": "최종 목적지를 선택한 뒤 START를 누르세요",
    "zh-TW": "選擇最終目的地後按 START",
    "fr-FR": "Choisissez la destination finale, puis appuyez sur START",
-   "pt-BR": "Selecione o destino final e toque em START",
-   "es-419": "Elige el destino final y pulsa START",
    "de-DE": "Endziel wählen und START drücken",
-   "it-IT": "Scegli la destinazione finale, poi premi START",
-   "ko-KR": "최종 목적지를 선택한 뒤 START를 누르세요"
+   "es-419": "Elige el destino final y pulsa START"
   },
   "経由地": {
    "en-US": "Waypoints",
-   "en-GB": "Waypoints",
-   "en-IN": "Waypoints",
-   "zh-CN": "途经点",
+   "ko-KR": "경유지",
    "zh-TW": "途經點",
    "fr-FR": "Étapes",
-   "pt-BR": "Paradas",
-   "es-419": "Paradas",
    "de-DE": "Zwischenziele",
-   "it-IT": "Tappe",
-   "ko-KR": "경유지"
+   "es-419": "Paradas"
   },
   "経由地の編集": {
    "en-US": "Edit waypoints",
-   "en-GB": "Edit waypoints",
-   "en-IN": "Edit waypoints",
-   "zh-CN": "编辑途经点",
+   "ko-KR": "경유지 편집",
    "zh-TW": "編輯途經點",
    "fr-FR": "Modifier les étapes",
-   "pt-BR": "Editar paradas",
-   "es-419": "Editar paradas",
    "de-DE": "Zwischenziele bearbeiten",
-   "it-IT": "Modifica tappe",
-   "ko-KR": "경유지 편집"
+   "es-419": "Editar paradas"
   },
   "経由地は最大9件です": {
    "en-US": "Up to 9 waypoints can be added",
-   "en-GB": "Up to 9 waypoints can be added",
-   "en-IN": "Up to 9 waypoints can be added"
+   "ko-KR": "최대 9개의 경유지 추가 가능",
+   "zh-TW": "最多可添加 9 個路線點",
+   "fr-FR": "Jusqu'à 9 waypoints peuvent être ajoutés",
+   "de-DE": "Bis zu 9 Wegpunkte können hinzugefügt werden",
+   "es-419": "Se pueden añadir hasta 9 waypoints"
   },
   "経由地に追加しました。次の目的地を検索してください": {
    "en-US": "Waypoint added. Search for your next destination.",
-   "en-GB": "Waypoint added. Search for your next destination.",
-   "en-IN": "Waypoint added. Search for your next destination."
+   "ko-KR": "경로 지점 추가. 다음 목적지 검색하기.",
+   "zh-TW": "添加路標。搜索下一個目的地。",
+   "fr-FR": "Waypoint ajouté. Recherchez votre prochaine destination.",
+   "de-DE": "Wegpunkt hinzugefügt. Suchen Sie nach Ihrem nächsten Ziel.",
+   "es-419": "Se ha añadido un punto intermedio. Busque su próximo destino."
   },
   "＋  経由する場所を追加": {
    "en-US": "＋ Add waypoint",
-   "en-GB": "＋ Add waypoint",
-   "en-IN": "＋ Add waypoint"
+   "ko-KR": "＋ 경로 추가",
+   "zh-TW": "＋ 添加路線點",
+   "fr-FR": "＋ Ajouter waypoint",
+   "de-DE": "＋ Wegpunkt hinzufügen",
+   "es-419": "+ Añadir punto de referencia"
   },
   "まだ経由地はありません": {
    "en-US": "No waypoints yet",
-   "en-GB": "No waypoints yet",
-   "en-IN": "No waypoints yet"
+   "ko-KR": "아직 경로 지점이 없습니다",
+   "zh-TW": "尚無路線點",
+   "fr-FR": "Pas encore de waypoints",
+   "de-DE": "Noch keine Wegpunkte",
+   "es-419": "No hay waypoints todavía"
   },
   "削除": {
    "en-US": "Remove",
-   "en-GB": "Remove",
-   "en-IN": "Remove"
+   "ko-KR": "삭제",
+   "zh-TW": "刪除",
+   "fr-FR": "Supprimer",
+   "de-DE": "Entfernen",
+   "es-419": "Eliminar"
   },
   "ルート名を付けて保存": {
    "en-US": "Save route with a name",
-   "en-GB": "Save route with a name",
-   "en-IN": "Save route with a name"
+   "ko-KR": "이름으로 경로 저장",
+   "zh-TW": "用名稱儲存路線",
+   "fr-FR": "Sauvegarder l'itinéraire avec un nom",
+   "de-DE": "Route mit einem Namen speichern",
+   "es-419": "Guardar ruta con un nombre"
   },
   "保存": {
    "en-US": "Save",
-   "en-GB": "Save",
-   "en-IN": "Save"
+   "ko-KR": "저장",
+   "zh-TW": "儲存",
+   "fr-FR": "Enregistrer",
+   "de-DE": "Speichern",
+   "es-419": "Guardar"
   },
   "保存ルート": {
    "en-US": "Saved routes",
-   "en-GB": "Saved routes",
-   "en-IN": "Saved routes"
+   "ko-KR": "저장된 경로",
+   "zh-TW": "儲存的路線",
+   "fr-FR": "Itinéraires sauvegardés",
+   "de-DE": "Gespeicherte Routen",
+   "es-419": "Las rutas guardadas"
   },
   "保存されたルートはありません": {
    "en-US": "No saved routes",
-   "en-GB": "No saved routes",
-   "en-IN": "No saved routes"
+   "ko-KR": "저장된 경로 없음",
+   "zh-TW": "沒有儲存的路線",
+   "fr-FR": "Aucun itinéraire enregistré",
+   "de-DE": "Keine gespeicherten Routen",
+   "es-419": "No hay rutas guardadas"
   },
   "保存ルートを読込": {
    "en-US": "Load saved route",
-   "en-GB": "Load saved route",
-   "en-IN": "Load saved route"
+   "ko-KR": "저장된 경로 불러오기",
+   "zh-TW": "載入儲存的路線",
+   "fr-FR": "Charger l'itinéraire sauvegardé",
+   "de-DE": "Gespeicherte Route laden",
+   "es-419": "Cargar ruta guardada"
   },
   "ルートを保存しました": {
    "en-US": "Route saved",
-   "en-GB": "Route saved",
-   "en-IN": "Route saved",
-   "fr-FR": "Itinéraire enregistré."
+   "ko-KR": "경로 저장됨",
+   "zh-TW": "儲存的路線",
+   "fr-FR": "Itinéraire enregistré.",
+   "de-DE": "Route gespeichert",
+   "es-419": "La ruta guardada"
   },
   "決定": {
    "en-US": "Confirm",
-   "en-GB": "Confirm",
-   "en-IN": "Confirm"
+   "ko-KR": "확인",
+   "zh-TW": "確認",
+   "fr-FR": "Confirmer",
+   "de-DE": "Bestätigen",
+   "es-419": "Confirmar"
   },
   "確認しました": {
    "en-US": "Understood",
-   "en-GB": "Understood",
-   "en-IN": "Understood"
+   "ko-KR": "알았어요",
+   "zh-TW": "理解",
+   "fr-FR": "Compris",
+   "de-DE": "Verstanden",
+   "es-419": "Entendido"
   },
   "戻る": {
    "en-US": "Back",
-   "en-GB": "Back",
-   "en-IN": "Back",
-   "fr-FR": "Retour"
+   "ko-KR": "뒤로",
+   "zh-TW": "返回",
+   "fr-FR": "Retour",
+   "de-DE": "Zurück",
+   "es-419": "Volver"
   },
   "フェリーを含むルート": {
    "en-US": "Route includes a ferry",
-   "en-GB": "Route includes a ferry",
-   "en-IN": "Route includes a ferry"
+   "ko-KR": "노선에는 페리가 포함되어 있습니다",
+   "zh-TW": "路線包括渡輪",
+   "fr-FR": "L'itinéraire comprend un ferry",
+   "de-DE": "Route beinhaltet eine Fähre",
+   "es-419": "La ruta incluye un ferry"
   },
   "バイクの乗船可否・排気量・予約・時刻表は別途確認してください。": {
    "en-US": "Please check motorcycle ferry restrictions, engine-size rules, booking and timetable separately.",
-   "en-GB": "Please check motorcycle ferry restrictions, engine-size rules, booking and timetable separately.",
-   "en-IN": "Please check motorcycle ferry restrictions, engine-size rules, booking and timetable separately."
+   "ko-KR": "오토바이 페리 제한, 엔진 크기 규칙, 예약 및 시간표를 별도로 확인하십시오.",
+   "zh-TW": "請單獨檢查機車渡輪限制，發動機尺寸規則，預訂和時間表。",
+   "fr-FR": "Veuillez vérifier séparément les restrictions relatives aux motos, les règles de taille du moteur, la réservation et les horaires.",
+   "de-DE": "Bitte überprüfen Sie die Motorradfähre Einschränkungen, Motorgröße Regeln, Buchung und Fahrplan separat.",
+   "es-419": "Por favor, compruebe las restricciones del ferry de motocicletas, las reglas de tamaño del motor, la reserva y el horario por separado."
   },
   "バイクの乗船可否・排気量・運送方法・予約・時刻表は別途確認してください。経路データだけでは乗船を保証できません。": {
    "en-US": "Check motorcycle carriage, engine-size restrictions, booking and timetable. The route data does not guarantee passage.",
-   "en-GB": "Check motorcycle carriage, engine-size restrictions, booking and timetable. The route data does not guarantee passage.",
-   "en-IN": "Check motorcycle carriage, engine-size restrictions, booking and timetable. The route data does not guarantee passage."
+   "ko-KR": "오토바이 운반, 엔진 크기 제한, 예약 및 시간표를 확인하십시오. 경로 데이터는 통과를 보장하지 않습니다.",
+   "zh-TW": "檢查機車運輸、發動機尺寸限制、預訂和時間表。路線資料不保證通行。",
+   "fr-FR": "Vérifiez le transport de motos, les restrictions de cylindrée, la réservation et les horaires.",
+   "de-DE": "Prüfen Sie die Beförderung von Motorrädern, die Motorgrößenbeschränkungen, die Buchung und den Fahrplan.",
+   "es-419": "Compruebe el transporte de motocicletas, las restricciones de tamaño del motor, la reserva y el horario."
   },
   "現在地が取得できません。GPSを確認してください": {
    "en-US": "Unable to determine your location. Check GPS.",
-   "en-GB": "Unable to determine your location. Check GPS.",
-   "en-IN": "Unable to determine your location. Check GPS."
+   "ko-KR": "위치를 확인할 수 없습니다. GPS를 확인하십시오.",
+   "zh-TW": "無法確定您的位置，請檢查GPS。",
+   "fr-FR": "Impossible de déterminer votre position. Vérifiez le GPS.",
+   "de-DE": "Ihr Standort konnte nicht ermittelt werden. Überprüfen Sie Ihr GPS.",
+   "es-419": "No se puede determinar su ubicación. Compruebe el GPS."
   },
   "現在地を取得できません。GPSを確認して再検索してください": {
    "en-US": "Unable to determine your location. Check GPS and try again.",
-   "en-GB": "Unable to determine your location. Check GPS and try again.",
-   "en-IN": "Unable to determine your location. Check GPS and try again."
+   "ko-KR": "위치를 확인할 수 없습니다. GPS를 확인하고 다시 시도하십시오.",
+   "zh-TW": "無法確定您的位置，請檢查GPS並重試。",
+   "fr-FR": "Impossible de déterminer votre position. Vérifiez le GPS et réessayez.",
+   "de-DE": "Ihr Standort konnte nicht ermittelt werden. Überprüfen Sie das GPS und versuchen Sie es erneut.",
+   "es-419": "No se puede determinar su ubicación. Compruebe el GPS e inténtelo de nuevo."
   },
   "経路が見つかりません": {
    "en-US": "Route not found",
-   "en-GB": "Route not found",
-   "en-IN": "Route not found",
-   "it-IT": "Percorso non trovato"
+   "ko-KR": "경로를 찾을 수 없습니다",
+   "zh-TW": "找不到路線",
+   "fr-FR": "Aucun itinéraire trouvé",
+   "de-DE": "Keine Route gefunden",
+   "es-419": "No se encontró una ruta"
   },
   "経由する場所を選んで「ここを経由して次へ」を押してください": {
    "en-US": "Choose a waypoint, then tap Via here, then continue.",
-   "en-GB": "Choose a waypoint, then tap Via here, then continue.",
-   "en-IN": "Choose a waypoint, then tap Via here, then continue."
+   "ko-KR": "경유지를 선택한 다음 Via here 를 탭한 다음 계속합니다.",
+   "zh-TW": "選擇途徑點，然後輕按\"通過此處 \" , 然後繼續。",
+   "fr-FR": "Choisissez un waypoint, puis appuyez sur Via ici, puis continuez.",
+   "de-DE": "Wählen Sie einen Wegpunkt aus, tippen Sie dann auf Über hier und fahren Sie fort.",
+   "es-419": "Selecciona un punto intermedio, toca Vía aquí y continúa."
   },
   "最後の目的地を選んでから保存してください": {
    "en-US": "Select the final destination before saving.",
-   "en-GB": "Select the final destination before saving.",
-   "en-IN": "Select the final destination before saving."
+   "ko-KR": "저장하기 전에 최종 대상을 선택합니다.",
+   "zh-TW": "在儲存之前選擇最終目的地。",
+   "fr-FR": "Sélectionnez la destination finale avant d'enregistrer.",
+   "de-DE": "Wählen Sie vor dem Speichern das endgültige Ziel aus.",
+   "es-419": "Seleccione el destino final antes de guardar."
   },
   "通る順番を決める": {
    "en-US": "Set stop order",
-   "en-GB": "Set stop order",
-   "en-IN": "Set stop order",
-   "fr-FR": "Choisir l’ordre des étapes"
+   "ko-KR": "정지 순서 설정",
+   "zh-TW": "設定止損訂單",
+   "fr-FR": "Choisir l’ordre des étapes",
+   "de-DE": "Stop-Order setzen",
+   "es-419": "Establecer orden de stop"
   },
   "やり直し": {
    "en-US": "Start over",
-   "en-GB": "Start over",
-   "en-IN": "Start over",
-   "fr-FR": "Recommencer"
+   "ko-KR": "다시 시작",
+   "zh-TW": "重新開始",
+   "fr-FR": "Recommencer",
+   "de-DE": "Beginnen Sie von vorne",
+   "es-419": "Comience de nuevo"
   },
   "この順番で決定": {
    "en-US": "Use this order",
-   "en-GB": "Use this order",
-   "en-IN": "Use this order",
-   "zh-CN": "按此顺序确认",
+   "ko-KR": "이 순서로 결정",
    "zh-TW": "依此順序確認",
    "fr-FR": "Valider cet ordre",
-   "pt-BR": "Usar esta ordem",
-   "es-419": "Usar este orden",
    "de-DE": "Reihenfolge übernehmen",
-   "it-IT": "Conferma ordine",
-   "ko-KR": "이 순서로 결정"
+   "es-419": "Usar este orden"
   },
   "経由地を通る順番にタップ。選ばなかった地点は除外。": {
    "en-US": "Tap waypoints in travel order. Unselected stops are excluded.",
-   "en-GB": "Tap waypoints in travel order. Unselected stops are excluded.",
-   "en-IN": "Tap waypoints in travel order. Unselected stops are excluded."
+   "ko-KR": "여행 순서대로 경유지를 탭합니다. 선택되지 않은 정류장은 제외됩니다.",
+   "zh-TW": "按行程順序輕按路線點。未選擇的站點將被排除在外。",
+   "fr-FR": "Appuyez sur les waypoints dans l'ordre de voyage. Les arrêts non sélectionnés sont exclus.",
+   "de-DE": "Tippen Sie auf Wegpunkte in der Reihenfolge der Fahrt. Nicht ausgewählte Haltestellen werden ausgeschlossen.",
+   "es-419": "Toque los waypoints en orden de desplazamiento. Las paradas no seleccionadas se excluyen."
   },
   "地点を選んでください": {
    "en-US": "Select a stop",
-   "en-GB": "Select a stop",
-   "en-IN": "Select a stop"
+   "ko-KR": "정류장 선택",
+   "zh-TW": "選擇一個站點",
+   "fr-FR": "Sélectionner un arrêt",
+   "de-DE": "Wählen Sie eine Haltestelle",
+   "es-419": "Seleccionar una parada"
   },
   "タップ": {
    "en-US": "Tap",
-   "en-GB": "Tap",
-   "en-IN": "Tap"
+   "ko-KR": "찾기",
+   "zh-TW": "塔普",
+   "fr-FR": "Tap",
+   "de-DE": "Tap",
+   "es-419": "Tap"
   },
   "追従": {
    "en-US": "Follow",
-   "en-GB": "Follow",
-   "en-IN": "Follow"
+   "ko-KR": "따라가기",
+   "zh-TW": "跟隨",
+   "fr-FR": "Suivre",
+   "de-DE": "Folgen",
+   "es-419": "Seguir"
   },
   "全体": {
    "en-US": "Overview",
-   "en-GB": "Overview",
-   "en-IN": "Overview",
-   "fr-FR": "Vue globale"
+   "ko-KR": "전체 보기",
+   "zh-TW": "全覽",
+   "fr-FR": "Vue d’ensemble",
+   "de-DE": "Übersicht",
+   "es-419": "Vista general"
   },
   "経路を再計算": {
    "en-US": "Recalculate route",
-   "en-GB": "Recalculate route",
-   "en-IN": "Recalculate route"
+   "ko-KR": "경로 재계산",
+   "zh-TW": "重新計算路線",
+   "fr-FR": "Recalculer l'itinéraire",
+   "de-DE": "Route neu berechnen",
+   "es-419": "Volver a calcular ruta"
   },
   "GPSを確認しています…": {
    "en-US": "Checking GPS…",
-   "en-GB": "Checking GPS…",
-   "en-IN": "Checking GPS…"
+   "ko-KR": "GPS 확인 중...",
+   "zh-TW": "正在檢查GPS",
+   "fr-FR": "Vérification du GPS…",
+   "de-DE": "GPS wird überprüft…",
+   "es-419": "Comprobando el GPS…"
   },
   "GPSを利用できません": {
    "en-US": "GPS unavailable",
-   "en-GB": "GPS unavailable",
-   "en-IN": "GPS unavailable"
+   "ko-KR": "GPS를 사용할 수 없음",
+   "zh-TW": "GPS無法使用",
+   "fr-FR": "GPS non disponible",
+   "de-DE": "GPS nicht verfügbar",
+   "es-419": "GPS no disponible"
   },
   "GPS権限がありません。×で戻って確認してください": {
    "en-US": "Location permission missing. Close the map and check permissions.",
-   "en-GB": "Location permission missing. Close the map and check permissions.",
-   "en-IN": "Location permission missing. Close the map and check permissions."
+   "ko-KR": "위치 권한이 없습니다. 지도를 닫고 권한을 확인하십시오.",
+   "zh-TW": "缺少位置權限。關閉地圖並檢查權限。",
+   "fr-FR": "Permission de localisation manquante. Fermez la carte et vérifiez les permissions.",
+   "de-DE": "Schließen Sie die Karte und überprüfen Sie die Berechtigungen.",
+   "es-419": "Falta permiso de ubicación. Cierra el mapa y comprueba los permisos."
   },
   "Valhallaで二輪車ルートを計算中…": {
    "en-US": "Calculating motorcycle route…",
-   "en-GB": "Calculating motorcycle route…",
-   "en-IN": "Calculating motorcycle route…"
+   "ko-KR": "Valhalla에서 이륜차 경로 계산 중…",
+   "zh-TW": "正在用 Valhalla 計算機車路線…",
+   "fr-FR": "Calcul de l'itinéraire moto…",
+   "de-DE": "Motorradroute wird berechnet…",
+   "es-419": "Calculando ruta de motocicleta…"
   },
   "G 目的地に到着": {
    "en-US": "Arrived at destination",
-   "en-GB": "Arrived at destination",
-   "en-IN": "Arrived at destination"
+   "ko-KR": "목적지에 도착",
+   "zh-TW": "抵達目的地",
+   "fr-FR": "Arrivé à destination",
+   "de-DE": "Am Ziel angekommen",
+   "es-419": "Llegada al destino"
   },
   "追加条件（優先度の調整・完全回避ではありません）": {
    "en-US": "Route preferences (not guaranteed avoidance)",
-   "en-GB": "Route preferences (not guaranteed avoidance)",
-   "en-IN": "Route preferences (not guaranteed avoidance)"
+   "ko-KR": "경로 선호도(회피 보장되지 않음)",
+   "zh-TW": "路線偏好(不保證避免)",
+   "fr-FR": "Préférences d'itinéraire (évitement non garanti)",
+   "de-DE": "Routenpräferenzen (nicht garantierte Vermeidung)",
+   "es-419": "Preferencias de ruta (evitación no garantizada)"
   },
   "追加条件": {
    "en-US": "Route options",
-   "en-GB": "Route options",
-   "en-IN": "Route options",
-   "it-IT": "Opzioni percorso"
+   "ko-KR": "경로 옵션",
+   "zh-TW": "路線選項",
+   "fr-FR": "Options de route",
+   "de-DE": "Optionen für Routen",
+   "es-419": "Opciones de ruta"
   },
   "追加条件（無効）": {
    "en-US": "Route options unavailable",
-   "en-GB": "Route options unavailable",
-   "en-IN": "Route options unavailable",
-   "it-IT": "Opzioni non disponibili"
+   "ko-KR": "사용할 수 없는 경로 옵션",
+   "zh-TW": "路線選項不可用",
+   "fr-FR": "Options d'itinéraire indisponibles",
+   "de-DE": "Routenoptionen nicht verfügbar",
+   "es-419": "Opciones de ruta no disponibles"
   },
   "有料道路をなるべく避ける": {
    "en-US": "Avoid toll roads when possible",
-   "en-GB": "Avoid toll roads when possible",
-   "en-IN": "Avoid toll roads when possible",
-   "zh-CN": "尽量避开收费道路",
+   "ko-KR": "유료도로 가급적 피하기",
    "zh-TW": "儘量避開收費道路",
    "fr-FR": "Éviter les péages si possible",
-   "pt-BR": "Evitar pedágios quando possível",
-   "es-419": "Evitar peajes si es posible",
    "de-DE": "Mautstraßen möglichst meiden",
-   "it-IT": "Evita i pedaggi se possibile",
-   "ko-KR": "유료도로 가급적 피하기"
+   "es-419": "Evitar peajes si es posible"
   },
   "フェリーをなるべく避ける": {
    "en-US": "Avoid ferries when possible",
-   "en-GB": "Avoid ferries when possible",
-   "en-IN": "Avoid ferries when possible",
-   "zh-CN": "尽量避开轮渡",
+   "ko-KR": "페리 가급적 피하기",
    "zh-TW": "儘量避開渡輪",
    "fr-FR": "Éviter les ferries si possible",
-   "pt-BR": "Evitar balsas quando possível",
-   "es-419": "Evitar transbordadores si es posible",
    "de-DE": "Fähren möglichst meiden",
-   "it-IT": "Evita i traghetti se possibile",
-   "ko-KR": "페리 가급적 피하기"
+   "es-419": "Evitar transbordadores si es posible"
   },
   "生活道路をなるべく避ける": {
    "en-US": "Avoid residential streets when possible",
-   "en-GB": "Avoid residential streets when possible",
-   "en-IN": "Avoid residential streets when possible",
-   "zh-CN": "尽量避开居民区道路",
+   "ko-KR": "생활도로 가급적 피하기",
    "zh-TW": "儘量避開住宅區道路",
    "fr-FR": "Éviter les rues résidentielles",
-   "pt-BR": "Evitar ruas residenciais",
-   "es-419": "Evitar calles residenciales",
    "de-DE": "Wohnstraßen möglichst meiden",
-   "it-IT": "Evita strade residenziali",
-   "ko-KR": "생활도로 가급적 피하기"
+   "es-419": "Evitar calles residenciales"
   },
   "道順シンプル（標準）": {
    "en-US": "Simple route (default)",
-   "en-GB": "Simple route (default)",
-   "en-IN": "Simple route (default)",
-   "zh-CN": "路线简单（默认）",
+   "ko-KR": "단순 경로(기본)",
    "zh-TW": "路線簡單（預設）",
    "fr-FR": "Trajet simple (défaut)",
-   "id-ID": "Rute sederhana (bawaan)",
-   "pt-BR": "Rota simples (padrão)",
-   "hi-IN": "सरल रास्ता (डिफ़ॉल्ट)",
-   "fil-PH": "Simpleng ruta (default)",
-   "ne-NP": "सरल मार्ग (पूर्वनिर्धारित)",
-   "es-419": "Ruta sencilla (predeterminada)",
    "de-DE": "Einfache Route (Standard)",
-   "it-IT": "Percorso semplice",
-   "ko-KR": "단순 경로(기본)",
-   "th-TH": "เส้นทางเรียบง่าย (ค่าเริ่มต้น)",
-   "vi-VN": "Lộ trình đơn giản (mặc định)",
-   "ms-MY": "Laluan mudah (lalai)",
-   "bn-BD": "সহজ পথ (ডিফল্ট)",
-   "ta-IN": "எளிய பாதை (இயல்புநிலை)",
-   "te-IN": "సులభమైన మార్గం (డిఫాల్ట్)",
-   "tr-TR": "Basit rota (varsayılan)",
-   "ar": "مسار بسيط (افتراضي)"
+   "es-419": "Ruta sencilla (predeterminada)"
   },
   "時間重視": {
    "en-US": "Fastest route",
-   "en-GB": "Fastest route",
-   "en-IN": "Fastest route",
-   "zh-CN": "时间优先",
+   "ko-KR": "시간 우선",
    "zh-TW": "時間優先",
    "fr-FR": "Trajet le plus rapide",
-   "id-ID": "Tercepat",
-   "pt-BR": "Rota mais rápida",
-   "hi-IN": "सबसे तेज़ रास्ता",
-   "fil-PH": "Pinakamabilis",
-   "ne-NP": "सबैभन्दा छिटो",
-   "es-419": "Ruta más rápida",
    "de-DE": "Schnellste Route",
-   "it-IT": "Percorso più rapido",
-   "ko-KR": "시간 우선",
-   "th-TH": "เร็วที่สุด",
-   "vi-VN": "Nhanh nhất",
-   "ms-MY": "Terpantas",
-   "bn-BD": "দ্রুততম পথ",
-   "ta-IN": "குறைந்த நேரம்",
-   "te-IN": "తక్కువ సమయం",
-   "tr-TR": "En hızlı",
-   "ar": "الأسرع"
+   "es-419": "Ruta más rápida"
   },
   "距離優先（有料道路も可）": {
    "en-US": "Shortest distance (tolls allowed)",
-   "en-GB": "Shortest distance (tolls allowed)",
-   "en-IN": "Shortest distance (tolls allowed)",
-   "zh-CN": "距离优先（可走收费路）",
+   "ko-KR": "거리 우선(유료도로 가능)",
    "zh-TW": "距離優先（可走收費道路）",
    "fr-FR": "Plus court (péages autorisés)",
-   "id-ID": "Terpendek (boleh lewat tol)",
-   "pt-BR": "Menor distância (com pedágios)",
-   "hi-IN": "सबसे छोटा रास्ता (टोल की अनुमति)",
-   "fil-PH": "Pinakamaikli (puwede ang may toll)",
-   "ne-NP": "छोटो दूरी (शुल्क लाग्ने सडक पनि)",
-   "es-419": "Distancia mínima (con peajes)",
    "de-DE": "Kürzeste Strecke (Maut möglich)",
-   "it-IT": "Percorso più breve (pedaggi possibili)",
-   "ko-KR": "거리 우선(유료도로 가능)",
-   "th-TH": "สั้นที่สุด (อนุญาตทางเสียค่าผ่านทาง)",
-   "vi-VN": "Ngắn nhất (cho phép đường thu phí)",
-   "ms-MY": "Terpendek (jalan bertol dibenarkan)",
-   "bn-BD": "সবচেয়ে কম দূরত্ব (টোল সড়কসহ)",
-   "ta-IN": "குறைந்த தூரம் (சுங்கச் சாலைகள் உட்பட)",
-   "te-IN": "తక్కువ దూరం (టోల్ రోడ్లతో సహా)",
-   "tr-TR": "En kısa (ücretli yollar dahil)",
-   "ar": "الأقصر (مع السماح برسوم المرور)"
+   "es-419": "Distancia mínima (con peajes)"
   },
   "高速道路を優先": {
    "en-US": "Prefer highways",
-   "en-GB": "Prefer highways",
-   "en-IN": "Prefer highways",
-   "zh-CN": "优先高速公路",
+   "ko-KR": "고속도로 우선",
    "zh-TW": "優先高速公路",
    "fr-FR": "Privilégier les autoroutes",
-   "id-ID": "Utamakan jalan bebas hambatan",
-   "pt-BR": "Preferir rodovias",
-   "hi-IN": "एक्सप्रेसवे को प्राथमिकता दें",
-   "fil-PH": "Unahin ang mga expressway",
-   "ne-NP": "द्रुतमार्गलाई प्राथमिकता",
-   "es-419": "Preferir autopistas",
    "de-DE": "Autobahnen bevorzugen",
-   "it-IT": "Preferisci autostrade",
-   "ko-KR": "고속도로 우선",
-   "th-TH": "เน้นทางด่วน",
-   "vi-VN": "Ưu tiên đường cao tốc",
-   "ms-MY": "Utamakan lebuh raya",
-   "bn-BD": "মহাসড়ককে অগ্রাধিকার",
-   "ta-IN": "விரைவுச் சாலைகளுக்கு முன்னுரிமை",
-   "te-IN": "ఎక్స్‌ప్రెస్ రోడ్లకు ప్రాధాన్యం",
-   "tr-TR": "Otoyolları tercih et",
-   "ar": "تفضيل الطرق السريعة"
+   "es-419": "Preferir autopistas"
   },
   "高速道路を控える": {
    "en-US": "Avoid highways when possible",
-   "en-GB": "Avoid highways when possible",
-   "en-IN": "Avoid highways when possible",
-   "zh-CN": "尽量避开高速公路",
+   "ko-KR": "고속도로 가급적 피하기",
    "zh-TW": "儘量避開高速公路",
    "fr-FR": "Limiter les autoroutes",
-   "id-ID": "Kurangi jalan bebas hambatan",
-   "pt-BR": "Evitar rodovias",
-   "hi-IN": "एक्सप्रेसवे का कम इस्तेमाल करें",
-   "fil-PH": "Bawasan ang paggamit ng expressway",
-   "ne-NP": "द्रुतमार्ग कम प्रयोग गर्ने",
-   "es-419": "Evitar autopistas",
    "de-DE": "Autobahnen möglichst meiden",
-   "it-IT": "Evita autostrade",
-   "ko-KR": "고속도로 가급적 피하기",
-   "th-TH": "ลดการใช้ทางด่วน",
-   "vi-VN": "Hạn chế đường cao tốc",
-   "ms-MY": "Kurangkan penggunaan lebuh raya",
-   "bn-BD": "মহাসড়ক কম ব্যবহার",
-   "ta-IN": "விரைவுச் சாலைகளைக் குறைவாகப் பயன்படுத்து",
-   "te-IN": "ఎక్స్‌ప్రెస్ రోడ్ల వినియోగం తగ్గించు",
-   "tr-TR": "Otoyol kullanımını azalt",
-   "ar": "تقليل استخدام الطرق السريعة"
+   "es-419": "Evitar autopistas"
   },
   "カーブの多い道を優先": {
    "en-US": "Prefer winding roads",
-   "en-GB": "Prefer winding roads",
-   "en-IN": "Prefer winding roads",
-   "zh-CN": "优先选择弯道较多的道路",
+   "ko-KR": "커브가 많은 길 우선",
    "zh-TW": "優先選擇彎道較多的道路",
    "fr-FR": "Routes sinueuses",
-   "id-ID": "Utamakan jalan berkelok",
-   "pt-BR": "Preferir estradas sinuosas",
-   "hi-IN": "घुमावदार सड़कों को प्राथमिकता दें",
-   "fil-PH": "Piliin ang mga daang maraming kurbada",
-   "ne-NP": "घुम्ती धेरै भएका सडकलाई प्राथमिकता दिनुहोस्",
-   "es-419": "Preferir caminos con curvas",
    "de-DE": "Kurvenreiche Straßen bevorzugen",
-   "it-IT": "Preferisci strade tortuose",
-   "ko-KR": "커브가 많은 길 우선",
-   "th-TH": "เน้นเส้นทางที่มีทางโค้งมาก",
-   "vi-VN": "Ưu tiên đường nhiều khúc cua",
-   "ms-MY": "Utamakan jalan berliku",
-   "bn-BD": "বেশি বাঁক আছে এমন রাস্তা বেছে নিন",
-   "ta-IN": "வளைவுகள் அதிகமுள்ள சாலைகளுக்கு முன்னுரிமை",
-   "te-IN": "మలుపులు ఎక్కువగా ఉన్న రోడ్లకు ప్రాధాన్యం",
-   "tr-TR": "Virajlı yolları tercih et",
-   "ar": "تفضيل الطرق كثيرة المنعطفات"
+   "es-419": "Preferir caminos con curvas"
   },
   "幹線道路優先（細道を控える）": {
    "en-US": "Prefer main roads",
-   "en-GB": "Prefer main roads",
-   "en-IN": "Prefer main roads",
-   "zh-CN": "优先主干道",
+   "ko-KR": "큰 도로 우선",
    "zh-TW": "優先主要道路",
    "fr-FR": "Privilégier les grands axes",
-   "id-ID": "Utamakan jalan utama, hindari jalan sempit",
-   "pt-BR": "Preferir vias principais",
-   "hi-IN": "मुख्य सड़कें चुनें, संकरी गलियों से बचें",
-   "fil-PH": "Unahin ang mga pangunahing daan at iwasan ang masisikip",
-   "ne-NP": "मुख्य सडक रोज्ने र साँघुरा बाटा कम प्रयोग गर्ने",
-   "es-419": "Preferir vías principales",
    "de-DE": "Hauptstraßen bevorzugen",
-   "it-IT": "Preferisci strade principali",
-   "ko-KR": "큰 도로 우선",
-   "th-TH": "เน้นถนนสายหลัก เลี่ยงถนนแคบ",
-   "vi-VN": "Ưu tiên đường chính, hạn chế đường hẹp",
-   "ms-MY": "Utamakan jalan utama, elakkan jalan sempit",
-   "bn-BD": "প্রধান সড়ককে অগ্রাধিকার, সরু রাস্তা এড়ান",
-   "ta-IN": "குறுகிய சாலைகளைத் தவிர்த்து முக்கியச் சாலைகளைத் தேர்ந்தெடு",
-   "te-IN": "ఇరుకైన దారులు తగ్గించి ప్రధాన రోడ్లకు ప్రాధాన్యం",
-   "tr-TR": "Ana yolları tercih et, dar yollardan kaçın",
-   "ar": "تفضيل الطرق الرئيسية وتجنب الطرق الضيقة"
+   "es-419": "Preferir vías principales"
   },
   "雨を避ける": {
    "en-US": "Avoid rain",
-   "en-GB": "Avoid rain",
-   "en-IN": "Avoid rain"
+   "ko-KR": "비를 피하십시오",
+   "zh-TW": "避免下雨",
+   "fr-FR": "Évitez la pluie",
+   "de-DE": "Vermeiden Sie Regen",
+   "es-419": "Evite la lluvia"
   },
   "景色・展望台優先": {
    "en-US": "Prefer scenic viewpoints",
-   "en-GB": "Prefer scenic viewpoints",
-   "en-IN": "Prefer scenic viewpoints"
+   "ko-KR": "경치 좋은 전망대를 선호하세요",
+   "zh-TW": "喜歡風景秀麗的觀點",
+   "fr-FR": "Préférez les points de vue pittoresques",
+   "de-DE": "Bevorzugen Sie malerische Aussichtspunkte",
+   "es-419": "Prefiera miradores escénicos"
   },
   "渋滞回避": {
    "en-US": "Avoid traffic",
-   "en-GB": "Avoid traffic",
-   "en-IN": "Avoid traffic"
+   "ko-KR": "트래픽을 피하십시오",
+   "zh-TW": "避免交通",
+   "fr-FR": "Évitez la circulation",
+   "de-DE": "Vermeiden Sie den Verkehr",
+   "es-419": "Evitar el tráfico"
   },
   "工事中": {
    "en-US": "Coming soon",
-   "en-GB": "Coming soon",
-   "en-IN": "Coming soon"
+   "ko-KR": "곧 출시됩니다.",
+   "zh-TW": "即將上線",
+   "fr-FR": "À venir bientôt",
+   "de-DE": "Kommen Sie bald wieder",
+   "es-419": "Coming soon »"
   },
   "バイク専用": {
    "en-US": "Motorcycle only",
-   "en-GB": "Motorcycle only",
-   "en-IN": "Motorcycle only"
+   "ko-KR": "오토바이 전용",
+   "zh-TW": "僅限機車",
+   "fr-FR": "Motocyclette seulement",
+   "de-DE": "Nur für Motorräder",
+   "es-419": "Solo para motocicletas"
   },
   "表示：夜": {
    "en-US": "Display: night",
-   "en-GB": "Display: night",
-   "en-IN": "Display: night"
+   "ko-KR": "야간 표시",
+   "zh-TW": "夜間模式",
+   "fr-FR": "Affichage de nuit",
+   "de-DE": "Nachtansicht",
+   "es-419": "Modo nocturno"
   },
   "表示：昼": {
    "en-US": "Display: day",
-   "en-GB": "Display: day",
-   "en-IN": "Display: day"
+   "ko-KR": "주간 표시",
+   "zh-TW": "日間模式",
+   "fr-FR": "Affichage de jour",
+   "de-DE": "Tagansicht",
+   "es-419": "Modo diurno"
   },
   "雨表示：ON": {
    "en-US": "Rain overlay: ON",
-   "en-GB": "Rain overlay: ON",
-   "en-IN": "Rain overlay: ON"
+   "ko-KR": "강수 표시 켜짐",
+   "zh-TW": "顯示降雨",
+   "fr-FR": "Pluie activée",
+   "de-DE": "Regenanzeige ein",
+   "es-419": "Lluvia activada"
   },
   "雨表示：OFF": {
    "en-US": "Rain overlay: OFF",
-   "en-GB": "Rain overlay: OFF",
-   "en-IN": "Rain overlay: OFF"
+   "ko-KR": "강수 표시 꺼짐",
+   "zh-TW": "隱藏降雨",
+   "fr-FR": "Pluie désactivée",
+   "de-DE": "Regenanzeige aus",
+   "es-419": "Lluvia desactivada"
   },
   "目的地を検索できませんでした。": {
    "en-US": "Destination search failed.",
-   "en-GB": "Destination search failed.",
-   "en-IN": "Destination search failed.",
-   "it-IT": "Ricerca della destinazione non riuscita."
+   "ko-KR": "대상 검색 실패.",
+   "zh-TW": "目的地搜索失敗。",
+   "fr-FR": "La recherche de destination a échoué.",
+   "de-DE": "Die Zielsuche ist fehlgeschlagen.",
+   "es-419": "La búsqueda de destino falló."
   },
   "行先を入力してください。": {
    "en-US": "Enter a destination.",
-   "en-GB": "Enter a destination.",
-   "en-IN": "Enter a destination."
+   "ko-KR": "목적지를 입력하십시오.",
+   "zh-TW": "輸入目的地。",
+   "fr-FR": "Saisissez une destination.",
+   "de-DE": "Geben Sie ein Reiseziel ein.",
+   "es-419": "Introduzca un destino."
   },
   "検索中…": {
    "en-US": "Searching…",
-   "en-GB": "Searching…",
-   "en-IN": "Searching…",
-   "fr-FR": "Recherche…"
+   "ko-KR": "검색 중...",
+   "zh-TW": "正在搜索",
+   "fr-FR": "Recherche…",
+   "de-DE": "Ich suche …",
+   "es-419": "Buscando..."
   },
   "ルートを取得できません": {
    "en-US": "Unable to load route",
-   "en-GB": "Unable to load route",
-   "en-IN": "Unable to load route"
+   "ko-KR": "경로를 불러올 수 없음",
+   "zh-TW": "無法載入控制器:",
+   "fr-FR": "Impossible de charger la route",
+   "de-DE": "Route kann nicht geladen werden",
+   "es-419": "No se puede cargar la ruta"
   },
   "ひだり": {
    "en-US": "left",
-   "en-GB": "left",
-   "en-IN": "left",
-   "zh-CN": "左转",
+   "ko-KR": "왼쪽",
    "zh-TW": "左轉",
    "fr-FR": "à gauche",
-   "pt-BR": "à esquerda",
-   "es-419": "a la izquierda",
    "de-DE": "links",
-   "it-IT": "a sinistra",
-   "ko-KR": "왼쪽"
+   "es-419": "a la izquierda"
   },
   "みぎ": {
    "en-US": "right",
-   "en-GB": "right",
-   "en-IN": "right",
-   "zh-CN": "右转",
+   "ko-KR": "오른쪽",
    "zh-TW": "右轉",
    "fr-FR": "à droite",
-   "pt-BR": "à direita",
-   "es-419": "a la derecha",
    "de-DE": "rechts",
-   "it-IT": "a destra",
-   "ko-KR": "오른쪽"
+   "es-419": "a la derecha"
   },
   "まっすぐ": {
    "en-US": "straight",
-   "en-GB": "straight",
-   "en-IN": "straight",
-   "zh-CN": "直行",
+   "ko-KR": "직진",
    "zh-TW": "直行",
    "fr-FR": "tout droit",
-   "pt-BR": "em frente",
-   "es-419": "de frente",
    "de-DE": "geradeaus",
-   "it-IT": "diritto",
-   "ko-KR": "직진"
+   "es-419": "de frente"
   },
   "経路がまだ計算できていません": {
    "en-US": "Route is not yet available",
-   "en-GB": "Route is not yet available",
-   "en-IN": "Route is not yet available"
+   "ko-KR": "경로는 아직 사용할 수 없습니다",
+   "zh-TW": "路線尚未提供",
+   "fr-FR": "L'itinéraire n'est pas encore disponible",
+   "de-DE": "Route ist noch nicht verfügbar",
+   "es-419": "La ruta aún no está disponible"
   },
   "地点を選択": {
    "en-US": "stops selected",
-   "en-GB": "stops selected",
-   "en-IN": "stops selected"
+   "ko-KR": "선택한 정지",
+   "zh-TW": "已選定的車站",
+   "fr-FR": "Tous les arrêts sélectionnés",
+   "de-DE": "Alle Haltestellen ausgewählt",
+   "es-419": "Las paradas seleccionadas"
   },
   "道路": {
    "en-US": "Road",
-   "en-GB": "Road",
-   "en-IN": "Road"
+   "ko-KR": "도로",
+   "zh-TW": "道路",
+   "fr-FR": "Route",
+   "de-DE": "Straße",
+   "es-419": "Carretera"
   },
   "分": {
    "en-US": "minutes",
-   "en-GB": "minutes",
-   "en-IN": "minutes"
+   "ko-KR": "분",
+   "zh-TW": "分鐘",
+   "fr-FR": "minutes",
+   "de-DE": "Minuten",
+   "es-419": "minutos"
   },
   "フェリーあり": {
    "en-US": "includes ferry",
-   "en-GB": "includes ferry",
-   "en-IN": "includes ferry"
+   "ko-KR": "페리를 포함합니다",
+   "zh-TW": "包括渡輪",
+   "fr-FR": "Le prix comprend le ferry",
+   "de-DE": "Preis beinhaltet Fähre",
+   "es-419": "El precio incluye ferry"
   },
   "目的地が見つかりませんでした。": {
    "en-US": "No matching destination found.",
-   "en-GB": "No matching destination found.",
-   "en-IN": "No matching destination found.",
-   "it-IT": "Nessuna destinazione trovata."
+   "ko-KR": "일치하는 목적지를 찾을 수 없습니다.",
+   "zh-TW": "沒有找到匹配的目的地。",
+   "fr-FR": "Aucune destination correspondante trouvée.",
+   "de-DE": "Kein passendes Ziel gefunden.",
+   "es-419": "No se encontró ningún destino coincidente."
   },
   "画面を拡大": {
    "en-US": "Expand view",
-   "en-GB": "Expand view",
-   "en-IN": "Expand view"
+   "ko-KR": "보기 확장",
+   "zh-TW": "展開視圖",
+   "fr-FR": "Développer la vue",
+   "de-DE": "Ansicht vergrößern",
+   "es-419": "Expandir la vista"
   },
   "周辺施設を取得": {
    "en-US": "Search nearby places",
-   "en-GB": "Search nearby places",
-   "en-IN": "Search nearby places"
+   "ko-KR": "인근 장소 검색",
+   "zh-TW": "搜索附近的地方",
+   "fr-FR": "Rechercher des lieux à proximité",
+   "de-DE": "Orte in der Nähe suchen",
+   "es-419": "Buscar lugares cercanos"
   },
   "地図の位置を確認してください": {
    "en-US": "Check the map position",
-   "en-GB": "Check the map position",
-   "en-IN": "Check the map position"
+   "ko-KR": "지도 위치 확인",
+   "zh-TW": "查看地圖位置",
+   "fr-FR": "Vérifiez la position sur la carte",
+   "de-DE": "Überprüfen Sie die Kartenposition",
+   "es-419": "Comprobar la posición en el mapa"
   },
   "二輪駐車場の車両区分": {
    "en-US": "Motorcycle parking vehicle class",
-   "en-GB": "Motorcycle parking vehicle class",
-   "en-IN": "Motorcycle parking vehicle class"
+   "ko-KR": "오토바이 주차 차량 클래스",
+   "zh-TW": "機車停車車輛類別",
+   "fr-FR": "Classe de véhicule de stationnement de moto",
+   "de-DE": "Motorradparkplatz Fahrzeugklasse",
+   "es-419": "Clase de vehículo de estacionamiento de motocicletas"
   },
   "ルートを再検索します": {
    "en-US": "Recalculating route",
-   "en-GB": "Recalculating route",
-   "en-IN": "Recalculating route",
-   "fr-FR": "Recalcul de l’itinéraire."
+   "ko-KR": "경로를 다시 탐색합니다.",
+   "zh-TW": "正在重新規劃路線。",
+   "fr-FR": "Recalcul de l’itinéraire.",
+   "de-DE": "Route wird neu berechnet.",
+   "es-419": "Recalculando la ruta."
   },
   "新しいルートで案内します": {
    "en-US": "Guidance resumed with a new route",
-   "en-GB": "Guidance resumed with a new route",
-   "en-IN": "Guidance resumed with a new route",
-   "fr-FR": "Suivez le nouvel itinéraire."
+   "ko-KR": "새 경로로 안내합니다.",
+   "zh-TW": "將依新路線導航。",
+   "fr-FR": "Suivez le nouvel itinéraire.",
+   "de-DE": "Die neue Route ist aktiv.",
+   "es-419": "Vamos por la nueva ruta."
   },
   "ルートに戻りました": {
    "en-US": "Back on route",
-   "en-GB": "Back on route",
-   "en-IN": "Back on route",
-   "fr-FR": "Vous êtes de nouveau sur l’itinéraire."
+   "ko-KR": "경로에 복귀했습니다.",
+   "zh-TW": "已回到原路線。",
+   "fr-FR": "Vous avez rejoint l’itinéraire.",
+   "de-DE": "Sie sind wieder auf der Route.",
+   "es-419": "Volviste a la ruta."
   },
   "ルートを外れました": {
    "en-US": "Off route",
-   "en-GB": "Off route",
-   "en-IN": "Off route",
-   "fr-FR": "Vous avez quitté l’itinéraire."
+   "ko-KR": "경로를 벗어났습니다.",
+   "zh-TW": "已偏離路線。",
+   "fr-FR": "Vous avez quitté l’itinéraire.",
+   "de-DE": "Sie haben die Route verlassen.",
+   "es-419": "Te desviaste de la ruta."
   },
   "地図と道路が一致しません。案内を一時停止します": {
    "en-US": "Road map mismatch. Pausing guidance.",
-   "en-GB": "Road map mismatch. Pausing guidance.",
-   "en-IN": "Road map mismatch. Pausing guidance.",
-   "fr-FR": "La carte ne correspond pas à la route. Guidage suspendu."
+   "ko-KR": "지도와 도로가 일치하지 않아 안내를 잠시 중단합니다.",
+   "zh-TW": "地圖與道路不符，暫停導航。",
+   "fr-FR": "La carte ne correspond pas à la route. Guidage suspendu.",
+   "de-DE": "Karte und Straße stimmen nicht überein. Zielführung pausiert.",
+   "es-419": "El mapa no coincide con la vía. Se pausa la guía."
   },
   "右カーブ": {
    "en-US": "Right bend",
-   "en-GB": "Right bend",
-   "en-IN": "Right bend"
+   "ko-KR": "오른쪽 커브",
+   "zh-TW": "右彎",
+   "fr-FR": "Virage à droite",
+   "de-DE": "Rechtskurve",
+   "es-419": "Curva a la derecha"
   },
   "左カーブ": {
    "en-US": "Left bend",
-   "en-GB": "Left bend",
-   "en-IN": "Left bend"
+   "ko-KR": "왼쪽 커브",
+   "zh-TW": "左彎",
+   "fr-FR": "Virage à gauche",
+   "de-DE": "Linkskurve",
+   "es-419": "Curva a la izquierda"
   },
   "途中で停止": {
    "en-US": "Stopped early",
-   "en-GB": "Stopped early",
-   "en-IN": "Stopped early"
+   "ko-KR": "일찍 중단됨",
+   "zh-TW": "提前停止",
+   "fr-FR": "Arrêté prématurément",
+   "de-DE": "Frühzeitig gestoppt",
+   "es-419": "Se detuvo temprano"
   },
   "指定バンク角 (5〜40°)": {
    "en-US": "Reference lean angle (5–40°)",
-   "en-GB": "Reference lean angle (5–40°)",
-   "en-IN": "Reference lean angle (5–40°)"
+   "ko-KR": "기준 기울기 각도(5–40°)",
+   "zh-TW": "參考傾角(5-40°)",
+   "fr-FR": "Angle d'inclinaison de référence (5–40°)",
+   "de-DE": "Bezugsneigungswinkel (5–40°)",
+   "es-419": "Ángulo de inclinación de referencia (5–40°)"
   },
   "進入側の仮道幅 (m)": {
    "en-US": "Approach road width fallback (m)",
-   "en-GB": "Approach road width fallback (m)",
-   "en-IN": "Approach road width fallback (m)"
+   "ko-KR": "진입 도로 가정 폭(m)",
+   "zh-TW": "假設的入彎道路寬度（公尺）",
+   "fr-FR": "Largeur de la route d &apos; approche (m)",
+   "de-DE": "Zufahrtsbreite Fallback (m)",
+   "es-419": "Ancho de la carretera de aproximación (m)"
   },
   "退出側の仮道幅 (m)": {
    "en-US": "Exit road width fallback (m)",
-   "en-GB": "Exit road width fallback (m)",
-   "en-IN": "Exit road width fallback (m)"
+   "ko-KR": "진출 도로 가정 폭(m)",
+   "zh-TW": "假設的出彎道路寬度（公尺）",
+   "fr-FR": "Largeur de la voie de sortie (m)",
+   "de-DE": "Ausfahrtsbreite Fallback (m)",
+   "es-419": "Ancho de salida de la carretera (m)"
   },
   "左右の道路端からの余裕 (m)": {
    "en-US": "Clearance from road edges (m)",
-   "en-GB": "Clearance from road edges (m)",
-   "en-IN": "Clearance from road edges (m)"
+   "ko-KR": "도로 가장자리에서의 클리어런스(m)",
+   "zh-TW": "距離路邊的距離(公尺)",
+   "fr-FR": "Garde au sol par rapport au bord de la route (m)",
+   "de-DE": "Bodenfreiheit von Straßenrändern (m)",
+   "es-419": "Altura libre desde el borde de la carretera (m)"
   },
   "車体幅 (m)": {
    "en-US": "Vehicle width (m)",
-   "en-GB": "Vehicle width (m)",
-   "en-IN": "Vehicle width (m)"
+   "ko-KR": "차량 너비 (m)",
+   "zh-TW": "車輛寬度(m)",
+   "fr-FR": "Largeur du véhicule (m)",
+   "de-DE": "Fahrzeugbreite (m)",
+   "es-419": "Ancho del vehículo (m)"
   },
   "設定減速G (0.05〜0.40G)": {
    "en-US": "Reference braking G (0.05–0.40G)",
-   "en-GB": "Reference braking G (0.05–0.40G)",
-   "en-IN": "Reference braking G (0.05–0.40G)"
+   "ko-KR": "기준 제동 G (0.05–0.40G)",
+   "zh-TW": "參考制動 G (0.05–0.40G)",
+   "fr-FR": "Freinage de référence G (0,05–0,40G)",
+   "de-DE": "Referenzbremsen G (0,05–0,40G)",
+   "es-419": "Frenado de referencia G (0.05–0.40G)"
   },
   "反応時間 (秒)": {
    "en-US": "Reaction time (s)",
-   "en-GB": "Reaction time (s)",
-   "en-IN": "Reaction time (s)"
+   "ko-KR": "반응 시간 (초)",
+   "zh-TW": "反應時間(秒)",
+   "fr-FR": "Temps de réaction (s)",
+   "de-DE": "Reaktionszeit (s)",
+   "es-419": "Tiempo de reacción (s)"
   },
   "追加余裕距離 (m・不要なら0)": {
    "en-US": "Extra reserve distance (m; 0 to disable)",
-   "en-GB": "Extra reserve distance (m; 0 to disable)",
-   "en-IN": "Extra reserve distance (m; 0 to disable)"
+   "ko-KR": "추가 예비 거리 (m; 0은 비활성화)",
+   "zh-TW": "額外儲備距離(m;0 禁用)",
+   "fr-FR": "Distance de réserve supplémentaire (m; 0 pour désactiver)",
+   "de-DE": "Zusätzlicher Reserveabstand (m; 0 zum Deaktivieren)",
+   "es-419": "Distancia de reserva adicional (m; 0 para desactivar)"
   },
   "OSMから道路幅を取得": {
    "en-US": "Use road width from OSM",
-   "en-GB": "Use road width from OSM",
-   "en-IN": "Use road width from OSM"
+   "ko-KR": "OSM에서 도로 너비 사용",
+   "zh-TW": "使用 OSM 中的路寬",
+   "fr-FR": "Utiliser la largeur de la route à partir d'OSM",
+   "de-DE": "Straßenbreite aus OSM verwenden",
+   "es-419": "Usar el ancho de la carretera desde OSM"
   },
   "R・ブレーキングポイントは参考値です。": {
    "en-US": "Curve radius and braking points are estimates.",
-   "en-GB": "Curve radius and braking points are estimates.",
-   "en-IN": "Curve radius and braking points are estimates."
+   "ko-KR": "커브 반경과 브레이크 포인트는 추정치입니다.",
+   "zh-TW": "曲線半徑和制動點是估計值。",
+   "fr-FR": "Le rayon de courbe et les points de freinage sont des estimations.",
+   "de-DE": "Kurvenradius und Bremspunkte sind Schätzungen.",
+   "es-419": "El radio de curva y los puntos de frenado son estimaciones."
   },
   "選択したルート": {
    "en-US": "Selected route",
-   "en-GB": "Selected route",
-   "en-IN": "Selected route"
+   "ko-KR": "선택한 경로",
+   "zh-TW": "選定路線",
+   "fr-FR": "Route sélectionnée",
+   "de-DE": "Die ausgewählte Route",
+   "es-419": "Ruta seleccionada"
   },
   "到着": {
    "en-US": "Arrived",
-   "en-GB": "Arrived",
-   "en-IN": "Arrived",
-   "zh-CN": "已到达",
+   "ko-KR": "도착",
    "zh-TW": "已抵達",
    "fr-FR": "Arrivée",
-   "id-ID": "Tiba",
-   "pt-BR": "Chegou",
-   "hi-IN": "पहुँच गए",
-   "fil-PH": "Nakarating",
-   "ne-NP": "पुगियो",
-   "es-419": "Llegada",
    "de-DE": "Angekommen",
-   "it-IT": "Arrivato",
-   "ko-KR": "도착",
-   "th-TH": "ถึงแล้ว",
-   "vi-VN": "Đã đến",
-   "ms-MY": "Tiba",
-   "bn-BD": "পৌঁছেছে",
-   "ta-IN": "வந்தடைந்தது",
-   "te-IN": "చేరుకున్నారు",
-   "tr-TR": "Varış",
-   "ar": "تم الوصول"
+   "es-419": "Llegada"
   },
   "Gまで": {
    "en-US": "To destination",
-   "en-GB": "To destination",
-   "en-IN": "To destination",
-   "zh-CN": "距离终点",
+   "ko-KR": "목적지까지",
    "zh-TW": "距離終點",
    "fr-FR": "Jusqu'à destination",
-   "id-ID": "Ke tujuan",
-   "pt-BR": "Até o destino",
-   "hi-IN": "गंतव्य तक",
-   "fil-PH": "Hanggang destinasyon",
-   "ne-NP": "गन्तव्यसम्म",
-   "es-419": "Hasta el destino",
    "de-DE": "Bis zum Ziel",
-   "it-IT": "Alla destinazione",
-   "ko-KR": "목적지까지",
-   "th-TH": "ถึงจุดหมาย",
-   "vi-VN": "Đến đích",
-   "ms-MY": "Ke destinasi",
-   "bn-BD": "গন্তব্য পর্যন্ত",
-   "ta-IN": "இலக்கு வரை",
-   "te-IN": "గమ్యం వరకు",
-   "tr-TR": "Hedefe",
-   "ar": "إلى الوجهة"
+   "es-419": "Hasta el destino"
   },
   "検索サーバーから応答がありません。": {
    "en-US": "The search server is not responding.",
-   "en-GB": "The search server is not responding.",
-   "en-IN": "The search server is not responding.",
-   "it-IT": "Il server di ricerca non risponde."
+   "ko-KR": "검색 서버가 응답하지 않습니다.",
+   "zh-TW": "搜索伺服器沒有響應。",
+   "fr-FR": "Le serveur de recherche ne répond pas.",
+   "de-DE": "Der Suchserver antwortet nicht.",
+   "es-419": "El servidor de búsqueda no responde."
   },
   "検索サービスを利用できません。": {
    "en-US": "The search service is unavailable.",
-   "en-GB": "The search service is unavailable.",
-   "en-IN": "The search service is unavailable.",
-   "it-IT": "Il servizio di ricerca non è disponibile."
+   "ko-KR": "검색 서비스를 사용할 수 없습니다.",
+   "zh-TW": "搜索服務不可用。",
+   "fr-FR": "Le service de recherche est indisponible.",
+   "de-DE": "Der Suchdienst ist nicht verfügbar.",
+   "es-419": "El servicio de búsqueda no está disponible."
   },
   "もう一度検索するか、地図を長押しして目的地を指定してください。": {
    "en-US": "Try again, or touch and hold the map to select a destination.",
-   "en-GB": "Try again, or touch and hold the map to select a destination.",
-   "en-IN": "Try again, or touch and hold the map to select a destination.",
-   "it-IT": "Riprova oppure tieni premuta la mappa per scegliere la destinazione."
+   "ko-KR": "다시 시도하거나 지도를 길게 터치하여 목적지를 선택합니다.",
+   "zh-TW": "重試，或觸摸並按住地圖以選擇目的地。",
+   "fr-FR": "Réessayez ou maintenez votre doigt sur la carte pour sélectionner une destination.",
+   "de-DE": "Versuchen Sie es erneut oder berühren und halten Sie die Karte, um ein Ziel auszuwählen.",
+   "es-419": "Vuelve a intentarlo o mantén pulsado el mapa para seleccionar un destino."
   },
   "別の名前で検索するか、地図を長押しして指定してください。": {
    "en-US": "Try a different name, or touch and hold the map to choose a point.",
-   "en-GB": "Try a different name, or touch and hold the map to choose a point.",
-   "en-IN": "Try a different name, or touch and hold the map to choose a point.",
-   "it-IT": "Prova un altro nome oppure tieni premuta la mappa per scegliere un punto."
+   "ko-KR": "다른 이름을 시도하거나 지도를 길게 터치하여 지점을 선택합니다.",
+   "zh-TW": "嘗試使用其他名稱，或觸摸並按住地圖以選擇一個點。",
+   "fr-FR": "Essayez un autre nom ou maintenez votre doigt sur la carte pour choisir un point.",
+   "de-DE": "Versuchen Sie einen anderen Namen oder berühren und halten Sie die Karte, um einen Punkt auszuwählen.",
+   "es-419": "Prueba con un nombre diferente o mantén pulsado el mapa para elegir un punto."
   },
   "候補か地図長押しで変更してください": {
    "en-US": "Select another result, or touch and hold the map.",
-   "en-GB": "Select another result, or touch and hold the map.",
-   "en-IN": "Select another result, or touch and hold the map.",
-   "it-IT": "Seleziona un altro risultato oppure tieni premuta la mappa."
+   "ko-KR": "다른 결과를 선택하거나 지도를 길게 누르십시오.",
+   "zh-TW": "選擇另一個結果，或觸摸並按住地圖。",
+   "fr-FR": "Sélectionnez un autre résultat ou maintenez votre doigt sur la carte.",
+   "de-DE": "Wählen Sie ein anderes Ergebnis aus, oder berühren und halten Sie die Karte.",
+   "es-419": "Seleccione otro resultado o mantenga pulsado el mapa."
   },
   "目的地を変更してください": {
    "en-US": "Choose a different destination.",
-   "en-GB": "Choose a different destination.",
-   "en-IN": "Choose a different destination.",
-   "it-IT": "Scegli un'altra destinazione."
+   "ko-KR": "다른 목적지를 선택하십시오.",
+   "zh-TW": "請選擇另一個目的地。",
+   "fr-FR": "Choisissez une destination différente.",
+   "de-DE": "Bitte wählen Sie ein anderes Ziel.",
+   "es-419": "Elige un destino diferente."
   },
   "北固定": {
    "en-US": "North up",
-   "en-GB": "North up",
-   "en-IN": "North up",
-   "zh-CN": "北向上",
+   "ko-KR": "북쪽 위",
    "zh-TW": "北方朝上",
    "fr-FR": "Nord en haut",
-   "id-ID": "Utara di atas",
-   "pt-BR": "Norte para cima",
-   "hi-IN": "उत्तर ऊपर",
-   "fil-PH": "Hilaga sa itaas",
-   "ne-NP": "उत्तर माथि",
-   "es-419": "Norte arriba",
    "de-DE": "Norden oben",
-   "it-IT": "Nord in alto",
-   "ko-KR": "북쪽 위",
-   "th-TH": "ทิศเหนืออยู่ด้านบน",
-   "vi-VN": "Bắc ở trên",
-   "ms-MY": "Utara di atas",
-   "bn-BD": "উত্তর উপরে",
-   "ta-IN": "வடக்கு மேலே",
-   "te-IN": "ఉత్తరం పైకి",
-   "tr-TR": "Kuzey yukarı",
-   "ar": "الشمال للأعلى"
+   "es-419": "Norte arriba"
   },
   "進行方向": {
    "en-US": "Heading up",
-   "en-GB": "Heading up",
-   "en-IN": "Heading up",
-   "zh-CN": "行进方向向上",
+   "ko-KR": "진행 방향 위",
    "zh-TW": "行進方向朝上",
    "fr-FR": "Sens de marche en haut",
-   "id-ID": "Arah maju di atas",
-   "pt-BR": "Direção de viagem para cima",
-   "hi-IN": "यात्रा दिशा ऊपर",
-   "fil-PH": "Direksiyon sa itaas",
-   "ne-NP": "यात्रा दिशा माथि",
-   "es-419": "Rumbo arriba",
    "de-DE": "Fahrtrichtung oben",
-   "it-IT": "Direzione di marcia in alto",
-   "ko-KR": "진행 방향 위",
-   "th-TH": "ทิศทางเดินทางอยู่ด้านบน",
-   "vi-VN": "Hướng di chuyển lên trên",
-   "ms-MY": "Arah gerakan di atas",
-   "bn-BD": "চলার দিক উপরে",
-   "ta-IN": "பயண திசை மேலே",
-   "te-IN": "ప్రయాణ దిశ పైకి",
-   "tr-TR": "Sürüş yönü yukarı",
-   "ar": "اتجاه السير للأعلى"
+   "es-419": "Rumbo arriba"
   },
   "方位未取得": {
    "en-US": "No heading",
-   "en-GB": "No heading",
-   "en-IN": "No heading",
-   "zh-CN": "尚无航向",
+   "ko-KR": "방향 정보 없음",
    "zh-TW": "尚無航向",
    "fr-FR": "Direction indisponible",
-   "id-ID": "Arah belum tersedia",
-   "pt-BR": "Rumo indisponível",
-   "hi-IN": "दिशा उपलब्ध नहीं",
-   "fil-PH": "Walang direksiyon",
-   "ne-NP": "दिशा उपलब्ध छैन",
-   "es-419": "Rumbo no disponible",
    "de-DE": "Keine Fahrtrichtung",
-   "it-IT": "Direzione non disponibile",
-   "ko-KR": "방향 정보 없음",
-   "th-TH": "ยังไม่มีข้อมูลทิศทาง",
-   "vi-VN": "Chưa có hướng di chuyển",
-   "ms-MY": "Arah belum tersedia",
-   "bn-BD": "দিক জানা যায়নি",
-   "ta-IN": "திசை கிடைக்கவில்லை",
-   "te-IN": "దిశ అందుబాటులో లేదు",
-   "tr-TR": "Yön bilgisi yok",
-   "ar": "الاتجاه غير متاح"
+   "es-419": "Rumbo no disponible"
   },
   "残り": {
    "en-US": "Remaining",
-   "en-GB": "Remaining",
-   "en-IN": "Remaining"
+   "ko-KR": "남은 시간",
+   "zh-TW": "剩餘",
+   "fr-FR": "Restants",
+   "de-DE": "Rest",
+   "es-419": "Resto"
   },
   "推定": {
    "en-US": "Estimated",
-   "en-GB": "Estimated",
-   "en-IN": "Estimated"
+   "ko-KR": "예상",
+   "zh-TW": "估計數",
+   "fr-FR": "Montant estimatif",
+   "de-DE": "Geschätzt",
+   "es-419": "Estimado"
   },
   "位置情報の利用について": {
    "en-US": "Location access",
-   "en-GB": "Location access",
-   "en-IN": "Location access"
+   "ko-KR": "위치 액세스",
+   "zh-TW": "位置存取",
+   "fr-FR": "Accès à l'emplacement",
+   "de-DE": "Zugang zum Standort",
+   "es-419": "Acceso a la ubicación"
   },
   "理解して続行": {
    "en-US": "I understand",
-   "en-GB": "I understand",
-   "en-IN": "I understand"
+   "ko-KR": "이해하고 계속",
+   "zh-TW": "瞭解並繼續",
+   "fr-FR": "J’ai compris, continuer",
+   "de-DE": "Verstanden, weiter",
+   "es-419": "Entiendo, continuar"
   },
   "今は許可しない": {
    "en-US": "Not now",
-   "en-GB": "Not now",
-   "en-IN": "Not now"
+   "ko-KR": "지금은 허용하지 않음",
+   "zh-TW": "暫不允許",
+   "fr-FR": "Ne pas autoriser maintenant",
+   "de-DE": "Jetzt nicht erlauben",
+   "es-419": "No permitir por ahora"
   },
   "走行スタイルを自動学習（20分以上のBIKE走行後）": {
    "en-US": "Learn riding style automatically (after 20 minutes of BIKE riding)",
-   "en-GB": "Learn riding style automatically (after 20 minutes of BIKE riding)",
-   "en-IN": "Learn riding style automatically (after 20 minutes of BIKE riding)"
+   "ko-KR": "주행 스타일 자동 학습(BIKE 모드로 20분 이상 주행 후)",
+   "zh-TW": "自動學習騎乘習慣（BIKE 行駛至少 20 分鐘後）",
+   "fr-FR": "Apprentissage du style de conduite après au moins 20 min en mode BIKE",
+   "de-DE": "Fahrstil automatisch lernen (nach mindestens 20 Min. im BIKE-Modus)",
+   "es-419": "Aprender el estilo de conducción tras al menos 20 min en modo BIKE"
   },
   "走行スタイルの設定を更新しました": {
    "en-US": "Riding style settings updated.",
-   "en-GB": "Riding style settings updated.",
-   "en-IN": "Riding style settings updated."
+   "ko-KR": "라이딩 스타일 설정이 업데이트되었습니다.",
+   "zh-TW": "更新了騎乘風格設定。",
+   "fr-FR": "Paramètres de style de conduite mis à jour.",
+   "de-DE": "Fahrstil Einstellungen aktualisiert.",
+   "es-419": "Se han actualizado los ajustes de estilo de conducción."
   },
   "選択しました": {
    "en-US": "Selected",
-   "en-GB": "Selected",
-   "en-IN": "Selected"
+   "ko-KR": "선택됨",
+   "zh-TW": "選定",
+   "fr-FR": "Sélectionné",
+   "de-DE": "Ausgewählt",
+   "es-419": "Seleccionado"
   },
   "検索条件": {
    "en-US": "Route options",
-   "en-GB": "Route options",
-   "en-IN": "Route options"
+   "ko-KR": "경로 옵션",
+   "zh-TW": "路線選項",
+   "fr-FR": "Options de route",
+   "de-DE": "Optionen für Routen",
+   "es-419": "Opciones de ruta"
   },
   "この条件でルート表示": {
    "en-US": "Show route with these options",
-   "en-GB": "Show route with these options",
-   "en-IN": "Show route with these options"
+   "ko-KR": "다음 옵션을 사용한 경로 표시",
+   "zh-TW": "顯示帶有這些選項的路線",
+   "fr-FR": "Afficher l'itinéraire avec ces options",
+   "de-DE": "Route mit diesen Optionen anzeigen",
+   "es-419": "Mostrar ruta con estas opciones"
   },
   "経由地・順番": {
    "en-US": "Waypoints / order",
-   "en-GB": "Waypoints / order",
-   "en-IN": "Waypoints / order",
-   "fr-FR": "Ordre des étapes"
+   "ko-KR": "경유지 / 순서",
+   "zh-TW": "路線點/順序",
+   "fr-FR": "Ordre des étapes",
+   "de-DE": "Wegpunkte / Bestellung",
+   "es-419": "Waypoints / orden"
   },
   "履歴・保存ルート": {
    "en-US": "Recent and saved routes",
-   "en-GB": "Recent and saved routes",
-   "en-IN": "Recent and saved routes",
-   "fr-FR": "Historique et itinéraires enregistrés"
+   "ko-KR": "최근 및 저장된 경로",
+   "zh-TW": "最近和儲存的路線",
+   "fr-FR": "Historique et itinéraires enregistrés",
+   "de-DE": "Letzte und gespeicherte Routen",
+   "es-419": "Rutas recientes y guardadas"
   },
   "履歴・保存ルート・メモリ地点を選び、検索条件を設定": {
    "en-US": "Choose a recent route, saved route, or favorite place, then set route options.",
-   "en-GB": "Choose a recent route, saved route, or favorite place, then set route options.",
-   "en-IN": "Choose a recent route, saved route, or favorite place, then set route options."
+   "ko-KR": "최근 경로, 저장된 경로 또는 즐겨찾기 위치를 선택한 다음 경로 옵션을 설정합니다.",
+   "zh-TW": "選擇最近的路線、儲存的路線或收藏的地點，然後設定路線選項。",
+   "fr-FR": "Choisissez un itinéraire récent, un itinéraires enregistré ou un lieu favori, puis définissez les options d'itinéraire.",
+   "de-DE": "Wählen Sie eine aktuelle Route, eine gespeicherte Route oder einen Favoriten aus, und legen Sie dann die Routenoptionen fest.",
+   "es-419": "Seleccione una ruta reciente, una ruta guardada o un lugar favorito y, a continuación, establezca las opciones de ruta."
   },
   "地点をタップ順に並べ直す": {
    "en-US": "Tap places in your preferred order.",
-   "en-GB": "Tap places in your preferred order.",
-   "en-IN": "Tap places in your preferred order."
+   "ko-KR": "원하는 순서대로 장소를 탭합니다.",
+   "zh-TW": "按照您喜歡的順序輕按位置。",
+   "fr-FR": "Appuyez sur les endroits dans votre ordre préféré.",
+   "de-DE": "Tippen Sie auf Orte in Ihrer bevorzugten Reihenfolge.",
+   "es-419": "Toca los lugares en el orden que prefieras."
   },
   "＋ 経由地を追加": {
    "en-US": "+ Add waypoint",
-   "en-GB": "+ Add waypoint",
-   "en-IN": "+ Add waypoint",
-   "fr-FR": "＋ Ajouter une étape"
+   "ko-KR": "+ 경유지 추가",
+   "zh-TW": "+ 添加路線點",
+   "fr-FR": "＋ Ajouter une étape",
+   "de-DE": "+ Wegpunkt hinzufügen",
+   "es-419": "+ Añadir waypoint"
   },
   "検索画面で候補を経由地に追加する": {
    "en-US": "Choose a waypoint from the search screen.",
-   "en-GB": "Choose a waypoint from the search screen.",
-   "en-IN": "Choose a waypoint from the search screen."
+   "ko-KR": "검색 화면에서 위치 지점을 선택합니다.",
+   "zh-TW": "從搜索螢幕中選擇途徑點。",
+   "fr-FR": "Choisissez un waypoint dans l'écran de recherche.",
+   "de-DE": "Wählen Sie im Suchbildschirm einen Wegpunkt aus.",
+   "es-419": "Elige un punto intermedio en la pantalla de búsqueda."
   },
   "まだ保存されたルートはありません。目的地を選ぶと最近10件が自動保存されます。": {
    "en-US": "No saved routes yet. Your last 10 destinations are saved automatically.",
-   "en-GB": "No saved routes yet. Your last 10 destinations are saved automatically.",
-   "en-IN": "No saved routes yet. Your last 10 destinations are saved automatically."
+   "ko-KR": "아직 저장된 경로가 없습니다. 마지막 10개의 목적지가 자동으로 저장됩니다.",
+   "zh-TW": "尚未儲存路線。您最近的 10 個目的地將自動儲存。",
+   "fr-FR": "Aucun itinéraire enregistré. Vos 10 dernières destinations sont enregistrées automatiquement.",
+   "de-DE": "Noch keine gespeicherten Routen. Ihre letzten 10 Ziele werden automatisch gespeichert.",
+   "es-419": "Todavía no hay rutas guardadas. Sus últimos 10 destinos se guardan automáticamente."
   },
   "★ メモリ地点": {
    "en-US": "★ Favorite places",
-   "en-GB": "★ Favorite places",
-   "en-IN": "★ Favorite places"
+   "ko-KR": "★ 좋아하는 장소",
+   "zh-TW": "★ 最喜歡的地方",
+   "fr-FR": "★ Lieux préférés",
+   "de-DE": "★ Lieblingsorte",
+   "es-419": "★ Lugares favoritos"
   },
   "経由地の追加はSTOPしてから行ってください": {
    "en-US": "Stop recording before adding a waypoint.",
-   "en-GB": "Stop recording before adding a waypoint.",
-   "en-IN": "Stop recording before adding a waypoint."
+   "ko-KR": "STOP을 누른 다음 경유지를 추가하세요.",
+   "zh-TW": "請先按 STOP 再新增中途點",
+   "fr-FR": "Arrêtez l'enregistrement avant d'ajouter un waypoint.",
+   "de-DE": "Beenden Sie die Aufzeichnung, bevor Sie einen Wegpunkt hinzufügen.",
+   "es-419": "Detenga la grabación antes de agregar un punto intermedio."
   },
   "★ 経由地に追加しました": {
    "en-US": "★ Added waypoint",
-   "en-GB": "★ Added waypoint",
-   "en-IN": "★ Added waypoint"
+   "ko-KR": "★ 추가된 방향 지점",
+   "zh-TW": "★ 添加路標",
+   "fr-FR": "★ Ajout de waypoint",
+   "de-DE": "★ Wegpunkt hinzugefügt",
+   "es-419": "★ Añadido waypoint"
   },
   "最近の目的地": {
    "en-US": "Recent destinations",
-   "en-GB": "Recent destinations",
-   "en-IN": "Recent destinations",
-   "fr-FR": "Destinations récentes"
+   "ko-KR": "최근 목적지",
+   "zh-TW": "最近的目的地",
+   "fr-FR": "Destinations récentes",
+   "de-DE": "Neueste Reiseziele",
+   "es-419": "Los destinos recientes"
   },
   "★ 登録": {
    "en-US": "★ Save",
-   "en-GB": "★ Save",
-   "en-IN": "★ Save",
-   "fr-FR": "★ Enregistrer"
+   "ko-KR": "★ 저장",
+   "zh-TW": "★ 儲存",
+   "fr-FR": "★ Enregistrer",
+   "de-DE": "★ Speichern",
+   "es-419": "★ Guardar"
   },
   "ルートを選ぶ": {
    "en-US": "Choose route",
-   "en-GB": "Choose route",
-   "en-IN": "Choose route"
+   "ko-KR": "경로 선택",
+   "zh-TW": "選擇路線",
+   "fr-FR": "Choisir un itinéraire",
+   "de-DE": "Route wählen »",
+   "es-419": "Elige tu ruta"
   },
   "ルートを再計算中…": {
    "en-US": "Recalculating route…",
-   "en-GB": "Recalculating route…",
-   "en-IN": "Recalculating route…"
+   "ko-KR": "경로 재계산 중...",
+   "zh-TW": "重新計算路線",
+   "fr-FR": "Recalcul de l'itinéraire…",
+   "de-DE": "Route wird neu berechnet…",
+   "es-419": "Recalculando la ruta…"
   },
   "道路経路が見つかりません。順番や目的地を確認": {
    "en-US": "No road route found. Check the waypoint order and destination.",
-   "en-GB": "No road route found. Check the waypoint order and destination.",
-   "en-IN": "No road route found. Check the waypoint order and destination."
+   "ko-KR": "도로 경로를 찾을 수 없습니다. 경로 지점 순서와 목적지를 확인하십시오.",
+   "zh-TW": "未找到公路路線。檢查路線點順序和目的地。",
+   "fr-FR": "Aucun itinéraire routier trouvé. Vérifiez l'ordre des waypoints et la destination.",
+   "de-DE": "Keine Straßenroute gefunden. Überprüfen Sie die Reihenfolge der Wegpunkte und das Ziel.",
+   "es-419": "No se encontró ninguna ruta por carretera. Compruebe el orden de los waypoints y el destino."
   },
   "ナビ開始には位置情報の許可が必要です": {
    "en-US": "Location permission is required to navigate.",
-   "en-GB": "Location permission is required to navigate.",
-   "en-IN": "Location permission is required to navigate."
+   "ko-KR": "위치 권한이 탐색에 필요합니다.",
+   "zh-TW": "需要位置權限才能導航。",
+   "fr-FR": "L'autorisation de localisation est requise pour naviguer.",
+   "de-DE": "Standortberechtigung ist erforderlich, um zu navigieren.",
+   "es-419": "Se requiere permiso de ubicación para navegar."
   },
   "端末の位置情報をONにしてください": {
    "en-US": "Turn on device location services.",
-   "en-GB": "Turn on device location services.",
-   "en-IN": "Turn on device location services."
+   "ko-KR": "장치 위치 서비스를 켭니다.",
+   "zh-TW": "打開裝置定位服務。",
+   "fr-FR": "Activez les services de localisation de l'appareil.",
+   "de-DE": "Aktivieren Sie die Gerätestandortdienste.",
+   "es-419": "Activa los servicios de ubicación del dispositivo."
   },
   "位置情報の権限を許可してください。ナビを開始できません": {
    "en-US": "Allow location access to start navigation.",
-   "en-GB": "Allow location access to start navigation.",
-   "en-IN": "Allow location access to start navigation."
+   "ko-KR": "탐색을 시작하려면 위치 액세스를 허용합니다.",
+   "zh-TW": "允許位置存取以開始導航。",
+   "fr-FR": "Autoriser l'accès à la localisation pour démarrer la navigation.",
+   "de-DE": "Erlauben Sie den Standortzugriff, um die Navigation zu starten.",
+   "es-419": "Permite el acceso a la ubicación para iniciar la navegación."
   },
   "目的地検索": {
    "en-US": "Destination search",
-   "en-GB": "Destination search",
-   "en-IN": "Destination search",
-   "fr-FR": "Rechercher une destination"
+   "ko-KR": "목적지 검색",
+   "zh-TW": "目的地搜索",
+   "fr-FR": "Rechercher une destination",
+   "de-DE": "Suche nach Reiseziel",
+   "es-419": "Búsqueda de destino"
   },
   "地図で選択した地点": {
    "en-US": "Point selected on map",
-   "en-GB": "Point selected on map",
-   "en-IN": "Point selected on map",
-   "fr-FR": "Point choisi sur la carte"
+   "ko-KR": "지도에서 선택한 지점",
+   "zh-TW": "在地圖上選擇的點",
+   "fr-FR": "Point choisi sur la carte",
+   "de-DE": "Punkt auf der Karte ausgewählt",
+   "es-419": "Punto seleccionado en el mapa"
   },
   "地図で指定した地点": {
    "en-US": "Point selected on map",
-   "en-GB": "Point selected on map",
-   "en-IN": "Point selected on map",
-   "fr-FR": "Point choisi sur la carte"
+   "ko-KR": "지도에서 선택한 지점",
+   "zh-TW": "在地圖上選擇的點",
+   "fr-FR": "Point choisi sur la carte",
+   "de-DE": "Punkt auf der Karte ausgewählt",
+   "es-419": "Punto seleccionado en el mapa"
   },
   "検索を閉じる": {
    "en-US": "Close search",
-   "en-GB": "Close search",
-   "en-IN": "Close search"
+   "ko-KR": "검색 닫기",
+   "zh-TW": "關閉搜索",
+   "fr-FR": "Fermer la recherche",
+   "de-DE": "Die Suche schließen",
+   "es-419": "Cerrar la búsqueda"
   },
   "★ メモリ": {
    "en-US": "★ Favorites",
-   "en-GB": "★ Favorites",
-   "en-IN": "★ Favorites"
+   "ko-KR": "★ 즐겨찾기",
+   "zh-TW": "★ 收藏",
+   "fr-FR": "★ Mes favoris",
+   "de-DE": "★ Favoriten",
+   "es-419": "★ Favoritos"
   },
   "★ この地点をメモリ登録": {
    "en-US": "★ Save this place",
-   "en-GB": "★ Save this place",
-   "en-IN": "★ Save this place"
+   "ko-KR": "★ 이 곳을 저장",
+   "zh-TW": "儲存這個地方",
+   "fr-FR": "Sauvegarder cet endroit",
+   "de-DE": "Speichern Sie diesen Ort als Favorit",
+   "es-419": "¿Conoces este lugar?"
   },
   "この種類はまだ未取得です。「周辺施設を取得」を押してください": {
    "en-US": "No nearby results loaded yet. Tap Find nearby places.",
-   "en-GB": "No nearby results loaded yet. Tap Find nearby places.",
-   "en-IN": "No nearby results loaded yet. Tap Find nearby places."
+   "ko-KR": "근처 결과가 아직 로드되지 않았습니다. 근처 장소 찾기 를 탭합니다.",
+   "zh-TW": "尚未載入附近的結果。輕按查找附近的地方。",
+   "fr-FR": "Aucun résultat à proximité n'a encore été chargé. Appuyez sur Rechercher des lieux à proximité.",
+   "de-DE": "Es wurden noch keine Ergebnisse aus der Nähe geladen. Tippen Sie auf Orte in der Nähe suchen.",
+   "es-419": "Todavía no se han cargado resultados cercanos. Toca Buscar lugares cercanos."
   },
   "GS・コンビニ・二輪Pから1つ以上選んでください": {
    "en-US": "Select at least one: gas station, convenience store, or motorcycle parking.",
-   "en-GB": "Select at least one: gas station, convenience store, or motorcycle parking.",
-   "en-IN": "Select at least one: gas station, convenience store, or motorcycle parking."
+   "ko-KR": "주유소, 편의점 또는 오토바이 주차장 중 적어도 하나를 선택하십시오.",
+   "zh-TW": "至少選擇一個:加油站，便利店，或機車停車場。",
+   "fr-FR": "Sélectionnez au moins un: station d'essence, dépanneur, ou stationnement de moto.",
+   "de-DE": "Wählen Sie mindestens eine: Tankstelle, Supermarkt oder Motorrad-Parkplatz.",
+   "es-419": "Seleccione al menos uno: gasolinera, tienda de conveniencia o estacionamiento de motocicletas."
   },
   "地図を少し拡大してから周辺施設を取得してください": {
    "en-US": "Zoom in before finding nearby places.",
-   "en-GB": "Zoom in before finding nearby places.",
-   "en-IN": "Zoom in before finding nearby places."
+   "ko-KR": "근처 장소를 찾기 전에 확대합니다.",
+   "zh-TW": "在查找附近地點之前請放大。",
+   "fr-FR": "Zoom avant de trouver des endroits à proximité.",
+   "de-DE": "Zoomen Sie ein, bevor Sie Orte in der Nähe finden.",
+   "es-419": "Haz zoom antes de encontrar lugares cercanos."
   },
   "最初に「周辺施設を取得」を押してください": {
    "en-US": "First tap Find nearby places.",
-   "en-GB": "First tap Find nearby places.",
-   "en-IN": "First tap Find nearby places."
+   "ko-KR": "첫 번째 탭 인근 장소 찾기.",
+   "zh-TW": "首先輕點\"查找附近的地方 \" 。",
+   "fr-FR": "Trouver des endroits à proximité.",
+   "de-DE": "Tippen Sie zuerst auf Orte in der Nähe suchen.",
+   "es-419": "Primer toque Buscar lugares cercanos."
   },
   "この種類の施設は見つかりませんでした": {
    "en-US": "No places of this type were found.",
-   "en-GB": "No places of this type were found.",
-   "en-IN": "No places of this type were found."
+   "ko-KR": "이 유형의 장소가 발견되지 않았습니다.",
+   "zh-TW": "沒有找到此類型的地方。",
+   "fr-FR": "Aucun lieu de ce type n'a été trouvé.",
+   "de-DE": "Es wurden keine Orte dieses Typs gefunden.",
+   "es-419": "No se han encontrado lugares de este tipo."
   },
   "位置情報を許可してください。STARTで記録を先に開始できます": {
    "en-US": "Allow location access. START can begin recording first.",
-   "en-GB": "Allow location access. START can begin recording first.",
-   "en-IN": "Allow location access. START can begin recording first."
+   "ko-KR": "위치 권한을 허용하세요. START로 기록부터 시작할 수 있습니다.",
+   "zh-TW": "請允許定位。可先按 START 開始記錄。",
+   "fr-FR": "Autoriser l'accès à l'emplacement. START peut commencer l'enregistrement en premier.",
+   "de-DE": "Zugriff auf den Standort erlauben. START kann zuerst mit der Aufzeichnung beginnen.",
+   "es-419": "Permitir acceso a la ubicación. START puede comenzar a grabar primero."
   },
   "GPS測位中。START後も受信できたら自動で案内します": {
    "en-US": "Acquiring GPS. Navigation will start automatically once a fix is available.",
-   "en-GB": "Acquiring GPS. Navigation will start automatically once a fix is available.",
-   "en-IN": "Acquiring GPS. Navigation will start automatically once a fix is available."
+   "ko-KR": "GPS 수집 중입니다. 수정이 가능하면 자동으로 탐색이 시작됩니다.",
+   "zh-TW": "獲取 GPS。一旦有可用的修復，導航將自動開始。",
+   "fr-FR": "Acquisition du GPS. La navigation démarre automatiquement dès qu'une correction est disponible.",
+   "de-DE": "Die Navigation wird automatisch gestartet, sobald eine Korrektur verfügbar ist.",
+   "es-419": "Adquisición de GPS. La navegación se iniciará automáticamente una vez que esté disponible una corrección."
   },
   "経路を計算できません。STARTで記録を開始し、案内を再試行します": {
    "en-US": "Unable to calculate a route. START will record first and retry navigation.",
-   "en-GB": "Unable to calculate a route. START will record first and retry navigation.",
-   "en-IN": "Unable to calculate a route. START will record first and retry navigation."
+   "ko-KR": "경로를 계산할 수 없습니다. START가 먼저 기록하고 다시 탐색을 시도합니다.",
+   "zh-TW": "無法計算路線。START 將首先記錄並重試導航。",
+   "fr-FR": "Impossible de calculer un itinéraire. START enregistrera d'abord et réessaiera la navigation.",
+   "de-DE": "Eine Route kann nicht berechnet werden. START zeichnet zuerst auf und versucht die Navigation erneut.",
+   "es-419": "No se puede calcular una ruta. START grabará primero y volverá a intentar la navegación."
   },
   "行先を表示": {
    "en-US": "Show destination",
-   "en-GB": "Show destination",
-   "en-IN": "Show destination"
+   "ko-KR": "대상 보이기",
+   "zh-TW": "顯示目的地",
+   "fr-FR": "Afficher la destination",
+   "de-DE": "Reiseziel anzeigen",
+   "es-419": "Mostrar el destino"
   },
   "GPS測位待ち。STARTで記録を先に開始できます": {
    "en-US": "Waiting for GPS. START can begin recording first.",
-   "en-GB": "Waiting for GPS. START can begin recording first.",
-   "en-IN": "Waiting for GPS. START can begin recording first."
+   "ko-KR": "GPS를 기다리는 중입니다 START가 먼저 기록을 시작할 수 있습니다.",
+   "zh-TW": "等待GPS。START可以先開始記錄。",
+   "fr-FR": "Attente du GPS. START peut commencer l'enregistrement en premier.",
+   "de-DE": "Warten auf GPS. START kann zuerst mit der Aufzeichnung beginnen.",
+   "es-419": "Esperando GPS. START puede comenzar la grabación primero."
   },
   "この地点を経由地にして次の目的地を探す": {
    "en-US": "Add this waypoint and search for the next destination",
-   "en-GB": "Add this waypoint and search for the next destination",
-   "en-IN": "Add this waypoint and search for the next destination"
+   "ko-KR": "이 위치 지점을 추가하고 다음 목적지를 검색합니다",
+   "zh-TW": "添加此途徑點並搜索下一個目的地",
+   "fr-FR": "Ajouter ce waypoint et rechercher la prochaine destination",
+   "de-DE": "Diesen Wegpunkt hinzufügen und nach dem nächsten Ziel suchen",
+   "es-419": "Añadir este waypoint y buscar el siguiente destino"
   },
   "GPS測位待ち。STARTで記録を開始し、GPS取得後に自動案内します": {
    "en-US": "Waiting for GPS. START will record now and navigate when GPS becomes available.",
-   "en-GB": "Waiting for GPS. START will record now and navigate when GPS becomes available.",
-   "en-IN": "Waiting for GPS. START will record now and navigate when GPS becomes available."
+   "ko-KR": "GPS를 기다리는 중입니다. START는 지금 기록하고 GPS를 사용할 수 있을 때 탐색합니다.",
+   "zh-TW": "等待 GPS。START 現在將記錄並在 GPS 可用時進行導航。",
+   "fr-FR": "Attente du GPS. START enregistrera maintenant et naviguera lorsque le GPS sera disponible.",
+   "de-DE": "Warten auf GPS. START zeichnet jetzt auf und navigiert, sobald GPS verfügbar ist.",
+   "es-419": "Esperando GPS. START grabará ahora y navegará cuando el GPS esté disponible."
   },
   "道路経路": {
    "en-US": "Road route",
-   "en-GB": "Road route",
-   "en-IN": "Road route"
+   "ko-KR": "도로 경로",
+   "zh-TW": "公路路線",
+   "fr-FR": "Route routière",
+   "de-DE": "Straßenverkehr",
+   "es-419": "Ruta por carretera"
   },
   "約": {
    "en-US": "About ",
-   "en-GB": "About ",
-   "en-IN": "About "
+   "ko-KR": "정보",
+   "zh-TW": "關於",
+   "fr-FR": "À propos de",
+   "de-DE": "About",
+   "es-419": "About"
   },
   "フェリーあり（乗船条件要確認）": {
    "en-US": "Ferry involved (check boarding conditions)",
-   "en-GB": "Ferry involved (check boarding conditions)",
-   "en-IN": "Ferry involved (check boarding conditions)"
+   "ko-KR": "관련 페리 (탑승 조건 확인)",
+   "zh-TW": "所涉及的渡輪(查看登船條件)",
+   "fr-FR": "Ferry impliqué (vérifier les conditions d'embarquement)",
+   "de-DE": "Fähre involviert (überprüfen Sie die Beförderungsbedingungen)",
+   "es-419": "Ferry implicado (compruebe las condiciones de embarque)"
   },
   "経路計算ができません。STARTで記録し、案内を自動再試行します": {
    "en-US": "Route calculation failed. START will record and retry navigation.",
-   "en-GB": "Route calculation failed. START will record and retry navigation.",
-   "en-IN": "Route calculation failed. START will record and retry navigation."
+   "ko-KR": "경로 계산에 실패했습니다. START가 기록하고 탐색을 다시 시도합니다.",
+   "zh-TW": "路線計算失敗。START 將記錄並重試導航。",
+   "fr-FR": "Le calcul de l'itinéraire a échoué. START enregistrera et réessaiera la navigation.",
+   "de-DE": "Die Routenberechnung ist fehlgeschlagen. START zeichnet die Navigation auf und versucht sie erneut.",
+   "es-419": "El cálculo de la ruta falló. START registrará y volverá a intentar la navegación."
   },
   "地図を読み込めません。ネットワークを確認してください。": {
    "en-US": "Unable to load map. Check your connection.",
-   "en-GB": "Unable to load map. Check your connection.",
-   "en-IN": "Unable to load map. Check your connection."
+   "ko-KR": "지도를 불러올 수 없습니다. 연결을 확인하십시오.",
+   "zh-TW": "無法載入模塊:Public到這裡去看看",
+   "fr-FR": "Impossible de charger la carte. Vérifiez votre connexion.",
+   "de-DE": "Die Karte kann nicht geladen werden. Überprüfen Sie Ihre Verbindung.",
+   "es-419": "No se puede cargar el mapa. Compruebe su conexión."
   },
   "設定した保存先の最新ログを確認中…": {
    "en-US": "Checking the most recent log in your saved folder…",
-   "en-GB": "Checking the most recent log in your saved folder…",
-   "en-IN": "Checking the most recent log in your saved folder…"
+   "ko-KR": "저장된 폴더의 가장 최근 로그를 확인하는 중...",
+   "zh-TW": "正在檢查您儲存的資料夾中的最近紀錄 . .",
+   "fr-FR": "Vérification du journal le plus récent dans votre dossier sauvegardé…",
+   "de-DE": "Überprüfung des neuesten Protokolls in Ihrem gespeicherten Ordner…",
+   "es-419": "Comprobando el registro más reciente en su carpeta guardada…"
   },
   "ログの操作": {
    "en-US": "Log tools",
-   "en-GB": "Log tools",
-   "en-IN": "Log tools"
+   "ko-KR": "로그 도구",
+   "zh-TW": "紀錄工具",
+   "fr-FR": "Log outils",
+   "de-DE": "Log-Tools",
+   "es-419": "Herramientas de registro"
   },
   "KML・共有": {
    "en-US": "KML / Share",
-   "en-GB": "KML / Share",
-   "en-IN": "KML / Share"
+   "ko-KR": "KML / 공유",
+   "zh-TW": "KML / 分享",
+   "fr-FR": "KML / Partager",
+   "de-DE": "KML / Teilen",
+   "es-419": "KML / Compartir"
   },
   "ログ管理（ファイル管理アプリ）": {
    "en-US": "Manage logs (file manager)",
-   "en-GB": "Manage logs (file manager)",
-   "en-IN": "Manage logs (file manager)"
+   "ko-KR": "로그 관리 (파일 관리자)",
+   "zh-TW": "管理紀錄(檔案管理器)",
+   "fr-FR": "Gérer les journaux (gestionnaire de fichiers)",
+   "de-DE": "Protokolle verwalten (Dateimanager)",
+   "es-419": "Administrar registros (administrador de archivos)"
   },
   "ファイル管理画面を開けません": {
    "en-US": "Unable to open file manager.",
-   "en-GB": "Unable to open file manager.",
-   "en-IN": "Unable to open file manager."
+   "ko-KR": "파일 관리자를 열 수 없습니다.",
+   "zh-TW": "無法打開檔案管理器。",
+   "fr-FR": "Impossible d'ouvrir le gestionnaire de fichiers.",
+   "de-DE": "Der Dateimanager kann nicht geöffnet werden.",
+   "es-419": "No se puede abrir el administrador de archivos."
   },
   "「ログ選択」で走行ZIPを選んでください": {
    "en-US": "Tap Select log to open a ride ZIP.",
-   "en-GB": "Tap Select log to open a ride ZIP.",
-   "en-IN": "Tap Select log to open a ride ZIP."
+   "ko-KR": "로그 선택 을 눌러 주행 ZIP을 엽니다.",
+   "zh-TW": "點選\"選擇紀錄\"打開乘車 ZIP。",
+   "fr-FR": "Appuyez sur Sélectionner le journal pour ouvrir un fichier ZIP de trajet.",
+   "de-DE": "Tippen Sie auf Protokoll auswählen, um eine Fahrt-ZIP zu öffnen.",
+   "es-419": "Toca Seleccionar registro para abrir un archivo ZIP del trayecto."
   },
   "走行ZIPを選択してください": {
    "en-US": "Select a ride ZIP.",
-   "en-GB": "Select a ride ZIP.",
-   "en-IN": "Select a ride ZIP."
+   "ko-KR": "주행 ZIP을 선택합니다.",
+   "zh-TW": "選擇一個乘車 ZIP。",
+   "fr-FR": "Sélectionnez un trajet ZIP.",
+   "de-DE": "Wählen Sie eine Fahrt ZIP.",
+   "es-419": "Selecciona un viaje ZIP."
   },
   "GPSログを読み込み中…": {
    "en-US": "Loading GPS log…",
-   "en-GB": "Loading GPS log…",
-   "en-IN": "Loading GPS log…"
+   "ko-KR": "GPS 로그 로드 중...",
+   "zh-TW": "正在載入 GPS 紀錄",
+   "fr-FR": "Chargement du journal GPS…",
+   "de-DE": "GPS-Protokoll wird geladen…",
+   "es-419": "Cargando registro GPS…"
   },
   "ZIPを開けません": {
    "en-US": "Unable to open ZIP.",
-   "en-GB": "Unable to open ZIP.",
-   "en-IN": "Unable to open ZIP."
+   "ko-KR": "ZIP을 열 수 없습니다.",
+   "zh-TW": "無法打開ZIP。",
+   "fr-FR": "Impossible d'ouvrir ZIP.",
+   "de-DE": "ZIP kann nicht geöffnet werden.",
+   "es-419": "No se puede abrir ZIP."
   },
   "。ナビ再生には経路通信が必要です": {
    "en-US": ". Replaying navigation requires route network access.",
-   "en-GB": ". Replaying navigation requires route network access.",
-   "en-IN": ". Replaying navigation requires route network access."
+   "ko-KR": "내비게이션을 재생하려면 경로 네트워크 액세스가 필요합니다.",
+   "zh-TW": ". 重播導航需要路線網路存取。",
+   "fr-FR": "La lecture de la navigation nécessite un accès au réseau d'itinéraires.",
+   "de-DE": "Für die Wiedergabe der Navigation ist Routennetzwerkzugriff erforderlich.",
+   "es-419": "La reproducción de la navegación requiere acceso a la red de rutas."
   },
   "ログを読み込みました。ナビOFFで再生できます": {
    "en-US": "Log loaded. Playback is available with navigation off.",
-   "en-GB": "Log loaded. Playback is available with navigation off.",
-   "en-IN": "Log loaded. Playback is available with navigation off."
+   "ko-KR": "로그가 로드되었습니다. 탐색이 꺼져도 재생이 가능합니다.",
+   "zh-TW": "紀錄已載入。播放功能在導航關閉時可用。",
+   "fr-FR": "La lecture est disponible avec la navigation désactivée.",
+   "de-DE": "Die Wiedergabe ist möglich, wenn die Navigation ausgeschaltet ist.",
+   "es-419": "La reproducción está disponible con la navegación desactivada."
   },
   "ログ読込失敗": {
    "en-US": "Failed to load log",
-   "en-GB": "Failed to load log",
-   "en-IN": "Failed to load log"
+   "ko-KR": "로그를 불러올 수 없음",
+   "zh-TW": "無法載入模塊",
+   "fr-FR": "Échec du chargement du journal",
+   "de-DE": "Fehler beim Laden des Logs",
+   "es-419": "No se pudo cargar el registro"
   },
   "ナビOFF：保存された走行ログを再生します": {
    "en-US": "Navigation off: replaying saved ride data.",
-   "en-GB": "Navigation off: replaying saved ride data.",
-   "en-IN": "Navigation off: replaying saved ride data."
+   "ko-KR": "내비게이션 꺼짐: 저장된 주행 데이터 재생.",
+   "zh-TW": "導航關閉:重播已儲存的騎乘資料。",
+   "fr-FR": "Navigation off: lecture des données de trajet enregistrées.",
+   "de-DE": "Navigation aus: Wiedergabe gespeicherter Fahrtdaten.",
+   "es-419": "Navegación desactivada: reproducción de los datos de la ruta guardados."
   },
   "経路準備完了。▶再生で開始": {
    "en-US": "Route ready. Press Play to start.",
-   "en-GB": "Route ready. Press Play to start.",
-   "en-IN": "Route ready. Press Play to start."
+   "ko-KR": "경로 준비. 시작하려면 재생을 누르십시오.",
+   "zh-TW": "路線準備就緒。按播放開始。",
+   "fr-FR": "Appuyez sur Play (Lecture) pour commencer.",
+   "de-DE": "Route fertig. Drücken Sie Play, um zu starten.",
+   "es-419": "Pulsa Reproducir para iniciar la ruta."
   },
   "GPS/BANK再生可能。案内図のみ利用できません": {
    "en-US": "GPS and bank playback are available; junction diagrams are not.",
-   "en-GB": "GPS and bank playback are available; junction diagrams are not.",
-   "en-IN": "GPS and bank playback are available; junction diagrams are not."
+   "ko-KR": "GPS와 뱅크각은 재생할 수 있습니다. 교차로 안내도만 사용할 수 없습니다.",
+   "zh-TW": "可播放 GPS 與傾角紀錄，僅路口示意圖無法使用",
+   "fr-FR": "Lecture GPS et inclinaison disponible. Seul le plan du carrefour est indisponible.",
+   "de-DE": "GPS und Schräglage lassen sich wiedergeben. Nur die Kreuzungsskizze fehlt.",
+   "es-419": "Se pueden reproducir el GPS y la inclinación. Solo falta el esquema del cruce."
   },
   "ゴール到着": {
    "en-US": "Destination reached",
-   "en-GB": "Destination reached",
-   "en-IN": "Destination reached"
+   "ko-KR": "목적지에 도달했습니다",
+   "zh-TW": "到達目的地",
+   "fr-FR": "Destination atteinte",
+   "de-DE": "Ziel erreicht",
+   "es-419": "Destino alcanzado"
   },
   "ルート計算中…（ログのGPSのみ使用）": {
    "en-US": "Calculating route using GPS data from this log…",
-   "en-GB": "Calculating route using GPS data from this log…",
-   "en-IN": "Calculating route using GPS data from this log…"
+   "ko-KR": "이 로그에서 GPS 데이터를 사용하여 경로 계산 중...",
+   "zh-TW": "正在使用紀錄中的 GPS 資料計算路線 . .",
+   "fr-FR": "Calcul de l'itinéraire à l'aide des données GPS de ce journal…",
+   "de-DE": "Route wird mit GPS-Daten aus diesem Protokoll berechnet…",
+   "es-419": "Calculando ruta usando datos GPS de este registro…"
   },
   "再生を停止しました": {
    "en-US": "Playback stopped.",
-   "en-GB": "Playback stopped.",
-   "en-IN": "Playback stopped."
+   "ko-KR": "재생이 중지되었습니다.",
+   "zh-TW": "播放停止。",
+   "fr-FR": "La lecture s'est arrêtée.",
+   "de-DE": "Die Wiedergabe wurde gestoppt.",
+   "es-419": "La reproducción se detuvo."
   },
   "位置を選択しました。▶再生で案内図を再計算します": {
    "en-US": "Position selected. Press Play to recalculate junction guidance.",
-   "en-GB": "Position selected. Press Play to recalculate junction guidance.",
-   "en-IN": "Position selected. Press Play to recalculate junction guidance."
+   "ko-KR": "재생을 눌러 교차점 안내를 다시 계산합니다.",
+   "zh-TW": "選定位置。按 Play 重新計算交叉點導向。",
+   "fr-FR": "Position sélectionnée. Appuyez sur Play pour recalculer le guidage de jonction.",
+   "de-DE": "Position ausgewählt. Drücken Sie Play, um die Kreuzungsführung neu zu berechnen.",
+   "es-419": "Pulse Reproducir para volver a calcular la guía de cruce."
   },
   "位置を選択しました。▶再生でログを再生します": {
    "en-US": "Position selected. Press Play to replay the log.",
-   "en-GB": "Position selected. Press Play to replay the log.",
-   "en-IN": "Position selected. Press Play to replay the log."
+   "ko-KR": "위치 선택됨. 재생 을 눌러 로그를 재생합니다.",
+   "zh-TW": "選定位置。按播放 重播紀錄。",
+   "fr-FR": "Position sélectionnée. Appuyez sur Play pour rejouer le journal.",
+   "de-DE": "Position ausgewählt. Drücken Sie Play, um das Protokoll erneut abzuspielen.",
+   "es-419": "Posición seleccionada. Pulse Reproducir para reproducir de nuevo el registro."
   },
   "ログの終点まで再生しました": {
    "en-US": "Reached the end of the log.",
-   "en-GB": "Reached the end of the log.",
-   "en-IN": "Reached the end of the log."
+   "ko-KR": "로그의 끝에 도달했습니다.",
+   "zh-TW": "到達紀錄的結尾。",
+   "fr-FR": "Atteint la fin du journal.",
+   "de-DE": "Das Ende des Protokolls erreicht.",
+   "es-419": "Llegó al final del registro."
   },
   "ログ選択": {
    "en-US": "Select log",
-   "en-GB": "Select log",
-   "en-IN": "Select log"
+   "ko-KR": "로그 선택",
+   "zh-TW": "選擇紀錄",
+   "fr-FR": "Sélectionner le journal",
+   "de-DE": "Protokoll auswählen",
+   "es-419": "Seleccionar registro"
   },
   "KML・管理": {
    "en-US": "KML / Tools",
-   "en-GB": "KML / Tools",
-   "en-IN": "KML / Tools"
+   "ko-KR": "KML 및 관리",
+   "zh-TW": "KML 與管理",
+   "fr-FR": "KML et gestion",
+   "de-DE": "KML und Verwaltung",
+   "es-419": "KML y gestión"
   },
   "ログを読み込み中…": {
    "en-US": "Loading log…",
-   "en-GB": "Loading log…",
-   "en-IN": "Loading log…"
+   "ko-KR": "로그 읽어오는 중...",
+   "zh-TW": "正在載入紀錄",
+   "fr-FR": "Chargement du journal…",
+   "de-DE": "Lade das Protokoll…",
+   "es-419": "Cargando el registro…"
   },
   "ログ選択からZIPを開いてください": {
    "en-US": "Open a ZIP with Select log.",
-   "en-GB": "Open a ZIP with Select log.",
-   "en-IN": "Open a ZIP with Select log."
+   "ko-KR": "로그 선택으로 ZIP을 엽니다.",
+   "zh-TW": "使用 Select log 打開 ZIP 檔案。",
+   "fr-FR": "Ouvrir un ZIP avec Sélectionner le journal.",
+   "de-DE": "Öffnen Sie eine ZIP-Datei mit Select log.",
+   "es-419": "Abrir un ZIP con Select log."
   },
   "一時停止": {
    "en-US": "Pause",
-   "en-GB": "Pause",
-   "en-IN": "Pause"
+   "ko-KR": "일시 정지",
+   "zh-TW": "暫停",
+   "fr-FR": "Pause",
+   "de-DE": "Pause",
+   "es-419": "Pausa"
   },
   "再生": {
    "en-US": "Play",
-   "en-GB": "Play",
-   "en-IN": "Play"
+   "ko-KR": "재생",
+   "zh-TW": "播放",
+   "fr-FR": "Lecture",
+   "de-DE": "Wiedergabe",
+   "es-419": "Reproducir"
   },
   "停止": {
    "en-US": "Stop",
-   "en-GB": "Stop",
-   "en-IN": "Stop"
+   "ko-KR": "정지",
+   "zh-TW": "停止",
+   "fr-FR": "Arrêter",
+   "de-DE": "Stopp",
+   "es-419": "Detener"
   },
   "登録した目的地": {
    "en-US": "Saved destination",
-   "en-GB": "Saved destination",
-   "en-IN": "Saved destination"
+   "ko-KR": "저장된 대상",
+   "zh-TW": "儲存的目的地",
+   "fr-FR": "Destination sauvegardée",
+   "de-DE": "Gespeichertes Ziel",
+   "es-419": "Destino guardado"
   },
   "ログ終点へ": {
    "en-US": "Log endpoint",
-   "en-GB": "Log endpoint",
-   "en-IN": "Log endpoint"
+   "ko-KR": "기록 끝으로",
+   "zh-TW": "前往紀錄終點",
+   "fr-FR": "Fin du trajet enregistré",
+   "de-DE": "Zum Ende der Fahrt",
+   "es-419": "Al final del registro"
   },
   "LogViewerについて": {
    "en-US": "About LogViewer",
-   "en-GB": "About LogViewer",
-   "en-IN": "About LogViewer"
+   "ko-KR": "LogViewer 정보",
+   "zh-TW": "關於 LogViewer",
+   "fr-FR": "À propos de LogViewer",
+   "de-DE": "Informationen zu LogViewer",
+   "es-419": "Acerca de LogViewer"
   },
   "GPS・BANK・CAR Gは保存済みログから再生します。この画面から新しい走行ログは記録しません。交差点案内図を再計算する場合のみ、GPS座標を経路サーバーへ送信することがあります。KML・共有は従来のログ画面で利用できます。": {
    "en-US": "GPS, bank angle, and car G data replay from saved logs. This screen does not record new rides. GPS coordinates may be sent to the route server only when recalculating junction diagrams. KML and sharing tools are available in the legacy log screen.",
-   "en-GB": "GPS, bank angle, and car G data replay from saved logs. This screen does not record new rides. GPS coordinates may be sent to the route server only when recalculating junction diagrams. KML and sharing tools are available in the legacy log screen.",
-   "en-IN": "GPS, bank angle, and car G data replay from saved logs. This screen does not record new rides. GPS coordinates may be sent to the route server only when recalculating junction diagrams. KML and sharing tools are available in the legacy log screen."
+   "ko-KR": "저장된 로그에서 GPS, 뱅크 각도 및 자동차 G 데이터 재생. 이 화면은 새로운 주행를 기록하지 않습니다. GPS 좌표는 교차점 다이어그램을 재계산할 때에만 경로 서버로 전송될 수 있습니다. KML 및 공유 도구는 레거시 로그 화면에서 사용할 수 있습니다.",
+   "zh-TW": "從儲存的紀錄中重播 GPS、傾斜角度和車輛 G 資料。此螢幕不會記錄新乘車。只有在重新計算路口圖時，GPS 座標才會傳送到路線伺服器。KML 和共享工具可在傳統紀錄螢幕中使用。",
+   "fr-FR": "Lecture des données GPS, angle de pente et car G à partir des journaux enregistrés. Cet écran n'enregistre pas les nouvelles courses. Les coordonnées GPS peuvent être envoyées au serveur d'itinéraire uniquement lors du recalcul des diagrammes de jonction. Les outils KML et de partage sont disponibles dans l'écran de journalisation traditionnel.",
+   "de-DE": "GPS-, Böschungswinkel- und Auto-G-Daten werden aus gespeicherten Protokollen wiedergegeben. Dieser Bildschirm zeichnet keine neuen Fahrten auf. GPS-Koordinaten dürfen nur bei der Neuberechnung von Kreuzungsdiagrammen an den Routenserver gesendet werden. KML- und Freigabetools sind im Legacy-Protokollbildschirm verfügbar.",
+   "es-419": "Reproducción de datos de GPS, ángulo de inclinación y G del coche a partir de registros guardados. Esta pantalla no registra nuevos viajes. Las coordenadas GPS pueden enviarse al servidor de rutas solo cuando se vuelven a calcular los diagramas de cruce. El KML y las herramientas de uso compartido están disponibles en la pantalla de registro heredada."
   },
   "順番の編集を取り消して戻る": {
    "en-US": "Cancel route order editing",
-   "en-GB": "Cancel route order editing",
-   "en-IN": "Cancel route order editing"
+   "ko-KR": "경로 순서 편집 취소",
+   "zh-TW": "取消路線順序編輯",
+   "fr-FR": "Annuler l'édition de l'ordre de route",
+   "de-DE": "Routenauftragsbearbeitung abbrechen",
+   "es-419": "Cancelar la edición del orden de ruta"
   },
   "通る地点だけ順にタップ。最後が赤いG。選ばなかった地点は除外。": {
    "en-US": "Tap places in visit order. The last selection is the red G. Unselected places are excluded.",
-   "en-GB": "Tap places in visit order. The last selection is the red G. Unselected places are excluded.",
-   "en-IN": "Tap places in visit order. The last selection is the red G. Unselected places are excluded."
+   "ko-KR": "마지막 선택은 빨간색 G입니다. 선택되지 않은 장소는 제외됩니다.",
+   "zh-TW": "最後一個選項是紅色的 G。未選擇的地點將被排除在外。",
+   "fr-FR": "La dernière sélection est le G rouge. Les lieux non sélectionnés sont exclus.",
+   "de-DE": "Die letzte Auswahl ist das rote G. Nicht ausgewählte Orte werden ausgeschlossen.",
+   "es-419": "Toque los lugares en orden de visita. La última selección es la G roja. Los lugares no seleccionados se excluyen."
   },
   "選択した地点で決定": {
    "en-US": "Confirm selected places",
-   "en-GB": "Confirm selected places",
-   "en-IN": "Confirm selected places"
+   "ko-KR": "선택한 장소 확인",
+   "zh-TW": "確認所選地點",
+   "fr-FR": "Confirmer les lieux sélectionnés",
+   "de-DE": "Ausgewählte Orte bestätigen",
+   "es-419": "Confirmar lugares seleccionados"
   },
   "名称（例：いつもの集合場所）": {
    "en-US": "Name (e.g. usual meeting point)",
-   "en-GB": "Name (e.g. usual meeting point)",
-   "en-IN": "Name (e.g. usual meeting point)"
+   "ko-KR": "이름(예: 일반적인 만남의 장소)",
+   "zh-TW": "姓名(例如通常的會面地點)",
+   "fr-FR": "Nom (par exemple, point de rencontre habituel)",
+   "de-DE": "Name (z. B. üblicher Treffpunkt)",
+   "es-419": "Nombre (por ejemplo, punto de encuentro habitual)"
   },
   "★ メモリ地点に登録（最大30件）": {
    "en-US": "★ Save favorite place (up to 30)",
-   "en-GB": "★ Save favorite place (up to 30)",
-   "en-IN": "★ Save favorite place (up to 30)"
+   "ko-KR": "★ 좋아하는 장소를 저장 (최대 30)",
+   "zh-TW": "★ 儲存最喜愛的地方(最多30)",
+   "fr-FR": "★ Enregistrer lieu préféré (jusqu'à 30)",
+   "de-DE": "★ Speichern Lieblingsplatz (bis zu 30)",
+   "es-419": "★ Guardar lugar favorito (hasta 30)"
   },
   "登録": {
    "en-US": "Save",
-   "en-GB": "Save",
-   "en-IN": "Save"
+   "ko-KR": "등록",
+   "zh-TW": "儲存",
+   "fr-FR": "Enregistrer",
+   "de-DE": "Speichern",
+   "es-419": "Guardar"
   },
   "地点名を入力してください": {
    "en-US": "Enter a place name.",
-   "en-GB": "Enter a place name.",
-   "en-IN": "Enter a place name."
+   "ko-KR": "장소 이름을 입력하십시오.",
+   "zh-TW": "輸入地名。",
+   "fr-FR": "Entrez un nom de lieu.",
+   "de-DE": "Geben Sie einen Ortsnamen ein.",
+   "es-419": "Introduzca un nombre de lugar."
   },
   "を登録しました": {
    "en-US": "saved.",
-   "en-GB": "saved.",
-   "en-IN": "saved."
+   "ko-KR": "구원받았어요",
+   "zh-TW": "儲存。",
+   "fr-FR": "Saved.",
+   "de-DE": "Sie sind gerettet.",
+   "es-419": "Salvado."
   },
   "登録は30件までです。不要な地点を削除してください": {
    "en-US": "You can save up to 30 places. Remove one to add more.",
-   "en-GB": "You can save up to 30 places. Remove one to add more.",
-   "en-IN": "You can save up to 30 places. Remove one to add more."
+   "ko-KR": "최대 30개의 장소를 저장할 수 있습니다. 하나를 삭제하면 더 많은 장소가 추가됩니다.",
+   "zh-TW": "您最多可以儲存 30 個地點。刪除一個地點即可添加更多地點。",
+   "fr-FR": "Vous pouvez enregistrer jusqu'à 30 emplacements. Supprimez-en un pour en ajouter d'autres.",
+   "de-DE": "Sie können bis zu 30 Orte speichern. Entfernen Sie einen Ort, um weitere hinzuzufügen.",
+   "es-419": "Puedes guardar hasta 30 lugares. Elimina uno para añadir más."
   },
   "位置または名称を確認してください": {
    "en-US": "Check the place name and location.",
-   "en-GB": "Check the place name and location.",
-   "en-IN": "Check the place name and location."
+   "ko-KR": "장소 이름과 위치를 확인하십시오.",
+   "zh-TW": "檢查地名和位置。",
+   "fr-FR": "Vérifiez le nom et l'emplacement du lieu.",
+   "de-DE": "Überprüfen Sie den Ortsnamen und den Standort.",
+   "es-419": "Compruebe el nombre del lugar y la ubicación."
   },
   "まだ登録がありません。検索結果や地図の長押しから登録できます。": {
    "en-US": "No favorite places yet. Save one from search results or by long-pressing the map.",
-   "en-GB": "No favorite places yet. Save one from search results or by long-pressing the map.",
-   "en-IN": "No favorite places yet. Save one from search results or by long-pressing the map."
+   "ko-KR": "아직 즐겨찾기 장소가 없습니다. 검색 결과 또는 지도를 길게 눌러 장소를 저장하십시오.",
+   "zh-TW": "還沒有收藏的地點。從搜索結果中儲存一個或長按地圖。",
+   "fr-FR": "Enregistrez-en un à partir des résultats de la recherche ou en appuyant longuement sur la carte.",
+   "de-DE": "Noch keine Favoriten. Speichern Sie einen aus den Suchergebnissen oder durch langes Drücken auf die Karte.",
+   "es-419": "Todavía no hay lugares favoritos. Guarde uno de los resultados de búsqueda o presionando el mapa."
   },
   "目的地にする": {
    "en-US": "Set as destination",
-   "en-GB": "Set as destination",
-   "en-IN": "Set as destination"
+   "ko-KR": "대상으로 설정",
+   "zh-TW": "設定為目的地",
+   "fr-FR": "Définir comme destination",
+   "de-DE": "Als Ziel festlegen",
+   "es-419": "Establecer como destino"
   },
   "経由地に追加": {
    "en-US": "Add waypoint",
-   "en-GB": "Add waypoint",
-   "en-IN": "Add waypoint"
+   "ko-KR": "경로 지점 추가",
+   "zh-TW": "添加途徑點",
+   "fr-FR": "Ajouter un waypoint",
+   "de-DE": "Wegpunkt hinzufügen",
+   "es-419": "Añadir punto de ruta"
   },
   "メモリ地点を削除": {
    "en-US": "Delete favorite place",
-   "en-GB": "Delete favorite place",
-   "en-IN": "Delete favorite place"
+   "ko-KR": "좋아하는 장소 삭제",
+   "zh-TW": "刪除最喜愛的地方",
+   "fr-FR": "Supprimer lieu favori",
+   "de-DE": "Lieblingsplatz löschen",
+   "es-419": "Eliminar lugar favorito"
   },
   "を削除しますか？": {
    "en-US": "Delete this place?",
-   "en-GB": "Delete this place?",
-   "en-IN": "Delete this place?"
+   "ko-KR": "이 곳을 삭제하시겠습니까?",
+   "zh-TW": "刪除此地?",
+   "fr-FR": "Supprimer ce lieu ?",
+   "de-DE": "Diesen Ort löschen?",
+   "es-419": "¿Quieres eliminar este lugar?"
   },
   "メモリ地点を削除しました": {
    "en-US": "Favorite place deleted.",
-   "en-GB": "Favorite place deleted.",
-   "en-IN": "Favorite place deleted."
+   "ko-KR": "좋아하는 장소 삭제됨.",
+   "zh-TW": "最喜歡的地方刪除。",
+   "fr-FR": "Lieu préféré supprimé.",
+   "de-DE": "Lieblingsplatz gelöscht.",
+   "es-419": "Lugar favorito eliminado."
   },
   "予約START済み・GPS測位待ち": {
    "en-US": "START reserved. Waiting for GPS.",
-   "en-GB": "START reserved. Waiting for GPS.",
-   "en-IN": "START reserved. Waiting for GPS.",
-   "fr-FR": "Départ programmé, en attente du GPS"
+   "ko-KR": "START 예약됨 · GPS 수신 대기",
+   "zh-TW": "已預約 START，等待 GPS 定位",
+   "fr-FR": "START demandé, en attente du GPS",
+   "de-DE": "START vorgemerkt, warte auf GPS",
+   "es-419": "START solicitado, esperando GPS"
   },
   "GPS位置を確認中…": {
    "en-US": "Checking GPS position…",
-   "en-GB": "Checking GPS position…",
-   "en-IN": "Checking GPS position…"
+   "ko-KR": "GPS 위치 확인 중...",
+   "zh-TW": "GPS位置:",
+   "fr-FR": "Vérification de la position GPS…",
+   "de-DE": "GPS-Position wird überprüft…",
+   "es-419": "Comprobando la posición GPS…"
   },
   "目的地を設定しました": {
    "en-US": "Destination set.",
-   "en-GB": "Destination set.",
-   "en-IN": "Destination set."
+   "ko-KR": "목적지 설정.",
+   "zh-TW": "目的地設定。",
+   "fr-FR": "La destination est définie.",
+   "de-DE": "Ziel festgelegt.",
+   "es-419": "Destino establecido."
   },
   "次の経由地を省略しました": {
    "en-US": "Skipped next waypoint.",
-   "en-GB": "Skipped next waypoint.",
-   "en-IN": "Skipped next waypoint."
+   "ko-KR": "다음 경로 지점 건너뛰기.",
+   "zh-TW": "跳過了下一個路線點。",
+   "fr-FR": "Point de passage suivant sauté.",
+   "de-DE": "Nächster Wegpunkt übersprungen.",
+   "es-419": "Se omitió el siguiente waypoint."
   },
   "ルートを再計算しています": {
    "en-US": "Recalculating route.",
-   "en-GB": "Recalculating route.",
-   "en-IN": "Recalculating route."
+   "ko-KR": "경로 재계산 중.",
+   "zh-TW": "重新計算路線。",
+   "fr-FR": "Recalcul de l'itinéraire.",
+   "de-DE": "Route wird neu berechnet.",
+   "es-419": "Recalculando la ruta."
   },
   "GPSを取得できません": {
    "en-US": "GPS location unavailable.",
-   "en-GB": "GPS location unavailable.",
-   "en-IN": "GPS location unavailable."
+   "ko-KR": "GPS 위치를 사용할 수 없습니다.",
+   "zh-TW": "GPS位置不可用。",
+   "fr-FR": "Localisation GPS indisponible.",
+   "de-DE": "GPS-Standort nicht verfügbar.",
+   "es-419": "Ubicación GPS no disponible."
   },
   "道路ルートを計算中…": {
    "en-US": "Calculating road route…",
-   "en-GB": "Calculating road route…",
-   "en-IN": "Calculating road route…",
-   "fr-FR": "Calcul de l’itinéraire…"
+   "ko-KR": "도로 경로 계산 중...",
+   "zh-TW": "公路路線圖",
+   "fr-FR": "Calcul de l’itinéraire…",
+   "de-DE": "Straßenroute wird berechnet…",
+   "es-419": "Calculando ruta por carretera…"
   },
   "ルート取得完了": {
    "en-US": "Route ready.",
-   "en-GB": "Route ready.",
-   "en-IN": "Route ready.",
-   "fr-FR": "Itinéraire prêt"
+   "ko-KR": "경로 준비.",
+   "zh-TW": "路線準備就緒",
+   "fr-FR": "Itinéraire prêt",
+   "de-DE": "Die Route ist fertig.",
+   "es-419": "Ruta lista."
   },
   "ルートを再検索中": {
    "en-US": "Finding a new route",
-   "en-GB": "Finding a new route",
-   "en-IN": "Finding a new route"
+   "ko-KR": "새로운 경로 찾기",
+   "zh-TW": "查找新路線",
+   "fr-FR": "Trouver une nouvelle route",
+   "de-DE": "Neue Route finden",
+   "es-419": "Encontrar una nueva ruta"
   },
   "新しいルートで案内": {
    "en-US": "Navigation updated",
-   "en-GB": "Navigation updated",
-   "en-IN": "Navigation updated"
+   "ko-KR": "내비게이션 업데이트됨",
+   "zh-TW": "導航更新",
+   "fr-FR": "La navigation mise à jour",
+   "de-DE": "Die Navigation aktualisiert",
+   "es-419": "La navegación actualizada"
   },
   "ルート検索失敗": {
    "en-US": "Route search failed",
-   "en-GB": "Route search failed",
-   "en-IN": "Route search failed"
+   "ko-KR": "경로 검색 실패",
+   "zh-TW": "路線搜索失敗",
+   "fr-FR": "La recherche d'itinéraire a échoué",
+   "de-DE": "Routensuche fehlgeschlagen",
+   "es-419": "La búsqueda de ruta falló"
   },
   "次の目的地へ再計算しています": {
    "en-US": "Recalculating to next destination.",
-   "en-GB": "Recalculating to next destination.",
-   "en-IN": "Recalculating to next destination."
+   "ko-KR": "다음 목적지로 재계산 중입니다.",
+   "zh-TW": "重新計算到下一個目的地。",
+   "fr-FR": "Recalcul vers la prochaine destination.",
+   "de-DE": "Neuberechnung zum nächsten Ziel.",
+   "es-419": "Recalculando al siguiente destino."
   },
   "目的地に到着しました": {
    "en-US": "You have reached your destination.",
-   "en-GB": "You have reached your destination.",
-   "en-IN": "You have reached your destination.",
-   "fr-FR": "Vous êtes arrivé à destination."
+   "ko-KR": "목적지에 도착했습니다.",
+   "zh-TW": "您已到達目的地。",
+   "fr-FR": "Vous êtes arrivé à destination.",
+   "de-DE": "Sie haben Ihr Ziel erreicht.",
+   "es-419": "Has llegado a tu destino."
   },
   "ナビ終了・計測は継続中": {
    "en-US": "Navigation ended; recording continues.",
-   "en-GB": "Navigation ended; recording continues.",
-   "en-IN": "Navigation ended; recording continues."
+   "ko-KR": "내비게이션 종료; 기록 계속됨.",
+   "zh-TW": "導航結束；記錄繼續。",
+   "fr-FR": "La navigation est terminée; l'enregistrement continue.",
+   "de-DE": "Navigation beendet; Aufzeichnung wird fortgesetzt.",
+   "es-419": "La navegación ha finalizado; la grabación continúa."
   },
   "ルート復帰": {
    "en-US": "Back on route",
-   "en-GB": "Back on route",
-   "en-IN": "Back on route"
+   "ko-KR": "경로로 돌아가기",
+   "zh-TW": "回到正軌",
+   "fr-FR": "Retour sur route",
+   "de-DE": "Zurück auf der Route",
+   "es-419": "De vuelta en ruta"
   },
   "ルート逸脱": {
    "en-US": "Off route",
-   "en-GB": "Off route",
-   "en-IN": "Off route"
+   "ko-KR": "경로 밖으로",
+   "zh-TW": "路外",
+   "fr-FR": "Hors route",
+   "de-DE": "Abseits der Route",
+   "es-419": "Fuera de ruta"
   },
   "地図と道路が一致しない可能性があります": {
    "en-US": "The road may differ from the map.",
-   "en-GB": "The road may differ from the map.",
-   "en-IN": "The road may differ from the map.",
-   "fr-FR": "La carte et la route peuvent différer."
+   "ko-KR": "도로는 지도와 다를 수 있습니다.",
+   "zh-TW": "道路可能與地圖不同。",
+   "fr-FR": "La carte et la route peuvent différer.",
+   "de-DE": "Die Straße kann von der Karte abweichen.",
+   "es-419": "El camino puede diferir del mapa."
   },
   "案内一時停止・GPS記録継続": {
    "en-US": "Guidance paused; GPS recording continues.",
-   "en-GB": "Guidance paused; GPS recording continues.",
-   "en-IN": "Guidance paused; GPS recording continues."
+   "ko-KR": "안내 일시 중단 · GPS 기록 계속",
+   "zh-TW": "暫停導航，繼續記錄 GPS",
+   "fr-FR": "Guidage en pause; l'enregistrement GPS continue.",
+   "de-DE": "GPS-Aufzeichnung wird fortgesetzt.",
+   "es-419": "La guía está en pausa; la grabación GPS continúa."
   },
   "ルートから外れています": {
    "en-US": "Off route.",
-   "en-GB": "Off route.",
-   "en-IN": "Off route."
+   "ko-KR": "길을 벗어났어요",
+   "zh-TW": "偏離路線",
+   "fr-FR": "Hors de route.",
+   "de-DE": "Abseits der Route.",
+   "es-419": "Fuera de ruta."
   },
   "ルートを再検索": {
    "en-US": "Find route again",
-   "en-GB": "Find route again",
-   "en-IN": "Find route again"
+   "ko-KR": "경로 다시 찾기",
+   "zh-TW": "重新查找路線",
+   "fr-FR": "Trouver l'itinéraire à nouveau",
+   "de-DE": "Route erneut suchen",
+   "es-419": "Buscar ruta de nuevo"
   },
   "北向き": {
    "en-US": "North up",
-   "en-GB": "North up",
-   "en-IN": "North up"
+   "ko-KR": "북쪽 위",
+   "zh-TW": "北方朝上",
+   "fr-FR": "Nord en haut",
+   "de-DE": "Norden oben",
+   "es-419": "Norte arriba"
   },
   "BikeLoggerはGPS位置・速度を表示し、走行ログを端末に保存します。": {
    "en-US": "BikeLogger displays your GPS position and speed and stores ride logs on your device.",
-   "en-GB": "BikeLogger displays your GPS position and speed and stores ride logs on your device.",
-   "en-IN": "BikeLogger displays your GPS position and speed and stores ride logs on your device."
+   "ko-KR": "BikeLogger는 GPS 위치와 속도를 표시하고 장치에 타고 로그를 저장합니다.",
+   "zh-TW": "BikeLogger 顯示您的 GPS 位置和速度，並在您的裝置上儲存騎乘紀錄。",
+   "fr-FR": "BikeLogger affiche votre position GPS et la vitesse et stocke les journaux de conduite sur votre appareil.",
+   "de-DE": "BikeLogger zeigt Ihre GPS-Position und Geschwindigkeit an und speichert Fahrprotokolle auf Ihrem Gerät.",
+   "es-419": "BikeLogger muestra su posición GPS y velocidad y almacena registros de viaje en su dispositivo."
   },
   "STARTした記録は、画面消灯中や他のアプリを使用中も位置情報の取得を続け、STOPで終了します。": {
    "en-US": "After START, location tracking continues with the screen off or while you use other apps. STOP ends recording.",
-   "en-GB": "After START, location tracking continues with the screen off or while you use other apps. STOP ends recording.",
-   "en-IN": "After START, location tracking continues with the screen off or while you use other apps. STOP ends recording."
+   "ko-KR": "START 이후에는 화면이 꺼져 있거나 다른 앱을 사용해도 위치를 계속 수집합니다. STOP으로 기록을 종료합니다.",
+   "zh-TW": "按 START 後，關閉螢幕或使用其他應用程式時仍會持續定位。按 STOP 結束記錄。",
+   "fr-FR": "Après START, la localisation continue écran éteint ou dans une autre application. STOP arrête l’enregistrement.",
+   "de-DE": "Nach START läuft die Ortung bei ausgeschaltetem Bildschirm oder in anderen Apps weiter. STOP beendet die Aufzeichnung.",
+   "es-419": "Tras pulsar START, la ubicación se sigue registrando con la pantalla apagada o al usar otras aplicaciones. STOP finaliza el registro."
   },
   "走行ログは開発者のサーバーに自動送信しません。地図・雨域の表示時には配信先との通信が発生します。": {
    "en-US": "Ride logs are not automatically sent to the developer's server. Loading maps and rain data requires network access to their providers.",
-   "en-GB": "Ride logs are not automatically sent to the developer's server. Loading maps and rain data requires network access to their providers.",
-   "en-IN": "Ride logs are not automatically sent to the developer's server. Loading maps and rain data requires network access to their providers."
+   "ko-KR": "주행 로그는 개발자의 서버로 자동으로 전송되지 않습니다. 지도 및 비 데이터를 로드하려면 제공업체에 대한 네트워크 액세스가 필요합니다.",
+   "zh-TW": "騎乘紀錄不會自動傳送到開發者的伺服器，載入地圖和降雨資料需要對其提供商的網路存取。",
+   "fr-FR": "Le chargement des cartes et des données de pluie nécessite un accès au réseau de leurs fournisseurs.",
+   "de-DE": "Fahrtenprotokolle werden nicht automatisch an den Server des Entwicklers gesendet, das Laden von Karten und Regendaten erfordert Netzwerkzugriff auf deren Anbieter.",
+   "es-419": "Los registros de ruta no se envían automáticamente al servidor del desarrollador, ya que la carga de mapas y datos de lluvia requiere acceso a la red de sus proveedores."
   },
   "プライバシーポリシーを開けません。": {
    "en-US": "Unable to open privacy policy.",
-   "en-GB": "Unable to open privacy policy.",
-   "en-IN": "Unable to open privacy policy."
+   "ko-KR": "개인정보 보호정책을 열 수 없습니다.",
+   "zh-TW": "無法打開隱私政策。",
+   "fr-FR": "Impossible d'ouvrir la politique de confidentialité.",
+   "de-DE": "Die Datenschutzrichtlinie kann nicht geöffnet werden.",
+   "es-419": "No se puede abrir la política de privacidad."
   },
   "ナビの操作は停止してから行ってください": {
    "en-US": "Stop before operating navigation.",
-   "en-GB": "Stop before operating navigation.",
-   "en-IN": "Stop before operating navigation."
+   "ko-KR": "내비게이션을 작동하기 전에 중지하십시오.",
+   "zh-TW": "操作導航之前停止。",
+   "fr-FR": "Arrêtez-vous avant d'utiliser la navigation.",
+   "de-DE": "Halten Sie an, bevor Sie die Navigation bedienen.",
+   "es-419": "Deténgase antes de utilizar la navegación."
   },
   "ルートを再計算": {
    "en-US": "Recalculate route",
-   "en-GB": "Recalculate route",
-   "en-IN": "Recalculate route",
-   "fr-FR": "Recalculer l’itinéraire"
+   "ko-KR": "경로 재계산",
+   "zh-TW": "重新計算路線",
+   "fr-FR": "Recalculer l’itinéraire",
+   "de-DE": "Route neu berechnen",
+   "es-419": "Volver a calcular ruta"
   },
   "次の経由地を飛ばす": {
    "en-US": "Skip next waypoint",
-   "en-GB": "Skip next waypoint",
-   "en-IN": "Skip next waypoint",
-   "fr-FR": "Ignorer la prochaine étape"
+   "ko-KR": "다음 경로 지점 건너뛰기",
+   "zh-TW": "跳過下一個途徑點",
+   "fr-FR": "Ignorer la prochaine étape",
+   "de-DE": "Nächsten Wegpunkt überspringen",
+   "es-419": "Saltar el siguiente waypoint"
   },
   "次の経由地をスキップ": {
    "en-US": "Skip next waypoint",
-   "en-GB": "Skip next waypoint",
-   "en-IN": "Skip next waypoint"
+   "ko-KR": "다음 경로 지점 건너뛰기",
+   "zh-TW": "跳過下一個途徑點",
+   "fr-FR": "Passer le prochain waypoint",
+   "de-DE": "Nächsten Wegpunkt überspringen",
+   "es-419": "Saltar el siguiente waypoint"
   },
   "この経由地を今回のナビだけ省略して、現在地から再計算します。保存ルートは変更しません。": {
    "en-US": "Skip this waypoint for the current trip and recalculate from here. Saved routes will not change.",
-   "en-GB": "Skip this waypoint for the current trip and recalculate from here. Saved routes will not change.",
-   "en-IN": "Skip this waypoint for the current trip and recalculate from here. Saved routes will not change."
+   "ko-KR": "현재 여행에서 이 위치점을 건너뛰고 여기서부터 다시 계산합니다. 저장된 경로는 변경되지 않습니다.",
+   "zh-TW": "跳過當前行程的此路線點並從此處重新計算。儲存的路線不會更改。",
+   "fr-FR": "Ignorer ce waypoint pour le trajet actuel et recalculer à partir de là.Les itinéraires enregistrés ne seront pas modifiés.",
+   "de-DE": "Überspringen Sie diesen Wegpunkt für die aktuelle Fahrt und berechnen Sie von hier aus neu. Gespeicherte Routen ändern sich nicht.",
+   "es-419": "Saltar este punto intermedio para el viaje actual y volver a calcular desde aquí.Las rutas guardadas no cambiarán."
   },
   "スキップ": {
    "en-US": "Skip",
-   "en-GB": "Skip",
-   "en-IN": "Skip"
+   "ko-KR": "함선",
+   "zh-TW": "船舶",
+   "fr-FR": "Ship",
+   "de-DE": "Schiff",
+   "es-419": "Nave"
   },
   "ここで案内完了": {
    "en-US": "End guidance here",
-   "en-GB": "End guidance here",
-   "en-IN": "End guidance here",
-   "fr-FR": "Terminer le guidage ici"
+   "ko-KR": "여기서 안내 끝내기",
+   "zh-TW": "結束指導",
+   "fr-FR": "Terminer le guidage ici",
+   "de-DE": "Ende der Führung hier",
+   "es-419": "Fin de la guía aquí"
   },
   "ゴール付近で案内を完了": {
    "en-US": "Finish guidance near destination",
-   "en-GB": "Finish guidance near destination",
-   "en-IN": "Finish guidance near destination"
+   "ko-KR": "목적지 근처 끝내기 안내",
+   "zh-TW": "目的地附近的終點指引",
+   "fr-FR": "Guidage à l'arrivée près de destination",
+   "de-DE": "Zielführung nahe Ziel",
+   "es-419": "Guía de finalización cerca del destino"
   },
   "ナビの案内だけを終了します。BikeLoggerの記録は続き、STOPで保存します。": {
    "en-US": "Only guidance will end. BikeLogger keeps recording until you press STOP.",
-   "en-GB": "Only guidance will end. BikeLogger keeps recording until you press STOP.",
-   "en-IN": "Only guidance will end. BikeLogger keeps recording until you press STOP."
+   "ko-KR": "안내만 끝납니다. BikeLogger는 STOP을 누를 때까지 기록을 계속합니다.",
+   "zh-TW": "BikeLogger 會繼續記錄，直到您按下 STOP 鍵。",
+   "fr-FR": "Seul le guidage se terminera. BikeLogger continue à enregistrer jusqu'à ce que vous appuyiez sur STOP.",
+   "de-DE": "Nur die Führung wird beendet. BikeLogger zeichnet weiter auf, bis Sie STOP drücken.",
+   "es-419": "Solo terminará la guía. BikeLogger sigue grabando hasta que presione STOP."
   },
   "案内を完了": {
    "en-US": "Finish guidance",
-   "en-GB": "Finish guidance",
-   "en-IN": "Finish guidance"
+   "ko-KR": "안내 종료",
+   "zh-TW": "結束導航",
+   "fr-FR": "Terminer le guidage",
+   "de-DE": "Zielführung beenden",
+   "es-419": "Finalizar la navegación"
   },
   "停止してから旋回設定を変更してください": {
    "en-US": "Stop before changing corner settings.",
-   "en-GB": "Stop before changing corner settings.",
-   "en-IN": "Stop before changing corner settings."
+   "ko-KR": "모서리 설정을 변경하기 전에 중지합니다.",
+   "zh-TW": "在更改角度設定之前停止。",
+   "fr-FR": "Arrêtez-vous avant de modifier les réglages d’angle.",
+   "de-DE": "Halten Sie an, bevor Sie die Eckeinstellungen ändern.",
+   "es-419": "Deténgase antes de cambiar los ajustes de la esquina."
   },
   "適用": {
    "en-US": "Apply",
-   "en-GB": "Apply",
-   "en-IN": "Apply"
+   "ko-KR": "적용",
+   "zh-TW": "申請",
+   "fr-FR": "Appliquer",
+   "de-DE": "Anwenden",
+   "es-419": "Aplicar"
   },
   "数値を確認してください": {
    "en-US": "Check numeric values.",
-   "en-GB": "Check numeric values.",
-   "en-IN": "Check numeric values."
+   "ko-KR": "숫자 값을 확인합니다.",
+   "zh-TW": "檢查數值。",
+   "fr-FR": "Vérifiez les valeurs numériques.",
+   "de-DE": "Überprüfen Sie numerische Werte.",
+   "es-419": "Compruebe los valores numéricos."
   },
   "タップ受付：静止を確認中（10秒以内）": {
    "en-US": "Tap received: checking for stillness (within 10 s)",
-   "en-GB": "Tap received: checking for stillness (within 10 s)",
-   "en-IN": "Tap received: checking for stillness (within 10 s)"
+   "ko-KR": "탭 수신: 정지 상태 확인(10초 이내)",
+   "zh-TW": "接收點選:檢查靜止狀態(10 秒內)",
+   "fr-FR": "Tap reçu: vérification de l'immobilité (dans les 10 s)",
+   "de-DE": "Tap empfangen: Prüfung auf Stillstand (innerhalb von 10 s)",
+   "es-419": "Toque recibido: comprobación de quietud (dentro de 10 s)"
   },
   "重力方向：静止待ち": {
    "en-US": "Gravity: waiting for stillness",
-   "en-GB": "Gravity: waiting for stillness",
-   "en-IN": "Gravity: waiting for stillness"
+   "ko-KR": "중력 : 정적을 기다리고",
+   "zh-TW": "重力:等待靜止",
+   "fr-FR": "Gravité: en attente de l'immobilité",
+   "de-DE": "Schwerkraft: Warten auf Stille",
+   "es-419": "Gravedad: esperando la quietud"
   },
   "重力方向：停車時に自動設定": {
    "en-US": "Gravity: set automatically while stationary",
-   "en-GB": "Gravity: set automatically while stationary",
-   "en-IN": "Gravity: set automatically while stationary"
+   "ko-KR": "중력: 고정된 상태에서 자동으로 설정",
+   "zh-TW": "重力:靜止時自動設定",
+   "fr-FR": "Gravité: réglée automatiquement en stationnaire",
+   "de-DE": "Schwerkraft: automatisch eingestellt, während stationär",
+   "es-419": "Gravedad: ajuste automáticamente mientras está inmóvil"
   },
   "起動音エラー": {
    "en-US": "Startup sound error",
-   "en-GB": "Startup sound error",
-   "en-IN": "Startup sound error"
+   "ko-KR": "시작 사운드 오류",
+   "zh-TW": "啟動聲音錯誤",
+   "fr-FR": "Erreur de son de démarrage",
+   "de-DE": "Startup Sound Fehler",
+   "es-419": "Error de sonido de inicio"
   },
   "車体を直立させ、静止すると自動で記録開始": {
    "en-US": "Hold the bike upright and still to start recording automatically.",
-   "en-GB": "Hold the bike upright and still to start recording automatically.",
-   "en-IN": "Hold the bike upright and still to start recording automatically."
+   "ko-KR": "바이크를 똑바로 세우고 정지 상태를 유지하면 자동으로 기록을 시작합니다",
+   "zh-TW": "將機車扶正並保持靜止，系統就會自動開始記錄",
+   "fr-FR": "Maintenez la moto droite et immobile pour lancer automatiquement l’enregistrement.",
+   "de-DE": "Motorrad aufrecht und ruhig halten. Die Aufzeichnung startet automatisch.",
+   "es-419": "Mantén la moto vertical y quieta para iniciar el registro automáticamente."
   },
   "ハンドル操作で軸が不明でも、BANK軸を強制確定しません": {
    "en-US": "If the axis is unclear during steering, the bank axis will not be forced.",
-   "en-GB": "If the axis is unclear during steering, the bank axis will not be forced.",
-   "en-IN": "If the axis is unclear during steering, the bank axis will not be forced."
+   "ko-KR": "핸들 조작으로 축이 불분명할 때는 뱅크 축을 강제로 확정하지 않습니다",
+   "zh-TW": "轉動把手導致軸向不明時，系統不會強制設定側傾軸",
+   "fr-FR": "Si les mouvements du guidon rendent l’axe de roulis incertain, il ne sera pas fixé de force.",
+   "de-DE": "Ist die Rollachse wegen Lenkbewegungen unklar, wird sie nicht zwangsweise festgelegt.",
+   "es-419": "Si al mover el manillar no se identifica el eje de inclinación, no se fijará a la fuerza."
   },
   "現在の候補を経由地に追加し、次の目的地を選ぶ": {
    "en-US": "Add this waypoint and choose the next destination",
-   "en-GB": "Add this waypoint and choose the next destination",
-   "en-IN": "Add this waypoint and choose the next destination"
+   "ko-KR": "이 위치 지점을 추가하고 다음 목적지를 선택합니다",
+   "zh-TW": "添加此途徑點並選擇下一個目的地",
+   "fr-FR": "Ajouter ce waypoint et choisir la prochaine destination",
+   "de-DE": "Fügen Sie diesen Wegpunkt hinzu und wählen Sie das nächste Ziel",
+   "es-419": "Añade este waypoint y elige el siguiente destino"
   },
   "選択しました。「周辺施設を取得」で検索します": {
    "en-US": "Selected. Tap Find nearby places to search.",
-   "en-GB": "Selected. Tap Find nearby places to search.",
-   "en-IN": "Selected. Tap Find nearby places to search."
+   "ko-KR": "선택됨. 근처 장소 찾기를 살짝 눌러 검색합니다.",
+   "zh-TW": "點按\"查找附近的地方\"以進行搜索。",
+   "fr-FR": "Sélectionné. Appuyez sur Rechercher des endroits à proximité pour effectuer une recherche.",
+   "de-DE": "Ausgewählt. Tippen Sie zum Suchen auf Orte in der Nähe suchen.",
+   "es-419": "Seleccionado. Pulsa Buscar lugares cercanos para buscar."
   },
   "登録情報が見つかりませんでした": {
    "en-US": "No registered information found.",
-   "en-GB": "No registered information found.",
-   "en-IN": "No registered information found."
+   "ko-KR": "등록된 정보가 없습니다.",
+   "zh-TW": "沒有找到註冊資訊。",
+   "fr-FR": "Aucune information enregistrée trouvée.",
+   "de-DE": "Keine registrierten Informationen gefunden.",
+   "es-419": "No se encontró información registrada."
   },
   "30秒後に1回だけ自動再試行します": {
    "en-US": "Will retry once in 30 seconds.",
-   "en-GB": "Will retry once in 30 seconds.",
-   "en-IN": "Will retry once in 30 seconds."
+   "ko-KR": "30초 후에 다시 시도합니다.",
+   "zh-TW": "30秒後返回首頁",
+   "fr-FR": "Vous serez redirigé dans 30 secondes.",
+   "de-DE": "Wird in 30 Sekunden erneut versucht.",
+   "es-419": "Se volverá a intentar en 30 segundos."
   },
   "地図にプレビュー": {
    "en-US": "Preview on map",
-   "en-GB": "Preview on map",
-   "en-IN": "Preview on map"
+   "ko-KR": "지도에서 미리보기",
+   "zh-TW": "在地圖上預覽",
+   "fr-FR": "Aperçu sur la carte",
+   "de-DE": "Vorschau auf Karte",
+   "es-419": "Vista previa en el mapa"
   },
   "GPS測位中": {
    "en-US": "Acquiring GPS",
-   "en-GB": "Acquiring GPS",
-   "en-IN": "Acquiring GPS"
+   "ko-KR": "GPS 위치 확인 중",
+   "zh-TW": "GPS 定位中",
+   "fr-FR": "Acquisition de GPS",
+   "de-DE": "Erwerb von GPS",
+   "es-419": "Adquisición de GPS"
   },
   "道路経路が見つかりません": {
    "en-US": "Road route not found",
-   "en-GB": "Road route not found",
-   "en-IN": "Road route not found"
+   "ko-KR": "도로 경로를 찾을 수 없습니다",
+   "zh-TW": "公路路線未找到",
+   "fr-FR": "Itinéraire routier non trouvé",
+   "de-DE": "Route nicht gefunden",
+   "es-419": "No se encontró la ruta"
   },
   "件": {
    "en-US": "items",
-   "en-GB": "items",
-   "en-IN": "items"
+   "ko-KR": "건",
+   "zh-TW": "筆",
+   "fr-FR": "éléments",
+   "de-DE": "Einträge",
+   "es-419": "elementos"
   },
   "経由地なし": {
    "en-US": "No waypoints",
-   "en-GB": "No waypoints",
-   "en-IN": "No waypoints"
+   "ko-KR": "경로 지점 없음",
+   "zh-TW": "沒有路線點",
+   "fr-FR": "Aucun waypoint",
+   "de-DE": "Keine Wegpunkte",
+   "es-419": "No hay waypoints"
   },
   "目的地を設定しました。GPSの受信待ちです。受信したら自動で案内を開始します。": {
    "en-US": "Destination set. Waiting for GPS before starting navigation.",
-   "en-GB": "Destination set. Waiting for GPS before starting navigation.",
-   "en-IN": "Destination set. Waiting for GPS before starting navigation."
+   "ko-KR": "목적지를 설정했습니다. GPS 신호가 잡히면 자동으로 안내를 시작합니다.",
+   "zh-TW": "已設定目的地。取得 GPS 訊號後將自動開始導航。",
+   "fr-FR": "Destination définie. Le guidage commencera dès réception du signal GPS.",
+   "de-DE": "Ziel festgelegt. Die Navigation beginnt automatisch bei GPS-Empfang.",
+   "es-419": "Destino definido. La navegación comenzará cuando haya señal GPS."
   },
   "目的地を設定しました。経路を準備しています。準備でき次第、案内を開始します。": {
    "en-US": "Destination set. Preparing route. Navigation will start automatically.",
-   "en-GB": "Destination set. Preparing route. Navigation will start automatically.",
-   "en-IN": "Destination set. Preparing route. Navigation will start automatically."
+   "ko-KR": "목적지를 설정했습니다. 경로 준비가 끝나면 자동으로 안내를 시작합니다.",
+   "zh-TW": "已設定目的地。路線準備好後將自動開始導航。",
+   "fr-FR": "Destination définie. Le guidage commencera dès que l’itinéraire sera prêt.",
+   "de-DE": "Ziel festgelegt. Die Navigation beginnt automatisch, sobald die Route bereit ist.",
+   "es-419": "Destino definido. La navegación comenzará en cuanto esté lista la ruta."
   },
   "記録を開始しました。GPSの受信待ちです。受信したら自動で案内を開始します。": {
    "en-US": "Recording started. Waiting for GPS before starting navigation.",
-   "en-GB": "Recording started. Waiting for GPS before starting navigation.",
-   "en-IN": "Recording started. Waiting for GPS before starting navigation.",
-   "fr-FR": "Enregistrement démarré. Le guidage commencera dès la réception du signal GPS.",
-   "ko-KR": "기록을 시작했습니다. GPS 신호가 잡히면 자동으로 안내를 시작합니다."
+   "ko-KR": "기록을 시작했습니다. GPS 신호가 잡히면 자동으로 안내를 시작합니다.",
+   "zh-TW": "已開始記錄。取得 GPS 訊號後將自動開始導航。",
+   "fr-FR": "Enregistrement démarré. Le guidage commencera dès réception du signal GPS.",
+   "de-DE": "Aufzeichnung gestartet. Die Navigation beginnt automatisch bei GPS-Empfang.",
+   "es-419": "Registro iniciado. La navegación comenzará cuando haya señal GPS."
   },
   "記録を開始しました。経路を準備しています。準備でき次第、案内を開始します。": {
    "en-US": "Recording started. Preparing route. Navigation will start automatically.",
-   "en-GB": "Recording started. Preparing route. Navigation will start automatically.",
-   "en-IN": "Recording started. Preparing route. Navigation will start automatically.",
+   "ko-KR": "기록을 시작했습니다. 경로 준비가 끝나면 자동으로 안내를 시작합니다.",
+   "zh-TW": "已開始記錄。路線準備好後將自動開始導航。",
    "fr-FR": "Enregistrement démarré. Le guidage commencera dès que l’itinéraire sera prêt.",
-   "ko-KR": "기록을 시작했습니다. 경로 준비가 끝나면 자동으로 안내를 시작합니다."
+   "de-DE": "Aufzeichnung gestartet. Die Navigation beginnt automatisch, sobald die Route bereit ist.",
+   "es-419": "Registro iniciado. La navegación comenzará en cuanto esté lista la ruta."
   },
   "地図の表示": {
    "en-US": "Map display",
-   "en-GB": "Map display",
-   "en-IN": "Map display",
-   "fr-FR": "Affichage des cartes"
+   "ko-KR": "지도 표시",
+   "zh-TW": "地圖顯示",
+   "fr-FR": "Affichage des cartes",
+   "de-DE": "Kartenanzeige",
+   "es-419": "Visualización del mapa"
   },
   "通常マップ": {
    "en-US": "Main map",
-   "en-GB": "Main map",
-   "en-IN": "Main map",
-   "fr-FR": "Carte principale"
+   "ko-KR": "메인 지도",
+   "zh-TW": "主地圖",
+   "fr-FR": "Carte principale",
+   "de-DE": "Die Hauptkarte",
+   "es-419": "El mapa principal"
   },
   "交差点案内図": {
    "en-US": "Junction diagram",
-   "en-GB": "Junction diagram",
-   "en-IN": "Junction diagram",
-   "fr-FR": "Plan du carrefour"
+   "ko-KR": "교차로 안내도",
+   "zh-TW": "路口示意圖",
+   "fr-FR": "Plan du carrefour",
+   "de-DE": "Kreuzungsskizze",
+   "es-419": "Esquema del cruce"
   },
   "日本国外ではOSMに自動切替。LogViewerはログ位置で判定します。": {
    "en-US": "Outside Japan, maps switch automatically to OSM. LogViewer uses the recorded location.",
-   "en-GB": "Outside Japan, maps switch automatically to OSM. LogViewer uses the recorded location.",
-   "en-IN": "Outside Japan, maps switch automatically to OSM. LogViewer uses the recorded location."
+   "ko-KR": "일본 외부에서는 지도가 자동으로 OSM으로 전환됩니다. LogViewer는 기록된 위치를 사용합니다.",
+   "zh-TW": "在日本境外，地圖會自動切換到OSM。LogViewer 使用記錄的位置。",
+   "fr-FR": "En dehors du Japon, les cartes basculent automatiquement vers OSM. LogViewer utilise la position enregistrée.",
+   "de-DE": "Außerhalb Japans wechseln die Karten automatisch zu OSM. LogViewer verwendet den aufgezeichneten Standort.",
+   "es-419": "Fuera de Japón, los mapas cambian automáticamente a OSM. LogViewer utiliza la ubicación registrada."
   },
   "地理院タイルの出典・利用条件": {
    "en-US": "GSI map credits and usage terms",
-   "en-GB": "GSI map credits and usage terms",
-   "en-IN": "GSI map credits and usage terms"
+   "ko-KR": "GSI 지도 크레딧 및 사용 약관",
+   "zh-TW": "GSI 地圖版權和使用條款",
+   "fr-FR": "Crédits et conditions d'utilisation de la carte GSI",
+   "de-DE": "GSI-Kartenkredite und Nutzungsbedingungen",
+   "es-419": "Créditos y condiciones de uso del mapa GSI"
   },
   "LogViewer 地図表示": {
    "en-US": "LogViewer map display",
-   "en-GB": "LogViewer map display",
-   "en-IN": "LogViewer map display"
+   "ko-KR": "LogViewer 지도 표시",
+   "zh-TW": "LogViewer 地圖顯示",
+   "fr-FR": "Affichage de la carte LogViewer",
+   "de-DE": "LogViewer Kartenanzeige",
+   "es-419": "Visualización de mapa LogViewer"
   },
   "日本国外のログではOSMを使用します": {
    "en-US": "OSM is used for logs outside Japan.",
-   "en-GB": "OSM is used for logs outside Japan.",
-   "en-IN": "OSM is used for logs outside Japan."
+   "ko-KR": "OSM은 일본 외부의 로그에 사용됩니다.",
+   "zh-TW": "OSM 用於日本以外的紀錄。",
+   "fr-FR": "OSM est utilisé pour les journaux en dehors du Japon.",
+   "de-DE": "OSM wird für Protokolle außerhalb Japans verwendet.",
+   "es-419": "OSM se usa para registros fuera de Japón."
   },
   "国土地理院・標準地図": {
    "en-US": "GSI standard map",
-   "en-GB": "GSI standard map",
-   "en-IN": "GSI standard map"
+   "ko-KR": "GSI 표준지도",
+   "zh-TW": "GSI標準地圖",
+   "fr-FR": "Carte standard GSI",
+   "de-DE": "GSI-Standardkarte",
+   "es-419": "Mapa estándar GSI"
   },
   "国土地理院・航空写真": {
    "en-US": "GSI aerial imagery",
-   "en-GB": "GSI aerial imagery",
-   "en-IN": "GSI aerial imagery"
+   "ko-KR": "GSI 항공 이미지",
+   "zh-TW": "GSI航拍圖像",
+   "fr-FR": "Imagerie aérienne GSI",
+   "de-DE": "GSI-Luftaufnahmen",
+   "es-419": "Imágenes aéreas de GSI"
   },
   "航空写真＋標準地図": {
    "en-US": "Aerial photo + standard map",
-   "en-GB": "Aerial photo + standard map",
-   "en-IN": "Aerial photo + standard map"
+   "ko-KR": "항공 사진 + 표준 지도",
+   "zh-TW": "航拍照片+標準地圖",
+   "fr-FR": "Photo aérienne + carte standard",
+   "de-DE": "Luftbild + Standardkarte",
+   "es-419": "Foto aérea + mapa estándar"
   },
   "最大バンク角を音声案内": {
    "en-US": "Announce maximum lean angle",
-   "en-GB": "Announce maximum lean angle",
-   "en-IN": "Announce maximum lean angle",
-   "zh-CN": "播报最大倾角",
-   "zh-TW": "播報最大傾角",
-   "fr-FR": "Annoncer l’inclinaison maximale",
-   "id-ID": "Umumkan sudut kemiringan maksimum",
-   "pt-BR": "Anunciar inclinação máxima",
-   "hi-IN": "अधिकतम झुकाव की घोषणा",
-   "fil-PH": "Ihayag ang pinakamalaking anggulo ng pagkiling",
-   "ne-NP": "अधिकतम ढल्काइ कोण सुनाउने",
-   "es-419": "Anunciar inclinación máxima",
-   "de-DE": "Maximalen Neigungswinkel ansagen",
-   "it-IT": "Annuncia inclinazione massima",
    "ko-KR": "최대 뱅크각 음성 안내",
-   "th-TH": "แจ้งมุมเอียงสูงสุดด้วยเสียง",
-   "vi-VN": "Thông báo góc nghiêng lớn nhất",
-   "ms-MY": "Umumkan sudut kecondongan maksimum",
-   "bn-BD": "সর্বোচ্চ হেলন কোণ ঘোষণা",
-   "ta-IN": "அதிகபட்ச சாய்வு கோணத்தை அறிவிக்கவும்",
-   "te-IN": "గరిష్ఠ వాలు కోణాన్ని ప్రకటించండి",
-   "tr-TR": "Maksimum yatış açısını seslendir",
-   "ar": "الإعلان عن أقصى زاوية ميل"
+   "zh-TW": "語音播報最大傾角",
+   "fr-FR": "Annoncer l’inclinaison maximale",
+   "de-DE": "Maximale Schräglage ansagen",
+   "es-419": "Anunciar la inclinación máxima"
   },
   "書き込みを許可": {
    "en-US": "Allow write access",
-   "fr-FR": "Autoriser l’écriture"
+   "ko-KR": "쓰기 접근 허용",
+   "zh-TW": "允許寫入存取",
+   "fr-FR": "Autoriser l’écriture",
+   "de-DE": "Schreibzugriff zulassen",
+   "es-419": "Permitir acceso de escritura"
   },
   "保存先にZIP保存": {
-   "en-US": "Save ZIP to folder"
+   "en-US": "Save ZIP to folder",
+   "ko-KR": "ZIP을 폴더에 저장",
+   "zh-TW": "儲存ZIP檔案到資料夾",
+   "fr-FR": "Enregistrer ZIP dans un dossier",
+   "de-DE": "ZIP im Ordner speichern",
+   "es-419": "Guardar ZIP en carpeta"
   },
   "ブラウザ内保存／ZIP出力": {
    "en-US": "Browser storage / ZIP",
-   "fr-FR": "Sauvegarde dans le navigateur / export ZIP"
+   "ko-KR": "브라우저 저장소 / ZIP",
+   "zh-TW": "瀏覽器儲存/ZIP",
+   "fr-FR": "Sauvegarde dans le navigateur / export ZIP",
+   "de-DE": "Browser-Speicher / ZIP",
+   "es-419": "Almacenamiento del navegador / ZIP"
   },
   "走行画面の向き": {
-   "en-US": "Screen orientation"
+   "en-US": "Screen orientation",
+   "ko-KR": "화면 방향",
+   "zh-TW": "螢幕方向",
+   "fr-FR": "Orientation de l'écran",
+   "de-DE": "Ausrichtung des Bildschirms",
+   "es-419": "Orientación de la pantalla"
   },
   "自動": {
-   "en-US": "Automatic"
+   "en-US": "Automatic",
+   "ko-KR": "자동",
+   "zh-TW": "自動",
+   "fr-FR": "Automatique",
+   "de-DE": "Automatisch",
+   "es-419": "Automático"
   },
   "とまれ": {
    "en-US": "Stop",
-   "fr-FR": "Stop."
+   "ko-KR": "정지!",
+   "zh-TW": "停車！",
+   "fr-FR": "Stop !",
+   "de-DE": "Stopp!",
+   "es-419": "¡Alto!"
   },
   "この先、踏切です": {
    "en-US": "Level crossing ahead",
-   "fr-FR": "Passage à niveau en vue."
+   "ko-KR": "앞에 철길 건널목이 있습니다.",
+   "zh-TW": "前方有鐵路平交道。",
+   "fr-FR": "Passage à niveau en approche.",
+   "de-DE": "Bahnübergang voraus.",
+   "es-419": "Cruce ferroviario más adelante."
   },
   "詳細LOG（センサー取得周期）": {
    "en-US": "Detailed sensor log",
-   "fr-FR": "Journal détaillé (à chaque mesure)"
+   "ko-KR": "상세한 센서 로그",
+   "zh-TW": "詳細的傳感器紀錄",
+   "fr-FR": "Journal détaillé (à chaque mesure)",
+   "de-DE": "Detailliertes Sensorprotokoll",
+   "es-419": "Registro detallado del sensor"
   },
   "計測を開始しました。ログは保存しません。": {
    "en-US": "Measurement started. Logging off.",
+   "ko-KR": "측정을 시작했습니다. 기록은 저장하지 않습니다.",
+   "zh-TW": "已開始測量，不儲存紀錄。",
    "fr-FR": "Mesure démarrée sans enregistrement.",
-   "ko-KR": "측정을 시작했습니다. 기록은 저장하지 않습니다."
+   "de-DE": "Messung gestartet. Es wird kein Protokoll gespeichert.",
+   "es-419": "Medición iniciada. No se guardará el registro."
   },
   "計測を終了しました。": {
    "en-US": "Measurement ended.",
-   "fr-FR": "Mesure terminée."
+   "ko-KR": "측정을 종료했습니다.",
+   "zh-TW": "測量已結束。",
+   "fr-FR": "Mesure terminée.",
+   "de-DE": "Messung beendet.",
+   "es-419": "Medición finalizada."
   },
   "周辺道路で到着判定・交差点を補完": {
-   "en-US": "Use nearby roads for arrival and junctions"
+   "en-US": "Use nearby roads for arrival and junctions",
+   "ko-KR": "주변 도로로 도착 판단 및 교차로 정보 보완",
+   "zh-TW": "使用周邊道路判定抵達並補充路口資訊",
+   "fr-FR": "Utilisez les routes voisines pour l'arrivée et les intersections",
+   "de-DE": "Verwenden Sie nahegelegene Straßen für Ankunft und Abzweigungen",
+   "es-419": "Utilice las carreteras cercanas para la llegada y los cruces"
   },
   "ONの場合、ナビ中に目的地と交差点の座標をOverpass APIへ送信します。": {
-   "en-US": "When enabled, destination and intersection coordinates are sent to Overpass API during navigation."
+   "en-US": "When enabled, destination and intersection coordinates are sent to Overpass API during navigation.",
+   "ko-KR": "활성화되면 목적지 및 교차점 좌표가 탐색 중에 Overpass API로 전송됩니다.",
+   "zh-TW": "啟用後，導航期間將目的地和交叉點座標傳送到 Overpass API。",
+   "fr-FR": "Lorsque cette option est activée, les coordonnées de destination et d'intersection sont envoyées à l'API Overpass pendant la navigation.",
+   "de-DE": "Wenn diese Option aktiviert ist, werden Ziel- und Kreuzungskoordinaten während der Navigation an die Overpass-API gesendet.",
+   "es-419": "Cuando está habilitado, las coordenadas de destino e intersección se envían a Overpass API durante la navegación."
   },
   "設定バンク角と推定半径からの計算値です。制限速度や安全に通過できる速度を示すものではありません。": {
    "en-US": "Computed from lean angle and estimated radius. This is neither a speed limit nor a safe speed.",
-   "fr-FR": "Valeur calculée selon l’inclinaison choisie et le rayon estimé. Elle ne donne ni la vitesse limite ni une vitesse de passage sûre."
+   "ko-KR": "경사각과 추정 반경을 기준으로 계산되었습니다. 속도 제한도 안전 속도도 아닙니다.",
+   "zh-TW": "從傾斜角度和估計半徑計算。這既不是速限，也不是安全速度。",
+   "fr-FR": "Valeur calculée selon l’inclinaison choisie et le rayon estimé. Elle ne donne ni la vitesse limite ni une vitesse de passage sûre.",
+   "de-DE": "Berechnet aus Neigungswinkel und geschätztem Radius. Dies ist weder eine Geschwindigkeitsbegrenzung noch eine sichere Geschwindigkeit.",
+   "es-419": "Calculado a partir del ángulo de inclinación y el radio estimado, no es un límite de velocidad ni una velocidad segura."
   },
   "BIKEは普通・大型自動二輪、CARは普通乗用車として判定します。グレーの数字は、車両条件の適用を確認できない参考値です。未収録の規制もあります。向きは推定です。現地の標識・信号を優先してください。": {
    "en-US": "BIKE assumes a motorcycle and CAR a passenger car. Grey numbers are reference values with unresolved vehicle conditions. Some limits may be missing. Direction is estimated. Follow local signs and signals.",
-   "fr-FR": "BIKE : moto. CAR : voiture particulière. En gris, la limitation est indicative car son application reste à vérifier. Les données peuvent être incomplètes et le sens est estimé. Respectez les panneaux et les feux."
+   "ko-KR": "BIKE는 일반·대형 이륜차, CAR는 일반 승용차 기준입니다. 회색 수치는 해당 차종에 적용되는지 확인되지 않은 참고값입니다. 일부 규제가 누락될 수 있으며 방향은 추정값입니다. 현장 표지판과 신호를 우선하세요.",
+   "zh-TW": "BIKE 以一般或大型重型機車判定，CAR 以一般小客車判定。灰色數字僅供參考，尚無法確認是否適用於該車種。部分規定可能未收錄，方向也只是推估。請以現場標誌及號誌為準。",
+   "fr-FR": "BIKE correspond aux motos ordinaires et de grosse cylindrée, CAR aux voitures particulières. Les valeurs en gris sont indicatives, leur application au véhicule reste à vérifier. Certaines restrictions peuvent manquer et le sens est estimé. Respectez les panneaux et les feux sur place.",
+   "de-DE": "BIKE steht für normale und große Motorräder, CAR für Pkw. Bei grauen Werten ist unklar, ob sie für das Fahrzeug gelten. Einige Vorschriften können fehlen. Die Richtung wird geschätzt. Schilder und Ampeln vor Ort haben Vorrang.",
+   "es-419": "BIKE se refiere a motos normales y de gran cilindrada, y CAR a autos particulares. Los números grises son orientativos porque no se pudo confirmar si aplican al vehículo. Pueden faltar restricciones y el sentido es estimado. Respeta las señales y los semáforos del lugar."
   },
   "最近の目的地・経由地なし": {
    "en-US": "Recent destination · no stops",
-   "fr-FR": "Destination récente · sans étape"
+   "ko-KR": "최근 목적지 · 정차 없음",
+   "zh-TW": "最近的目的地 · 無中途停留",
+   "fr-FR": "Destination récente · sans étape",
+   "de-DE": "Letztes Ziel · keine Zwischenstopps",
+   "es-419": "Destino reciente · sin paradas"
   },
   "地点・ルートを選び、検索条件を設定できます。": {
    "en-US": "Choose a place or route and set search options.",
-   "fr-FR": "Choisissez un lieu ou un itinéraire, puis réglez les options de recherche."
+   "ko-KR": "장소 또는 경로를 선택하고 검색 옵션을 설정합니다.",
+   "zh-TW": "選擇一個地點或路線，並設定搜索選項。",
+   "fr-FR": "Choisissez un lieu ou un itinéraire, puis réglez les options de recherche.",
+   "de-DE": "Wählen Sie einen Ort oder eine Route aus und legen Sie die Suchoptionen fest.",
+   "es-419": "Elige un lugar o ruta y establece las opciones de búsqueda."
   },
   "保存した地点・ルートはありません。": {
    "en-US": "No saved places or routes.",
-   "fr-FR": "Aucun lieu ni itinéraire enregistré."
+   "ko-KR": "저장된 장소 또는 경로가 없습니다.",
+   "zh-TW": "沒有儲存的地點或路線。",
+   "fr-FR": "Aucun lieu ni itinéraire enregistré.",
+   "de-DE": "Keine gespeicherten Orte oder Routen.",
+   "es-419": "No hay lugares o rutas guardadas."
   },
   "案内完了": {
    "en-US": "Guidance complete",
-   "fr-FR": "Guidage terminé"
+   "ko-KR": "가이드 완료",
+   "zh-TW": "指導已完成",
+   "fr-FR": "Guidage terminé",
+   "de-DE": "Die Führung ist komplett",
+   "es-419": "Orientación completa"
   },
   "計測は継続中": {
    "en-US": "Recording continues",
-   "fr-FR": "Mesure en cours"
+   "ko-KR": "측정 계속",
+   "zh-TW": "繼續測量",
+   "fr-FR": "Mesure en cours",
+   "de-DE": "Messung läuft weiter",
+   "es-419": "La medición continúa"
   },
   "参考速度": {
    "en-US": "Advisory speed",
-   "fr-FR": "Vitesse indicative"
+   "ko-KR": "참고 속도",
+   "zh-TW": "參考速度",
+   "fr-FR": "Vitesse indicative",
+   "de-DE": "Richtwert",
+   "es-419": "Velocidad de referencia"
   },
   "制限速度": {
    "en-US": "Speed limit",
-   "fr-FR": "Limitation de vitesse"
+   "ko-KR": "제한 속도",
+   "zh-TW": "速限",
+   "fr-FR": "Vitesse limite",
+   "de-DE": "Tempolimit",
+   "es-419": "Límite de velocidad"
   },
   "次の目的地を計算中": {
    "en-US": "Calculating next leg",
-   "fr-FR": "Calcul de la prochaine étape"
+   "ko-KR": "다음 레그 계산",
+   "zh-TW": "計算下一段",
+   "fr-FR": "Calcul de la prochaine étape",
+   "de-DE": "Nächste Etappe berechnen",
+   "es-419": "Cálculo de la siguiente etapa"
   },
   "経由地を通過": {
    "en-US": "Waypoint reached",
-   "fr-FR": "Étape franchie"
+   "ko-KR": "경유지 통과",
+   "zh-TW": "已通過中途點",
+   "fr-FR": "Étape franchie",
+   "de-DE": "Zwischenziel passiert",
+   "es-419": "Punto de paso superado"
   },
   "一時停止に注意": {
    "en-US": "Stop ahead",
-   "fr-FR": "Stop en vue"
+   "ko-KR": "앞에 일시정지 표지가 있습니다.",
+   "zh-TW": "前方停車再開",
+   "fr-FR": "Stop à venir",
+   "de-DE": "Stoppschild voraus",
+   "es-419": "Señal de alto más adelante"
   },
   "地点": {
-   "fr-FR": "Lieu"
+   "en-US": "Place",
+   "ko-KR": "장소",
+   "zh-TW": "地點",
+   "fr-FR": "Lieu",
+   "de-DE": "Ort",
+   "es-419": "Lugar"
   },
   "地名・施設名・住所": {
-   "fr-FR": "Lieu, établissement ou adresse"
+   "en-US": "Place, facility or address",
+   "ko-KR": "장소, 시설 또는 주소",
+   "zh-TW": "地點、設施或地址",
+   "fr-FR": "Lieu, établissement ou adresse",
+   "de-DE": "Ort, Einrichtung oder Adresse",
+   "es-419": "Lugar, instalación o dirección"
   },
   "地名や施設名を検索してください。": {
-   "fr-FR": "Recherchez un lieu ou un établissement."
+   "en-US": "Search for a place or facility.",
+   "ko-KR": "장소 또는 시설을 검색합니다.",
+   "zh-TW": "搜索一個地方或設施。",
+   "fr-FR": "Recherchez un lieu ou un établissement.",
+   "de-DE": "Suchen Sie nach einem Ort oder einer Einrichtung.",
+   "es-419": "Busque un lugar o una instalación."
   },
   "地名・施設名を検索するか、赤い十字または地図の長押しで指定してください。": {
-   "fr-FR": "Recherchez un lieu, utilisez la croix rouge ou appuyez longuement sur la carte."
+   "en-US": "Search by name, use the red crosshair or press and hold the map.",
+   "ko-KR": "이름으로 검색하거나, 빨간색 십자가를 사용하거나 지도를 길게 누르십시오.",
+   "zh-TW": "按名稱搜索，使用紅色瞄准線或按住地圖。",
+   "fr-FR": "Recherchez un lieu, utilisez la croix rouge ou appuyez longuement sur la carte.",
+   "de-DE": "Suchen Sie nach Namen, verwenden Sie das rote Fadenkreuz oder halten Sie die Karte gedrückt.",
+   "es-419": "Busca por nombre, usa la cruz roja o mantén pulsado el mapa."
   },
   "目的地が設定されていません。": {
-   "fr-FR": "Aucune destination définie."
+   "en-US": "No destination set.",
+   "ko-KR": "목적지가 설정되지 않았습니다.",
+   "zh-TW": "未設定目的地。",
+   "fr-FR": "Aucune destination définie.",
+   "de-DE": "Kein Ziel festgelegt.",
+   "es-419": "No hay destino establecido."
   },
   "ルートを保存": {
-   "fr-FR": "Enregistrer l’itinéraire"
+   "en-US": "Save route",
+   "ko-KR": "경로 저장",
+   "zh-TW": "儲存路線",
+   "fr-FR": "Enregistrer l’itinéraire",
+   "de-DE": "Route speichern",
+   "es-419": "Guardar la ruta"
   },
   "ルート解除": {
-   "fr-FR": "Effacer l’itinéraire"
+   "en-US": "Clear route",
+   "ko-KR": "경로 지우기",
+   "zh-TW": "清除路線",
+   "fr-FR": "Effacer l’itinéraire",
+   "de-DE": "Route freigeben",
+   "es-419": "Despeje la ruta"
   },
   "ルート名": {
-   "fr-FR": "Nom de l’itinéraire"
+   "en-US": "Route name",
+   "ko-KR": "경로 이름",
+   "zh-TW": "路線名稱",
+   "fr-FR": "Nom de l’itinéraire",
+   "de-DE": "Name der Route",
+   "es-419": "Nombre de la ruta"
   },
   "保存できませんでした": {
-   "fr-FR": "Échec de l’enregistrement."
+   "en-US": "Could not save.",
+   "ko-KR": "저장할 수 없습니다.",
+   "zh-TW": "無法儲存。",
+   "fr-FR": "Échec de l’enregistrement.",
+   "de-DE": "Konnte nicht speichern.",
+   "es-419": "No se pudo guardar."
   },
   "保存ルートは最大20件です": {
-   "fr-FR": "Vous pouvez enregistrer 20 itinéraires au maximum."
+   "en-US": "You can save up to 20 routes.",
+   "ko-KR": "최대 20개의 경로를 저장할 수 있습니다.",
+   "zh-TW": "您最多可儲存 20 條路線。",
+   "fr-FR": "Vous pouvez enregistrer 20 itinéraires au maximum.",
+   "de-DE": "Sie können bis zu 20 Routen speichern.",
+   "es-419": "Puede guardar hasta 20 rutas."
   },
   "メモリ地点は最大30件です": {
-   "fr-FR": "Vous pouvez enregistrer 30 lieux au maximum."
+   "en-US": "You can save up to 30 places.",
+   "ko-KR": "최대 30개의 장소를 저장할 수 있습니다.",
+   "zh-TW": "您最多可以儲存 30 個位置。",
+   "fr-FR": "Vous pouvez enregistrer 30 lieux au maximum.",
+   "de-DE": "Sie können bis zu 30 Plätze speichern.",
+   "es-419": "Puedes guardar hasta 30 lugares."
   },
   "メモリ地点に登録しました": {
-   "fr-FR": "Lieu enregistré."
+   "en-US": "Place saved.",
+   "ko-KR": "장소 저장됨.",
+   "zh-TW": "地點儲存。",
+   "fr-FR": "Lieu enregistré.",
+   "de-DE": "Der Ort ist gespeichert.",
+   "es-419": "Lugar guardado."
   },
   "地図中央を指定": {
-   "fr-FR": "Choisir le centre"
+   "en-US": "Use map center",
+   "ko-KR": "지도 중심 사용",
+   "zh-TW": "使用地圖中心",
+   "fr-FR": "Choisir le centre",
+   "de-DE": "Kartenmitte verwenden",
+   "es-419": "Usar el centro del mapa"
   },
   "このルートを表示": {
-   "fr-FR": "Voir cet itinéraire"
+   "en-US": "Show this route",
+   "ko-KR": "이 경로 보기",
+   "zh-TW": "顯示此路線",
+   "fr-FR": "Voir cet itinéraire",
+   "de-DE": "Diese Route anzeigen",
+   "es-419": "Mostrar esta ruta"
   },
   "有料道路回避": {
+   "en-US": "Avoid toll roads",
+   "ko-KR": "유료 도로 피하기",
+   "zh-TW": "避免收費公路",
    "fr-FR": "Éviter les péages",
-   "ko-KR": "유료 도로 피하기"
+   "de-DE": "Mautstraßen vermeiden",
+   "es-419": "Evite las carreteras de peaje"
   },
   "フェリー回避": {
+   "en-US": "Avoid ferries",
+   "ko-KR": "페리 피하기",
+   "zh-TW": "避免渡輪",
    "fr-FR": "Éviter les ferries",
-   "ko-KR": "페리 피하기"
+   "de-DE": "Vermeiden Sie Fähren",
+   "es-419": "Evite los ferris"
   },
   "生活道路回避": {
+   "en-US": "Avoid residential streets",
+   "ko-KR": "주택가 도로 피하기",
+   "zh-TW": "避免住宅街道",
    "fr-FR": "Éviter les rues résidentielles",
-   "ko-KR": "주택가 도로 피하기"
+   "de-DE": "Vermeiden Sie Wohnstraßen",
+   "es-419": "Evite las calles residenciales"
   },
   "雨を避ける（未移植）": {
+   "en-US": "Avoid rain (unavailable)",
+   "ko-KR": "비 피하기(미지원)",
+   "zh-TW": "避免雨(不可用)",
    "fr-FR": "Éviter la pluie (indisponible)",
-   "ko-KR": "비 피하기(미지원)"
+   "de-DE": "Regen vermeiden (nicht verfügbar)",
+   "es-419": "Evitar la lluvia (no disponible)"
   },
   "景色・展望台優先（未移植）": {
+   "en-US": "Scenic routes (unavailable)",
+   "ko-KR": "경치·전망대 우선(미지원)",
+   "zh-TW": "風景路線(不可用)",
    "fr-FR": "Privilégier les panoramas (indisponible)",
-   "ko-KR": "경치·전망대 우선(미지원)"
+   "de-DE": "Landschaftliche Routen (nicht verfügbar)",
+   "es-419": "Rutas panorámicas (no disponibles)"
   },
   "渋滞回避（未移植）": {
+   "en-US": "Avoid traffic (unavailable)",
+   "ko-KR": "교통 체증 피하기(미지원)",
+   "zh-TW": "避開壅塞（尚未支援）",
    "fr-FR": "Éviter les bouchons (indisponible)",
-   "ko-KR": "교통 체증 피하기(미지원)"
+   "de-DE": "Verkehr vermeiden (nicht verfügbar)",
+   "es-419": "Evitar el tráfico (no disponible)"
   },
   "検索: Photon / 経路: Valhalla・OSM（評価版）": {
-   "fr-FR": "Recherche : Photon / Itinéraire : Valhalla et OSM (bêta)"
+   "en-US": "Search: Photon / Routing: Valhalla and OSM (trial)",
+   "ko-KR": "검색: Photon / 경로: Valhalla 및 OSM(평가판)",
+   "zh-TW": "搜尋：Photon / 路線：Valhalla、OSM（試用版）",
+   "fr-FR": "Recherche : Photon / Itinéraire : Valhalla et OSM (bêta)",
+   "de-DE": "Suche: Photon / Routing: Valhalla und OSM (Testversion)",
+   "es-419": "Buscar: Photon / Enrutamiento: Valhalla y OSM (prueba)"
   },
   "候補を選んでください。": {
-   "fr-FR": "Choisissez un résultat."
+   "en-US": "Choose a result.",
+   "ko-KR": "결과를 선택합니다.",
+   "zh-TW": "選擇一個結果。",
+   "fr-FR": "Choisissez un résultat.",
+   "de-DE": "Wählen Sie ein Ergebnis aus.",
+   "es-419": "Elige un resultado."
   },
   "候補がありません。検索語を変えるか地図で指定してください。": {
-   "fr-FR": "Aucun résultat. Essayez une autre recherche ou choisissez un point sur la carte."
+   "en-US": "No matches. Try another search or select a point on the map.",
+   "ko-KR": "일치하는 항목이 없습니다. 다른 검색을 시도하거나 지도에서 지점을 선택하십시오.",
+   "zh-TW": "請嘗試另一個搜索，或在地圖上選擇一個點。",
+   "fr-FR": "Aucun résultat. Essayez une autre recherche ou choisissez un point sur la carte.",
+   "de-DE": "Bitte versuchen Sie es mit einer anderen Suche oder wählen Sie einen Punkt auf der Karte aus.",
+   "es-419": "Prueba con otra búsqueda o selecciona un punto en el mapa."
   },
   "道路ルートを準備中…": {
-   "fr-FR": "Calcul de l’itinéraire…"
+   "en-US": "Preparing road route…",
+   "ko-KR": "도로 경로 준비 중...",
+   "zh-TW": "準備公路路線…",
+   "fr-FR": "Calcul de l’itinéraire…",
+   "de-DE": "Straßenroute wird vorbereitet…",
+   "es-419": "Preparando ruta por carretera…"
   },
   "地図未取得・経路表示": {
-   "fr-FR": "Carte indisponible, tracé seul"
+   "en-US": "Route shown without map",
+   "ko-KR": "지도 없이 표시된 경로",
+   "zh-TW": "沒有地圖顯示的路線",
+   "fr-FR": "Carte indisponible, tracé seul",
+   "de-DE": "Route ohne Karte angezeigt",
+   "es-419": "Ruta mostrada sin mapa"
   },
   "経路表示": {
-   "fr-FR": "Tracé"
+   "en-US": "Show route",
+   "ko-KR": "경로 보기",
+   "zh-TW": "顯示路線",
+   "fr-FR": "Tracé",
+   "de-DE": "Route anzeigen",
+   "es-419": "Mostrar la ruta"
   },
   "フォルダに保存できません。ブラウザ内に保存しました。": {
-   "fr-FR": "Échec de la sauvegarde dans le dossier. Trajet enregistré dans le navigateur."
+   "en-US": "Could not save to the folder. Saved in the browser.",
+   "ko-KR": "폴더에 저장할 수 없습니다. 브라우저에 저장되었습니다.",
+   "zh-TW": "無法儲存到資料夾。已在瀏覽器中儲存。",
+   "fr-FR": "Échec de la sauvegarde dans le dossier. Trajet enregistré dans le navigateur.",
+   "de-DE": "Die Datei konnte nicht im Ordner gespeichert werden.",
+   "es-419": "No se pudo guardar en la carpeta. Se guardó en el navegador."
   },
   "ZIPを保存しました。ブラウザ内の保存に失敗しました。": {
-   "fr-FR": "Fichier ZIP enregistré. Échec de la sauvegarde dans le navigateur."
+   "en-US": "ZIP saved. Browser storage failed.",
+   "ko-KR": "ZIP이 저장되었습니다. 브라우저 저장에 실패했습니다.",
+   "zh-TW": "ZIP已儲存。瀏覽器儲存失敗。",
+   "fr-FR": "Fichier ZIP enregistré. Échec de la sauvegarde dans le navigateur.",
+   "de-DE": "ZIP gespeichert. Browser-Speicherung fehlgeschlagen.",
+   "es-419": "ZIP guardado. El almacenamiento del navegador falló."
   },
   "GPS更新待ち": {
-   "fr-FR": "En attente du GPS"
+   "en-US": "Waiting for GPS update",
+   "ko-KR": "GPS 업데이트를 기다리는 중",
+   "zh-TW": "等待GPS更新",
+   "fr-FR": "En attente du GPS",
+   "de-DE": "Warten auf GPS-Update",
+   "es-419": "Esperando la actualización del GPS"
   },
   "記録継続中": {
-   "fr-FR": "Enregistrement en cours"
+   "en-US": "Still recording",
+   "ko-KR": "계속 기록 중",
+   "zh-TW": "繼續記錄",
+   "fr-FR": "Enregistrement en cours",
+   "de-DE": "Noch immer Aufnahme",
+   "es-419": "Todavía está grabando"
   },
   "経由地を通過しました": {
-   "fr-FR": "Étape franchie."
+   "en-US": "Waypoint passed.",
+   "ko-KR": "경유지를 통과했습니다.",
+   "zh-TW": "已通過中途點。",
+   "fr-FR": "Étape franchie.",
+   "de-DE": "Zwischenziel passiert.",
+   "es-419": "Pasaste por un punto de la ruta."
   },
   "GPS受信待ち。STARTで先に記録できます。": {
-   "fr-FR": "En attente du GPS. Appuyez sur START pour enregistrer dès maintenant."
+   "en-US": "Waiting for GPS. Press START to record now.",
+   "ko-KR": "GPS를 기다리는 중입니다. START 를 눌러 지금 기록합니다.",
+   "zh-TW": "等待 GPS。按 START 開始記錄。",
+   "fr-FR": "En attente du GPS. Appuyez sur START pour enregistrer dès maintenant.",
+   "de-DE": "Warten auf GPS. Drücken Sie START, um die Aufnahme zu starten.",
+   "es-419": "Esperando GPS. Pulsa START para grabar ahora."
   },
   "傾き表示を許可": {
-   "fr-FR": "Autoriser l’inclinaison"
+   "en-US": "Allow tilt display",
+   "ko-KR": "기울기 표시 허용",
+   "zh-TW": "允許傾斜顯示",
+   "fr-FR": "Autoriser l’inclinaison",
+   "de-DE": "Neigungsanzeige zulassen",
+   "es-419": "Permitir la visualización de inclinación"
   },
   "停車中にSTART": {
-   "fr-FR": "Appuyez sur START à l’arrêt"
+   "en-US": "Press START while stopped",
+   "ko-KR": "중지된 상태에서 START 누르기",
+   "zh-TW": "停止時按 START",
+   "fr-FR": "Appuyez sur START à l’arrêt",
+   "de-DE": "Drücken Sie START, während Sie angehalten sind",
+   "es-419": "Pulse START mientras está detenido"
   },
   "… 待機": {
-   "fr-FR": "… En attente"
+   "en-US": "… Waiting",
+   "ko-KR": "… 대기",
+   "zh-TW": "… 等待中",
+   "fr-FR": "… En attente",
+   "de-DE": "… Warten",
+   "es-419": "… a la espera"
   },
   "記録": {
-   "fr-FR": "Enregistrement"
+   "en-US": "Recording",
+   "ko-KR": "기록",
+   "zh-TW": "記錄",
+   "fr-FR": "Enregistrement",
+   "de-DE": "Aufzeichnung",
+   "es-419": "Registro"
   },
   "記録中": {
-   "fr-FR": "Enregistrement en cours"
+   "en-US": "Recording in progress",
+   "ko-KR": "기록 중",
+   "zh-TW": "記錄中",
+   "fr-FR": "Enregistrement en cours",
+   "de-DE": "Aufzeichnung läuft",
+   "es-419": "Registrando"
   },
   "STARTで記録": {
-   "fr-FR": "START pour enregistrer"
+   "en-US": "Press START to record",
+   "ko-KR": "START로 기록 시작",
+   "zh-TW": "按 START 開始記錄",
+   "fr-FR": "START pour enregistrer",
+   "de-DE": "START zum Aufzeichnen",
+   "es-419": "START para registrar"
   },
   "取得済": {
-   "fr-FR": "Acquis"
+   "en-US": "Acquired",
+   "ko-KR": "수신 완료",
+   "zh-TW": "已取得",
+   "fr-FR": "Reçu",
+   "de-DE": "Erfasst",
+   "es-419": "Obtenido"
   },
   "学習中": {
-   "fr-FR": "Apprentissage"
+   "en-US": "Learning",
+   "ko-KR": "학습",
+   "zh-TW": "學習",
+   "fr-FR": "Apprentissage",
+   "de-DE": "Lernen",
+   "es-419": "Aprendizaje"
   },
   "固定済": {
-   "fr-FR": "Fixé"
+   "en-US": "Locked",
+   "ko-KR": "고정됨",
+   "zh-TW": "已固定",
+   "fr-FR": "Verrouillé",
+   "de-DE": "Fixiert",
+   "es-419": "Fijado"
   },
   "確定済": {
-   "fr-FR": "Confirmé"
+   "en-US": "Confirmed",
+   "ko-KR": "확인됨",
+   "zh-TW": "已確認",
+   "fr-FR": "Confirmé",
+   "de-DE": "Bestätigt",
+   "es-419": "Confirmado"
   },
   "保存なし": {
-   "fr-FR": "Sans sauvegarde"
+   "en-US": "No saving",
+   "ko-KR": "저장 안 함",
+   "zh-TW": "不儲存",
+   "fr-FR": "Sans sauvegarde",
+   "de-DE": "Ohne Speichern",
+   "es-419": "Sin guardar"
   },
   "デモ": {
-   "fr-FR": "Démo"
+   "en-US": "Demo",
+   "ko-KR": "데모",
+   "zh-TW": "示範",
+   "fr-FR": "Démo",
+   "de-DE": "Demo",
+   "es-419": "Demostración"
   },
   "記録終了": {
-   "fr-FR": "Enregistrement terminé"
+   "en-US": "Recording ended",
+   "ko-KR": "기록 종료",
+   "zh-TW": "記錄結束",
+   "fr-FR": "Enregistrement terminé",
+   "de-DE": "Aufzeichnung beendet",
+   "es-419": "Registro finalizado"
   },
   "音声案内：": {
-   "fr-FR": "Vérifiez les paramètres de synthèse vocale de votre appareil."
+   "en-US": "Voice guidance:",
+   "ko-KR": "기기의 음성 설정을 확인하세요.",
+   "zh-TW": "請檢查裝置的語音設定。",
+   "fr-FR": "Vérifiez les réglages de synthèse vocale.",
+   "de-DE": "Bitte die Sprachausgabe des Geräts prüfen.",
+   "es-419": "Revisa la configuración de voz del dispositivo."
+  },
+  "バージョン": {
+   "en-US": "Version",
+   "ko-KR": "버전",
+   "zh-TW": "版本",
+   "fr-FR": "Version",
+   "de-DE": "Version",
+   "es-419": "Versión"
+  },
+  "地図 OSM": {
+   "en-US": "OSM map",
+   "ko-KR": "OSM 지도",
+   "zh-TW": "OSM 地圖",
+   "fr-FR": "Carte OSM",
+   "de-DE": "OSM-Karte",
+   "es-419": "Mapa OSM"
+  },
+  "「ログ選択」で端末のZIP・CSVを開いてください": {
+   "en-US": "Open a ZIP or CSV on your device with Select log.",
+   "ko-KR": "로그 선택에서 기기의 ZIP 또는 CSV를 여세요.",
+   "zh-TW": "請用「選擇紀錄」開啟裝置中的 ZIP 或 CSV。",
+   "fr-FR": "Ouvrez un fichier ZIP ou CSV de l’appareil avec « Choisir un trajet ».",
+   "de-DE": "Unter „Fahrt auswählen“ eine ZIP- oder CSV-Datei vom Gerät öffnen.",
+   "es-419": "Usa «Elegir registro» para abrir un ZIP o CSV del dispositivo."
+  },
+  "GPSデータなし": {
+   "en-US": "No GPS data",
+   "ko-KR": "GPS 데이터 없음",
+   "zh-TW": "無 GPS 資料",
+   "fr-FR": "Aucune donnée GPS",
+   "de-DE": "Keine GPS-Daten",
+   "es-419": "Sin datos GPS"
+  },
+  "ZERO待": {
+   "en-US": "Awaiting zero",
+   "ko-KR": "영점 대기",
+   "zh-TW": "等待歸零",
+   "fr-FR": "Attente du zéro",
+   "de-DE": "Nullabgleich ausstehend",
+   "es-419": "Esperando ajuste a cero"
+  },
+  "時間軸": {
+   "en-US": "Time axis",
+   "ko-KR": "시간축",
+   "zh-TW": "時間軸",
+   "fr-FR": "Axe du temps",
+   "de-DE": "Zeitachse",
+   "es-419": "Eje de tiempo"
+  },
+  "走行ログ": {
+   "en-US": "Ride logs",
+   "ko-KR": "주행 기록",
+   "zh-TW": "行程紀錄",
+   "fr-FR": "Trajets",
+   "de-DE": "Fahrten",
+   "es-419": "Recorridos"
+  },
+  "端末のZIP・CSVを開く": {
+   "en-US": "Open local ZIP or CSV",
+   "ko-KR": "기기의 ZIP·CSV 열기",
+   "zh-TW": "開啟裝置中的 ZIP 或 CSV",
+   "fr-FR": "Ouvrir un ZIP ou CSV local",
+   "de-DE": "ZIP oder CSV vom Gerät öffnen",
+   "es-419": "Abrir ZIP o CSV local"
+  },
+  "開いたログのKML": {
+   "en-US": "KML for current log",
+   "ko-KR": "현재 로그의 KML",
+   "zh-TW": "目前紀錄的 KML",
+   "fr-FR": "KML du trajet ouvert",
+   "de-DE": "KML der geöffneten Fahrt",
+   "es-419": "KML del registro abierto"
+  },
+  "IMU 未測定": {
+   "en-US": "No IMU readings",
+   "ko-KR": "IMU 측정 전",
+   "zh-TW": "尚無 IMU 讀數",
+   "fr-FR": "Aucune mesure IMU",
+   "de-DE": "Noch keine IMU-Messung",
+   "es-419": "Sin mediciones de la IMU"
+  },
+  "直近30秒の傾き／上が右、下が左": {
+   "en-US": "Last 30 s of lean: up is right, down is left",
+   "ko-KR": "최근 30초 기울기 · 위는 오른쪽, 아래는 왼쪽",
+   "zh-TW": "最近 30 秒的傾角，上方為右傾，下方為左傾",
+   "fr-FR": "Inclinaison sur 30 s · haut à droite, bas à gauche",
+   "de-DE": "Schräglage der letzten 30 s · oben rechts, unten links",
+   "es-419": "Inclinación de los últimos 30 s · arriba derecha, abajo izquierda"
+  },
+  "地理院 標準地図": {
+   "en-US": "GSI standard map",
+   "ko-KR": "일본 국토지리원 표준 지도",
+   "zh-TW": "國土地理院標準地圖",
+   "fr-FR": "Carte standard GSI",
+   "de-DE": "GSI-Standardkarte",
+   "es-419": "Mapa estándar del GSI"
+  },
+  "地理院 航空写真": {
+   "en-US": "GSI aerial photos",
+   "ko-KR": "일본 국토지리원 항공사진",
+   "zh-TW": "國土地理院航照圖",
+   "fr-FR": "Photos aériennes GSI",
+   "de-DE": "GSI-Luftbild",
+   "es-419": "Fotos aéreas del GSI"
+  },
+  "GPS位置未取得": {
+   "en-US": "No GPS fix",
+   "ko-KR": "GPS 위치 미수신",
+   "zh-TW": "尚未取得 GPS 位置",
+   "fr-FR": "Position GPS indisponible",
+   "de-DE": "Noch keine GPS-Position",
+   "es-419": "Sin posición GPS"
+  },
+  "デモ走行": {
+   "en-US": "Demo ride",
+   "ko-KR": "주행 데모",
+   "zh-TW": "模擬行駛",
+   "fr-FR": "Trajet démo",
+   "de-DE": "Demofahrt",
+   "es-419": "Recorrido de prueba"
+  },
+  "（自動保存）": {
+   "en-US": " (auto-save)",
+   "ko-KR": " (자동 저장)",
+   "zh-TW": "（自動儲存）",
+   "fr-FR": " (sauvegarde auto)",
+   "de-DE": " (automatisch speichern)",
+   "es-419": " (guardado automático)"
+  },
+  "（再許可が必要）": {
+   "en-US": " (permission required)",
+   "ko-KR": " (권한 재승인 필요)",
+   "zh-TW": "（需重新授權）",
+   "fr-FR": " (autorisation à renouveler)",
+   "de-DE": " (erneute Freigabe erforderlich)",
+   "es-419": " (se requiere otro permiso)"
+  },
+  "学習結果（次回から適用）": {
+   "en-US": "Learned for next ride",
+   "ko-KR": "학습 결과(다음 주행부터 적용)",
+   "zh-TW": "學習結果（下次行駛時套用）",
+   "fr-FR": "Apprentissage pour le prochain trajet",
+   "de-DE": "Lernergebnis für die nächste Fahrt",
+   "es-419": "Aprendizaje para el próximo viaje"
+  },
+  "読込失敗：": {
+   "en-US": "Import failed: ",
+   "ko-KR": "불러오기 실패: ",
+   "zh-TW": "讀取失敗：",
+   "fr-FR": "Échec de l’importation : ",
+   "de-DE": "Import fehlgeschlagen: ",
+   "es-419": "Error de importación: "
+  },
+  "直近の走行・一時停止　半径250mの収録方向数（最大）": {
+   "en-US": "Last ride · stop approaches within 250 m (max)",
+   "ko-KR": "최근 주행 · 반경 250m 내 일시정지 접근 방향 수(최대)",
+   "zh-TW": "最近行程・半徑 250 公尺內停車再開的方向數上限",
+   "fr-FR": "Dernier trajet · sens d’approche des stops à 250 m (max.)",
+   "de-DE": "Letzte Fahrt · Anfahrtsrichtungen an Stoppschildern in 250 m (max.)",
+   "es-419": "Último viaje · accesos a señales de alto en 250 m (máx.)"
+  },
+  "進路一致": {
+   "en-US": "Matches",
+   "ko-KR": "진로 일치",
+   "zh-TW": "行進方向相符",
+   "fr-FR": "Correspondances",
+   "de-DE": "Übereinstimmungen",
+   "es-419": "Coincidencias"
+  },
+  "回（GPS更新単位）": {
+   "en-US": " GPS fixes",
+   "ko-KR": "회(GPS 갱신 기준)",
+   "zh-TW": "次（按 GPS 更新次數）",
+   "fr-FR": " relevés GPS",
+   "de-DE": " GPS-Messungen",
+   "es-419": " lecturas GPS"
+  },
+  "発声開始": {
+   "en-US": "Voice alerts",
+   "ko-KR": "음성 안내 시작",
+   "zh-TW": "開始播報",
+   "fr-FR": "Annonces",
+   "de-DE": "Sprachhinweise",
+   "es-419": "Avisos de voz"
+  },
+  "回": {
+   "en-US": " times",
+   "ko-KR": "회",
+   "zh-TW": "次",
+   "fr-FR": " fois",
+   "de-DE": " Mal",
+   "es-419": " veces"
+  },
+  "踏切": {
+   "en-US": "Rail crossing",
+   "ko-KR": "철길 건널목",
+   "zh-TW": "平交道",
+   "fr-FR": "Passage à niveau",
+   "de-DE": "Bahnübergang",
+   "es-419": "Cruce ferroviario"
+  },
+  "止まれ（推定）": {
+   "en-US": "Stop (estimated)",
+   "ko-KR": "일시정지(추정)",
+   "zh-TW": "停車再開（推估）",
+   "fr-FR": "Stop estimé",
+   "de-DE": "Stopp (geschätzt)",
+   "es-419": "Alto estimado"
+  },
+  "設定を閉じる": {
+   "en-US": "Close settings",
+   "ko-KR": "설정 닫기",
+   "zh-TW": "關閉設定",
+   "fr-FR": "Fermer les réglages",
+   "de-DE": "Einstellungen schließen",
+   "es-419": "Cerrar ajustes"
+  },
+  "LogViewerを閉じる": {
+   "en-US": "Close LogViewer",
+   "ko-KR": "LogViewer 닫기",
+   "zh-TW": "關閉 LogViewer",
+   "fr-FR": "Fermer LogViewer",
+   "de-DE": "LogViewer schließen",
+   "es-419": "Cerrar LogViewer"
+  },
+  "地図を拡大": {
+   "en-US": "Zoom in",
+   "ko-KR": "지도 확대",
+   "zh-TW": "放大地圖",
+   "fr-FR": "Zoom avant",
+   "de-DE": "Karte vergrößern",
+   "es-419": "Acercar mapa"
+  },
+  "地図を縮小": {
+   "en-US": "Zoom out",
+   "ko-KR": "지도 축소",
+   "zh-TW": "縮小地圖",
+   "fr-FR": "Zoom arrière",
+   "de-DE": "Karte verkleinern",
+   "es-419": "Alejar mapa"
+  },
+  "自車位置": {
+   "en-US": "My location",
+   "ko-KR": "내 위치",
+   "zh-TW": "我的位置",
+   "fr-FR": "Ma position",
+   "de-DE": "Mein Standort",
+   "es-419": "Mi ubicación"
+  },
+  "保存したBIKEログのバンク角・速度・前後G、CARのGPS・速度・前後G・左右Gを再生します。GPSがある場合は地図上の走行軌跡と距離グラフを連動表示します。「ログ選択」で端末のファイルを開きます。Web版の保存ログは「KML・管理」で再生・ZIP保存・KML出力・削除できます。地図はピンチで拡大縮小、ダブルタップで再生位置に戻ります。詳細ログを記録した場合、通常ログと一緒にZIPに保存します。端末のAndroid BIKE・CAR ZIPとWeb版CSVを直接再生できます。外部ファイルは読み込みのみで、元ファイルは変更しません。ナビONは記録GPSからログ終点または登録目的地までの道順を再計算し、案内図と音声で確認できます。カーブRとBポイントも再生できます（参考値）。Android ZIPのGPS・BANKは別々の時刻で再生します。Android BIKE ZIPに前後Gはないため表示されません。LogViewerの交通規制案内は未移植です。": {
+   "en-US": "LogViewer replays lean and longitudinal G for BIKE, and GPS, speed, longitudinal and lateral G for CAR. GPS tracks follow the distance chart. Choose a ZIP or CSV on your device, or use KML and management to replay, export ZIP or KML, or delete saved web logs. Pinch to zoom and double-tap to return to the playback position. Detailed logs, when enabled, share the same ZIP. Android BIKE and CAR ZIP files and web CSV files open read-only. Navigation recalculates from the recorded GPS position to the end or a saved destination, with a diagram and voice prompts. Curve radius and braking points are estimates. Android ZIPs keep separate GPS and lean timestamps. Android BIKE ZIPs contain no longitudinal G. Traffic alerts are unavailable in replay.",
+   "ko-KR": "BIKE는 뱅크각과 앞뒤 G를, CAR는 GPS·속도·앞뒤 및 좌우 G를 재생합니다. GPS 경로와 거리 그래프는 연동됩니다. 로그 선택에서 기기의 파일을 여세요. KML 및 관리에서 웹 기록을 재생하거나 ZIP·KML로 저장하거나 삭제할 수 있습니다. 두 손가락으로 지도를 확대·축소하고 두 번 탭하면 재생 위치로 돌아갑니다. 상세 로그는 일반 로그와 같은 ZIP에 저장됩니다. Android BIKE·CAR ZIP과 웹 CSV는 원본 변경 없이 읽습니다. 안내를 켜면 기록된 GPS 위치에서 종료 지점 또는 등록된 목적지까지 경로를 다시 계산해 안내도와 음성으로 안내합니다. 커브 반경과 제동 지점은 참고값입니다. Android ZIP의 GPS와 뱅크각은 각자의 시각을 따릅니다. Android BIKE ZIP에는 앞뒤 G가 없습니다. 재생 중 교통 규제 안내는 지원하지 않습니다.",
+   "zh-TW": "BIKE 可播放傾角與前後 G 值，CAR 可播放 GPS、速度、前後與左右 G 值。GPS 軌跡會與距離圖表同步。請用「選擇紀錄」開啟裝置上的檔案。在「KML 與管理」可播放網頁版紀錄、儲存 ZIP、匯出 KML 或刪除紀錄。用雙指縮放地圖，輕點兩下回到播放位置。詳細紀錄會與一般紀錄存入同一個 ZIP。Android BIKE、CAR 的 ZIP 和網頁版 CSV 均以唯讀方式開啟，不會修改原始檔。開啟導航後，會從紀錄的 GPS 位置重新計算到終點或已登錄目的地的路線，提供示意圖和語音提示。彎道半徑與煞車點僅供參考。Android ZIP 的 GPS 與傾角依各自時間播放。Android BIKE ZIP 不含前後 G 值。播放時尚未支援交通管制提示。",
+   "fr-FR": "LogViewer restitue l’inclinaison et l’accélération longitudinale en mode BIKE, ainsi que le GPS, la vitesse et les accélérations longitudinale et latérale en mode CAR. La trace GPS suit le graphique de distance. Choisissez un fichier sur l’appareil. KML et gestion permet de lire les trajets Web, de les exporter en ZIP ou KML ou de les supprimer. Pincez la carte pour zoomer et touchez deux fois pour revenir à la position de lecture. Les données détaillées sont incluses dans le même ZIP. Les ZIP Android BIKE et CAR et les CSV Web sont ouverts en lecture seule. Le guidage recalcule le trajet depuis la position GPS enregistrée vers la fin du trajet ou la destination choisie, avec schéma et voix. Rayon et point de freinage sont indicatifs. Les ZIP Android utilisent des horodatages distincts pour le GPS et l’inclinaison. Les ZIP Android BIKE ne contiennent pas d’accélération longitudinale. Les alertes de circulation sont indisponibles en lecture.",
+   "de-DE": "LogViewer zeigt in BIKE die Schräglage und Längsbeschleunigung, in CAR GPS, Geschwindigkeit sowie Längs- und Querbeschleunigung. GPS-Spur und Streckendiagramm laufen synchron. Öffnen Sie eine Datei auf dem Gerät. Unter KML und Verwaltung lassen sich Web-Fahrten abspielen, als ZIP oder KML exportieren oder löschen. Mit zwei Fingern zoomen, mit Doppeltippen zur Wiedergabeposition zurückkehren. Detaildaten stehen im selben ZIP. ZIP-Dateien aus Android BIKE und CAR sowie Web-CSV werden nur gelesen. Die Navigation berechnet die Strecke von der aufgezeichneten GPS-Position zum Fahrtende oder gewählten Ziel mit Skizze und Ansagen neu. Kurvenradius und Bremspunkt sind Richtwerte. Android-ZIP-Dateien nutzen getrennte Zeitstempel für GPS und Schräglage. In Android BIKE fehlt die Längsbeschleunigung im ZIP. Verkehrshinweise sind bei der Wiedergabe nicht verfügbar.",
+   "es-419": "LogViewer reproduce la inclinación y la aceleración longitudinal de BIKE, y el GPS, la velocidad y las aceleraciones longitudinal y lateral de CAR. El recorrido GPS se sincroniza con el gráfico de distancia. Elige un archivo del dispositivo. En KML y gestión puedes reproducir, exportar a ZIP o KML y eliminar registros web. Usa dos dedos para ajustar el zoom y toca dos veces para volver a la posición de reproducción. El registro detallado se incluye en el mismo ZIP. Los ZIP de Android BIKE y CAR y los CSV web se abren sin modificar los originales. La navegación recalcula la ruta desde la posición GPS registrada hasta el final o el destino elegido, con esquema y voz. El radio y el punto de frenado son orientativos. Los ZIP de Android usan tiempos separados para el GPS y la inclinación. Los ZIP de Android BIKE no incluyen aceleración longitudinal. No hay alertas de tránsito durante la reproducción."
   }
  },
  "words": {
@@ -4416,44 +5342,18 @@ const BikeWords={
    "Curve radius {n} meters.",
    "Maximum lean angle, {n} degrees."
   ],
-  "en-GB": [
-   "left",
-   "right",
-   "straight",
-   "In {n} meters, {dir}.",
-   "{side} curve, {n} R.",
-   "Braking point in {n} meters.",
-   "In about 1 kilometer, {dir}.",
-   "Next curve, {n} kilometers per hour.",
-   "{n} meters",
-   "Curve radius {n} meters.",
-   "Maximum lean angle, {n} degrees."
-  ],
-  "en-IN": [
-   "left",
-   "right",
-   "straight",
-   "In {n} meters, {dir}.",
-   "{side} curve, {n} R.",
-   "Braking point in {n} meters.",
-   "In about 1 kilometer, {dir}.",
-   "Next curve, {n} kilometers per hour.",
-   "{n} meters",
-   "Curve radius {n} meters.",
-   "Maximum lean angle, {n} degrees."
-  ],
-  "zh-CN": [
-   "左转",
-   "右转",
-   "直行",
-   "前方{n}米，{dir}。",
-   "{side}弯道，半径{n}米。",
-   "前方{n}米为制动点。",
-   "大约1公里后，{dir}。",
-   "下一弯道，{n}公里每小时。",
-   "{n}米",
-   "弯道半径{n}米",
-   "最大倾角，{n}度。"
+  "ko-KR": [
+   "좌회전",
+   "우회전",
+   "직진",
+   "{n}미터 앞에서 {dir}하세요.",
+   "{side} 커브, 반경 {n}미터입니다.",
+   "{n}미터 앞 브레이킹 포인트입니다.",
+   "약 1킬로미터 앞에서 {dir}하세요.",
+   "다음 커브, 시속 {n}킬로미터입니다.",
+   "{n}미터",
+   "커브 반경 {n}미터.",
+   "최대 뱅크각, {n}도."
   ],
   "zh-TW": [
    "左轉",
@@ -4481,84 +5381,6 @@ const BikeWords={
    "Rayon du virage : {n} mètres.",
    "Angle d’inclinaison maximal, {n} degrés."
   ],
-  "id-ID": [
-   "belok kiri",
-   "belok kanan",
-   "lurus",
-   "Dalam {n} meter, {dir}.",
-   "Tikungan {side}, radius {n} meter.",
-   "Titik pengereman dalam {n} meter.",
-   "Dalam sekitar satu kilometer, {dir}.",
-   "Tikungan berikutnya, {n} kilometer per jam.",
-   "{n} meter",
-   "Radius tikungan {n} meter.",
-   "Sudut kemiringan maksimum, {n} derajat."
-  ],
-  "pt-BR": [
-   "vire à esquerda",
-   "vire à direita",
-   "siga em frente",
-   "Em {n} metros, {dir}.",
-   "Curva para a {side}, raio de {n} metros.",
-   "Ponto de frenagem em {n} metros.",
-   "Em cerca de um quilômetro, {dir}.",
-   "Próxima curva, {n} quilômetros por hora.",
-   "{n} metros",
-   "Raio da curva: {n} metros.",
-   "Inclinação máxima, {n} graus."
-  ],
-  "hi-IN": [
-   "बाएँ मुड़ें",
-   "दाएँ मुड़ें",
-   "सीधे जाएँ",
-   "{n} मीटर बाद {dir}।",
-   "{side} मोड़, त्रिज्या {n} मीटर।",
-   "ब्रेकिंग पॉइंट {n} मीटर आगे है।",
-   "लगभग एक किलोमीटर बाद {dir}।",
-   "अगला मोड़, {n} किलोमीटर प्रति घंटा।",
-   "{n} मीटर",
-   "मोड़ की त्रिज्या {n} मीटर।",
-   "अधिकतम झुकाव, {n} डिग्री।"
-  ],
-  "fil-PH": [
-   "lumiko sa kaliwa",
-   "lumiko sa kanan",
-   "dumiretso",
-   "Sa loob ng {n} metro, {dir}.",
-   "Kurba pakaliwa o pakanan: {side}, radius {n} metro.",
-   "Punto ng pagpreno sa loob ng {n} metro.",
-   "Sa humigit-kumulang isang kilometro, {dir}.",
-   "Susunod na kurba, {n} kilometro kada oras.",
-   "{n} metro",
-   "Radius ng kurba: {n} metro.",
-   "Pinakamalaking anggulo ng pagkiling, {n} degrees."
-  ],
-  "ne-NP": [
-   "बायाँ मोड्नुहोस्",
-   "दायाँ मोड्नुहोस्",
-   "सिधा जानुहोस्",
-   "{n} मिटरपछि {dir}।",
-   "{side} मोड, त्रिज्या {n} मिटर।",
-   "ब्रेकिङ बिन्दु {n} मिटर अगाडि।",
-   "करिब एक किलोमिटरपछि {dir}।",
-   "अर्को मोड, {n} किलोमिटर प्रतिघण्टा।",
-   "{n} मिटर",
-   "मोडको त्रिज्या {n} मिटर।",
-   "अधिकतम ढल्काइ कोण, {n} डिग्री।"
-  ],
-  "es-419": [
-   "gira a la izquierda",
-   "gira a la derecha",
-   "sigue recto",
-   "En {n} metros, {dir}.",
-   "Curva hacia la {side}, radio de {n} metros.",
-   "Punto de frenado en {n} metros.",
-   "En aproximadamente un kilómetro, {dir}.",
-   "Próxima curva, {n} kilómetros por hora.",
-   "{n} metros",
-   "Radio de la curva: {n} metros.",
-   "Inclinación máxima, {n} grados."
-  ],
   "de-DE": [
    "links abbiegen",
    "rechts abbiegen",
@@ -4572,135 +5394,18 @@ const BikeWords={
    "Kurvenradius {n} Meter.",
    "Maximaler Neigungswinkel, {n} Grad."
   ],
-  "it-IT": [
-   "svolta a sinistra",
-   "svolta a destra",
-   "prosegui dritto",
-   "Tra {n} metri, {dir}.",
-   "Curva a {side}, raggio {n} metri.",
-   "Punto di frenata tra {n} metri.",
-   "Tra circa un chilometro, {dir}.",
-   "Prossima curva, {n} chilometri orari.",
-   "{n} metri",
-   "Raggio della curva: {n} metri.",
-   "Inclinazione massima, {n} gradi."
-  ],
-  "ko-KR": [
-   "좌회전",
-   "우회전",
-   "직진",
-   "{n}미터 앞에서 {dir}하세요.",
-   "{side} 커브, 반경 {n}미터입니다.",
-   "{n}미터 앞 브레이킹 포인트입니다.",
-   "약 1킬로미터 앞에서 {dir}하세요.",
-   "다음 커브, 시속 {n}킬로미터입니다.",
-   "{n}미터",
-   "커브 반경 {n}미터.",
-   "최대 뱅크각, {n}도."
-  ],
-  "th-TH": [
-   "เลี้ยวซ้าย",
-   "เลี้ยวขวา",
-   "ตรงไป",
-   "อีก {n} เมตร {dir}",
-   "โค้ง{side} รัศมี {n} เมตร",
-   "จุดเบรกอยู่ข้างหน้า {n} เมตร",
-   "อีกประมาณหนึ่งกิโลเมตร {dir}",
-   "โค้งถัดไป {n} กิโลเมตรต่อชั่วโมง",
-   "{n} เมตร",
-   "รัศมีโค้ง {n} เมตร",
-   "มุมเอียงสูงสุด {n} องศา"
-  ],
-  "vi-VN": [
-   "rẽ trái",
-   "rẽ phải",
-   "đi thẳng",
-   "Sau {n} mét, {dir}.",
-   "Cua {side}, bán kính {n} mét.",
-   "Điểm phanh cách {n} mét.",
-   "Sau khoảng một kilômét, {dir}.",
-   "Cua tiếp theo, {n} kilômét một giờ.",
-   "{n} mét",
-   "Bán kính cua {n} mét.",
-   "Góc nghiêng lớn nhất, {n} độ."
-  ],
-  "ms-MY": [
-   "belok kiri",
-   "belok kanan",
-   "terus",
-   "Dalam {n} meter, {dir}.",
-   "Selekoh {side}, jejari {n} meter.",
-   "Titik membrek dalam {n} meter.",
-   "Dalam kira-kira satu kilometer, {dir}.",
-   "Selekoh seterusnya, {n} kilometer sejam.",
-   "{n} meter",
-   "Jejari selekoh {n} meter.",
-   "Sudut kecondongan maksimum, {n} darjah."
-  ],
-  "bn-BD": [
-   "বাঁ দিকে ঘুরুন",
-   "ডান দিকে ঘুরুন",
-   "সোজা যান",
-   "{n} মিটার পরে {dir}।",
-   "{side} বাঁক, ব্যাসার্ধ {n} মিটার।",
-   "ব্রেক করার স্থান {n} মিটার সামনে।",
-   "প্রায় এক কিলোমিটার পরে {dir}।",
-   "পরবর্তী বাঁক, ঘণ্টায় {n} কিলোমিটার।",
-   "{n} মিটার",
-   "বাঁকের ব্যাসার্ধ {n} মিটার।",
-   "সর্বোচ্চ হেলন কোণ, {n} ডিগ্রি।"
-  ],
-  "ta-IN": [
-   "இடப்புறம் திரும்பவும்",
-   "வலப்புறம் திரும்பவும்",
-   "நேராகச் செல்லவும்",
-   "{n} மீட்டரில் {dir}.",
-   "{side} வளைவு, ஆரம் {n} மீட்டர்.",
-   "பிரேக் செய்யும் இடம் {n} மீட்டரில் உள்ளது.",
-   "சுமார் ஒரு கிலோமீட்டரில் {dir}.",
-   "அடுத்த வளைவு, மணிக்கு {n} கிலோமீட்டர்.",
-   "{n} மீட்டர்",
-   "வளைவின் ஆரம் {n} மீட்டர்.",
-   "அதிகபட்ச சாய்வு கோணம், {n} டிகிரி."
-  ],
-  "te-IN": [
-   "ఎడమవైపు తిరగండి",
-   "కుడివైపు తిరగండి",
-   "నేరుగా వెళ్లండి",
-   "{n} మీటర్ల తర్వాత {dir}.",
-   "{side} మలుపు, వ్యాసార్థం {n} మీటర్లు.",
-   "బ్రేకింగ్ పాయింట్ {n} మీటర్ల దూరంలో ఉంది.",
-   "దాదాపు ఒక కిలోమీటరు తర్వాత {dir}.",
-   "తదుపరి మలుపు, గంటకు {n} కిలోమీటర్లు.",
-   "{n} మీటర్లు",
-   "మలుపు వ్యాసార్థం {n} మీటర్లు.",
-   "గరిష్ఠ వాలు కోణం, {n} డిగ్రీలు."
-  ],
-  "tr-TR": [
-   "sola dönün",
-   "sağa dönün",
-   "düz devam edin",
-   "{n} metre sonra {dir}.",
-   "{side} viraj, yarıçap {n} metre.",
-   "Fren noktası {n} metre ileride.",
-   "Yaklaşık bir kilometre sonra {dir}.",
-   "Sonraki viraj, saatte {n} kilometre.",
-   "{n} metre",
-   "Viraj yarıçapı {n} metre.",
-   "Maksimum yatış açısı, {n} derece."
-  ],
-  "ar": [
-   "انعطف يسارًا",
-   "انعطف يمينًا",
-   "تابع مستقيمًا",
-   "بعد {n} متر، {dir}.",
-   "منعطف {side}، نصف القطر {n} متر.",
-   "نقطة الكبح بعد {n} متر.",
-   "بعد نحو كيلومتر واحد، {dir}.",
-   "المنعطف التالي، {n} كيلومتر في الساعة.",
-   "{n} مترًا",
-   "نصف قطر المنعطف {n} متر.",
-   "أقصى زاوية ميل، {n} درجة."
+  "es-419": [
+   "gira a la izquierda",
+   "gira a la derecha",
+   "sigue recto",
+   "En {n} metros, {dir}.",
+   "Curva hacia la {side}, radio de {n} metros.",
+   "Punto de frenado en {n} metros.",
+   "En aproximadamente un kilómetro, {dir}.",
+   "Próxima curva, {n} kilómetros por hora.",
+   "{n} metros",
+   "Radio de la curva: {n} metros.",
+   "Inclinación máxima, {n} grados."
   ]
  },
  "dynamic": {
@@ -4764,125 +5469,65 @@ const BikeWords={
    },
    "routeLanguage": "en-US"
   },
-  "en-GB": {
+  "ko-KR": {
    "patterns": {
-    "reference": "Advisory speed, {n} kilometers per hour.",
-    "limit": "Speed limit, {n} kilometers per hour.",
-    "remaining": "{n} left\nETA {eta}",
-    "stop": "Stop in {n} m",
-    "next": "{dir} at the next intersection.",
-    "distance": "In {n} {unit}, {cue}",
-    "km": "In {n} kilometers, {dir}.",
-    "history": "Saved place · {address}",
-    "saved": "Saved route · stops: {n}",
-    "via": "Stops: {n}",
-    "check": "Check the junction diagram.",
+    "reference": "참고 속도는 시속 {n}킬로미터입니다.",
+    "limit": "제한 속도는 시속 {n}킬로미터입니다.",
+    "remaining": "남은 거리 {n}\\n도착 예정 {eta}",
+    "stop": "{n}m 앞 일시정지",
+    "next": "다음 교차로에서 {dir}하세요.",
+    "distance": "{n}{unit} 앞에서 {cue}",
+    "km": "{n}킬로미터 앞에서 {dir}하세요.",
+    "history": "저장한 장소 · {address}",
+    "saved": "저장한 경로 · 경유지 {n}곳",
+    "via": "경유지 {n}곳",
+    "check": "교차로 안내도를 확인하세요.",
     "units": [
-     "meters",
-     "kilometers"
+     "미터",
+     "킬로미터"
     ],
     "directions": [
-     "turn left",
-     "turn right",
-     "go straight"
+     "좌회전",
+     "우회전",
+     "직진"
     ],
-    "summary": "{n} km / about {min} min",
-    "ferry": "Check ferry access",
-    "order": "Tap stops in order. Unselected places will be skipped.",
-    "last": "Last place is the destination.",
-    "unavailable": "Announcement unavailable in English."
+    "summary": "{n} km / 약 {min}분",
+    "ferry": "페리 이용 여부 확인",
+    "order": "경유지를 순서대로 누르세요. 선택하지 않은 장소는 제외됩니다.",
+    "last": "마지막 장소가 목적지입니다.",
+    "unavailable": "한국어 안내를 제공할 수 없습니다."
    },
-   "routeLanguage": "en-US"
-  },
-  "en-IN": {
-   "patterns": {
-    "reference": "Advisory speed, {n} kilometers per hour.",
-    "limit": "Speed limit, {n} kilometers per hour.",
-    "remaining": "{n} left\nETA {eta}",
-    "stop": "Stop in {n} m",
-    "next": "{dir} at the next intersection.",
-    "distance": "In {n} {unit}, {cue}",
-    "km": "In {n} kilometers, {dir}.",
-    "history": "Saved place · {address}",
-    "saved": "Saved route · stops: {n}",
-    "via": "Stops: {n}",
-    "check": "Check the junction diagram.",
-    "units": [
-     "meters",
-     "kilometers"
-    ],
-    "directions": [
-     "turn left",
-     "turn right",
-     "go straight"
-    ],
-    "summary": "{n} km / about {min} min",
-    "ferry": "Check ferry access",
-    "order": "Tap stops in order. Unselected places will be skipped.",
-    "last": "Last place is the destination.",
-    "unavailable": "Announcement unavailable in English."
-   },
-   "routeLanguage": "en-US"
-  },
-  "zh-CN": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
+   "routeLanguage": "ko-KR"
   },
   "zh-TW": {
    "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
+    "reference": "參考速限，每小時{n}公里。",
+    "limit": "速限每小時{n}公里。",
+    "remaining": "剩餘{n}\n預計{eta}抵達",
+    "stop": "前方{n}公尺停車再開",
+    "next": "下個路口{dir}。",
+    "distance": "前方{n}{unit}，{cue}",
+    "km": "前方{n}公里{dir}。",
+    "history": "已儲存地點 · {address}",
+    "saved": "已儲存路線 · {n}個中途點",
+    "via": "中途點：{n}",
+    "check": "請查看路口示意圖。",
     "units": [
-     null,
-     null
+     "公尺",
+     "公里"
     ],
     "directions": [
-     null,
-     null,
-     null
+     "左轉",
+     "右轉",
+     "直行"
     ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
+    "summary": "{n}公里 / 約{min}分鐘",
+    "ferry": "請確認渡輪搭乘條件",
+    "order": "依序點選地點，未選的地點將略過。",
+    "last": "最後選取的地點是目的地。",
+    "unavailable": "此提示暫無中文語音。"
    },
-   "routeLanguage": null
+   "routeLanguage": "zh-CN"
   },
   "fr-FR": {
    "patterns": {
@@ -4915,515 +5560,66 @@ const BikeWords={
    },
    "routeLanguage": "fr-FR"
   },
-  "id-ID": {
+  "de-DE": {
    "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
+    "reference": "Geschwindigkeitslimit laut Schätzung: {n} Kilometer pro Stunde.",
+    "limit": "Tempolimit: {n} Kilometer pro Stunde.",
+    "remaining": "Noch {n}\nAnkunft {eta}",
+    "stop": "Stopp in {n} m",
+    "next": "An der nächsten Kreuzung {dir}.",
+    "distance": "In {n} {unit}: {cue}",
+    "km": "In {n} Kilometern {dir}.",
+    "history": "Gespeicherter Ort · {address}",
+    "saved": "Gespeicherte Route · Zwischenziele: {n}",
+    "via": "Zwischenziele: {n}",
+    "check": "Kreuzungsskizze beachten.",
     "units": [
-     null,
-     null
+     "Metern",
+     "Kilometern"
     ],
     "directions": [
-     null,
-     null,
-     null
+     "links abbiegen",
+     "rechts abbiegen",
+     "geradeaus fahren"
     ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
+    "summary": "{n} km / ca. {min} Min.",
+    "ferry": "Fährverbindung prüfen",
+    "order": "Orte der Reihe nach antippen. Nicht ausgewählte Orte entfallen.",
+    "last": "Der letzte Ort ist das Ziel.",
+    "unavailable": "Ansage auf Deutsch nicht verfügbar.",
+    "decimal": ","
    },
-   "routeLanguage": null
-  },
-  "pt-BR": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "hi-IN": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "fil-PH": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "ne-NP": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
+   "routeLanguage": "de-DE"
   },
   "es-419": {
    "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
+    "reference": "Límite estimado de {n} kilómetros por hora.",
+    "limit": "Límite de velocidad de {n} kilómetros por hora.",
+    "remaining": "Faltan {n}\nLlegada {eta}",
+    "stop": "Alto en {n} m",
+    "next": "En el próximo cruce, {dir}.",
+    "distance": "En {n} {unit}, {cue}",
+    "km": "En {n} kilómetros, {dir}.",
+    "history": "Lugar guardado · {address}",
+    "saved": "Ruta guardada · paradas: {n}",
+    "via": "Paradas: {n}",
+    "check": "Consulta el esquema del cruce.",
     "units": [
-     null,
-     null
+     "metros",
+     "kilómetros"
     ],
     "directions": [
-     null,
-     null,
-     null
+     "gira a la izquierda",
+     "gira a la derecha",
+     "sigue derecho"
     ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
+    "summary": "{n} km / unos {min} min",
+    "ferry": "Verifica el acceso al ferry",
+    "order": "Toca los puntos en orden. Los que no selecciones se omitirán.",
+    "last": "El último punto será el destino.",
+    "unavailable": "Aviso no disponible en español."
    },
-   "routeLanguage": null
-  },
-  "de-DE": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "it-IT": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "ko-KR": {
-   "patterns": {
-    "reference": "참고 속도는 시속 {n}킬로미터입니다.",
-    "limit": "제한 속도는 시속 {n}킬로미터입니다.",
-    "remaining": "남은 거리 {n}\\n도착 예정 {eta}",
-    "stop": "{n}m 앞 일시정지",
-    "next": "다음 교차로에서 {dir}하세요.",
-    "distance": "{n}{unit} 앞에서 {cue}",
-    "km": "{n}킬로미터 앞에서 {dir}하세요.",
-    "history": "저장한 장소 · {address}",
-    "saved": "저장한 경로 · 경유지 {n}곳",
-    "via": "경유지 {n}곳",
-    "check": "교차로 안내도를 확인하세요.",
-    "units": [
-     "미터",
-     "킬로미터"
-    ],
-    "directions": [
-     "좌회전",
-     "우회전",
-     "직진"
-    ],
-    "summary": "{n} km / 약 {min}분",
-    "ferry": "페리 이용 여부 확인",
-    "order": "경유지를 순서대로 누르세요. 선택하지 않은 장소는 제외됩니다.",
-    "last": "마지막 장소가 목적지입니다.",
-    "unavailable": "한국어 안내를 제공할 수 없습니다."
-   },
-   "routeLanguage": "ko-KR"
-  },
-  "th-TH": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "vi-VN": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "ms-MY": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "bn-BD": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "ta-IN": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "te-IN": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "tr-TR": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
-  },
-  "ar": {
-   "patterns": {
-    "reference": null,
-    "limit": null,
-    "remaining": null,
-    "stop": null,
-    "next": null,
-    "distance": null,
-    "km": null,
-    "history": null,
-    "saved": null,
-    "via": null,
-    "check": null,
-    "units": [
-     null,
-     null
-    ],
-    "directions": [
-     null,
-     null,
-     null
-    ],
-    "summary": null,
-    "ferry": null,
-    "order": null,
-    "last": null,
-    "unavailable": null
-   },
-   "routeLanguage": null
+   "routeLanguage": "es-ES"
   }
  },
  "weather": {
@@ -5471,71 +5667,27 @@ const BikeWords={
    "dry": "{period}: rain unlikely.",
    "peak": "Peak rain probability {n}%."
   },
-  "en-GB": {
+  "ko-KR": {
    "sky": [
-    "clear",
-    "partly cloudy",
-    "cloudy",
-    "fog",
-    "drizzle",
-    "rain",
-    "snow",
-    "thunderstorms"
+    "맑음",
+    "구름 조금",
+    "흐림",
+    "안개",
+    "이슬비",
+    "비",
+    "눈",
+    "뇌우"
    ],
-   "forecast": "Local forecast: {sky}.",
-   "temp": "About {n}°C.",
-   "highLow": "Next 12 hours: high {high}°C, low {low}°C.",
-   "evening": "Until evening",
-   "night": "Tonight",
-   "rain": "{period}: rain possible around {n}:00.",
-   "midnight": "{period}: rain possible around midnight.",
-   "showers": "{period}: showers possible.",
-   "dry": "{period}: rain unlikely.",
-   "peak": "Peak rain probability {n}%."
-  },
-  "en-IN": {
-   "sky": [
-    "clear",
-    "partly cloudy",
-    "cloudy",
-    "fog",
-    "drizzle",
-    "rain",
-    "snow",
-    "thunderstorms"
-   ],
-   "forecast": "Local forecast: {sky}.",
-   "temp": "About {n}°C.",
-   "highLow": "Next 12 hours: high {high}°C, low {low}°C.",
-   "evening": "Until evening",
-   "night": "Tonight",
-   "rain": "{period}: rain possible around {n}:00.",
-   "midnight": "{period}: rain possible around midnight.",
-   "showers": "{period}: showers possible.",
-   "dry": "{period}: rain unlikely.",
-   "peak": "Peak rain probability {n}%."
-  },
-  "zh-CN": {
-   "sky": [
-    "晴",
-    "晴间多云",
-    "阴",
-    "雾",
-    "毛毛雨",
-    "雨",
-    "雪",
-    "雷雨"
-   ],
-   "forecast": "附近天气预报：{sky}。",
-   "temp": "当前气温约{n}摄氏度。",
-   "highLow": "未来12小时，最高气温约{high}摄氏度，最低约{low}摄氏度。",
-   "evening": "傍晚前",
-   "night": "今晚",
-   "rain": "{period}，{n}点左右可能会下雨。",
-   "midnight": "{period}，午夜前后可能会下雨。",
-   "showers": "{period}可能有阵雨。",
-   "dry": "{period}下雨的可能性较小。",
-   "peak": "各时段降水概率最高为百分之{n}。"
+   "forecast": "현재 위치 주변의 예보는 {sky}입니다.",
+   "temp": "현재 기온은 약 {n}도입니다.",
+   "highLow": "앞으로 12시간 동안 최고 기온은 약 {high}도, 최저 기온은 약 {low}도로 예상됩니다.",
+   "evening": "저녁까지",
+   "night": "오늘 밤",
+   "rain": "{period} {n}시쯤 비가 올 수 있습니다.",
+   "midnight": "{period} 자정 무렵에 비가 올 수 있습니다.",
+   "showers": "{period} 소나기가 내릴 수 있습니다.",
+   "dry": "{period} 비가 올 가능성은 낮습니다.",
+   "peak": "시간대별 강수 확률은 최대 {n}퍼센트입니다."
   },
   "zh-TW": {
    "sky": [
@@ -5581,138 +5733,6 @@ const BikeWords={
    "dry": "{period}, faible risque de pluie.",
    "peak": "Probabilité maximale de pluie : {n} %."
   },
-  "id-ID": {
-   "sky": [
-    "cerah",
-    "cerah berawan",
-    "berawan tebal",
-    "berkabut",
-    "gerimis",
-    "hujan",
-    "salju",
-    "hujan petir"
-   ],
-   "forecast": "Prakiraan cuaca setempat: {sky}.",
-   "temp": "Suhu saat ini sekitar {n} derajat Celsius.",
-   "highLow": "Dalam 12 jam ke depan, suhu tertinggi sekitar {high} derajat dan terendah sekitar {low} derajat.",
-   "evening": "Hingga sore",
-   "night": "Malam ini",
-   "rain": "{period}, hujan mungkin turun sekitar pukul {n}.",
-   "midnight": "{period}, hujan mungkin turun sekitar tengah malam.",
-   "showers": "{period}, ada kemungkinan hujan singkat.",
-   "dry": "{period}, kemungkinan hujan kecil.",
-   "peak": "Peluang hujan tertinggi {n} persen."
-  },
-  "pt-BR": {
-   "sky": [
-    "céu limpo",
-    "parcialmente nublado",
-    "nublado",
-    "neblina",
-    "garoa",
-    "chuva",
-    "neve",
-    "tempestades com raios"
-   ],
-   "forecast": "Previsão local: {sky}.",
-   "temp": "Temperatura atual de cerca de {n} graus.",
-   "highLow": "Nas próximas 12 horas, máxima de aproximadamente {high} graus e mínima de {low} graus.",
-   "evening": "Até o fim da tarde",
-   "night": "Hoje à noite",
-   "rain": "{period}, pode chover por volta das {n} horas.",
-   "midnight": "{period}, pode chover por volta da meia-noite.",
-   "showers": "{period}, há possibilidade de pancadas de chuva.",
-   "dry": "{period}, há pouca chance de chuva.",
-   "peak": "Probabilidade máxima de chuva de {n} por cento."
-  },
-  "hi-IN": {
-   "sky": [
-    "साफ़ आसमान",
-    "आंशिक बादल",
-    "बादल",
-    "कोहरा",
-    "बूंदाबांदी",
-    "बारिश",
-    "बर्फ़बारी",
-    "गरज के साथ बारिश"
-   ],
-   "forecast": "यहाँ के मौसम का पूर्वानुमान: {sky}।",
-   "temp": "अभी तापमान लगभग {n} डिग्री सेल्सियस है।",
-   "highLow": "अगले 12 घंटों में अधिकतम तापमान लगभग {high} और न्यूनतम लगभग {low} डिग्री रहेगा।",
-   "evening": "शाम तक",
-   "night": "आज रात",
-   "rain": "{period} करीब {n} बजे बारिश हो सकती है।",
-   "midnight": "{period} आधी रात के आसपास बारिश हो सकती है।",
-   "showers": "{period} बौछारें पड़ सकती हैं।",
-   "dry": "{period} बारिश की संभावना कम है।",
-   "peak": "बारिश की अधिकतम संभावना {n} प्रतिशत है।"
-  },
-  "fil-PH": {
-   "sky": [
-    "maaliwalas",
-    "bahagyang maulap",
-    "maulap",
-    "mahamog",
-    "ambon",
-    "ulan",
-    "niyebe",
-    "ulan na may pagkulog at pagkidlat"
-   ],
-   "forecast": "Taya ng panahon sa paligid: {sky}.",
-   "temp": "Mga {n} digri Celsius ang temperatura ngayon.",
-   "highLow": "Sa susunod na 12 oras, mga {high} digri ang pinakamataas at {low} digri ang pinakamababa.",
-   "evening": "Hanggang dapit-hapon",
-   "night": "Ngayong gabi",
-   "rain": "{period}, posibleng umulan bandang {n}:00.",
-   "midnight": "{period}, posibleng umulan bandang hatinggabi.",
-   "showers": "{period}, posibleng magkaroon ng panandaliang pag-ulan.",
-   "dry": "{period}, maliit ang posibilidad ng ulan.",
-   "peak": "Hanggang {n} porsiyento ang posibilidad ng ulan."
-  },
-  "ne-NP": {
-   "sky": [
-    "सफा आकाश",
-    "आंशिक बदली",
-    "बदली",
-    "हुस्सु",
-    "सिमसिम पानी",
-    "वर्षा",
-    "हिमपात",
-    "मेघगर्जनसहित वर्षा"
-   ],
-   "forecast": "यस क्षेत्रको मौसम पूर्वानुमान: {sky}।",
-   "temp": "अहिले तापक्रम करिब {n} डिग्री सेल्सियस छ।",
-   "highLow": "आगामी १२ घण्टामा अधिकतम तापक्रम करिब {high} र न्यूनतम करिब {low} डिग्री हुनेछ।",
-   "evening": "साँझसम्म",
-   "night": "आज राति",
-   "rain": "{period} करिब {n} बजे पानी पर्न सक्छ।",
-   "midnight": "{period} मध्यराततिर पानी पर्न सक्छ।",
-   "showers": "{period} केही बेर पानी पर्न सक्छ।",
-   "dry": "{period} पानी पर्ने सम्भावना कम छ।",
-   "peak": "पानी पर्ने सम्भावना बढीमा {n} प्रतिशत छ।"
-  },
-  "es-419": {
-   "sky": [
-    "despejado",
-    "parcialmente nublado",
-    "nublado",
-    "niebla",
-    "llovizna",
-    "lluvia",
-    "nieve",
-    "tormentas eléctricas"
-   ],
-   "forecast": "Pronóstico local: {sky}.",
-   "temp": "Temperatura actual de unos {n} grados.",
-   "highLow": "En las próximas 12 horas, máxima de unos {high} grados y mínima de unos {low} grados.",
-   "evening": "De aquí al atardecer",
-   "night": "Esta noche",
-   "rain": "{period}, podría llover alrededor de las {n}:00.",
-   "midnight": "{period}, podría llover hacia la medianoche.",
-   "showers": "{period}, podría haber chubascos.",
-   "dry": "{period}, es poco probable que llueva.",
-   "peak": "Probabilidad máxima de lluvia del {n} por ciento."
-  },
   "de-DE": {
    "sky": [
     "sonnig",
@@ -5735,233 +5755,36 @@ const BikeWords={
    "dry": "{period} ist Regen unwahrscheinlich.",
    "peak": "Die Regenwahrscheinlichkeit beträgt maximal {n} Prozent."
   },
-  "it-IT": {
+  "es-419": {
    "sky": [
-    "sereno",
-    "parzialmente nuvoloso",
-    "coperto",
-    "nebbia",
-    "pioviggine",
-    "pioggia",
-    "neve",
-    "temporali"
+    "despejado",
+    "parcialmente nublado",
+    "nublado",
+    "niebla",
+    "llovizna",
+    "lluvia",
+    "nieve",
+    "tormentas eléctricas"
    ],
-   "forecast": "Previsioni locali: {sky}.",
-   "temp": "Temperatura attuale di circa {n} gradi.",
-   "highLow": "Nelle prossime 12 ore massima di circa {high} gradi e minima di circa {low}.",
-   "evening": "Da qui a sera",
-   "night": "Stanotte",
-   "rain": "{period}, possibile pioggia verso le {n}:00.",
-   "midnight": "{period}, possibile pioggia verso mezzanotte.",
-   "showers": "{period}, possibili rovesci.",
-   "dry": "{period}, pioggia poco probabile.",
-   "peak": "Probabilità massima di pioggia del {n} per cento."
-  },
-  "ko-KR": {
-   "sky": [
-    "맑음",
-    "구름 조금",
-    "흐림",
-    "안개",
-    "이슬비",
-    "비",
-    "눈",
-    "뇌우"
-   ],
-   "forecast": "현재 위치 주변의 예보는 {sky}입니다.",
-   "temp": "현재 기온은 약 {n}도입니다.",
-   "highLow": "앞으로 12시간 동안 최고 기온은 약 {high}도, 최저 기온은 약 {low}도로 예상됩니다.",
-   "evening": "저녁까지",
-   "night": "오늘 밤",
-   "rain": "{period} {n}시쯤 비가 올 수 있습니다.",
-   "midnight": "{period} 자정 무렵에 비가 올 수 있습니다.",
-   "showers": "{period} 소나기가 내릴 수 있습니다.",
-   "dry": "{period} 비가 올 가능성은 낮습니다.",
-   "peak": "시간대별 강수 확률은 최대 {n}퍼센트입니다."
-  },
-  "th-TH": {
-   "sky": [
-    "ท้องฟ้าแจ่มใส",
-    "มีเมฆบางส่วน",
-    "มีเมฆมาก",
-    "มีหมอก",
-    "ฝนปรอย",
-    "ฝนตก",
-    "หิมะตก",
-    "ฝนฟ้าคะนอง"
-   ],
-   "forecast": "พยากรณ์อากาศบริเวณนี้ {sky}",
-   "temp": "อุณหภูมิขณะนี้ประมาณ {n} องศาเซลเซียส",
-   "highLow": "ในอีก 12 ชั่วโมง อุณหภูมิสูงสุดประมาณ {high} องศา ต่ำสุดประมาณ {low} องศา",
-   "evening": "ตั้งแต่ตอนนี้ถึงช่วงเย็น",
-   "night": "คืนนี้",
-   "rain": "{period} อาจมีฝนตกประมาณ {n} นาฬิกา",
-   "midnight": "{period} อาจมีฝนตกช่วงเที่ยงคืน",
-   "showers": "{period} อาจมีฝนตกเป็นช่วงสั้น ๆ",
-   "dry": "{period} มีโอกาสฝนตกน้อย",
-   "peak": "โอกาสฝนตกสูงสุดร้อยละ {n}"
-  },
-  "vi-VN": {
-   "sky": [
-    "trời quang",
-    "ít mây",
-    "nhiều mây",
-    "sương mù",
-    "mưa phùn",
-    "mưa",
-    "tuyết",
-    "mưa dông"
-   ],
-   "forecast": "Dự báo thời tiết khu vực hiện tại: {sky}.",
-   "temp": "Nhiệt độ hiện tại khoảng {n} độ C.",
-   "highLow": "Trong 12 giờ tới, nhiệt độ cao nhất khoảng {high} độ, thấp nhất khoảng {low} độ.",
-   "evening": "Từ giờ đến chiều tối",
-   "night": "Đêm nay",
-   "rain": "{period}, có thể có mưa vào khoảng {n} giờ.",
-   "midnight": "{period}, có thể có mưa vào khoảng nửa đêm.",
-   "showers": "{period}, có thể có mưa rào.",
-   "dry": "{period}, ít có khả năng mưa.",
-   "peak": "Xác suất mưa cao nhất là {n} phần trăm."
-  },
-  "ms-MY": {
-   "sky": [
-    "cerah",
-    "separa berawan",
-    "mendung",
-    "berkabus",
-    "gerimis",
-    "hujan",
-    "salji",
-    "ribut petir"
-   ],
-   "forecast": "Ramalan cuaca setempat: {sky}.",
-   "temp": "Suhu sekarang kira-kira {n} darjah Celsius.",
-   "highLow": "Dalam 12 jam akan datang, suhu tertinggi sekitar {high} darjah dan terendah sekitar {low} darjah.",
-   "evening": "Sehingga petang",
-   "night": "Malam ini",
-   "rain": "{period}, hujan mungkin turun sekitar pukul {n}:00.",
-   "midnight": "{period}, hujan mungkin turun sekitar tengah malam.",
-   "showers": "{period}, hujan sekejap mungkin berlaku.",
-   "dry": "{period}, kemungkinan hujan rendah.",
-   "peak": "Kebarangkalian hujan tertinggi ialah {n} peratus."
-  },
-  "bn-BD": {
-   "sky": [
-    "পরিষ্কার আকাশ",
-    "আংশিক মেঘলা",
-    "মেঘলা",
-    "কুয়াশা",
-    "গুঁড়ি গুঁড়ি বৃষ্টি",
-    "বৃষ্টি",
-    "তুষারপাত",
-    "বজ্রসহ বৃষ্টি"
-   ],
-   "forecast": "এলাকার আবহাওয়ার পূর্বাভাস: {sky}।",
-   "temp": "এখন তাপমাত্রা প্রায় {n} ডিগ্রি সেলসিয়াস।",
-   "highLow": "আগামী ১২ ঘণ্টায় সর্বোচ্চ তাপমাত্রা প্রায় {high} এবং সর্বনিম্ন প্রায় {low} ডিগ্রি থাকবে।",
-   "evening": "সন্ধ্যা পর্যন্ত",
-   "night": "আজ রাতে",
-   "rain": "{period} প্রায় {n}টার দিকে বৃষ্টি হতে পারে।",
-   "midnight": "{period} মধ্যরাতের দিকে বৃষ্টি হতে পারে।",
-   "showers": "{period} হঠাৎ কিছুক্ষণ বৃষ্টি হতে পারে।",
-   "dry": "{period} বৃষ্টির সম্ভাবনা কম।",
-   "peak": "বৃষ্টির সম্ভাবনা সর্বোচ্চ {n} শতাংশ।"
-  },
-  "ta-IN": {
-   "sky": [
-    "தெளிவான வானம்",
-    "ஓரளவு மேகமூட்டம்",
-    "மேகமூட்டம்",
-    "மூடுபனி",
-    "தூறல்",
-    "மழை",
-    "பனிப்பொழிவு",
-    "இடியுடன் கூடிய மழை"
-   ],
-   "forecast": "இப்பகுதியின் வானிலை முன்னறிவிப்பு: {sky}.",
-   "temp": "தற்போதைய வெப்பநிலை சுமார் {n} டிகிரி செல்சியஸ்.",
-   "highLow": "அடுத்த 12 மணி நேரத்தில் அதிகபட்ச வெப்பநிலை சுமார் {high} டிகிரி, குறைந்தபட்சம் சுமார் {low} டிகிரி.",
-   "evening": "மாலை வரை",
-   "night": "இன்றிரவு",
-   "rain": "{period} சுமார் {n} மணிக்கு மழை பெய்யலாம்.",
-   "midnight": "{period} நள்ளிரவில் மழை பெய்யலாம்.",
-   "showers": "{period} சிறிது நேரம் மழை பெய்யலாம்.",
-   "dry": "{period} மழைக்கான வாய்ப்பு குறைவு.",
-   "peak": "மழைக்கான அதிகபட்ச வாய்ப்பு {n} சதவீதம்."
-  },
-  "te-IN": {
-   "sky": [
-    "నిర్మలమైన ఆకాశం",
-    "అక్కడక్కడా మేఘాలు",
-    "మేఘావృతం",
-    "పొగమంచు",
-    "చినుకులు",
-    "వర్షం",
-    "మంచు వర్షం",
-    "ఉరుములతో కూడిన వర్షం"
-   ],
-   "forecast": "ఈ ప్రాంత వాతావరణ సూచన: {sky}.",
-   "temp": "ప్రస్తుత ఉష్ణోగ్రత సుమారు {n} డిగ్రీల సెల్సియస్.",
-   "highLow": "రాబోయే 12 గంటల్లో గరిష్ఠ ఉష్ణోగ్రత సుమారు {high} డిగ్రీలు, కనిష్ఠ ఉష్ణోగ్రత సుమారు {low} డిగ్రీలు.",
-   "evening": "సాయంత్రం వరకు",
-   "night": "ఈ రాత్రి",
-   "rain": "{period} సుమారు {n} గంటలకు వర్షం పడవచ్చు.",
-   "midnight": "{period} అర్ధరాత్రి సమయంలో వర్షం పడవచ్చు.",
-   "showers": "{period} కొద్దిసేపు వర్షం పడవచ్చు.",
-   "dry": "{period} వర్షం పడే అవకాశం తక్కువ.",
-   "peak": "వర్షం పడే అవకాశం గరిష్ఠంగా {n} శాతం."
-  },
-  "tr-TR": {
-   "sky": [
-    "açık",
-    "parçalı bulutlu",
-    "kapalı",
-    "sisli",
-    "çisenti",
-    "yağmur",
-    "kar",
-    "gök gürültülü sağanak"
-   ],
-   "forecast": "Yerel hava tahmini: {sky}.",
-   "temp": "Şu an sıcaklık yaklaşık {n} derece.",
-   "highLow": "Önümüzdeki 12 saatte en yüksek sıcaklık yaklaşık {high}, en düşük sıcaklık yaklaşık {low} derece.",
-   "evening": "Akşama kadar",
-   "night": "Bu gece",
-   "rain": "{period} saat {n} civarında yağmur yağabilir.",
-   "midnight": "{period} gece yarısı civarında yağmur yağabilir.",
-   "showers": "{period} sağanak geçişleri olabilir.",
-   "dry": "{period} yağmur olasılığı düşük.",
-   "peak": "En yüksek yağmur olasılığı yüzde {n}."
-  },
-  "ar": {
-   "sky": [
-    "سماء صافية",
-    "غيوم متفرقة",
-    "سماء غائمة",
-    "ضباب",
-    "رذاذ",
-    "أمطار",
-    "ثلوج",
-    "عواصف رعدية"
-   ],
-   "forecast": "توقعات الطقس في منطقتك: {sky}.",
-   "temp": "درجة الحرارة الآن نحو {n} درجة مئوية.",
-   "highLow": "خلال الساعات الاثنتي عشرة المقبلة، تبلغ الحرارة العظمى نحو {high} درجة والصغرى نحو {low} درجة.",
-   "evening": "حتى المساء",
-   "night": "هذه الليلة",
-   "rain": "{period}، قد تهطل الأمطار قرابة الساعة {n}:00.",
-   "midnight": "{period}، قد تهطل الأمطار قرابة منتصف الليل.",
-   "showers": "قد تهطل زخات مطر {period}.",
-   "dry": "احتمال هطول الأمطار ضعيف {period}.",
-   "peak": "تصل احتمالية هطول الأمطار إلى {n} بالمئة."
+   "forecast": "Pronóstico local: {sky}.",
+   "temp": "Temperatura actual de unos {n} grados.",
+   "highLow": "En las próximas 12 horas, máxima de unos {high} grados y mínima de unos {low} grados.",
+   "evening": "De aquí al atardecer",
+   "night": "Esta noche",
+   "rain": "{period}, podría llover alrededor de las {n}:00.",
+   "midnight": "{period}, podría llover hacia la medianoche.",
+   "showers": "{period}, podría haber chubascos.",
+   "dry": "{period}, es poco probable que llueva.",
+   "peak": "Probabilidad máxima de lluvia del {n} por ciento."
   }
  },
  "routes": {
   "ja-JP": "ja-JP",
   "en-US": "en-US",
-  "en-GB": "en-US",
-  "en-IN": "en-US",
+  "ko-KR": "ko-KR",
+  "zh-TW": "zh-CN",
   "fr-FR": "fr-FR",
-  "ko-KR": "ko-KR"
+  "de-DE": "de-DE",
+  "es-419": "es-ES"
  }
 }
