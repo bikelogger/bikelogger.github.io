@@ -35,7 +35,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 .actions{margin:0 0 8px 44px}.editing canvas{cursor:crosshair}#list{max-height:42vh}#editor{overflow-wrap:anywhere}
 @media print{#list{max-height:none}.actions,details,#clear,footer{display:none}}
 </style>
-<header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
+<header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a id="back" style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
 <input type="file" hidden id="file" accept=".json,application/json">
 <main>
 <p id="error" role="alert"></p>
@@ -47,8 +47,8 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <small>BikeLogger の .bikelogger.json に対応。GPSは不要です。<br>ファイルは端末内で開き、背景地図は OpenStreetMap から取得します。</small>
 </section>
 <section id="sheet" hidden>
-<div class="line"><h1 id="name"></h1><nav><button id="rename">名前を変更</button><button id="save" class="primary">スマホ用に保存</button><button id="csv">CSV保存</button><button id="print">印刷・PDF</button></nav></div>
-<div id="meta"></div>
+<div class="line"><h1 id="name"></h1><nav><button id="navigate" class="primary" hidden>Android版に送ってナビ</button><button id="rename">名前を変更</button><button id="save">JSON保存</button><button id="csv">CSV保存</button><button id="zip">ZIP保存</button><button id="print">印刷・PDF</button></nav></div>
+<div id="meta"></div><small>Android版への共有は CSV または ZIP、再編集用の保存は JSON を選んでください。</small>
 <div class="grid">
 <section class="panel">
 <div id="editor" hidden>
@@ -72,13 +72,13 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 </details><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route">道路ルートを計算</button></nav>
 <p>計算時のみ地点の座標と条件を Valhalla に送ります。実際のナビ経路は変わることがあります。</p>
 <div id="summary" role="status"></div>
-<p>最後の地点がゴールです。地図の長押しで確認用の出発地 S を置けます。S はスマホ用ファイルに含まれません。</p>
+<p>最後の地点がゴールです。地図の長押しで確認用の出発地 S を置けます。Android版はSを除いて現在地から案内します。</p>
 <button id="clear" hidden>出発地を外す</button>
 <div id="list"></div></div></section>
 <section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
 <div class="tools"><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
 <span id="credit"></span><span id="tiles"></span></section>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.60</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.60"></script><script src="course-file.js"></script><script src="course-view.js"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.61</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.61"></script><script src="course-file.js"></script><script src="ride-zip.js"></script><script src="course-view.js?bl=0.2.61"></script>
 </html>

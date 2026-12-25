@@ -41,7 +41,7 @@
   editing=index
   const p=allStops()[index]
   el('editor').hidden=false;el('overview').hidden=true
-  for(const id of ['save','print','csv'])el(id).disabled=true
+  for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=true
   document.body.classList.add('editing')
   text('editTitle',p?'地点を編集':index==='via'?'経由地を追加':'ゴールを指定')
   el('query').value='';el('matches').replaceChildren();formPoint(p)
@@ -50,7 +50,7 @@
  function finishEdit(){
   lookup?.abort();lookup=null;editing=null
   el('editor').hidden=true;el('overview').hidden=false
-  for(const id of ['save','print','csv'])el(id).disabled=false
+  for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=false
   document.body.classList.remove('editing')
  }
  el('pointForm').onsubmit=e=>{
@@ -114,11 +114,49 @@
  const flags=['tolls','ferries','living']
  el('mode').onchange=()=>{course.plan.mode=el('mode').value;dirty=true;refresh()}
  for(const k of flags)el(k).onchange=()=>{course.plan.conditions[k]=el(k).checked;dirty=true;refresh()}
- el('save').onclick=()=>{
-  if(editing!==null||!course.plan.goal)return
+ // An Android launch carries a one-time return key in the fragment. No
+ // destination data or key is sent to GitHub Pages by the return link.
+ const launch=new URLSearchParams(location.hash.slice(1))
+ const app=launch.get('android'),session=launch.get('session')
+ const android=['com.robotjp.bikelogger','com.robotjp.bikelogger.navtest'].includes(app)
+   && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(session)
+ if(android){
+  const vehicle=new URLSearchParams(location.search).get('vehicle')
+  el('vehicle').value=vehicle==='car'?'car':'bike'
+  const intentUrl=payload=>'intent://course/'+session+payload+'#Intent;scheme=bikelogger;package='+app+';end'
+  const back=el('back')
+  back.textContent='Android版に戻る'
+  back.href=intentUrl('')
+  back.onclick=e=>{
+   if(editing!==null){
+    e.preventDefault()
+    text('error','編集中の地点を「決定」または「キャンセル」してから戻ってください。')
+    return
+   }
+   if(course?.plan.goal){
+    e.preventDefault()
+    el('navigate').click()
+   }
+  }
+  el('navigate').hidden=false
+  el('navigate').onclick=()=>{
+   if(editing!==null||!course?.plan.goal)return
+   const data=new TextEncoder().encode(JSON.stringify(documentForPhone()))
+   const encoded=btoa(Array.from(data,b=>String.fromCharCode(b)).join(''))
+    .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+   dirty=false
+   text('error','Android版が開かない場合は、CSVまたはZIPで保存し、アプリの「ルート編集」から読み込んでください。')
+   location.href=intentUrl('/'+encoded)
+  }
+ }
+ function documentForPhone(){
   const point=({name,address,lat,lon})=>({name:name.slice(0,100),address:address.slice(0,200),lat,lon})
   const p=course.plan
-  const out={format:'BikeLogger.Course',version:1,title:course.title.slice(0,80),plan:{goal:point(p.goal),via:p.via.map(point),mode:mode(),conditions:Object.fromEntries(flags.map(k=>[k,p.conditions[k]]))}}
+  return {format:'BikeLogger.Course',version:1,title:course.title.slice(0,80),plan:{goal:point(p.goal),via:p.via.map(point),mode:mode(),conditions:Object.fromEntries(flags.map(k=>[k,p.conditions[k]]))}}
+ }
+ el('save').onclick=()=>{
+  if(editing!==null||!course.plan.goal)return
+  const out=documentForPhone()
   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}))
   a.download=out.title.replace(/[\\/:*?"<>|]/g,'_')+'.bikelogger.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);dirty=false
  }
@@ -174,13 +212,27 @@
  el('plus').onclick=()=>view.setZoom(view.zoom+1)
  el('minus').onclick=()=>view.setZoom(view.zoom-1)
  el('print').onclick=()=>window.print()
- el('csv').onclick=()=>{
+ function courseCsv(){
   const quote=value=>'"'+String(value).replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"'
-  const rows=[['順番','地点名','住所','緯度','経度'],...pins.map(p=>[p.label,label(p),p.address,p.lat,p.lon])]
-  const csv=rows.map(row=>row.map(v=>typeof v==='number'?v:quote(v)).join(',')).join('\r\n')
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))
-  a.download=course.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,80)+'.csv';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+  const {title,plan}=documentForPhone()
+  const extra=[title,plan.mode,...flags.map(k=>plan.conditions[k])]
+  const rows=[['順番','地点名','住所','緯度','経度','コース名','検索条件','有料道路回避','フェリー回避','生活道路回避'],
+   ...pins.map(p=>[p.label,label(p),p.address||'',p.lat,p.lon,...extra])]
+  return '\ufeff'+rows.map(row=>row.map(v=>typeof v==='number'?v:quote(v)).join(',')).join('\r\n')
  }
+ async function downloadCourse(zip){
+  if(editing!==null||!course?.plan.goal)return
+  const name=course.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,80)
+  const csv=courseCsv()
+  try{
+   const blob=zip?(await RideZip.packArchive({'course.csv':csv})).blob
+    :new Blob([csv],{type:'text/csv;charset=utf-8'})
+   const a=document.createElement('a'),url=URL.createObjectURL(blob)
+   a.download=name+(zip?'.zip':'.csv');a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+  }catch{text('error','保存できませんでした。別の形式をお試しください。')}
+ }
+ el('csv').onclick=()=>downloadCourse(false)
+ el('zip').onclick=()=>downloadCourse(true)
  async function load(file){
   if(!file)return
   const id=++serial

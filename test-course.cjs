@@ -18,7 +18,7 @@ for(const m of read('course.html').matchAll(/ id="(.*?)"/g))els[m[1]]=element()
 els.vehicle.value='bike'
 let view,output
 const NavCore={...require('./nav-core.js'),calculate:async pts=>({points:pts,km:2,seconds:180,distances:[0,1000,2000,3000],roadStops:pts.slice(1).map((p,i)=>({shapeIndex:i+1}))})}
-const scope={Blob,AbortController,NavCore,URL:{createObjectURL:b=>{output=b;return 'blob:1'},revokeObjectURL(){}},setTimeout(){},
+const scope={URLSearchParams,location:{hash:'',search:''},Blob,AbortController,NavCore,URL:{createObjectURL:b=>{output=b;return 'blob:1'},revokeObjectURL(){}},setTimeout(){},
  BikeMap:{View:class{schedule(){}setZoom(){}constructor(opt){view=this;this.options=opt}fit(p){this.bounds=p}setPlan(p,pins){this.points=p;this.pins=pins}}},
  document:{getElementById:id=>els[id],createElement:()=>({...element(),click(){}}),body:{classList:{add(){},remove(){}}}},
  window:{addEventListener:(k,f)=>events[k]=f}}
