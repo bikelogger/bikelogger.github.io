@@ -462,7 +462,26 @@ const BikeWords={
    "en-US": "Recording started.",
    "en-GB": "Recording started.",
    "en-IN": "Recording started.",
-   "fr-FR": "Enregistrement démarré."
+   "zh-CN": "已开始记录。",
+   "zh-TW": "已開始記錄。",
+   "fr-FR": "Enregistrement démarré.",
+   "id-ID": "Perekaman dimulai.",
+   "pt-BR": "Registro iniciado.",
+   "hi-IN": "यात्रा की रिकॉर्डिंग शुरू हो गई है।",
+   "fil-PH": "Nagsimula na ang pagtatala.",
+   "ne-NP": "यात्राको रेकर्डिङ सुरु भयो।",
+   "es-419": "Se inició el registro.",
+   "de-DE": "Aufzeichnung gestartet.",
+   "it-IT": "Registrazione avviata.",
+   "ko-KR": "기록을 시작했습니다.",
+   "th-TH": "เริ่มบันทึกการเดินทางแล้ว",
+   "vi-VN": "Đã bắt đầu ghi hành trình.",
+   "ms-MY": "Rakaman bermula.",
+   "bn-BD": "যাত্রার রেকর্ডিং শুরু হয়েছে।",
+   "ta-IN": "பயணப் பதிவு தொடங்கியது.",
+   "te-IN": "ప్రయాణ నమోదు ప్రారంభమైంది.",
+   "tr-TR": "Kayıt başladı.",
+   "ar": "بدأ تسجيل الرحلة."
   },
   "基準姿勢が未設定です。": {
    "en-US": "Reference posture was not set.",
@@ -1263,15 +1282,18 @@ const BikeWords={
   },
   "出発地点のGPSを取得できませんでした。": {
    "en-US": "Starting position unavailable.",
-   "fr-FR": "Position de départ indisponible."
+   "fr-FR": "Position GPS de départ indisponible.",
+   "ko-KR": "출발지 GPS 위치를 확인할 수 없습니다."
   },
   "出発地の予報を取得中…": {
    "en-US": "Getting the forecast…",
-   "fr-FR": "Chargement des prévisions météo…"
+   "fr-FR": "Récupération des prévisions au départ…",
+   "ko-KR": "출발지 예보를 가져오는 중…"
   },
   "予報を取得できませんでした。記録は継続します。": {
    "en-US": "Forecast unavailable. Recording continues.",
-   "fr-FR": "Météo indisponible. L’enregistrement continue."
+   "fr-FR": "Prévisions indisponibles. L’enregistrement continue.",
+   "ko-KR": "예보를 가져올 수 없습니다. 기록은 계속됩니다."
   },
   "開発者モード ON": {
    "en-US": "Developer mode on"
@@ -1628,7 +1650,26 @@ const BikeWords={
    "en-US": "Weather and rain forecast at START",
    "en-GB": "Weather and rain forecast at START",
    "en-IN": "Weather and rain forecast at START",
-   "fr-FR": "Annoncer la météo et les risques de pluie au départ"
+   "zh-CN": "出发时播报天气和降雨预报",
+   "zh-TW": "出發時播報天氣與降雨預報",
+   "fr-FR": "Annoncer la météo et les risques de pluie au départ",
+   "id-ID": "Umumkan cuaca dan prakiraan hujan saat berangkat",
+   "pt-BR": "Anunciar o tempo e a previsão de chuva ao sair",
+   "hi-IN": "चलते समय मौसम और बारिश का पूर्वानुमान सुनाएँ",
+   "fil-PH": "Ibalita ang lagay ng panahon at posibilidad ng ulan sa pag-alis",
+   "ne-NP": "यात्रा सुरु गर्दा मौसम र वर्षाको पूर्वानुमान सुनाउनुहोस्",
+   "es-419": "Anunciar el tiempo y el pronóstico de lluvia al salir",
+   "de-DE": "Wetter und Regenrisiko beim Start ansagen",
+   "it-IT": "Annuncia il meteo e il rischio di pioggia alla partenza",
+   "ko-KR": "출발 시 날씨와 비 예보 안내",
+   "th-TH": "แจ้งสภาพอากาศและโอกาสฝนตกเมื่อออกเดินทาง",
+   "vi-VN": "Thông báo thời tiết và dự báo mưa khi khởi hành",
+   "ms-MY": "Umumkan cuaca dan ramalan hujan ketika bertolak",
+   "bn-BD": "যাত্রার শুরুতে আবহাওয়া ও বৃষ্টির পূর্বাভাস শুনুন",
+   "ta-IN": "புறப்படும்போது வானிலை மற்றும் மழை முன்னறிவிப்பைச் சொல்லவும்",
+   "te-IN": "బయలుదేరేటప్పుడు వాతావరణం, వర్ష సూచన వినిపించు",
+   "tr-TR": "Yola çıkarken hava ve yağış tahminini seslendir",
+   "ar": "إعلان الطقس واحتمال المطر عند الانطلاق"
   },
   "有効時だけ現在地を約1km単位に丸めて予報サービスに送信します。": {
    "en-US": "When enabled, your location is rounded to about 1 km and sent to the weather provider.",
@@ -2182,7 +2223,7 @@ const BikeWords={
    "en-IN": "Route mode",
    "zh-CN": "路线模式",
    "zh-TW": "路線模式",
-   "fr-FR": "Mode d'itinéraire",
+   "fr-FR": "Mode de calcul de l’itinéraire",
    "id-ID": "Mode rute",
    "pt-BR": "Modo de rota",
    "hi-IN": "मार्ग मोड",
@@ -2191,7 +2232,7 @@ const BikeWords={
    "es-419": "Tipo de ruta",
    "de-DE": "Routenmodus",
    "it-IT": "Modalità percorso",
-   "ko-KR": "경로 모드",
+   "ko-KR": "경로 검색 방식",
    "th-TH": "โหมดเส้นทาง",
    "vi-VN": "Chế độ lộ trình",
    "ms-MY": "Mod laluan",
@@ -2647,11 +2688,23 @@ const BikeWords={
    "zh-CN": "路线简单（默认）",
    "zh-TW": "路線簡單（預設）",
    "fr-FR": "Trajet simple (défaut)",
+   "id-ID": "Rute sederhana (bawaan)",
    "pt-BR": "Rota simples (padrão)",
+   "hi-IN": "सरल रास्ता (डिफ़ॉल्ट)",
+   "fil-PH": "Simpleng ruta (default)",
+   "ne-NP": "सरल मार्ग (पूर्वनिर्धारित)",
    "es-419": "Ruta sencilla (predeterminada)",
    "de-DE": "Einfache Route (Standard)",
    "it-IT": "Percorso semplice",
-   "ko-KR": "단순 경로(기본)"
+   "ko-KR": "단순 경로(기본)",
+   "th-TH": "เส้นทางเรียบง่าย (ค่าเริ่มต้น)",
+   "vi-VN": "Lộ trình đơn giản (mặc định)",
+   "ms-MY": "Laluan mudah (lalai)",
+   "bn-BD": "সহজ পথ (ডিফল্ট)",
+   "ta-IN": "எளிய பாதை (இயல்புநிலை)",
+   "te-IN": "సులభమైన మార్గం (డిఫాల్ట్)",
+   "tr-TR": "Basit rota (varsayılan)",
+   "ar": "مسار بسيط (افتراضي)"
   },
   "時間重視": {
    "en-US": "Fastest route",
@@ -2660,11 +2713,23 @@ const BikeWords={
    "zh-CN": "时间优先",
    "zh-TW": "時間優先",
    "fr-FR": "Trajet le plus rapide",
+   "id-ID": "Tercepat",
    "pt-BR": "Rota mais rápida",
+   "hi-IN": "सबसे तेज़ रास्ता",
+   "fil-PH": "Pinakamabilis",
+   "ne-NP": "सबैभन्दा छिटो",
    "es-419": "Ruta más rápida",
    "de-DE": "Schnellste Route",
    "it-IT": "Percorso più rapido",
-   "ko-KR": "시간 우선"
+   "ko-KR": "시간 우선",
+   "th-TH": "เร็วที่สุด",
+   "vi-VN": "Nhanh nhất",
+   "ms-MY": "Terpantas",
+   "bn-BD": "দ্রুততম পথ",
+   "ta-IN": "குறைந்த நேரம்",
+   "te-IN": "తక్కువ సమయం",
+   "tr-TR": "En hızlı",
+   "ar": "الأسرع"
   },
   "距離優先（有料道路も可）": {
    "en-US": "Shortest distance (tolls allowed)",
@@ -2673,11 +2738,23 @@ const BikeWords={
    "zh-CN": "距离优先（可走收费路）",
    "zh-TW": "距離優先（可走收費道路）",
    "fr-FR": "Plus court (péages autorisés)",
+   "id-ID": "Terpendek (boleh lewat tol)",
    "pt-BR": "Menor distância (com pedágios)",
+   "hi-IN": "सबसे छोटा रास्ता (टोल की अनुमति)",
+   "fil-PH": "Pinakamaikli (puwede ang may toll)",
+   "ne-NP": "छोटो दूरी (शुल्क लाग्ने सडक पनि)",
    "es-419": "Distancia mínima (con peajes)",
    "de-DE": "Kürzeste Strecke (Maut möglich)",
    "it-IT": "Percorso più breve (pedaggi possibili)",
-   "ko-KR": "거리 우선(유료도로 가능)"
+   "ko-KR": "거리 우선(유료도로 가능)",
+   "th-TH": "สั้นที่สุด (อนุญาตทางเสียค่าผ่านทาง)",
+   "vi-VN": "Ngắn nhất (cho phép đường thu phí)",
+   "ms-MY": "Terpendek (jalan bertol dibenarkan)",
+   "bn-BD": "সবচেয়ে কম দূরত্ব (টোল সড়কসহ)",
+   "ta-IN": "குறைந்த தூரம் (சுங்கச் சாலைகள் உட்பட)",
+   "te-IN": "తక్కువ దూరం (టోల్ రోడ్లతో సహా)",
+   "tr-TR": "En kısa (ücretli yollar dahil)",
+   "ar": "الأقصر (مع السماح برسوم المرور)"
   },
   "高速道路を優先": {
    "en-US": "Prefer highways",
@@ -2686,11 +2763,23 @@ const BikeWords={
    "zh-CN": "优先高速公路",
    "zh-TW": "優先高速公路",
    "fr-FR": "Privilégier les autoroutes",
+   "id-ID": "Utamakan jalan bebas hambatan",
    "pt-BR": "Preferir rodovias",
+   "hi-IN": "एक्सप्रेसवे को प्राथमिकता दें",
+   "fil-PH": "Unahin ang mga expressway",
+   "ne-NP": "द्रुतमार्गलाई प्राथमिकता",
    "es-419": "Preferir autopistas",
    "de-DE": "Autobahnen bevorzugen",
    "it-IT": "Preferisci autostrade",
-   "ko-KR": "고속도로 우선"
+   "ko-KR": "고속도로 우선",
+   "th-TH": "เน้นทางด่วน",
+   "vi-VN": "Ưu tiên đường cao tốc",
+   "ms-MY": "Utamakan lebuh raya",
+   "bn-BD": "মহাসড়ককে অগ্রাধিকার",
+   "ta-IN": "விரைவுச் சாலைகளுக்கு முன்னுரிமை",
+   "te-IN": "ఎక్స్‌ప్రెస్ రోడ్లకు ప్రాధాన్యం",
+   "tr-TR": "Otoyolları tercih et",
+   "ar": "تفضيل الطرق السريعة"
   },
   "高速道路を控える": {
    "en-US": "Avoid highways when possible",
@@ -2699,17 +2788,48 @@ const BikeWords={
    "zh-CN": "尽量避开高速公路",
    "zh-TW": "儘量避開高速公路",
    "fr-FR": "Limiter les autoroutes",
+   "id-ID": "Kurangi jalan bebas hambatan",
    "pt-BR": "Evitar rodovias",
+   "hi-IN": "एक्सप्रेसवे का कम इस्तेमाल करें",
+   "fil-PH": "Bawasan ang paggamit ng expressway",
+   "ne-NP": "द्रुतमार्ग कम प्रयोग गर्ने",
    "es-419": "Evitar autopistas",
    "de-DE": "Autobahnen möglichst meiden",
    "it-IT": "Evita autostrade",
-   "ko-KR": "고속도로 가급적 피하기"
+   "ko-KR": "고속도로 가급적 피하기",
+   "th-TH": "ลดการใช้ทางด่วน",
+   "vi-VN": "Hạn chế đường cao tốc",
+   "ms-MY": "Kurangkan penggunaan lebuh raya",
+   "bn-BD": "মহাসড়ক কম ব্যবহার",
+   "ta-IN": "விரைவுச் சாலைகளைக் குறைவாகப் பயன்படுத்து",
+   "te-IN": "ఎక్స్‌ప్రెస్ రోడ్ల వినియోగం తగ్గించు",
+   "tr-TR": "Otoyol kullanımını azalt",
+   "ar": "تقليل استخدام الطرق السريعة"
   },
   "カーブの多い道を優先": {
    "en-US": "Prefer winding roads",
    "en-GB": "Prefer winding roads",
    "en-IN": "Prefer winding roads",
-   "fr-FR": "Routes sinueuses"
+   "zh-CN": "优先选择弯道较多的道路",
+   "zh-TW": "優先選擇彎道較多的道路",
+   "fr-FR": "Routes sinueuses",
+   "id-ID": "Utamakan jalan berkelok",
+   "pt-BR": "Preferir estradas sinuosas",
+   "hi-IN": "घुमावदार सड़कों को प्राथमिकता दें",
+   "fil-PH": "Piliin ang mga daang maraming kurbada",
+   "ne-NP": "घुम्ती धेरै भएका सडकलाई प्राथमिकता दिनुहोस्",
+   "es-419": "Preferir caminos con curvas",
+   "de-DE": "Kurvenreiche Straßen bevorzugen",
+   "it-IT": "Preferisci strade tortuose",
+   "ko-KR": "커브가 많은 길 우선",
+   "th-TH": "เน้นเส้นทางที่มีทางโค้งมาก",
+   "vi-VN": "Ưu tiên đường nhiều khúc cua",
+   "ms-MY": "Utamakan jalan berliku",
+   "bn-BD": "বেশি বাঁক আছে এমন রাস্তা বেছে নিন",
+   "ta-IN": "வளைவுகள் அதிகமுள்ள சாலைகளுக்கு முன்னுரிமை",
+   "te-IN": "మలుపులు ఎక్కువగా ఉన్న రోడ్లకు ప్రాధాన్యం",
+   "tr-TR": "Virajlı yolları tercih et",
+   "ar": "تفضيل الطرق كثيرة المنعطفات"
   },
   "幹線道路優先（細道を控える）": {
    "en-US": "Prefer main roads",
@@ -2718,11 +2838,23 @@ const BikeWords={
    "zh-CN": "优先主干道",
    "zh-TW": "優先主要道路",
    "fr-FR": "Privilégier les grands axes",
+   "id-ID": "Utamakan jalan utama, hindari jalan sempit",
    "pt-BR": "Preferir vias principais",
+   "hi-IN": "मुख्य सड़कें चुनें, संकरी गलियों से बचें",
+   "fil-PH": "Unahin ang mga pangunahing daan at iwasan ang masisikip",
+   "ne-NP": "मुख्य सडक रोज्ने र साँघुरा बाटा कम प्रयोग गर्ने",
    "es-419": "Preferir vías principales",
    "de-DE": "Hauptstraßen bevorzugen",
    "it-IT": "Preferisci strade principali",
-   "ko-KR": "큰 도로 우선"
+   "ko-KR": "큰 도로 우선",
+   "th-TH": "เน้นถนนสายหลัก เลี่ยงถนนแคบ",
+   "vi-VN": "Ưu tiên đường chính, hạn chế đường hẹp",
+   "ms-MY": "Utamakan jalan utama, elakkan jalan sempit",
+   "bn-BD": "প্রধান সড়ককে অগ্রাধিকার, সরু রাস্তা এড়ান",
+   "ta-IN": "குறுகிய சாலைகளைத் தவிர்த்து முக்கியச் சாலைகளைத் தேர்ந்தெடு",
+   "te-IN": "ఇరుకైన దారులు తగ్గించి ప్రధాన రోడ్లకు ప్రాధాన్యం",
+   "tr-TR": "Ana yolları tercih et, dar yollardan kaçın",
+   "ar": "تفضيل الطرق الرئيسية وتجنب الطرق الضيقة"
   },
   "雨を避ける": {
    "en-US": "Avoid rain",
@@ -3931,12 +4063,16 @@ const BikeWords={
   "記録を開始しました。GPSの受信待ちです。受信したら自動で案内を開始します。": {
    "en-US": "Recording started. Waiting for GPS before starting navigation.",
    "en-GB": "Recording started. Waiting for GPS before starting navigation.",
-   "en-IN": "Recording started. Waiting for GPS before starting navigation."
+   "en-IN": "Recording started. Waiting for GPS before starting navigation.",
+   "fr-FR": "Enregistrement démarré. Le guidage commencera dès la réception du signal GPS.",
+   "ko-KR": "기록을 시작했습니다. GPS 신호가 잡히면 자동으로 안내를 시작합니다."
   },
   "記録を開始しました。経路を準備しています。準備でき次第、案内を開始します。": {
    "en-US": "Recording started. Preparing route. Navigation will start automatically.",
    "en-GB": "Recording started. Preparing route. Navigation will start automatically.",
-   "en-IN": "Recording started. Preparing route. Navigation will start automatically."
+   "en-IN": "Recording started. Preparing route. Navigation will start automatically.",
+   "fr-FR": "Enregistrement démarré. Le guidage commencera dès que l’itinéraire sera prêt.",
+   "ko-KR": "기록을 시작했습니다. 경로 준비가 끝나면 자동으로 안내를 시작합니다."
   },
   "地図の表示": {
    "en-US": "Map display",
@@ -4047,7 +4183,8 @@ const BikeWords={
   },
   "計測を開始しました。ログは保存しません。": {
    "en-US": "Measurement started. Logging off.",
-   "fr-FR": "Mesure démarrée sans enregistrement."
+   "fr-FR": "Mesure démarrée sans enregistrement.",
+   "ko-KR": "측정을 시작했습니다. 기록은 저장하지 않습니다."
   },
   "計測を終了しました。": {
    "en-US": "Measurement ended.",
@@ -4150,22 +4287,28 @@ const BikeWords={
    "fr-FR": "Voir cet itinéraire"
   },
   "有料道路回避": {
-   "fr-FR": "Éviter les péages"
+   "fr-FR": "Éviter les péages",
+   "ko-KR": "유료 도로 피하기"
   },
   "フェリー回避": {
-   "fr-FR": "Éviter les ferries"
+   "fr-FR": "Éviter les ferries",
+   "ko-KR": "페리 피하기"
   },
   "生活道路回避": {
-   "fr-FR": "Éviter les rues résidentielles"
+   "fr-FR": "Éviter les rues résidentielles",
+   "ko-KR": "주택가 도로 피하기"
   },
   "雨を避ける（未移植）": {
-   "fr-FR": "Éviter la pluie (indisponible)"
+   "fr-FR": "Éviter la pluie (indisponible)",
+   "ko-KR": "비 피하기(미지원)"
   },
   "景色・展望台優先（未移植）": {
-   "fr-FR": "Panoramas (indisponible)"
+   "fr-FR": "Privilégier les panoramas (indisponible)",
+   "ko-KR": "경치·전망대 우선(미지원)"
   },
   "渋滞回避（未移植）": {
-   "fr-FR": "Éviter les bouchons (indisponible)"
+   "fr-FR": "Éviter les bouchons (indisponible)",
+   "ko-KR": "교통 체증 피하기(미지원)"
   },
   "検索: Photon / 経路: Valhalla・OSM（評価版）": {
    "fr-FR": "Recherche : Photon / Itinéraire : Valhalla et OSM (bêta)"
@@ -4247,6 +4390,19 @@ const BikeWords={
   }
  },
  "words": {
+  "ja-JP": [
+   "左",
+   "右",
+   "直進",
+   "{n}メートル先、{dir}",
+   "{side}カーブ、{n}アール",
+   "ブレーキポイントまで{n}メートル",
+   "約1キロメートル先、{dir}です",
+   "次のカーブ、{n}キロ",
+   "{n}メートル",
+   "{n}アール",
+   "最大バンク角、{n}度"
+  ],
   "en-US": [
    "left",
    "right",
@@ -4548,18 +4704,38 @@ const BikeWords={
   ]
  },
  "dynamic": {
+  "ja-JP": {
+   "patterns": {
+    "reference": "参考、{n}キロ規制です",
+    "limit": "{n}キロ規制です",
+    "remaining": "残り {n} 到着 {eta}",
+    "stop": "一時停止 {n}m",
+    "next": "次の交差点で{dir}",
+    "distance": "{n}{unit}先、{cue}",
+    "km": "次の{dir}まで、あと{n}キロメートル",
+    "history": "メモリ地点　{address}",
+    "saved": "保存ルート・経由地 {n}件",
+    "via": "経由地 {n}",
+    "check": "案内図を確認してください。",
+    "units": [
+     "メートル",
+     "キロメートル"
+    ],
+    "directions": [
+     "左折",
+     "右折",
+     "直進"
+    ],
+    "summary": "{n} km / 約{min}分",
+    "ferry": "フェリー利用を確認",
+    "order": "地点を順にタップ。選ばなかった地点は除外。",
+    "last": "最後に選んだ地点が目的地です。",
+    "unavailable": "この言語では案内できません。"
+   },
+   "routeLanguage": "ja-JP"
+  },
   "en-US": {
    "patterns": {
-    "forecast": "Local forecast: {sky}. ",
-    "temp": "About {n}°C. ",
-    "highLow": "Next 12 hours: high {high}°C, low {low}°C. ",
-    "evening": "Until evening: ",
-    "night": "Tonight: ",
-    "rain": "rain possible around {n}:00. ",
-    "midnight": "rain possible around midnight. ",
-    "showers": "showers possible. ",
-    "dry": "rain unlikely.",
-    "peak": "Peak rain probability {n}%.",
     "reference": "Advisory speed, {n} kilometers per hour.",
     "limit": "Speed limit, {n} kilometers per hour.",
     "remaining": "{n} left\nETA {eta}",
@@ -4583,31 +4759,133 @@ const BikeWords={
     "summary": "{n} km / about {min} min",
     "ferry": "Check ferry access",
     "order": "Tap stops in order. Unselected places will be skipped.",
-    "last": "Last place is the destination."
+    "last": "Last place is the destination.",
+    "unavailable": "Announcement unavailable in English."
    },
-   "sky": [
-    "clear",
-    "partly cloudy",
-    "cloudy",
-    "fog",
-    "drizzle",
-    "rain",
-    "snow",
-    "thunderstorms"
-   ]
+   "routeLanguage": "en-US"
+  },
+  "en-GB": {
+   "patterns": {
+    "reference": "Advisory speed, {n} kilometers per hour.",
+    "limit": "Speed limit, {n} kilometers per hour.",
+    "remaining": "{n} left\nETA {eta}",
+    "stop": "Stop in {n} m",
+    "next": "{dir} at the next intersection.",
+    "distance": "In {n} {unit}, {cue}",
+    "km": "In {n} kilometers, {dir}.",
+    "history": "Saved place · {address}",
+    "saved": "Saved route · stops: {n}",
+    "via": "Stops: {n}",
+    "check": "Check the junction diagram.",
+    "units": [
+     "meters",
+     "kilometers"
+    ],
+    "directions": [
+     "turn left",
+     "turn right",
+     "go straight"
+    ],
+    "summary": "{n} km / about {min} min",
+    "ferry": "Check ferry access",
+    "order": "Tap stops in order. Unselected places will be skipped.",
+    "last": "Last place is the destination.",
+    "unavailable": "Announcement unavailable in English."
+   },
+   "routeLanguage": "en-US"
+  },
+  "en-IN": {
+   "patterns": {
+    "reference": "Advisory speed, {n} kilometers per hour.",
+    "limit": "Speed limit, {n} kilometers per hour.",
+    "remaining": "{n} left\nETA {eta}",
+    "stop": "Stop in {n} m",
+    "next": "{dir} at the next intersection.",
+    "distance": "In {n} {unit}, {cue}",
+    "km": "In {n} kilometers, {dir}.",
+    "history": "Saved place · {address}",
+    "saved": "Saved route · stops: {n}",
+    "via": "Stops: {n}",
+    "check": "Check the junction diagram.",
+    "units": [
+     "meters",
+     "kilometers"
+    ],
+    "directions": [
+     "turn left",
+     "turn right",
+     "go straight"
+    ],
+    "summary": "{n} km / about {min} min",
+    "ferry": "Check ferry access",
+    "order": "Tap stops in order. Unselected places will be skipped.",
+    "last": "Last place is the destination.",
+    "unavailable": "Announcement unavailable in English."
+   },
+   "routeLanguage": "en-US"
+  },
+  "zh-CN": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "zh-TW": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
   },
   "fr-FR": {
    "patterns": {
-    "forecast": "Prévisions locales : {sky}. ",
-    "temp": "Température actuelle : environ {n} degrés. ",
-    "highLow": "Dans les douze prochaines heures, maximum de {high} degrés et minimum de {low} degrés. ",
-    "evening": "D’ici ce soir, ",
-    "night": "Cette nuit, ",
-    "rain": "pluie possible vers {n} heures. ",
-    "midnight": "pluie possible vers minuit. ",
-    "showers": "averses possibles. ",
-    "dry": "faible risque de pluie.",
-    "peak": "Probabilité maximale de pluie : {n} %.",
     "reference": "À titre indicatif, {n} kilomètres par heure.",
     "limit": "Vitesse limitée à {n} kilomètres par heure.",
     "remaining": "Reste {n}\nArrivée {eta}",
@@ -4635,6 +4913,653 @@ const BikeWords={
     "unavailable": "Annonce indisponible en français.",
     "decimal": ","
    },
+   "routeLanguage": "fr-FR"
+  },
+  "id-ID": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "pt-BR": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "hi-IN": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "fil-PH": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "ne-NP": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "es-419": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "de-DE": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "it-IT": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "ko-KR": {
+   "patterns": {
+    "reference": "참고 속도는 시속 {n}킬로미터입니다.",
+    "limit": "제한 속도는 시속 {n}킬로미터입니다.",
+    "remaining": "남은 거리 {n}\\n도착 예정 {eta}",
+    "stop": "{n}m 앞 일시정지",
+    "next": "다음 교차로에서 {dir}하세요.",
+    "distance": "{n}{unit} 앞에서 {cue}",
+    "km": "{n}킬로미터 앞에서 {dir}하세요.",
+    "history": "저장한 장소 · {address}",
+    "saved": "저장한 경로 · 경유지 {n}곳",
+    "via": "경유지 {n}곳",
+    "check": "교차로 안내도를 확인하세요.",
+    "units": [
+     "미터",
+     "킬로미터"
+    ],
+    "directions": [
+     "좌회전",
+     "우회전",
+     "직진"
+    ],
+    "summary": "{n} km / 약 {min}분",
+    "ferry": "페리 이용 여부 확인",
+    "order": "경유지를 순서대로 누르세요. 선택하지 않은 장소는 제외됩니다.",
+    "last": "마지막 장소가 목적지입니다.",
+    "unavailable": "한국어 안내를 제공할 수 없습니다."
+   },
+   "routeLanguage": "ko-KR"
+  },
+  "th-TH": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "vi-VN": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "ms-MY": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "bn-BD": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "ta-IN": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "te-IN": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "tr-TR": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  },
+  "ar": {
+   "patterns": {
+    "reference": null,
+    "limit": null,
+    "remaining": null,
+    "stop": null,
+    "next": null,
+    "distance": null,
+    "km": null,
+    "history": null,
+    "saved": null,
+    "via": null,
+    "check": null,
+    "units": [
+     null,
+     null
+    ],
+    "directions": [
+     null,
+     null,
+     null
+    ],
+    "summary": null,
+    "ferry": null,
+    "order": null,
+    "last": null,
+    "unavailable": null
+   },
+   "routeLanguage": null
+  }
+ },
+ "weather": {
+  "ja-JP": {
+   "sky": [
+    "晴れ",
+    "晴れ時々曇り",
+    "曇り",
+    "霧",
+    "霧雨",
+    "雨",
+    "雪",
+    "雷雨"
+   ],
+   "forecast": "現在地付近の予報は{sky}です。",
+   "temp": "気温は約{n}度。",
+   "highLow": "この先12時間の予想最高気温は約{high}度、最低気温は約{low}度です。",
+   "evening": "夕方まで",
+   "night": "今夜",
+   "rain": "{period}、{n}時ごろには雨の可能性があります。",
+   "midnight": "{period}、深夜には雨の可能性があります。",
+   "showers": "{period}、にわか雨の可能性があります。",
+   "dry": "{period}、雨の可能性は低い予報です。",
+   "peak": "各時間帯の降水確率は最大{n}パーセントです。"
+  },
+  "en-US": {
+   "sky": [
+    "clear",
+    "partly cloudy",
+    "cloudy",
+    "fog",
+    "drizzle",
+    "rain",
+    "snow",
+    "thunderstorms"
+   ],
+   "forecast": "Local forecast: {sky}.",
+   "temp": "About {n}°C.",
+   "highLow": "Next 12 hours: high {high}°C, low {low}°C.",
+   "evening": "Until evening",
+   "night": "Tonight",
+   "rain": "{period}: rain possible around {n}:00.",
+   "midnight": "{period}: rain possible around midnight.",
+   "showers": "{period}: showers possible.",
+   "dry": "{period}: rain unlikely.",
+   "peak": "Peak rain probability {n}%."
+  },
+  "en-GB": {
+   "sky": [
+    "clear",
+    "partly cloudy",
+    "cloudy",
+    "fog",
+    "drizzle",
+    "rain",
+    "snow",
+    "thunderstorms"
+   ],
+   "forecast": "Local forecast: {sky}.",
+   "temp": "About {n}°C.",
+   "highLow": "Next 12 hours: high {high}°C, low {low}°C.",
+   "evening": "Until evening",
+   "night": "Tonight",
+   "rain": "{period}: rain possible around {n}:00.",
+   "midnight": "{period}: rain possible around midnight.",
+   "showers": "{period}: showers possible.",
+   "dry": "{period}: rain unlikely.",
+   "peak": "Peak rain probability {n}%."
+  },
+  "en-IN": {
+   "sky": [
+    "clear",
+    "partly cloudy",
+    "cloudy",
+    "fog",
+    "drizzle",
+    "rain",
+    "snow",
+    "thunderstorms"
+   ],
+   "forecast": "Local forecast: {sky}.",
+   "temp": "About {n}°C.",
+   "highLow": "Next 12 hours: high {high}°C, low {low}°C.",
+   "evening": "Until evening",
+   "night": "Tonight",
+   "rain": "{period}: rain possible around {n}:00.",
+   "midnight": "{period}: rain possible around midnight.",
+   "showers": "{period}: showers possible.",
+   "dry": "{period}: rain unlikely.",
+   "peak": "Peak rain probability {n}%."
+  },
+  "zh-CN": {
+   "sky": [
+    "晴",
+    "晴间多云",
+    "阴",
+    "雾",
+    "毛毛雨",
+    "雨",
+    "雪",
+    "雷雨"
+   ],
+   "forecast": "附近天气预报：{sky}。",
+   "temp": "当前气温约{n}摄氏度。",
+   "highLow": "未来12小时，最高气温约{high}摄氏度，最低约{low}摄氏度。",
+   "evening": "傍晚前",
+   "night": "今晚",
+   "rain": "{period}，{n}点左右可能会下雨。",
+   "midnight": "{period}，午夜前后可能会下雨。",
+   "showers": "{period}可能有阵雨。",
+   "dry": "{period}下雨的可能性较小。",
+   "peak": "各时段降水概率最高为百分之{n}。"
+  },
+  "zh-TW": {
+   "sky": [
+    "晴天",
+    "晴時多雲",
+    "陰天",
+    "霧",
+    "毛毛雨",
+    "雨",
+    "雪",
+    "雷雨"
+   ],
+   "forecast": "附近天氣預報：{sky}。",
+   "temp": "目前氣溫約攝氏{n}度。",
+   "highLow": "未來12小時，最高溫約攝氏{high}度，最低溫約攝氏{low}度。",
+   "evening": "傍晚前",
+   "night": "今晚",
+   "rain": "{period}，{n}點左右可能下雨。",
+   "midnight": "{period}，午夜前後可能下雨。",
+   "showers": "{period}可能有陣雨。",
+   "dry": "{period}下雨機率較低。",
+   "peak": "各時段降雨機率最高為百分之{n}。"
+  },
+  "fr-FR": {
    "sky": [
     "ciel dégagé",
     "éclaircies",
@@ -4645,7 +5570,398 @@ const BikeWords={
     "neige",
     "orages"
    ],
-   "routeLanguage": "fr-FR"
+   "forecast": "Prévisions locales : {sky}.",
+   "temp": "Température actuelle : environ {n} degrés.",
+   "highLow": "Dans les douze prochaines heures, maximum de {high} degrés et minimum de {low} degrés.",
+   "evening": "D’ici ce soir",
+   "night": "Cette nuit",
+   "rain": "{period}, pluie possible vers {n} heures.",
+   "midnight": "{period}, pluie possible vers minuit.",
+   "showers": "{period}, averses possibles.",
+   "dry": "{period}, faible risque de pluie.",
+   "peak": "Probabilité maximale de pluie : {n} %."
+  },
+  "id-ID": {
+   "sky": [
+    "cerah",
+    "cerah berawan",
+    "berawan tebal",
+    "berkabut",
+    "gerimis",
+    "hujan",
+    "salju",
+    "hujan petir"
+   ],
+   "forecast": "Prakiraan cuaca setempat: {sky}.",
+   "temp": "Suhu saat ini sekitar {n} derajat Celsius.",
+   "highLow": "Dalam 12 jam ke depan, suhu tertinggi sekitar {high} derajat dan terendah sekitar {low} derajat.",
+   "evening": "Hingga sore",
+   "night": "Malam ini",
+   "rain": "{period}, hujan mungkin turun sekitar pukul {n}.",
+   "midnight": "{period}, hujan mungkin turun sekitar tengah malam.",
+   "showers": "{period}, ada kemungkinan hujan singkat.",
+   "dry": "{period}, kemungkinan hujan kecil.",
+   "peak": "Peluang hujan tertinggi {n} persen."
+  },
+  "pt-BR": {
+   "sky": [
+    "céu limpo",
+    "parcialmente nublado",
+    "nublado",
+    "neblina",
+    "garoa",
+    "chuva",
+    "neve",
+    "tempestades com raios"
+   ],
+   "forecast": "Previsão local: {sky}.",
+   "temp": "Temperatura atual de cerca de {n} graus.",
+   "highLow": "Nas próximas 12 horas, máxima de aproximadamente {high} graus e mínima de {low} graus.",
+   "evening": "Até o fim da tarde",
+   "night": "Hoje à noite",
+   "rain": "{period}, pode chover por volta das {n} horas.",
+   "midnight": "{period}, pode chover por volta da meia-noite.",
+   "showers": "{period}, há possibilidade de pancadas de chuva.",
+   "dry": "{period}, há pouca chance de chuva.",
+   "peak": "Probabilidade máxima de chuva de {n} por cento."
+  },
+  "hi-IN": {
+   "sky": [
+    "साफ़ आसमान",
+    "आंशिक बादल",
+    "बादल",
+    "कोहरा",
+    "बूंदाबांदी",
+    "बारिश",
+    "बर्फ़बारी",
+    "गरज के साथ बारिश"
+   ],
+   "forecast": "यहाँ के मौसम का पूर्वानुमान: {sky}।",
+   "temp": "अभी तापमान लगभग {n} डिग्री सेल्सियस है।",
+   "highLow": "अगले 12 घंटों में अधिकतम तापमान लगभग {high} और न्यूनतम लगभग {low} डिग्री रहेगा।",
+   "evening": "शाम तक",
+   "night": "आज रात",
+   "rain": "{period} करीब {n} बजे बारिश हो सकती है।",
+   "midnight": "{period} आधी रात के आसपास बारिश हो सकती है।",
+   "showers": "{period} बौछारें पड़ सकती हैं।",
+   "dry": "{period} बारिश की संभावना कम है।",
+   "peak": "बारिश की अधिकतम संभावना {n} प्रतिशत है।"
+  },
+  "fil-PH": {
+   "sky": [
+    "maaliwalas",
+    "bahagyang maulap",
+    "maulap",
+    "mahamog",
+    "ambon",
+    "ulan",
+    "niyebe",
+    "ulan na may pagkulog at pagkidlat"
+   ],
+   "forecast": "Taya ng panahon sa paligid: {sky}.",
+   "temp": "Mga {n} digri Celsius ang temperatura ngayon.",
+   "highLow": "Sa susunod na 12 oras, mga {high} digri ang pinakamataas at {low} digri ang pinakamababa.",
+   "evening": "Hanggang dapit-hapon",
+   "night": "Ngayong gabi",
+   "rain": "{period}, posibleng umulan bandang {n}:00.",
+   "midnight": "{period}, posibleng umulan bandang hatinggabi.",
+   "showers": "{period}, posibleng magkaroon ng panandaliang pag-ulan.",
+   "dry": "{period}, maliit ang posibilidad ng ulan.",
+   "peak": "Hanggang {n} porsiyento ang posibilidad ng ulan."
+  },
+  "ne-NP": {
+   "sky": [
+    "सफा आकाश",
+    "आंशिक बदली",
+    "बदली",
+    "हुस्सु",
+    "सिमसिम पानी",
+    "वर्षा",
+    "हिमपात",
+    "मेघगर्जनसहित वर्षा"
+   ],
+   "forecast": "यस क्षेत्रको मौसम पूर्वानुमान: {sky}।",
+   "temp": "अहिले तापक्रम करिब {n} डिग्री सेल्सियस छ।",
+   "highLow": "आगामी १२ घण्टामा अधिकतम तापक्रम करिब {high} र न्यूनतम करिब {low} डिग्री हुनेछ।",
+   "evening": "साँझसम्म",
+   "night": "आज राति",
+   "rain": "{period} करिब {n} बजे पानी पर्न सक्छ।",
+   "midnight": "{period} मध्यराततिर पानी पर्न सक्छ।",
+   "showers": "{period} केही बेर पानी पर्न सक्छ।",
+   "dry": "{period} पानी पर्ने सम्भावना कम छ।",
+   "peak": "पानी पर्ने सम्भावना बढीमा {n} प्रतिशत छ।"
+  },
+  "es-419": {
+   "sky": [
+    "despejado",
+    "parcialmente nublado",
+    "nublado",
+    "niebla",
+    "llovizna",
+    "lluvia",
+    "nieve",
+    "tormentas eléctricas"
+   ],
+   "forecast": "Pronóstico local: {sky}.",
+   "temp": "Temperatura actual de unos {n} grados.",
+   "highLow": "En las próximas 12 horas, máxima de unos {high} grados y mínima de unos {low} grados.",
+   "evening": "De aquí al atardecer",
+   "night": "Esta noche",
+   "rain": "{period}, podría llover alrededor de las {n}:00.",
+   "midnight": "{period}, podría llover hacia la medianoche.",
+   "showers": "{period}, podría haber chubascos.",
+   "dry": "{period}, es poco probable que llueva.",
+   "peak": "Probabilidad máxima de lluvia del {n} por ciento."
+  },
+  "de-DE": {
+   "sky": [
+    "sonnig",
+    "teilweise bewölkt",
+    "bedeckt",
+    "Nebel",
+    "Nieselregen",
+    "Regen",
+    "Schnee",
+    "Gewitter"
+   ],
+   "forecast": "Vorhersage vor Ort: {sky}.",
+   "temp": "Aktuell etwa {n} Grad.",
+   "highLow": "In den nächsten zwölf Stunden maximal etwa {high} und minimal etwa {low} Grad.",
+   "evening": "Bis zum Abend",
+   "night": "Heute Nacht",
+   "rain": "{period} ist gegen {n} Uhr Regen möglich.",
+   "midnight": "{period} ist um Mitternacht Regen möglich.",
+   "showers": "{period} sind Schauer möglich.",
+   "dry": "{period} ist Regen unwahrscheinlich.",
+   "peak": "Die Regenwahrscheinlichkeit beträgt maximal {n} Prozent."
+  },
+  "it-IT": {
+   "sky": [
+    "sereno",
+    "parzialmente nuvoloso",
+    "coperto",
+    "nebbia",
+    "pioviggine",
+    "pioggia",
+    "neve",
+    "temporali"
+   ],
+   "forecast": "Previsioni locali: {sky}.",
+   "temp": "Temperatura attuale di circa {n} gradi.",
+   "highLow": "Nelle prossime 12 ore massima di circa {high} gradi e minima di circa {low}.",
+   "evening": "Da qui a sera",
+   "night": "Stanotte",
+   "rain": "{period}, possibile pioggia verso le {n}:00.",
+   "midnight": "{period}, possibile pioggia verso mezzanotte.",
+   "showers": "{period}, possibili rovesci.",
+   "dry": "{period}, pioggia poco probabile.",
+   "peak": "Probabilità massima di pioggia del {n} per cento."
+  },
+  "ko-KR": {
+   "sky": [
+    "맑음",
+    "구름 조금",
+    "흐림",
+    "안개",
+    "이슬비",
+    "비",
+    "눈",
+    "뇌우"
+   ],
+   "forecast": "현재 위치 주변의 예보는 {sky}입니다.",
+   "temp": "현재 기온은 약 {n}도입니다.",
+   "highLow": "앞으로 12시간 동안 최고 기온은 약 {high}도, 최저 기온은 약 {low}도로 예상됩니다.",
+   "evening": "저녁까지",
+   "night": "오늘 밤",
+   "rain": "{period} {n}시쯤 비가 올 수 있습니다.",
+   "midnight": "{period} 자정 무렵에 비가 올 수 있습니다.",
+   "showers": "{period} 소나기가 내릴 수 있습니다.",
+   "dry": "{period} 비가 올 가능성은 낮습니다.",
+   "peak": "시간대별 강수 확률은 최대 {n}퍼센트입니다."
+  },
+  "th-TH": {
+   "sky": [
+    "ท้องฟ้าแจ่มใส",
+    "มีเมฆบางส่วน",
+    "มีเมฆมาก",
+    "มีหมอก",
+    "ฝนปรอย",
+    "ฝนตก",
+    "หิมะตก",
+    "ฝนฟ้าคะนอง"
+   ],
+   "forecast": "พยากรณ์อากาศบริเวณนี้ {sky}",
+   "temp": "อุณหภูมิขณะนี้ประมาณ {n} องศาเซลเซียส",
+   "highLow": "ในอีก 12 ชั่วโมง อุณหภูมิสูงสุดประมาณ {high} องศา ต่ำสุดประมาณ {low} องศา",
+   "evening": "ตั้งแต่ตอนนี้ถึงช่วงเย็น",
+   "night": "คืนนี้",
+   "rain": "{period} อาจมีฝนตกประมาณ {n} นาฬิกา",
+   "midnight": "{period} อาจมีฝนตกช่วงเที่ยงคืน",
+   "showers": "{period} อาจมีฝนตกเป็นช่วงสั้น ๆ",
+   "dry": "{period} มีโอกาสฝนตกน้อย",
+   "peak": "โอกาสฝนตกสูงสุดร้อยละ {n}"
+  },
+  "vi-VN": {
+   "sky": [
+    "trời quang",
+    "ít mây",
+    "nhiều mây",
+    "sương mù",
+    "mưa phùn",
+    "mưa",
+    "tuyết",
+    "mưa dông"
+   ],
+   "forecast": "Dự báo thời tiết khu vực hiện tại: {sky}.",
+   "temp": "Nhiệt độ hiện tại khoảng {n} độ C.",
+   "highLow": "Trong 12 giờ tới, nhiệt độ cao nhất khoảng {high} độ, thấp nhất khoảng {low} độ.",
+   "evening": "Từ giờ đến chiều tối",
+   "night": "Đêm nay",
+   "rain": "{period}, có thể có mưa vào khoảng {n} giờ.",
+   "midnight": "{period}, có thể có mưa vào khoảng nửa đêm.",
+   "showers": "{period}, có thể có mưa rào.",
+   "dry": "{period}, ít có khả năng mưa.",
+   "peak": "Xác suất mưa cao nhất là {n} phần trăm."
+  },
+  "ms-MY": {
+   "sky": [
+    "cerah",
+    "separa berawan",
+    "mendung",
+    "berkabus",
+    "gerimis",
+    "hujan",
+    "salji",
+    "ribut petir"
+   ],
+   "forecast": "Ramalan cuaca setempat: {sky}.",
+   "temp": "Suhu sekarang kira-kira {n} darjah Celsius.",
+   "highLow": "Dalam 12 jam akan datang, suhu tertinggi sekitar {high} darjah dan terendah sekitar {low} darjah.",
+   "evening": "Sehingga petang",
+   "night": "Malam ini",
+   "rain": "{period}, hujan mungkin turun sekitar pukul {n}:00.",
+   "midnight": "{period}, hujan mungkin turun sekitar tengah malam.",
+   "showers": "{period}, hujan sekejap mungkin berlaku.",
+   "dry": "{period}, kemungkinan hujan rendah.",
+   "peak": "Kebarangkalian hujan tertinggi ialah {n} peratus."
+  },
+  "bn-BD": {
+   "sky": [
+    "পরিষ্কার আকাশ",
+    "আংশিক মেঘলা",
+    "মেঘলা",
+    "কুয়াশা",
+    "গুঁড়ি গুঁড়ি বৃষ্টি",
+    "বৃষ্টি",
+    "তুষারপাত",
+    "বজ্রসহ বৃষ্টি"
+   ],
+   "forecast": "এলাকার আবহাওয়ার পূর্বাভাস: {sky}।",
+   "temp": "এখন তাপমাত্রা প্রায় {n} ডিগ্রি সেলসিয়াস।",
+   "highLow": "আগামী ১২ ঘণ্টায় সর্বোচ্চ তাপমাত্রা প্রায় {high} এবং সর্বনিম্ন প্রায় {low} ডিগ্রি থাকবে।",
+   "evening": "সন্ধ্যা পর্যন্ত",
+   "night": "আজ রাতে",
+   "rain": "{period} প্রায় {n}টার দিকে বৃষ্টি হতে পারে।",
+   "midnight": "{period} মধ্যরাতের দিকে বৃষ্টি হতে পারে।",
+   "showers": "{period} হঠাৎ কিছুক্ষণ বৃষ্টি হতে পারে।",
+   "dry": "{period} বৃষ্টির সম্ভাবনা কম।",
+   "peak": "বৃষ্টির সম্ভাবনা সর্বোচ্চ {n} শতাংশ।"
+  },
+  "ta-IN": {
+   "sky": [
+    "தெளிவான வானம்",
+    "ஓரளவு மேகமூட்டம்",
+    "மேகமூட்டம்",
+    "மூடுபனி",
+    "தூறல்",
+    "மழை",
+    "பனிப்பொழிவு",
+    "இடியுடன் கூடிய மழை"
+   ],
+   "forecast": "இப்பகுதியின் வானிலை முன்னறிவிப்பு: {sky}.",
+   "temp": "தற்போதைய வெப்பநிலை சுமார் {n} டிகிரி செல்சியஸ்.",
+   "highLow": "அடுத்த 12 மணி நேரத்தில் அதிகபட்ச வெப்பநிலை சுமார் {high} டிகிரி, குறைந்தபட்சம் சுமார் {low} டிகிரி.",
+   "evening": "மாலை வரை",
+   "night": "இன்றிரவு",
+   "rain": "{period} சுமார் {n} மணிக்கு மழை பெய்யலாம்.",
+   "midnight": "{period} நள்ளிரவில் மழை பெய்யலாம்.",
+   "showers": "{period} சிறிது நேரம் மழை பெய்யலாம்.",
+   "dry": "{period} மழைக்கான வாய்ப்பு குறைவு.",
+   "peak": "மழைக்கான அதிகபட்ச வாய்ப்பு {n} சதவீதம்."
+  },
+  "te-IN": {
+   "sky": [
+    "నిర్మలమైన ఆకాశం",
+    "అక్కడక్కడా మేఘాలు",
+    "మేఘావృతం",
+    "పొగమంచు",
+    "చినుకులు",
+    "వర్షం",
+    "మంచు వర్షం",
+    "ఉరుములతో కూడిన వర్షం"
+   ],
+   "forecast": "ఈ ప్రాంత వాతావరణ సూచన: {sky}.",
+   "temp": "ప్రస్తుత ఉష్ణోగ్రత సుమారు {n} డిగ్రీల సెల్సియస్.",
+   "highLow": "రాబోయే 12 గంటల్లో గరిష్ఠ ఉష్ణోగ్రత సుమారు {high} డిగ్రీలు, కనిష్ఠ ఉష్ణోగ్రత సుమారు {low} డిగ్రీలు.",
+   "evening": "సాయంత్రం వరకు",
+   "night": "ఈ రాత్రి",
+   "rain": "{period} సుమారు {n} గంటలకు వర్షం పడవచ్చు.",
+   "midnight": "{period} అర్ధరాత్రి సమయంలో వర్షం పడవచ్చు.",
+   "showers": "{period} కొద్దిసేపు వర్షం పడవచ్చు.",
+   "dry": "{period} వర్షం పడే అవకాశం తక్కువ.",
+   "peak": "వర్షం పడే అవకాశం గరిష్ఠంగా {n} శాతం."
+  },
+  "tr-TR": {
+   "sky": [
+    "açık",
+    "parçalı bulutlu",
+    "kapalı",
+    "sisli",
+    "çisenti",
+    "yağmur",
+    "kar",
+    "gök gürültülü sağanak"
+   ],
+   "forecast": "Yerel hava tahmini: {sky}.",
+   "temp": "Şu an sıcaklık yaklaşık {n} derece.",
+   "highLow": "Önümüzdeki 12 saatte en yüksek sıcaklık yaklaşık {high}, en düşük sıcaklık yaklaşık {low} derece.",
+   "evening": "Akşama kadar",
+   "night": "Bu gece",
+   "rain": "{period} saat {n} civarında yağmur yağabilir.",
+   "midnight": "{period} gece yarısı civarında yağmur yağabilir.",
+   "showers": "{period} sağanak geçişleri olabilir.",
+   "dry": "{period} yağmur olasılığı düşük.",
+   "peak": "En yüksek yağmur olasılığı yüzde {n}."
+  },
+  "ar": {
+   "sky": [
+    "سماء صافية",
+    "غيوم متفرقة",
+    "سماء غائمة",
+    "ضباب",
+    "رذاذ",
+    "أمطار",
+    "ثلوج",
+    "عواصف رعدية"
+   ],
+   "forecast": "توقعات الطقس في منطقتك: {sky}.",
+   "temp": "درجة الحرارة الآن نحو {n} درجة مئوية.",
+   "highLow": "خلال الساعات الاثنتي عشرة المقبلة، تبلغ الحرارة العظمى نحو {high} درجة والصغرى نحو {low} درجة.",
+   "evening": "حتى المساء",
+   "night": "هذه الليلة",
+   "rain": "{period}، قد تهطل الأمطار قرابة الساعة {n}:00.",
+   "midnight": "{period}، قد تهطل الأمطار قرابة منتصف الليل.",
+   "showers": "قد تهطل زخات مطر {period}.",
+   "dry": "احتمال هطول الأمطار ضعيف {period}.",
+   "peak": "تصل احتمالية هطول الأمطار إلى {n} بالمئة."
   }
+ },
+ "routes": {
+  "ja-JP": "ja-JP",
+  "en-US": "en-US",
+  "en-GB": "en-US",
+  "en-IN": "en-US",
+  "fr-FR": "fr-FR",
+  "ko-KR": "ko-KR"
  }
 }

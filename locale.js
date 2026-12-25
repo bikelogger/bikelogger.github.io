@@ -28,7 +28,7 @@ const BikeLanguage=(()=>{
   if(lang==='ja-JP'||typeof text!=='string')return original
   const lookup=text==='案内言語'?'言語':text
   const entry=Object.hasOwn(table,lookup)?table[lookup]:null
-  if(lang==='fr-FR'&&text.startsWith('音声案内：'))return {text:table['音声案内：'][lang],lang}
+  if(text.startsWith('音声案内：')&&table['音声案内：']?.[lang])return {text:table['音声案内：'][lang],lang}
   const english=value=>({text:value,lang:'en-US'})
   if(/^バージョン [\d.]+$/.test(text))return {text:text.replace('バージョン','Version'),lang:lang==='fr-FR'?lang:'en-US'}
   if(/^\d{4}年\d+月分$/.test(text))return english(text.replace('年','/').replace('月分',''))
@@ -43,21 +43,36 @@ const BikeLanguage=(()=>{
   const fill=(i,n,other={})=>({text:terms[i].replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:other[k]),lang})
   const idx=x=>/右|みぎ/.test(x)?1:/左|ひだり/.test(x)?0:2
   const dir=x=>terms[idx(x)]
-  const pack=dynamic[lang]||dynamic['en-US'],patterns=pack.patterns
-  const out=value=>({text:value,lang:dynamic[lang]||lang.startsWith('en-')?lang:'en-US'})
+  if(/^(現在地付近の予報は|気温は約|この先12時間の予想|夕方まで、|今夜、)/.test(text)){
+   const w=BikeWords.weather[lang]||BikeWords.weather['en-US']
+   const period=text.includes('今夜、')?w.night:w.evening
+   const sentence=(key,values={})=>w[key].replace(/\{(\w+)\}/g,(_,k)=>k==='period'?period:values[k])+' '
+   const forecast=text.replace(/現在地付近の予報は(.+?)です。/,(_,sky)=>sentence('forecast',{sky:w.sky[BikeWords.weather['ja-JP'].sky.indexOf(sky)]}))
+    .replace(/気温は約(-?\d+)度。/,(_,n)=>sentence('temp',{n}))
+    .replace(/この先12時間の予想最高気温は約(-?\d+)度、最低気温は約(-?\d+)度です。/,(_,high,low)=>sentence('highLow',{high,low}))
+    .replace(/(夕方まで|今夜)、/,'')
+    .replace(/(\d+)時ごろには雨の可能性があります。/,(_,n)=>sentence('rain',{n}))
+    .replace('深夜には雨の可能性があります。',()=>sentence('midnight'))
+    .replace('にわか雨の可能性があります。',()=>sentence('showers'))
+    .replace('雨の可能性は低い予報です。',()=>sentence('dry'))
+    .replace(/各時間帯の降水確率は最大(\d+)パーセントです。/,(_,n)=>sentence('peak',{n}))
+   return {text:forecast.trim(),lang:BikeWords.weather[lang]?lang:'en-US'}
+  }
+  // Read only the slots required by this message. A missing slot
+  // falls back to English without changing the language of other cues.
+  let fallback=false
+  const patterns=new Proxy(dynamic[lang]?.patterns||{},{
+   get(source,key){
+    if(key==='decimal')return source.decimal
+    const value=source[key]
+    if(value && (!Array.isArray(value)||value.every(Boolean)))return value
+    fallback=true
+    return dynamic['en-US'].patterns[key]
+   }
+  })
+  const out=value=>({text:value,lang:fallback?'en-US':lang})
   const fmt=(key,n,values={})=>patterns[key].replace(/\{(\w+)\}/g,(_,k)=>k==='n'?n:values[k])
   const num=x=>x.replace('.',patterns.decimal||'.')
-  if(/^(現在地付近の予報は|気温は約|この先12時間の予想|夕方まで、|今夜、)/.test(text)){
-   const skies=['晴れ','晴れ時々曇り','曇り','霧','霧雨','雨','雪','雷雨']
-   return out(text.replace(/現在地付近の予報は(.+?)です。/,(_,k)=>fmt('forecast',0,{sky:pack.sky[skies.indexOf(k)]}))
-    .replace(/気温は約(-?\d+)度。/,(_,n)=>fmt('temp',n))
-    .replace(/この先12時間の予想最高気温は約(-?\d+)度、最低気温は約(-?\d+)度です。/,(_,high,low)=>fmt('highLow',0,{high,low}))
-    .replace('夕方まで、',patterns.evening).replace('今夜、',patterns.night)
-    .replace(/(\d+)時ごろには雨の可能性があります。/,(_,n)=>fmt('rain',n))
-    .replace('深夜には雨の可能性があります。',patterns.midnight)
-    .replace('にわか雨の可能性があります。',patterns.showers).replace('雨の可能性は低い予報です。',patterns.dry)
-    .replace(/各時間帯の降水確率は最大(\d+)パーセントです。/,(_,n)=>fmt('peak',n)))
-  }
   let m
   if((m=/^メモリ地点(?:　(.*))?$/.exec(text)))return out(fmt('history',0,{address:m[1]||''}).replace(/ · $/,''))
   if((m=/^保存ルート・経由地 (\d+)件$/.exec(text)))return out(fmt('saved',m[1]))
@@ -94,7 +109,7 @@ const BikeLanguage=(()=>{
   if(tag.startsWith('en-')&&(s.lang==='ja-JP'||/[ぁ-ヿ一-鿿]/.test(s.text))){
    s={lang:tag,text:/[ぁ-ヿ一-鿿]/.test(s.text)?dynamic['en-US'].patterns.check:s.text}
   }
-  if(dynamic[tag]?.patterns.unavailable&&s.lang!==tag){
+  if(!tag.startsWith('en-')&&tag!=='ja-JP'&&dynamic[tag]?.patterns.unavailable&&s.lang!==tag){
    s={lang:tag,text:s.lang==='en-US'?dynamic[tag].patterns.unavailable:/[ぁ-ヿ一-鿿]/.test(s.text)?dynamic[tag].patterns.check:s.text}
   }
   const u=new window.SpeechSynthesisUtterance(s.text)
@@ -131,6 +146,8 @@ const BikeLanguage=(()=>{
    observer?.disconnect()
    translate(document.body)
    const query=document.getElementById('navQuery')
+   const mode=document.getElementById('navMode')
+   mode?.setAttribute?.('aria-label',resolve('ルート検索モード').text)
    if(query)query.placeholder=resolve('地名・施設名・住所').text
    if(tag==='ja-JP')return
    observer=new MutationObserver(changes=>{
@@ -150,6 +167,6 @@ const BikeLanguage=(()=>{
   window.addEventListener('languagechange',update)
   update()
  }
- return {resolve,speech,init,get routeLanguage(){return dynamic[tag]?.routeLanguage||(tag.startsWith('en-')?'en-US':'ja-JP')}}
+ return {resolve,speech,init,get routeLanguage(){return BikeWords.routes[tag]||'en-US'}}
 })()
 if(typeof document!=='undefined'&&typeof MutationObserver!=='undefined')BikeLanguage.init()
