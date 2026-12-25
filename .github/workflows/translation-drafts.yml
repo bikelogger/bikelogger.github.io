@@ -1,0 +1,29 @@
+name: BikeLogger translation drafts
+on:
+  push:
+    branches: [i18n/catalog-drafts-0260]
+permissions:
+  contents: read
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: [ar, bn-BD, de-DE, es-419, fil-PH, fr-FR, hi-IN, id-ID, it-IT, ko-KR, ms-MY, ne-NP, pt-BR, ta-IN, te-IN, th-TH, tr-TR, vi-VN, zh-CN]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: locales
+      - run: pip install ctranslate2==4.6.0 sentencepiece==0.2.1 'huggingface-hub==0.34.4'
+      - run: python -u translate-drafts.py ${{ matrix.locale }}
+        env:
+          HF_HUB_DISABLE_XET: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: translations-${{ matrix.locale }}
+          path: draft.json
+          retention-days: 2
