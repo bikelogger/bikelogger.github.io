@@ -205,6 +205,12 @@
   const points=allStops(),top=steps.scrollTop
   grabbed=null;el('movePanel').hidden=true
   steps.replaceChildren()
+  if(points.length){
+   // The phone supplies the origin at navigation time. Never add it to the plan.
+   const origin=document.createElement('div')
+   origin.className='origin';origin.textContent='現在地'
+   steps.append(origin)
+  }
   let current
   for(let i=0;i<=points.length;i++){
    const plus=document.createElement('button')

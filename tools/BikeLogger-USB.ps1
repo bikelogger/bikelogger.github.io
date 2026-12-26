@@ -40,10 +40,10 @@ try {
     if ($source -notmatch '^[A-Za-z]:\\' -or !(Test-Path -LiteralPath $source -PathType Container)) {
         throw 'PC内のフォルダーを選んでください。'
     }
-    $phone = $shell.BrowseForFolder(0,'② スマホ → 内部ストレージ → Documents → BikeLogger を選択',0x40,17)
+    $phone = $shell.BrowseForFolder(0,'② スマホの Documents → BikeLogger または SDカード → bikeloggerLOG を選択',0x40,17)
     if ($null -eq $phone) { return }
-    if ($phone.Self.Name -ne 'BikeLogger' -or $phone.Self.IsFileSystem) {
-        throw 'USB接続したスマホ内の BikeLogger フォルダーを選んでください。'
+    if ($phone.Self.Name -notin @('BikeLogger','bikeloggerLOG') -or $phone.Self.IsFileSystem) {
+        throw 'USB接続したスマホ内の BikeLogger または bikeloggerLOG フォルダーを選んでください。'
     }
     Write-Host "PC  $source"
     Write-Host "USB $($phone.Self.Path)"

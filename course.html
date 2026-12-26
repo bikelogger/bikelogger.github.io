@@ -51,6 +51,8 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 @media screen and (min-width:801px){.editing .map{position:sticky;top:12px;align-self:start;height:calc(100vh - 24px);max-height:780px}}
 @media screen and (max-width:800px){.editing .map{height:46vh;min-height:330px}#placeCard{padding:8px 10px;bottom:26px}#placeCard nav{gap:8px;font-size:12px}#placeApply{padding:6px 9px}#placeName{font-size:14px;-webkit-line-clamp:1}#placeAddress{font-size:11px}}
 @media print{#placeCard{display:none}}
+#steps .origin{display:flex;align-items:center;gap:10px;padding-left:18px;font-weight:600;font-size:14px;color:#31536b;min-height:28px}
+#steps .origin::before{content:"";width:10px;height:10px;background:#1864a4;border:2px solid white;box-shadow:0 0 0 3px #cce4fa;border-radius:50%}
 #steps{display:block;overflow-y:auto;max-height:clamp(235px,41dvh,470px);padding:4px 5px 5px;margin:4px 0 12px;overscroll-behavior:contain;scrollbar-gutter:stable}
 #steps .stopRow{display:flex;position:relative;align-items:center;min-height:52px;border:1px solid #c8d7df;background:white;border-radius:10px;user-select:none;-webkit-user-select:none}
 #steps .card{display:flex;flex:1;min-width:0;gap:8px;border:none;align-items:center;text-align:left;padding:6px 8px;touch-action:pan-y;cursor:grab}
@@ -198,10 +200,10 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <label><input type="checkbox" id="tolls">有料道路回避</label>
 <label><input type="checkbox" id="ferries">フェリー回避</label>
 <label><input type="checkbox" id="living">生活道路回避</label>
-</details><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route">道路ルートを計算</button></nav>
+</details><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route" title="道路ルートを地図に表示">表示</button></nav>
 
 <div id="summary" role="status"></div>
-<p>ナビは現在地から①へ向かいます。</p>
+
 <button id="detailsButton" aria-expanded="false">行程の詳細</button><div id="list"></div></div></section>
 <div id="mapPane">
 <section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
@@ -220,6 +222,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 </nav>
 </aside></div>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.68</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.68"></script><script src="course-file.js?bl=0.2.68"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.68"></script><script src="course-view.js?bl=0.2.68"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.69</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.69"></script><script src="course-file.js?bl=0.2.69"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.69"></script><script src="course-view.js?bl=0.2.69"></script>
 </html>
