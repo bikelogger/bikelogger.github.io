@@ -281,6 +281,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
 })().catch(e=>{console.error(e);process.exitCode=1})
 for(const page of ['index.html','course.html']){
  const html=read(page)
+ if(page==="course.html"){const group=html.split('<div class="mapViews">')[1].split("</div>")[0];assert.ok(group.indexOf('id="layer"')>=0 && group.indexOf('id="placeStreet"')>group.indexOf('id="layer"'))}
  const v=html.match(/Web (\d+\.\d+\.\d+)/)[1]
  assert.ok(html.includes('src="nav-core.js?bl='+v+'"'))
 }
