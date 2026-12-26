@@ -2,13 +2,17 @@
 (()=>{
  const el=id=>document.getElementById(id),text=(id,value)=>{el(id).textContent=value}
  let course,origin,pins=[],route,task,serial=0
- const view=new BikeMap.View({canvas:el('map'),status:el('tiles'),credits:el('credit'),active:()=>!el('sheet').hidden,headingUp:false,
-  canLongPress:()=>editing===null,onLongPress:p=>{if(NavCore.valid(p)){origin={lat:p.lat,lon:p.lon,name:'出発地',address:''};refresh()}}})
+ class CourseMap extends BikeMap.View {
+  setZoom(z){super.setZoom(Math.min(18,z))}
+ }
+ const view=new CourseMap({canvas:el('map'),status:el('tiles'),credits:el('credit'),active:()=>!el('sheet').hidden,headingUp:false,
+  source:'gsi_std',onLongPress:p=>{if(editing!==null){pickMapPoint(p);return}
+   if(NavCore.valid(p)){origin={lat:p.lat,lon:p.lon,name:'出発地',address:''};refresh()}}})
  const coords=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5)
  const label=p=>['地点','地図で指定した地点','地図で選択した地点'].includes(p.name)?p.address||coords(p):p.name
  const fit=()=>view.fit(pins.concat(route?.points||[]))
  const mode=()=>NavCore.modeForVehicle(course.plan.mode,el('vehicle').value)
- let editing=null,lookup=null,dirty=false,lastSearch=-Infinity,down
+ let editing=null,lookup=null,dirty=false,lastSearch=-Infinity
  const allStops=()=>course.plan.goal?[...course.plan.via,course.plan.goal]:[]
  const confirmReplace=()=>!dirty&&editing===null||confirm('保存していない編集内容を破棄しますか？')
  const buttons=(i,total)=>{
@@ -37,13 +41,75 @@
   el('lat').value=p.lat.toFixed(7);el('lon').value=p.lon.toFixed(7)
   view.setPlan([],[...pins,{...p,label:marker,color:'#bd5008'}])
  }
+ function role(){
+  if(editing==='start')return 'start'
+  if(editing==='via'||(typeof editing==='number'&&editing<course.plan.via.length))return 'via'
+  return editing===null?'':'goal'
+ }
+ function updateSteps(){
+  const key=role(),n=course.plan.via.length
+  const viaNum=editing==='via'?n+1:Number(editing)+1
+  const titles={start:'出発地',via:'経由地 '+viaNum,goal:'ゴール'}
+  const labels={start:origin?label(origin):'現在地から',via:n?n+'か所・追加':'追加する',goal:course.plan.goal?label(course.plan.goal):'未設定'}
+  for(const k of ['start','via','goal']){
+   el(k+'Step').setAttribute('aria-pressed',String(key===k))
+   text(k+'Label',key===k?(k==='via'?viaNum+'番を入力中':'入力中'):labels[k])
+  }
+  el('viaStep').disabled=n>=9
+  if(!key)return
+  text('editTitle',titles[key]+'を入力中')
+  text('apply',titles[key]+'に決定')
+  text('placeApply',titles[key]+'に決定')
+  text('centerPoint','十字の位置を'+titles[key]+'に指定')
+ }
+ function switchTo(index){
+  if(index===editing)return
+  if(editing!==null && (chosen||(!existing(editing)&&el('lat').value!=='')) && !confirm('入力中の地点を確定せず、別の地点に切り替えますか？'))return
+  edit(index)
+ }
+ el('startStep').onclick=()=>switchTo('start')
+ el('viaStep').onclick=()=>switchTo('via')
+ el('goalStep').onclick=()=>switchTo(course.plan.goal?course.plan.via.length:'goal')
+ function existing(index){return index==='start'?origin:allStops()[index]}
+ function pinPlan(){
+  pins=course.plan.via.map((p,i)=>({...p,label:String(i+1),color:'#1864a4'}))
+  if(course.plan.goal)pins.push({...course.plan.goal,label:'G',color:'#bd2544'})
+  if(origin)pins.unshift({...origin,label:'S',color:'#067564'})
+ }
+ function pickMapPoint(p){
+  if(!NavCore.valid(p)||editing===null)return
+  if(chosen&&Math.abs(chosen.p.lat-p.lat)<1e-7&&Math.abs(chosen.p.lon-p.lon)<1e-7){
+   el('placeCard').hidden=false
+   return
+  }
+  const keepName=chosen?'':el('pointName').value
+  clearPreview()
+  formPoint(null)
+  el('pointName').value=keepName
+  selectPosition(p)
+  view.center={lat:p.lat,lon:p.lon}
+  view.schedule()
+  text('placeNumber',role()==='start'?'S':role()==='goal'?'G':'＋')
+  text('placeName',keepName||'地図で指定した地点')
+  text('placeAddress',coords(p))
+  el('placeMaps').hidden=true
+  streetLink(p)
+  el('placeCard').hidden=false
+ }
+ el('centerPoint').onclick=()=>pickMapPoint(view.center)
+ function streetLink(p){
+  el('placeStreet').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(p.lat+','+p.lon)+'&pitch=0&fov=90'
+ }
  function edit(index){
+  lookup?.abort();lookup=null
+  task?.abort();task=null
+  pinPlan()
   editing=index
-  const p=allStops()[index]
+  const p=existing(index)
   el('editor').hidden=false;el('overview').hidden=true
   for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=true
   document.body.classList.add('editing')
-  text('editTitle',p?'地点を編集':index==='via'?'経由地を追加':'ゴールを指定')
+  updateSteps()
   shownQuery='';text('searchStatus','');clearPreview()
   el('query').value='';el('matches').replaceChildren();formPoint(p)
   if(p)view.fit([p])
@@ -58,6 +124,16 @@
   e.preventDefault()
   if(editing===null||el('lat').value===''||el('lon').value==='')return
   const p={lat:Number(el('lat').value),lon:Number(el('lon').value),name:el('pointName').value.trim()||'地点',address:el('address').value.trim()}
+  if(!NavCore.valid(p))return
+  if(editing==='start'){
+   origin=p
+   if(!course.plan.goal){edit('goal');return}
+   finishEdit();refresh();return
+  }
+  if(!course.plan.goal){
+   if(editing==='via'){course.plan.via.push(p);dirty=true;edit('goal');return}
+   commit([...course.plan.via,p]);return
+  }
   const a=allStops()
   if(editing==='via')a.splice(a.length-1,0,p)
   else if(editing==='goal')a.push(p)
@@ -81,15 +157,22 @@
   text('placeNumber',num)
   text('placeName',p.name)
   text('placeAddress',p.address||coords(p))
-  const position=encodeURIComponent(p.lat+','+p.lon)
-  el('placeMaps').href='https://www.google.com/maps/search/?api=1&query='+position
-  el('placeStreet').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+position
+  el('placeMaps').hidden=false
+  el('placeMaps').href='https://www.google.com/search?q='+encodeURIComponent(p.name)
+  streetLink(p)
   el('placeCard').hidden=false
+ }
+ // Keep the expanded map visible beside a separate Google search window on desktop.
+ el('placeMaps').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||window.innerWidth<1024||navigator.maxTouchPoints>0)return
+  e.preventDefault()
+  const width=Math.max(380,Math.round(window.innerWidth*0.35))
+  window.open(el('placeMaps').href,'_blank','popup,noopener,noreferrer,width='+width+',height='+Math.max(440,window.innerHeight-90)+',left='+window.screenX+',top='+(window.screenY+60))
  }
  el('placeClose').onclick=()=>{el('placeCard').hidden=true}
  el('placeApply').onclick=()=>el('pointForm').requestSubmit()
  for(const key of ['lat','lon','pointName','address'])el(key).oninput=()=>{
-  if(chosen)clearPreview()
+  clearPreview()
   if(el('lat').value && el('lon').value){
    const p={lat:Number(el('lat').value),lon:Number(el('lon').value)}
    if(NavCore.valid(p))view.setPlan([],pins.concat({...p,label:'＋',color:'#bd5008'}))
@@ -115,7 +198,7 @@
    const results=await NavCore.search(query,view.center,req.signal,true)
    if(lookup!==req)return
    const list=el('matches')
-   if(chosen){clearPreview();formPoint(allStops()[editing])}
+   if(chosen){clearPreview();formPoint(existing(editing))}
    list.replaceChildren();list.scrollTop=0
    shownQuery=results.length?query:''
    text('searchStatus',results.length?'候補 '+results.length+'件':'候補が見つかりません。')
@@ -131,18 +214,11 @@
   }catch{if(lookup===req)text('searchStatus','検索できません。地図上で指定できます。')}
   finally{if(lookup===req)lookup=null}
  }
- el('map').addEventListener('pointerdown',e=>{down=e.button===0&&e.isPrimary!==false?e:null})
- el('map').addEventListener('pointerup',e=>{
-  if(editing!==null&&down&&down.pointerId===e.pointerId&&Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<5){
-   if(chosen){clearPreview();el('pointName').value=''}
-   selectPosition(view.pointAt(e.clientX,e.clientY));el('address').value=''
-  }
-  down=null
- })
  window.addEventListener('beforeunload',e=>{if(dirty||editing!==null){e.preventDefault();e.returnValue=true}})
  el('add').onclick=()=>edit('via')
  el('append').onclick=()=>edit('goal')
  el('cancel').onclick=()=>{
+  if(!course.plan.goal && (course.plan.via.length||origin) && !confirm('作成中のコースを破棄しますか？'))return
   finishEdit()
   if(course.plan.goal)refresh()
   else {el('sheet').hidden=true;el('empty').hidden=false;dirty=false}
@@ -150,7 +226,7 @@
  el('create').onclick=()=>{
   ++serial;dirty=false;course={title:'',plan:{via:[],goal:null,mode:'normal',conditions:{tolls:false,ferries:false,living:false}}}
   task?.abort();task=null;route=null;origin=null;pins=[]
-  el('empty').hidden=true;el('sheet').hidden=false;text('name','新しいコース');text('meta','最初にゴールを選んでください。経由地は後から追加できます。');text('error','')
+  el('empty').hidden=true;el('sheet').hidden=false;text('name','新しいコース');text('meta','');text('error','')
   view.setPlan([],[]);view.center={lat:36,lon:138};view.setZoom(5);view.schedule();edit('goal')
  }
  el('rename').onclick=()=>{
@@ -233,13 +309,12 @@
   for(const opt of el('mode').children)if(opt.value==='curvy')opt.disabled=el('vehicle').value==='car'
   for(const k of flags){el(k).checked=conditions[k];el(k).disabled=mode()==='short'}
   el('add').disabled=el('append').disabled=via.length>=9
-  pins=via.map((p,i)=>({...p,label:String(i+1),color:'#1864a4'}))
-  pins.push({...goal,label:'G',color:'#bd2544'})
-  if(origin)pins.unshift({...origin,label:'S',color:'#067564'})
+  pinPlan();updateSteps()
   el('clear').hidden=!origin;el('route').disabled=pins.length<2
   const opts=mode()==='short'?[]:['tolls','living','ferries'].flatMap((k,i)=>conditions[k]?[['有料道路回避','生活道路回避','フェリー回避'][i]]:[])
   text('meta',['経由地 '+via.length+' か所',NavCore.modes[mode()][0],...opts].join('　／　'))
-  text('summary',origin?'出発地からゴールまで':via.length?'第1経由地からゴールまで':'ゴールのみ。出発地を指定すると計算できます。')
+  text('summary',!origin&&via.length?'最初の経由地からゴールまでを計算します。':'')
+  el('route').hidden=pins.length<2
   lines();view.setPlan([],pins);fit()
  }
  el('route').onclick=async()=>{

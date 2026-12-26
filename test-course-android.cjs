@@ -4,7 +4,7 @@ const RideZip=require('./ride-zip.js'),NavCore=require('./nav-core.js')
 const html=fs.readFileSync(__dirname+'/course.html','utf8')
 const script=fs.readFileSync(__dirname+'/course-file.js','utf8')+'\n'+fs.readFileSync(__dirname+'/course-view.js','utf8')
 async function check(pkg){
- const node=()=>({children:[],style:{},classList:{add(){},remove(){}},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},addEventListener(){},click(){this.onclick?.()}})
+ const node=()=>({setAttribute(k,v){this[k]=v},children:[],style:{},classList:{add(){},remove(){}},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},addEventListener(){},click(){this.onclick?.()}})
  const nodes=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],node()]))
  nodes.navigate.hidden=true
  const key='12345678-1234-1234-1234-123456789abc'
