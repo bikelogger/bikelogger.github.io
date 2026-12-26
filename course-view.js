@@ -32,10 +32,10 @@
   el('pointName').value=p?.name||'';el('address').value=p?.address||''
   el('lat').value=p?.lat??'';el('lon').value=p?.lon??''
  }
- function selectPosition(p){
+ function selectPosition(p,marker='＋'){
   if(editing===null||!NavCore.valid(p))return
   el('lat').value=p.lat.toFixed(7);el('lon').value=p.lon.toFixed(7)
-  view.setPlan([],pins.concat({...p,label:'＋',color:'#e37115'}))
+  view.setPlan([],[...pins,{...p,label:marker,color:'#bd5008'}])
  }
  function edit(index){
   editing=index
@@ -44,11 +44,12 @@
   for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=true
   document.body.classList.add('editing')
   text('editTitle',p?'地点を編集':index==='via'?'経由地を追加':'ゴールを指定')
+  shownQuery='';text('searchStatus','');clearPreview()
   el('query').value='';el('matches').replaceChildren();formPoint(p)
   if(p)view.fit([p])
  }
  function finishEdit(){
-  lookup?.abort();lookup=null;editing=null
+  lookup?.abort();lookup=null;editing=null;clearPreview()
   el('editor').hidden=true;el('overview').hidden=false
   for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=false
   document.body.classList.remove('editing')
@@ -63,29 +64,77 @@
   else a[editing]=p
   commit(a)
  }
+ let chosen=null,shownQuery=''
+ function clearPreview(){
+  if(chosen)chosen.button.setAttribute('aria-pressed','false')
+  chosen=null
+  el('placeCard').hidden=true
+  view.setPlan([],pins)
+ }
+ function preview(p,button,num){
+  clearPreview()
+  chosen={button,p}
+  button.setAttribute('aria-pressed','true')
+  formPoint(p)
+  selectPosition(p,String(num))
+  view.fit([p])
+  text('placeNumber',num)
+  text('placeName',p.name)
+  text('placeAddress',p.address||coords(p))
+  const position=encodeURIComponent(p.lat+','+p.lon)
+  el('placeMaps').href='https://www.google.com/maps/search/?api=1&query='+position
+  el('placeStreet').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+position
+  el('placeCard').hidden=false
+ }
+ el('placeClose').onclick=()=>{el('placeCard').hidden=true}
+ el('placeApply').onclick=()=>el('pointForm').requestSubmit()
+ for(const key of ['lat','lon','pointName','address'])el(key).oninput=()=>{
+  if(chosen)clearPreview()
+  if(el('lat').value && el('lon').value){
+   const p={lat:Number(el('lat').value),lon:Number(el('lon').value)}
+   if(NavCore.valid(p))view.setPlan([],pins.concat({...p,label:'＋',color:'#bd5008'}))
+  }
+ }
+ el('query').oninput=()=>{
+  lookup?.abort();lookup=null
+  text('searchStatus','')
+ }
  el('search').onsubmit=async e=>{
   e.preventDefault()
   const query=el('query').value.trim()
   if(!query)return
-  if(performance.now()-lastSearch<1200){text('matches','少し待ってから検索してください。');return}
+  if(query===shownQuery){
+   if(chosen){view.fit([chosen.p]);el('placeCard').hidden=false}
+   return
+  }
+  if(performance.now()-lastSearch<1200){text('searchStatus','少し待ってから検索してください。');return}
   lastSearch=performance.now();lookup?.abort()
   const req=lookup=new AbortController()
-  text('matches','検索中…')
+  text('searchStatus','検索中…')
   try{
-   const results=await NavCore.search(query,view.center,req.signal)
+   const results=await NavCore.search(query,view.center,req.signal,true)
    if(lookup!==req)return
-   el('matches').replaceChildren()
-   if(!results.length)text('matches','候補が見つかりません。')
-   for(const p of results){
-    const b=document.createElement('button');b.textContent=p.name+'　'+p.address
-    b.onclick=()=>{formPoint(p);selectPosition(p);view.fit([p]);el('matches').replaceChildren()}
-    el('matches').append(b)
-   }
-  }catch{if(lookup===req)text('matches','検索できません。地図上で指定できます。')}
+   const list=el('matches')
+   if(chosen){clearPreview();formPoint(allStops()[editing])}
+   list.replaceChildren();list.scrollTop=0
+   shownQuery=results.length?query:''
+   text('searchStatus',results.length?'候補 '+results.length+'件':'候補が見つかりません。')
+   results.forEach((p,i)=>{
+    const b=document.createElement('button'),num=document.createElement('span')
+    const title=document.createElement('strong'),address=document.createElement('small')
+    b.type='button';b.setAttribute('aria-pressed','false')
+    num.textContent=i+1;title.textContent=p.name;address.textContent=p.address||coords(p)
+    b.append(num,title,address)
+    b.onclick=()=>preview(p,b,i+1)
+    list.append(b)
+   })
+  }catch{if(lookup===req)text('searchStatus','検索できません。地図上で指定できます。')}
+  finally{if(lookup===req)lookup=null}
  }
  el('map').addEventListener('pointerdown',e=>{down=e.button===0&&e.isPrimary!==false?e:null})
  el('map').addEventListener('pointerup',e=>{
   if(editing!==null&&down&&down.pointerId===e.pointerId&&Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<5){
+   if(chosen){clearPreview();el('pointName').value=''}
    selectPosition(view.pointAt(e.clientX,e.clientY));el('address').value=''
   }
   down=null

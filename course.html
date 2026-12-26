@@ -34,6 +34,23 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 #matches button{font-size:13px;text-align:left;width:100%}.actions button{font-size:13px;padding:5px 12px}
 .actions{margin:0 0 8px 44px}.editing canvas{cursor:crosshair}#list{max-height:42vh}#editor{overflow-wrap:anywhere}
 @media print{#list{max-height:none}.actions,details,#clear,footer{display:none}}
+#search button{white-space:nowrap;flex:none}
+#searchStatus{font-size:12px;font-weight:600;color:#516777}
+#matches{max-height:clamp(170px,29vh,300px);overscroll-behavior:contain;scrollbar-gutter:stable}
+#matches button{display:grid;grid-template-columns:26px 1fr;gap:2px 8px;padding:10px 8px;margin:3px 0;line-height:1.4}
+#matches strong{font-size:14px}#matches small{font-size:12px;font-weight:400}
+#matches span,#placeNumber{border-radius:50%;background:#e6eff5;color:#204764;text-align:center;font-weight:700;width:25px;line-height:25px;grid-row:1/3}
+#matches [aria-pressed=true]{border-color:#bd5008;box-shadow:inset 3px 0 #bd5008;background:#fff5eb;color:#772d04}
+#matches [aria-pressed=true] span,#placeNumber{background:#bd5008;color:white}
+#placeCard{position:absolute;bottom:31px;left:50%;transform:translateX(-50%);width:min(450px,calc(100% - 24px));border:1px solid #b9cdd9;background:white;border-radius:14px;padding:12px 14px;box-shadow:0 4px 20px #14395333}
+#placeCard .info{display:grid;grid-template-columns:25px minmax(0,1fr) 28px;gap:2px 10px;align-items:start}
+#placeName,#placeAddress{grid-column:2;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#placeName{font-size:16px}#placeClose{padding:0;border:none;font-size:20px;grid-column:3;grid-row:1}
+#placeCard nav{margin-top:10px;gap:12px;font-size:13px}#placeCard a{color:#086988;font-weight:600;text-underline-offset:3px}
+#placeApply{margin-left:auto;padding:7px 13px}
+@media screen and (min-width:801px){.editing .map{position:sticky;top:12px;align-self:start;height:calc(100vh - 24px);max-height:780px}}
+@media screen and (max-width:800px){.editing .map{height:46vh;min-height:330px}#placeCard{padding:8px 10px;bottom:26px}#placeCard nav{gap:8px;font-size:12px}#placeApply{padding:6px 9px}#placeName{font-size:14px;-webkit-line-clamp:1}#placeAddress{font-size:11px}}
+@media print{#placeCard{display:none}}
 </style>
 <header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a id="back" style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
 <input type="file" hidden id="file" accept=".json,application/json">
@@ -54,7 +71,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <div id="editor" hidden>
 <b id="editTitle"></b>
 <form id="search"><input id="query" placeholder="地名・施設名・住所" aria-label="地名・施設名・住所" maxlength="120"><button>検索</button></form>
-<div id="matches"></div>
+<div id="searchStatus" role="status"></div><div id="matches" aria-label="検索候補"></div>
 <p>検索語と地図中心の概略座標（小数点以下2桁）を Photon に送信します。地図をクリックするか、緯度・経度を直接入力しても指定できます。</p>
 <form id="pointForm">
 <label>地点名<input id="pointName" maxlength="100" placeholder="省略時は座標で表示"></label>
@@ -77,8 +94,14 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <div id="list"></div></div></section>
 <section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
 <div class="tools"><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
+<aside id="placeCard" hidden aria-label="選択した地点">
+<div class="info" aria-live="polite"><span id="placeNumber"></span><strong id="placeName"></strong><small id="placeAddress"></small><button id="placeClose" type="button" aria-label="地点情報を閉じる">×</button></div>
+<nav><a id="placeMaps" target="_blank" rel="noopener noreferrer">Google マップ ↗</a>
+<a id="placeStreet" target="_blank" rel="noopener noreferrer" title="近くに画像がある場合に表示">ストリートビュー ↗</a>
+<button class="primary" type="button" id="placeApply">決定</button></nav>
+</aside>
 <span id="credit"></span><span id="tiles"></span></section>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.61</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.61"></script><script src="course-file.js"></script><script src="ride-zip.js"></script><script src="course-view.js?bl=0.2.61"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.62</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.62"></script><script src="course-file.js"></script><script src="ride-zip.js"></script><script src="course-view.js?bl=0.2.62"></script>
 </html>

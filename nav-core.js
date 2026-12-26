@@ -64,11 +64,14 @@
   }catch(e){if(e.name==='AbortError')throw Error('通信を中止またはタイムアウトしました');if(e instanceof TypeError)throw Error('サーバーに接続できません（通信・ブラウザ制限）');throw e}
   finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}
  }
- function photonResults(data,query,origin){
+ function photonResults(data,query,origin,local=false){
   const found=[]
   for(const f of data?.features||[]){const [lon,lat]=f.geometry?.coordinates||[],p=f.properties||{}
    const name=String(p.name||p.street||p.city||'地点').slice(0,100),address=[p.housenumber,p.street,p.district,p.city,p.county,p.state,p.country].filter(x=>x&&x!==name)
-   const stop={name,address:[...new Set(address)].join(' / ').slice(0,200),lat,lon}
+   const japan=local && (String(p.countrycode).toUpperCase()==='JP'||p.country==='日本')
+   const parts=japan?[p.state,p.county,p.city,p.district,p.locality,p.street,p.housenumber].filter(x=>x&&x!==name):address
+   const joiner=japan && parts.some(x=>/[一-龠ぁ-ヿ]/.test(x))?'':' / '
+   const stop={name,address:[...new Set(parts)].join(joiner).slice(0,200),lat,lon}
    if(valid(stop)&&!found.some(s=>s.name===name&&s.lat===lat&&s.lon===lon))found.push(stop)
    if(found.length>=40)break
   }
@@ -83,8 +86,8 @@
   if(valid(origin))url+='&lat='+origin.lat.toFixed(2)+'&lon='+origin.lon.toFixed(2)
   return url
  }
- async function search(query,origin,signal){
-  const get=async url=>photonResults(await json(url,{method:'GET'},signal,15000),query,origin)
+ async function search(query,origin,signal,local=false){
+  const get=async url=>photonResults(await json(url+(local?'&lang=default':''),{method:'GET'},signal,15000),query,origin,local)
   const plain='https://photon.komoot.io/api/?q='+encodeURIComponent(query.trim())
   if(!valid(origin))return get(plain)
   try{

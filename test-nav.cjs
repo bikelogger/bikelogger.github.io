@@ -102,6 +102,10 @@ assert.ok(arrival.diagram.marker)
   await N.search('café',{lat:0,lon:-0.126})
   assert.equal(requests.at(-1).searchParams.get('lon'),'-0.13')
   assert.equal(requests.length,5)
+  await N.search('春華堂',a,undefined,true)
+  assert.equal(requests.at(-1).searchParams.get('lang'),'default')
+  const jp={name:'春華堂',countrycode:'JP',country:'日本',state:'静岡県',city:'浜松市',district:'中央区',street:'鍛冶町',housenumber:'1'}
+  assert.equal(N.photonResults({features:[{geometry:{coordinates:[137,35]},properties:jp}]},'春華堂',null,true)[0].address,'静岡県浜松市中央区鍛冶町1')
   const success=global.fetch
   for(const status of [200,400,422,429,503]){
    let count=0
