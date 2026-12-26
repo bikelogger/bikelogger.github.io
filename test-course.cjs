@@ -23,7 +23,7 @@ const NavCore={...require('./nav-core.js'),calculate:async pts=>({points:pts,km:
 let now=0
 const RideZip=require('./ride-zip.js')
 const scope={RideZip,prompt:()=> '高山旅行',performance:{now:()=>now},URLSearchParams,location:{hash:'',search:''},Blob,AbortController,NavCore,URL:{createObjectURL:b=>{output=b;return 'blob:1'},revokeObjectURL(){}},setTimeout(){},
- BikeMap:{View:class{schedule(){}setZoom(){}constructor(opt){view=this;this.options=opt}fit(p){this.bounds=p;this.center=p[0]}setPlan(p,pins){this.points=p;this.pins=pins}}},
+ BikeMap:{View:class{schedule(){}setZoom(z){this.zoom=z}constructor(opt){view=this;this.options=opt}fit(p){this.zoom=17;this.bounds=p;this.center=p[0]}setPlan(p,pins){this.points=p;this.pins=pins}}},
  document:{getElementById:id=>els[id],createElement:()=>({...element(),click(){}}),body:{classList:{add(){},remove(){}}}},
  window:{addEventListener:(k,f)=>events[k]=f}}
 for(const path of ['course-file.js','course-view.js'])vm.runInNewContext(read(path),scope)
@@ -39,6 +39,12 @@ const tick=()=>new Promise(r=>setImmediate(r))
  events.drop({preventDefault(){},dataTransfer:{files:[new Blob(['{}'])]}});await tick()
  assert.match(els.error.textContent,/読み込めません/);assert.equal(view.pins.length,4)
  els.create.onclick()
+ assert.equal(els.insert.hidden,true)
+ assert.equal(els.steps.hidden,true)
+ assert.equal(els.fit.hidden,true)
+ els.insert.onclick()
+ assert.equal(view.pins.length,0)
+ assert.doesNotMatch(els.editTitle.textContent,/拡大してください/)
  let calls=0
  NavCore.search=async(q,center,signal,local)=>{
   calls++;assert.equal(local,true)
@@ -69,6 +75,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(view.bounds[0].lon,137.3)
  els.insert.onclick()
  assert.equal(view.pins[0].name,'春華堂 3')
+ assert.equal(els.fit.hidden,false)
  assert.equal(els.placeCard.hidden,true)
  now+=2000
  NavCore.search=async()=>[{name:'ナフコ',address:'浜松',lat:34.9,lon:137.5}]
@@ -88,8 +95,23 @@ const tick=()=>new Promise(r=>setImmediate(r))
  scope.prompt=()=>null
  await els.save.onclick()
  assert.equal(output,previous)
+ let closed=false,download
+ scope.window.showSaveFilePicker=async opts=>{
+  assert.equal(opts.suggestedName,'高山旅行.zip')
+  return {name:'浜松ドライブ.zip',createWritable:async()=>({write:async b=>{download=b},close:async()=>{closed=true}})}
+ }
+ await els.save.onclick()
+ assert.ok(closed)
+ assert.equal((await vm.runInNewContext('readBikeCourse(blob)',{...scope,blob:download})).title,'浜松ドライブ')
+ assert.match(els.saveStatus.textContent,/浜松ドライブ.zip/)
+ scope.window.showSaveFilePicker=async()=>{throw Object.assign(Error(),{name:'AbortError'})}
+ await els.save.onclick()
+ assert.equal(els.save.disabled,false)
+ assert.equal(output,previous)
+ delete scope.window.showSaveFilePicker
  scope.prompt=()=> '高山旅行'
  els.create.onclick()
+ view.zoom=15
  function put(name,lat){els.pointName.value=name;els.lat.value=String(lat);els.lon.value='137';els.pointForm.onsubmit({preventDefault(){}})}
  const plus=i=>els.steps.children[2*i].onclick()
  put('終点',35);plus(0);put('公園',36);plus(2);put('海岸',34)
@@ -103,11 +125,13 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(saved.plan.mode,'time');assert.equal(saved.plan.conditions.tolls,true)
  assert.equal(view.options.source,'gsi_photo')
  els.create.onclick()
+ view.zoom=15
  plus(0)
  els.map.pointerdown()
  view.center={lat:34.7,lon:137.72}
  els.map.pointerup()
  assert.equal(els.lat.value,'34.7000000')
+ assert.equal(els.insert.hidden,false)
  els.insert.onclick()
  view.options.onLongPress({lat:35.5,lon:139.1})
  els.insert.onclick()
@@ -116,6 +140,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  els.insert.onclick()
  assert.deepEqual(Array.from(view.pins,p=>p.lon),[137.72,138,139.1])
  els.create.onclick()
+ view.zoom=15
  put('民宿',36)
  const stops=['三方原霊園','設楽のファミマ','茶臼山グリーンパーク','ひまわりの湯向いの酒屋','妻籠宿','開田高原の蕎麦屋','展望台','休憩']
  for(const [i,name] of stops.entries()){plus(i);put(name,34+i/10)}
@@ -184,6 +209,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.match(els.summary.textContent,/2.0 km/)
  assert.equal(view.points.length,12)
  els.create.onclick()
+ view.zoom=15
  view.options.onLongPress({lat:35,lon:137})
  els.insert.onclick()
  assert.equal(view.pins.at(-1).lat,35)

@@ -10,7 +10,11 @@
    const japan=BikeMap.japan(this.center)
    this.source=photo&&this.zoom>=14?'gsi_photo':'gsi_std'
    el('layer').hidden=!japan
-   text('layer',this.source==='gsi_photo'?'標準地図':'航空写真')
+   const standard=this.source==='gsi_photo'
+   el('layer').classList.toggle('showStandard',standard)
+   const title=standard?'標準地図':'航空写真'
+   if(el('layerLabel').textContent!==title)text('layerLabel',title)
+   updateAvailability()
    streetLink(this.center)
    super.draw()
    el('grus').hidden=!japan||this.source!=='gsi_photo'
@@ -71,6 +75,25 @@
  }
  let insertAt=0,focusSlot=null
  const steps=el('steps')
+ const grid=el('courseGrid')
+ function fitScreen(){
+  if(el('sheet').hidden||!grid.getBoundingClientRect)return
+  const top=Math.ceil(grid.getBoundingClientRect().top+window.scrollY)
+  grid.style.setProperty('--above-map',Math.max(0,top)+'px')
+ }
+ if(typeof ResizeObserver!=='undefined'){
+  const layout=new ResizeObserver(fitScreen)
+  for(const item of document.querySelectorAll('header,#sheet>.line,#meta,#parts,#saveStatus,#error'))layout.observe(item)
+  window.addEventListener('resize',fitScreen)
+ }
+ function updateAvailability(){
+  const wide=view.zoom<10
+  el('fit').hidden=!pins.length
+  el('orderActions').hidden=editing===null||wide
+  el('insert').hidden=wide
+  // With no registered points the empty '+' row is another copy of Add.
+  steps.hidden=wide&&!pins.length
+ }
  function canLeave(){
   if(editing===null)return true
   const p=existing(editing)
@@ -78,7 +101,7 @@
   return !changed||confirm('入力中の地点を確定せず、別の地点に切り替えますか？')
  }
  function insertHere(pos){
-  if(candidate){assign(pos);return}
+  if(candidate&&!(view.zoom<10)){assign(pos);return}
   if(!canLeave())return
   edit('insert',pos)
  }
@@ -222,16 +245,13 @@
   const change=typeof editing==='number'
   const middle=editing==='insert'&&insertAt<points.length
   text('editTitle',change?'地点 '+(editing+1)+' を編集中':middle?(insertAt+1)+'番目に追加':'赤い十字を行き先に合わせてください')
-  el('orderActions').hidden=editing===null
+  updateAvailability()
+  fitScreen()
   text('insert',change?'変更を反映':'地点を追加')
  }
  function assign(pos,replace=false){
-  if(!NavCore.valid(view.center))return
+  if(!NavCore.valid(view.center)||view.zoom<10)return
   if(editing===null)edit('pick')
-  if(!candidate&&view.zoom<10){
-   text('editTitle','地名を検索するか、地図を拡大してください')
-   return
-  }
   const p=view.center
   if(el('lat').value&&el('lon').value&&(Math.abs(Number(el('lat').value)-p.lat)>1e-7||Math.abs(Number(el('lon').value)-p.lon)>1e-7))formPoint(null)
   const exact=chosen?.p||existing(editing)
@@ -279,6 +299,7 @@
   el('placeStreet').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(p.lat+','+p.lon)+'&pitch=0&fov=90'
  }
  function edit(index,pos=course.plan.via.length){
+  text('saveStatus','')
   candidate=false
   insertAt=pos
   lookup?.abort();lookup=null
@@ -303,7 +324,7 @@
  }
  el('pointForm').onsubmit=e=>{
   e.preventDefault()
-  if(editing===null||el('lat').value===''||el('lon').value==='')return
+  if(editing===null||view.zoom<10||el('lat').value===''||el('lon').value==='')return
   const p={lat:Number(el('lat').value),lon:Number(el('lon').value),name:el('pointName').value.trim()||'地点',address:el('address').value.trim()}
   if(!NavCore.valid(p))return
   const a=allStops(),replace=typeof editing==='number'
@@ -350,7 +371,7 @@
   if(el('lat').value && el('lon').value){
    const p={lat:Number(el('lat').value),lon:Number(el('lon').value)}
    if(NavCore.valid(p)){
-    candidate=true;view.center=p;view.schedule();streetLink(p)
+    candidate=true;view.center=p;if(view.zoom<10)view.setZoom(16);view.schedule();streetLink(p)
    }
   }
  }
@@ -458,28 +479,56 @@
   const prefix=segment&&p.via.length>9?'区間'+(partNumber()+1)+' ':''
   return {format:'BikeLogger.Course',version:1,title:(prefix+course.title).slice(0,80),plan:{goal:point(a.at(-1)),via:a.slice(0,-1).map(point),mode:mode(),conditions:Object.fromEntries(flags.map(k=>[k,p.conditions[k]]))}}
  }
+ function zipName(title){return title.replace(/[\\/:*?"<>|]/g,'_').replace(/\.zip$/i,'')+'.zip'}
  el('save').onclick=async()=>{
-  if(editing!==null||!course?.plan.goal)return
-  const title=prompt('コース名を確認してください',course.title)?.trim().slice(0,80)
-  if(!title)return
+  if(editing!==null||!course?.plan.goal||el('save').disabled)return
   const segment=course.plan.via.length>9&&partNumber()>=0
   const out=documentForPhone(segment)
-  out.title=(segment?'区間'+(partNumber()+1)+' ':'')+title
-  out.title=out.title.slice(0,80)
-  const snapshot=JSON.stringify(documentForPhone())
-  const original=course
+  const snapshot=JSON.stringify(documentForPhone()),original=course
+  let handle,title
+  text('saveStatus','');text('error','')
+  el('save').disabled=true
   try{
+   if(typeof window.showSaveFilePicker==='function'){
+    try{
+     handle=await window.showSaveFilePicker({
+      id:'bikelogger-courses',suggestedName:zipName(out.title),
+      types:[{description:'BikeLogger コース',accept:{'application/zip':['.zip']}}],
+      excludeAcceptAllOption:true
+     })
+    }catch(err){
+     if(err.name==='AbortError')return
+     if(!['SecurityError','NotSupportedError'].includes(err.name))throw err
+    }
+   }
+   if(handle){
+    if(!/\.zip$/i.test(handle.name)){text('error','ファイル名の末尾に .zip を付けてください。');return}
+    title=handle.name.slice(0,-4).trim().slice(0,80)
+   }else{
+    title=prompt('コース名を確認してください。保存先はブラウザのダウンロード先です。',out.title)?.trim().slice(0,80)
+   }
+   if(!title)return
+   out.title=title
    const raw=JSON.stringify(out)
    if(new Blob([raw]).size>8388608)throw Error()
    const {blob}=await RideZip.packArchive({'course.json':raw})
-   const a=document.createElement('a'),url=URL.createObjectURL(blob)
-   a.download=out.title.replace(/[\\/:*?"<>|]/g,'_')+'.zip'
-   a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+   let status
+   if(handle){
+    const stream=await handle.createWritable()
+    try{await stream.write(blob);await stream.close()}
+    catch(err){try{await stream.abort()}catch{}throw err}
+    status=handle.name+' を選択した場所に保存しました。'
+   }else{
+    const a=document.createElement('a'),url=URL.createObjectURL(blob)
+    a.download=zipName(title);a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+    status=a.download+' の保存先はブラウザのダウンロード一覧で確認できます。'
+   }
    if(course===original&&snapshot===JSON.stringify(documentForPhone())){
     if(!segment){course.title=title;text('name',title);dirty=false}
-    text('error','')
+    text('saveStatus',status)
    }
-  }catch{text('error','コースを保存できませんでした。')}
+  }catch{ text('error','保存できませんでした。別の保存先を選んでください。') }
+  finally{el('save').disabled=editing!==null}
  }
  function lines(){
   el('list').replaceChildren()
@@ -499,6 +548,7 @@
   })
  }
  function refresh(){
+  text('saveStatus','')
   candidate=false;task?.abort();task=null;route=null
   const {via,goal,conditions}=course.plan
   el('mode').value=mode()
@@ -548,7 +598,12 @@
   finally{if(controller===task){task=null;el('route').disabled=false}}
  }
  el('vehicle').onchange=()=>{if(mode()!==course.plan.mode){course.plan.mode=mode();dirty=true}refresh()}
- el('fit').onclick=()=>{fit();if(editing!==null&&pins.length)pickMapPoint(view.center)}
+ el('fit').onclick=()=>{
+  if(!pins.length)return
+  fit()
+  if(editing!==null){clearPreview();candidate=false;formPoint(null)}
+  updateAvailability()
+ }
  el('plus').onclick=()=>view.setZoom(view.zoom+1)
  el('minus').onclick=()=>view.setZoom(view.zoom-1)
  async function load(file){
