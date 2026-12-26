@@ -24,7 +24,7 @@ async function check(pkg){
  assert.equal(nodes.sheet.hidden,false)
  nodes.mode.value='time';nodes.mode.onchange()
  nodes.ferries.checked=true;nodes.ferries.onchange()
- map.onLongPress({lat:34,lon:139});nodes.first.onclick()
+ map.onLongPress({lat:34,lon:139});nodes.steps.children[0].onclick()
  await nodes.save.onclick()
  const saved=JSON.parse(RideZip.extract(await captured.arrayBuffer(),['course.json'])['course.json'])
  assert.equal(saved.title,'浜名湖')

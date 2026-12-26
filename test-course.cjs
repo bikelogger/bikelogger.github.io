@@ -33,7 +33,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(els.list.children.length,3);assert.equal(view.pins.map(p=>p.label).join(','),'1,2,3')
  assert.equal(view.points.length,0)
  els.list.children[0].children[0].onclick();assert.equal(view.bounds.length,1)
- view.options.onLongPress({lat:35,lon:137});assert.equal(view.pins.length,3);els.first.onclick();assert.equal(view.pins[0].lat,35)
+ view.options.onLongPress({lat:35,lon:137});assert.equal(view.pins.length,3);els.steps.children[0].onclick();assert.equal(view.pins[0].lat,35)
  await els.route.onclick();assert.match(els.summary.textContent,/2.0 km/);assert.equal(view.points.length,4)
  assert.equal(view.pins.length,4)
  events.drop({preventDefault(){},dataTransfer:{files:[new Blob(['{}'])]}});await tick()
@@ -74,7 +74,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  NavCore.search=async()=>[{name:'ナフコ',address:'浜松',lat:34.9,lon:137.5}]
  els.query.value='ナフコ';await search()
  matches.children[0].onclick()
- els.first.onclick()
+ els.steps.children[0].onclick()
  assert.deepEqual(Array.from(view.pins,p=>[p.name,p.lat,p.lon]),[['ナフコ',34.9,137.5],['春華堂 3',34.7,137.3]])
  await els.save.onclick()
  const two=await vm.runInNewContext('readBikeCourse(blob)',{...scope,blob:output})
@@ -124,7 +124,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  plus(1)
  put('途中追加',35)
  assert.equal(names()[1],'途中追加')
- els.steps.children[3].onclick()
+ els.steps.children[3].children[0].onclick()
  assert.equal(els.pointName.value,'途中追加')
  put('編集済み',35)
  const cards=()=>els.steps.children.filter(b=>b['data-slot']!==undefined)
@@ -136,18 +136,24 @@ const tick=()=>new Promise(r=>setImmediate(r))
   const rows=cards()
   scope.requestAnimationFrame=()=>1
   scope.cancelAnimationFrame=()=>{}
-  els.steps.querySelectorAll=()=>rows
+  els.steps.querySelectorAll=selector=>selector==='.grip'?rows.map(r=>r.children[1]):rows
   els.steps.getBoundingClientRect=()=>({top:0,bottom:300,left:0,right:250})
   rows.forEach((row,i)=>{
-   row.setPointerCapture=()=>{}
+   row.children[0].setPointerCapture=row.children[1].setPointerCapture=()=>{}
+   row.children[1].dataset={index:String(i)}
+   row.children[2].contains=()=>false
    row.dataset={slot:String(row['data-slot'])}
-   row.getBoundingClientRect=()=>({top:i*70+10,bottom:i*70+60})
+   row.getBoundingClientRect=()=>({top:i*70+10,bottom:i*70+60,left:0,height:50,width:250})
    row.classList={add(){},remove(){}}
   })
-  const first=rows[0],evt={pointerId:1,clientX:100,clientY:35,button:0,isPrimary:true,pointerType,target:first.children[2]}
+  const first=rows[0],evt={pointerId:1,clientX:100,clientY:35,button:0,isPrimary:true,pointerType,target:first.children[pointerType==='touch'?1:0]}
   first.onpointerdown(evt)
   first.onpointermove({...evt,clientY:105})
+  assert.equal(els.floating.hidden,false)
+  assert.equal(els.dropPosition.textContent,'2番目')
+  assert.match(els.floating.style.transform,/72px/)
   first.onpointerup({...evt,type:'pointerup',clientY:105})
+  assert.equal(els.floating.hidden,true)
   assert.equal(names()[0],pointerType==='touch'?stops[0]:'編集済み')
  }
  delete els.steps.getBoundingClientRect
@@ -169,7 +175,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  const readBack=await vm.runInNewContext('readBikeCourse(blob,true)',{...scope,blob:full})
  assert.equal(readBack.plan.via.length,10)
  assert.equal(readBack.plan.goal.name,'民宿')
- view.options.onLongPress({lat:34,lon:137});els.first.onclick()
+ view.options.onLongPress({lat:34,lon:137});els.steps.children[0].onclick()
  NavCore.calculate=async pts=>{
   assert.ok(pts.length<=11)
   return {points:pts,km:1,seconds:120,distances:pts.map((_,i)=>i*1000),roadStops:pts.slice(1).map((_,i)=>({shapeIndex:i+1}))}
@@ -192,6 +198,20 @@ const tick=()=>new Promise(r=>setImmediate(r))
  await els.save.onclick()
  events.drop({preventDefault(){},dataTransfer:{files:[output]}});await tick()
  assert.deepEqual(names(),['旧出発地','ナフコ','春華堂 3'])
+ els.steps.querySelectorAll=()=>cards().map((r,i)=>Object.assign(r.children[1],{dataset:{index:String(i)}}))
+ cards()[1].children[1].onclick()
+ assert.equal(els.movePanel.hidden,false)
+ els.toTop.onclick()
+ assert.deepEqual(names(),['ナフコ','旧出発地','春華堂 3'])
+ scope.confirm=()=>false
+ cards()[1].children[2].onclick()
+ assert.equal(names().length,3)
+ scope.confirm=()=>true
+ cards()[1].children[2].onclick()
+ assert.deepEqual(names(),['ナフコ','春華堂 3'])
+ cards()[1].children[2].onclick();cards()[0].children[2].onclick()
+ assert.equal(view.pins.length,0)
+ assert.equal(els.editor.hidden,false)
  console.log('PC routing, mobile bypass, preview, first stop insertion, road route, ZIP, invalid drop passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
 for(const page of ['index.html','course.html']){

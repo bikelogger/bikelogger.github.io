@@ -29,7 +29,7 @@
   panStart=null
   if(!start||!view.center||(start.lat===view.center.lat&&start.lon===view.center.lon))return
   if(editing!==null)pickMapPoint(view.center)
-  else candidate=false
+  else candidate=true
  }
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])el('map').addEventListener(ev,endPan)
  const coords=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5)
@@ -46,11 +46,12 @@
   }
   const move=delta=>{const a=allStops();[a[i],a[i+delta]]=[a[i+delta],a[i]];commit(a)}
   action('編集',()=>edit(i));action('↑',()=>move(-1),!i);action('↓',()=>move(1),i===total-1)
-  action('削除',()=>{const a=allStops();if(confirm(label(a[i])+' を外しますか？')){a.splice(i,1);commit(a)}})
+  action('削除',()=>removeStop(i))
   return bar
  }
  function commit(a){
   if(!a.length){
+   text('name','新しいコース');course.title='';
    dirty=true;course.plan.goal=null;course.plan.via=[];pins=[];route=null
    text('meta','');edit('pick');return
   }
@@ -88,56 +89,98 @@
   focusSlot=to
   commit(points)
  }
- function dragCard(card,from){
-  const grip=document.createElement('b')
-  grip.textContent='⠿';grip.setAttribute('aria-hidden','true')
-  card.append(grip)
-  card.onkeydown=e=>{
+ let grabbed=null
+ function removeStop(i){
+  const a=allStops()
+  if(!a[i]||!canLeave()||!confirm('「'+label(a[i])+'」をコースから削除しますか？'))return
+  a.splice(i,1)
+  focusSlot=Math.min(i,a.length-1)
+  commit(a)
+ }
+ function showMoves(i){
+  grabbed=grabbed===i?null:i
+  const panel=el('movePanel'),all=allStops()
+  panel.hidden=grabbed===null
+  for(const grip of steps.querySelectorAll('.grip'))grip.setAttribute('aria-expanded',String(grabbed!==null&&Number(grip.dataset.index)===grabbed))
+  if(panel.hidden)return
+  text('movingName',(i+1)+'　'+label(all[i]))
+  el('toTop').disabled=el('upOne').disabled=!i
+  el('toEnd').disabled=el('downOne').disabled=i===all.length-1
+ }
+ for(const [id,to] of Object.entries({toTop:()=>0,upOne:i=>i-1,downOne:i=>i+1,toEnd:()=>allStops().length-1})){
+  el(id).onclick=()=>{if(grabbed!==null)reorder(grabbed,to(grabbed))}
+ }
+ function dragCard(row,card,from,p,count){
+  const grip=document.createElement('button'),trash=document.createElement('button')
+  grip.type=trash.type='button';grip.className='grip';trash.className='trash'
+  grip.textContent='⠿';grip.title=label(p)+' の順番を変更'
+  grip.setAttribute('aria-label',grip.title);grip.setAttribute('aria-expanded','false')
+  grip.setAttribute('data-index',String(from))
+  grip.setAttribute('aria-controls','movePanel')
+  grip.onclick=()=>showMoves(from)
+  grip.disabled=count<2
+  trash.title=label(p)+' を削除'
+  trash.setAttribute('aria-label',trash.title)
+  trash.innerHTML='<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6H21M9 6V3H15V6M5 6L6.4 21H17.6L19 6M10 10V17M14 10V17"/></svg>'
+  trash.onclick=()=>removeStop(from)
+  row.append(card,grip,trash)
+  row.onkeydown=e=>{
    if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return
    e.preventDefault()
-   reorder(from,from+(e.key==='ArrowUp'?-1:1))
-   steps.querySelector('[data-slot="'+(from+(e.key==='ArrowUp'?-1:1))+'"]')?.focus()
+   const to=from+(e.key==='ArrowUp'?-1:1)
+   reorder(from,to)
+   steps.querySelector('[data-slot="'+to+'"] .card')?.focus()
   }
-  card.onpointerdown=e=>{
-   if(e.button!==0||!e.isPrimary||(e.pointerType!=='mouse'&&e.target!==grip))return
-   const id=e.pointerId
-   card.setPointerCapture(id)
+  row.onpointerdown=e=>{
+   if(e.button!==0||!e.isPrimary||grip.disabled||trash.contains(e.target)||(e.pointerType!=='mouse'&&e.target!==grip))return
+   const id=e.pointerId,handle=e.target===grip?grip:card
+   handle.setPointerCapture(id)
+   const box=row.getBoundingClientRect(),ghost=el('floating')
+   const dx=e.clientX-box.left,dy=e.clientY-box.top
    let moving=false,y=e.clientY,x=e.clientX,target,frame
    const cards=Array.from(steps.querySelectorAll('[data-slot]'))
    function track(){
     const rect=steps.getBoundingClientRect()
-    const inside=x>=rect.left-16&&x<=rect.right+16&&y>=rect.top-30&&y<=rect.bottom+30
+    const inside=x>=rect.left-24&&x<=rect.right+24&&y>=rect.top-42&&y<=rect.bottom+42
     if(inside)steps.scrollTop+=y<rect.top+30?-6:y>rect.bottom-30?6:0
+    ghost.style.transform='translate3d('+(x-dx)+'px,'+(y-dy-8)+'px,0)'
     const distance=c=>{const b=c.getBoundingClientRect();return Math.abs(y-(b.top+b.bottom)/2)}
     const next=inside?cards.reduce((a,b)=>distance(a)<distance(b)?a:b):null
     if(next!==target){
-     target?.classList.remove('drop');target=next
-     if(target!==card)target?.classList.add('drop')
+     target?.classList.remove('before','after');target=next
+     if(target&&target!==row)target.classList.add(Number(target.dataset.slot)<from?'before':'after')
+     text('dropPosition',target?(Number(target.dataset.slot)+1)+'番目':'キャンセル')
     }
     frame=requestAnimationFrame(track)
    }
-   card.onpointermove=m=>{
+   row.onpointermove=m=>{
     if(m.pointerId!==id)return
     x=m.clientX;y=m.clientY
-    if(!moving&&Math.hypot(x-e.clientX,y-e.clientY)>6){
-     moving=true;card.classList.add('lift');track()
+    if(!moving&&Math.hypot(x-e.clientX,y-e.clientY)>5){
+     moving=true;row.classList.add('lift')
+     text('movingLabel',label(p))
+     ghost.style.width=box.width+'px';ghost.style.height=box.height+'px'
+     ghost.hidden=false;document.body.classList.add('sorting');track()
     }
    }
-   card.onpointerup=card.onpointercancel=card.onlostpointercapture=u=>{
+   row.onpointerup=row.onpointercancel=row.onlostpointercapture=u=>{
     if(u.pointerId!==id)return
-    card.onpointermove=card.onpointerup=card.onpointercancel=card.onlostpointercapture=null
+    row.onpointermove=row.onpointerup=row.onpointercancel=row.onlostpointercapture=null
     if(!moving)return
     if(u.type==='pointerup'){cancelAnimationFrame(frame);x=u.clientX;y=u.clientY;track()}
-    cancelAnimationFrame(frame);card.classList.remove('lift');target?.classList.remove('drop')
-    const click=card.onclick
-    card.onclick=null
-    setTimeout(()=>{if(!card.onclick)card.onclick=click},0)
+    cancelAnimationFrame(frame)
+    ghost.hidden=true;document.body.classList.remove('sorting')
+    row.classList.remove('lift');target?.classList.remove('before','after')
+    const click=handle.onclick
+    handle.onclick=null
+    setTimeout(()=>{handle.onclick=click},0)
     if(target&&u.type==='pointerup')reorder(from,Number(target.dataset.slot))
    }
   }
  }
  function updateSteps(){
   const points=allStops(),top=steps.scrollTop
+  grabbed=null;el('movePanel').hidden=true
   steps.replaceChildren()
   let current
   for(let i=0;i<=points.length;i++){
@@ -162,12 +205,12 @@
    sub.textContent=label(p);name.append(sub);btn.append(badge,name)
    btn.title=(i+1)+'　'+label(p)
    btn.setAttribute('aria-pressed',String(active))
-   btn.setAttribute('data-slot',i)
+   const row=document.createElement('div');row.className='stopRow';row.setAttribute('data-slot',i)
    btn.onclick=()=>{
     if(!active&&canLeave())edit(i)
    }
-   dragCard(btn,i);steps.append(btn)
-   if(active||focusSlot===i)current=btn
+   dragCard(row,btn,i,p,points.length);steps.append(row)
+   if(active||focusSlot===i)current=row
   }
   steps.scrollTop=top||0
   if(current?.getBoundingClientRect){
@@ -179,8 +222,8 @@
   const change=typeof editing==='number'
   const middle=editing==='insert'&&insertAt<points.length
   text('editTitle',change?'地点 '+(editing+1)+' を編集中':middle?(insertAt+1)+'番目に追加':'赤い十字を行き先に合わせてください')
-  el('first').hidden=!points.length||change||middle
-  text('insert',change?'変更を反映':middle?insertAt===0?'先頭に追加':(insertAt+1)+'番目に追加':points.length?'末尾に追加':'地点を追加')
+  el('orderActions').hidden=editing===null
+  text('insert',change?'変更を反映':'地点を追加')
  }
  function assign(pos,replace=false){
   if(!NavCore.valid(view.center))return
@@ -198,7 +241,6 @@
   editing=replace?pos:'insert';insertAt=pos
   el('pointForm').requestSubmit()
  }
- el('first').onclick=()=>assign(0)
  el('insert').onclick=()=>{
   if(typeof editing==='number')assign(editing,true)
   else assign(editing==='insert'?insertAt:allStops().length)
