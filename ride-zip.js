@@ -243,7 +243,7 @@ function exportWeb(rows,id,version,filter){
 // CompressionStream("deflate") is a zlib-wrapped fallback for browsers
 // that do not implement deflate-raw. No preset dictionary is used.
 async function archiveMember(name,source){
- if(!/^[a-z_]+\.csv$/.test(name))throw Error('不正なZIP項目名')
+ if(name!=='course.json'&&!/^[a-z_]+\.csv$/.test(name))throw Error('不正なZIP項目名')
  const parts=Array.isArray(source)?source:[source],n=encoder.encode(name)
  let length=0,checksum=0xffffffff,index=0,codec=null,wrapped=false
  if(typeof root.CompressionStream==='function'&&typeof root.ReadableStream==='function'){

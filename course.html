@@ -54,7 +54,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 #steps{display:block;overflow-y:auto;max-height:clamp(235px,41dvh,470px);padding:4px 5px 5px;margin:4px 0 12px;overscroll-behavior:contain;scrollbar-gutter:stable}
 #steps .card{width:100%;display:flex;gap:9px;align-items:center;text-align:left;padding:6px 10px;user-select:none;touch-action:pan-y}
 .card i{flex:none;background:#1864a4;color:white;font:700 13px/28px system-ui;min-width:28px;text-align:center;border-radius:18px}
-#startStep i{background:#067564}#goalStep i{background:#bd2544}
+#steps .last i{background:#bd2544}#steps .insert:first-child:last-child{margin:0 auto;height:46px}
 .card span{flex:1;min-width:0;font-size:12px}
 .card small{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#143953}
 .card b{padding:8px 10px;margin:-5px -8px;font-size:21px;color:#55738a;cursor:grab;touch-action:none}
@@ -64,7 +64,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 #steps .lift{opacity:.5}
 #steps .drop{background:#d7f5eb;outline:2px solid #067564}
 #parts{display:block;padding:10px;background:#e4f3fc;border-radius:9px}#part{max-width:100%}
-.editing #parts,#parts:not([hidden])+#shareHint{display:none}
+.editing #parts{display:none}
 @media screen{#detailsButton[aria-expanded=false]+#list{display:none}}
 @media print{#order,#detailsButton,#parts{display:none!important}}
 #editTitle{color:#075d79}
@@ -75,8 +75,8 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 #placeCard nav{margin-top:6px}
 #placeMaps{font-size:14px}
 #target{display:block;position:absolute;top:50%;left:50%;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 2px white)}
-#assign{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#assign button{min-height:43px;padding:5px 2px;font-size:14px}
+#assign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#assign button:only-child,#assign button[hidden]+button{grid-column:1/-1}#assign button{min-height:43px;padding:5px 2px;font-size:14px}
 #assign [aria-pressed=true]{background:#086988;color:white}
 #assign button:hover{box-shadow:inset 0 0 0 2px #087693}
 #roles{background:white;padding:7px 10px;border:1px solid #d6e1e7;border-radius:12px}
@@ -94,7 +94,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 #clear{font-size:13px;margin:8px 0}
 #mapPane .tools button{min-width:42px}
 #summary:empty{display:none}
-.editing #sheet>.line nav,.editing #shareHint,.editing #meta{display:none}
+.editing #sheet>.line nav,.editing #meta{display:none}
 .editing #name{font-size:18px;margin:0}
 #pointForm nav{margin-top:12px}
 #matches:empty{display:none}
@@ -131,7 +131,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 @media print{#steps,#target,#roles,#search,#placeStreet,#placeCard{display:none!important}}
 </style>
 <header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a id="back" style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
-<input type="file" hidden id="file" accept=".json,application/json">
+<input type="file" hidden id="file" accept=".zip,application/zip,.json,application/json">
 <main>
 <p id="error" role="alert"></p>
 <section id="empty">
@@ -139,18 +139,15 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <h1>旅のコースを作成・確認</h1>
 <p>地図で行き先を選ぶか、コースファイルをここにドロップしてください。</p>
 <button id="create" class="primary">新しいコースを作る</button> <button id="pick">ファイルを選択</button> <button id="demo">浜名湖のサンプルを見る</button>
-<small>BikeLogger の .bikelogger.json に対応。GPSは不要です。<br>ファイルは端末内で開き、国内は地理院地図・航空写真、海外は OpenStreetMap を表示します。</small>
+<small>保存したコースをそのまま開けます。GPSは不要です。<br>ファイルは端末内で開き、国内は地理院地図・航空写真、海外は OpenStreetMap を表示します。</small>
 </section>
 <section id="sheet" hidden>
-<div class="line"><h1 id="name"></h1><nav><button id="navigate" class="primary" hidden>Android版に送ってナビ</button><button id="rename">名前を変更</button><button id="save">JSON保存</button><button id="csv">CSV保存</button><button id="zip">ZIP保存</button><button id="print">印刷・PDF</button></nav></div>
+<div class="line"><h1 id="name"></h1><nav><button id="navigate" class="primary" hidden>Android版に送ってナビ</button><button class="primary" id="save">保存</button></nav></div>
 
-<div id="meta"></div><label id="parts" hidden>スマホに送る区間 <select id="part"></select><small> CSV・ZIP・ナビは選択区間のみ。JSONは全区間を保存します。</small></label><small id="shareHint">Android版への共有は CSV または ZIP、再編集用の保存は JSON を選んでください。</small>
+<div id="meta"></div><label id="parts" hidden>保存する範囲 <select id="part"></select><small>スマホのナビは10地点ずつ使えます。全体はこの画面で開けます。</small></label>
 <div class="grid">
 <section class="panel">
-<div id="order"><small>地点をタップして編集　⠿ をドラッグして移動</small><nav id="steps" aria-label="入力する地点">
-<button id="startStep" type="button"><i>S</i><span>出発地</span><small id="startLabel">現在地から</small></button>
-<button id="viaStep" type="button"><i>＋</i><span>経由地を追加</span></button>
-<button id="goalStep" type="button"><i>G</i><span>ゴール</span><small id="goalLabel">未設定</small></button>
+<div id="order"><small>＋ で途中に追加　⠿ で並べ替え</small><nav id="steps" aria-label="入力する地点">
 </nav></div>
 <form id="search"><input id="query" placeholder="地名・施設名・住所" aria-label="地名・施設名・住所" maxlength="120"><button>検索</button></form>
 <div id="editor" hidden>
@@ -164,7 +161,6 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <nav><button id="cancel" type="button">キャンセル</button></nav>
 </form></div>
 <div id="overview">
-<nav><button id="add">＋ 経由地</button><button id="append">＋ 次のゴール</button></nav>
 <details><summary>ルート検索条件</summary>
 <select id="mode" aria-label="検索条件"></select>
 <label><input type="checkbox" id="tolls">有料道路回避</label>
@@ -173,12 +169,11 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 </details><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route">道路ルートを計算</button></nav>
 
 <div id="summary" role="status"></div>
-<p>出発地は経路の確認用です。スマホでは現在地から案内します。</p>
-<button id="clear" hidden>出発地を外す</button>
+<p>ナビは現在地から①へ向かいます。</p>
 <button id="detailsButton" aria-expanded="false">行程の詳細・削除</button><div id="list"></div></div></section>
 <div id="mapPane">
 <div id="roles"><b id="editTitle" aria-live="polite"></b>
-<nav id="assign" aria-label="十字の位置を登録"><button id="useStart">出発地</button><button id="useVia">経由地</button><button id="useGoal">ゴール</button><button id="useNext">末尾に追加</button></nav></div>
+<nav id="assign" aria-label="十字の位置を追加"><button id="first">先頭に追加</button><button class="primary" id="insert">地点を追加</button></nav></div>
 <section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
 <div class="tools"><button id="layer">航空写真</button><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
 <svg id="target" viewBox="0 0 38 38" aria-hidden="true"><path d="M0 19H15M23 19H38M19 0V15M19 23V38" stroke="white" stroke-width="6"/><path d="M0 19H15M23 19H38M19 0V15M19 23V38" stroke="#df0025" stroke-width="3"/><circle cx="19" cy="19" r="2" fill="#df0025"/></svg>
@@ -197,6 +192,6 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 </nav>
 </aside></div>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.65</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.65"></script><script src="course-file.js?bl=0.2.65"></script><script src="ride-zip.js"></script><script src="course-view.js?bl=0.2.65"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.66</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.66"></script><script src="course-file.js?bl=0.2.66"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.66"></script><script src="course-view.js?bl=0.2.66"></script>
 </html>

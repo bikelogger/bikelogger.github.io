@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const el=id=>document.getElementById(id),text=(id,value)=>{el(id).textContent=value}
- let course,origin,pins=[],route,task,serial=0
+ let course,pins=[],route,task,serial=0
  let photo=true,candidate=false,panStart=null
  class CourseMap extends BikeMap.View {
   setZoom(z){super.setZoom(Math.min(18,z))}
@@ -29,7 +29,7 @@
   panStart=null
   if(!start||!view.center||(start.lat===view.center.lat&&start.lon===view.center.lon))return
   if(editing!==null)pickMapPoint(view.center)
-  else candidate=true
+  else candidate=false
  }
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])el('map').addEventListener(ev,endPan)
  const coords=p=>p.lat.toFixed(5)+', '+p.lon.toFixed(5)
@@ -46,15 +46,19 @@
   }
   const move=delta=>{const a=allStops();[a[i],a[i+delta]]=[a[i+delta],a[i]];commit(a)}
   action('編集',()=>edit(i));action('↑',()=>move(-1),!i);action('↓',()=>move(1),i===total-1)
-  action('削除',()=>{const a=allStops();if(confirm(label(a[i])+' を外しますか？')){a.splice(i,1);commit(a)}},total===1)
+  action('削除',()=>{const a=allStops();if(confirm(label(a[i])+' を外しますか？')){a.splice(i,1);commit(a)}})
   return bar
  }
  function commit(a){
-  if(!a.length||!a.every(NavCore.valid))return
+  if(!a.length){
+   dirty=true;course.plan.goal=null;course.plan.via=[];pins=[];route=null
+   text('meta','');edit('pick');return
+  }
+  if(!a.every(NavCore.valid))return
   const auto=!course.title||(course.plan.goal&&course.title===label(course.plan.goal))
   course.plan.goal=a.at(-1);course.plan.via=a.slice(0,-1)
   if(auto){course.title=label(course.plan.goal).slice(0,80);text('name',course.title)}
-  dirty=true;finishEdit();refresh()
+  el('part').value='-1';dirty=true;finishEdit();refresh()
  }
  function formPoint(p){
   el('pointName').value=p?.name||'';el('address').value=p?.address||''
@@ -64,37 +68,25 @@
   if(editing===null||!NavCore.valid(p))return
   el('lat').value=p.lat.toFixed(7);el('lon').value=p.lon.toFixed(7)
  }
- function role(){
-  if(editing==='pick')return ''
-  if(editing==='start')return 'start'
-  if(editing==='via'||(typeof editing==='number'&&editing<course.plan.via.length))return 'via'
-  return editing===null?'':'goal'
- }
  let insertAt=0,focusSlot=null
- const steps=el('steps'),startButton=el('startStep'),goalButton=el('goalStep'),addButton=el('viaStep')
+ const steps=el('steps')
  function canLeave(){
   if(editing===null)return true
   const p=existing(editing)
   const changed=['pointName','address','lat','lon'].some((id,i)=>el(id).value!==String([p?.name,p?.address,p?.lat,p?.lon][i]??''))
   return !changed||confirm('入力中の地点を確定せず、別の地点に切り替えますか？')
  }
- function switchTo(index,pos=course.plan.via.length){
-  if(candidate){assign(index,pos);return}
-  if(index===editing&&(index!=='via'||pos===insertAt))return
+ function insertHere(pos){
+  if(candidate){assign(pos);return}
   if(!canLeave())return
-  edit(index,pos)
+  edit('insert',pos)
  }
  function reorder(from,to){
-  if(from===to||!canLeave())return
-  const points=[origin,...course.plan.via,course.plan.goal]
-  if(!points[from]||!points[to])return
+  const points=allStops()
+  if(!points[from]||!points[to]||from===to||!canLeave())return
   points.splice(to,0,...points.splice(from,1))
-  origin=points.shift()
   focusSlot=to
-  if(course.plan.goal)commit(points)
-  else{
-   course.plan.via=points.slice(0,-1);dirty=true;edit('goal')
-  }
+  commit(points)
  }
  function dragCard(card,from){
   const grip=document.createElement('b')
@@ -145,45 +137,38 @@
   }
  }
  function updateSteps(){
-  const key=role(),n=course.plan.via.length
-  const viaNum=editing==='via'?insertAt+1:Number(editing)+1
-  const titles={start:'出発地',via:'経由地 '+viaNum,goal:'ゴール'}
-  const top=steps.scrollTop
+  const points=allStops(),top=steps.scrollTop
   steps.replaceChildren()
   let current
-  function card(btn,index,slot,badge,title,p,empty){
-   const active=index===editing
-   btn.type='button';btn.className='card'
-   btn.replaceChildren()
-   const icon=document.createElement('i'),name=document.createElement('span'),sub=document.createElement('small')
-   icon.textContent=badge;name.textContent=title+(active?' · 入力中':'')
-   sub.textContent=p?label(p):empty
-   name.append(sub);btn.append(icon,name)
-   btn.title=title+'　'+sub.textContent
-   btn.setAttribute('aria-pressed',String(active))
-   btn.onclick=()=>switchTo(index)
-   btn.onpointerdown=btn.onkeydown=null
-   btn.removeAttribute?.('data-slot')
-   if(p){btn.setAttribute('data-slot',slot);dragCard(btn,slot)}
-   steps.append(btn)
-   if(active||focusSlot===slot)current=btn
-  }
-  card(startButton,'start',0,'S','出発地',origin,'現在地から')
-  for(let i=0;i<=n;i++){
-   const plus=i===n?addButton:document.createElement('button')
-   const active=editing==='via'&&i===insertAt
-   plus.type='button';plus.className='insert';plus.replaceChildren()
+  for(let i=0;i<=points.length;i++){
+   const plus=document.createElement('button')
+   const adding=editing==='insert'&&i===insertAt
+   plus.type='button';plus.className='insert'
    const icon=document.createElement('i');icon.textContent='＋';plus.append(icon)
-   plus.title='ここに経由地 '+(i+1)+' を追加'
+   plus.title=points.length===0?'最初の地点を追加':i===0?'先頭に追加':i===points.length?'末尾に追加':(i+1)+'番目に追加'
    plus.setAttribute('aria-label',plus.title)
-   plus.setAttribute('aria-pressed',String(active))
-   if(active||i===n)plus.append(active?titles.via+' を入力中':'経由地を追加')
-   plus.onclick=()=>switchTo('via',i)
+   plus.setAttribute('aria-pressed',String(adding))
+   if(adding||i===points.length||!i)plus.append(plus.title)
+   plus.onclick=()=>insertHere(i)
    steps.append(plus)
-   if(active)current=plus
-   if(i<n)card(document.createElement('button'),i,i+1,String(i+1),'経由地 '+(i+1),course.plan.via[i])
+   if(adding)current=plus
+   if(i===points.length)break
+   const p=points[i],active=editing===i
+   const btn=document.createElement('button'),badge=document.createElement('i')
+   const name=document.createElement('span'),sub=document.createElement('small')
+   btn.type='button';btn.className=i===points.length-1?'card last':'card'
+   badge.textContent=String(i+1)
+   name.textContent=active?'編集中':i===points.length-1?'最終目的地':'目的地'
+   sub.textContent=label(p);name.append(sub);btn.append(badge,name)
+   btn.title=(i+1)+'　'+label(p)
+   btn.setAttribute('aria-pressed',String(active))
+   btn.setAttribute('data-slot',i)
+   btn.onclick=()=>{
+    if(!active&&canLeave())edit(i)
+   }
+   dragCard(btn,i);steps.append(btn)
+   if(active||focusSlot===i)current=btn
   }
-  card(goalButton,course.plan.goal?n:'goal',n+1,'G','ゴール',course.plan.goal,'未設定')
   steps.scrollTop=top||0
   if(current?.getBoundingClientRect){
    const r=current.getBoundingClientRect(),s=steps.getBoundingClientRect()
@@ -191,42 +176,36 @@
    else if(r.bottom>s.bottom-4)steps.scrollTop+=r.bottom-s.bottom+4
   }
   focusSlot=null
-  text('editTitle',key?titles[key]+'を編集中 ・ 十字の位置を登録':'十字の位置をどこに登録しますか？')
-  for(const [id,k] of [['useStart','start'],['useVia','via'],['useGoal','goal']]){
-   el(id).setAttribute('aria-pressed',String(key===k))
-  }
-  text('useVia',key==='via'?titles.via:'＋ 経由地')
-  text('useNext',course.plan.goal?'末尾に追加':'仮登録')
+  const change=typeof editing==='number'
+  const middle=editing==='insert'&&insertAt<points.length
+  text('editTitle',change?'地点 '+(editing+1)+' を編集中':middle?(insertAt+1)+'番目に追加':'赤い十字を行き先に合わせてください')
+  el('first').hidden=!points.length||change||middle
+  text('insert',change?'変更を反映':middle?insertAt===0?'先頭に追加':(insertAt+1)+'番目に追加':points.length?'末尾に追加':'地点を追加')
  }
- // The itinerary selects a field first or accepts a pending search/map point.
- // Quick actions always use the crosshair, including after a manual pan.
- function assign(index,pos=course.plan.via.length){
+ function assign(pos,replace=false){
   if(!NavCore.valid(view.center))return
-  if(!candidate&&view.zoom<10&&index!==editing){
-   switchTo(index,pos)
+  if(editing===null)edit('pick')
+  if(!candidate&&view.zoom<10){
+   text('editTitle','地名を検索するか、地図を拡大してください')
    return
   }
-  const current=existing(index)
-  if(current&&index!==editing&&!confirm(label(current)+' を十字の位置に変更しますか？'))return
-  if(editing===null)edit('pick')
   const p=view.center
-  if(el('lat').value&&el('lon').value&&(Math.abs(Number(el('lat').value)-p.lat)>1e-7||Math.abs(Number(el('lon').value)-p.lon)>1e-7)){
-   formPoint(null)
-  }
-  el('lat').value=p.lat.toFixed(7);el('lon').value=p.lon.toFixed(7)
+  if(el('lat').value&&el('lon').value&&(Math.abs(Number(el('lat').value)-p.lat)>1e-7||Math.abs(Number(el('lon').value)-p.lon)>1e-7))formPoint(null)
+  const exact=chosen?.p||existing(editing)
+  const same=exact&&Math.abs(exact.lat-p.lat)<1e-10&&Math.abs(exact.lon-p.lon)<1e-10
+  el('lat').value=String(same?exact.lat:p.lat);el('lon').value=String(same?exact.lon:p.lon)
   if(!el('pointForm').reportValidity())return
-  editing=index;insertAt=pos
+  editing=replace?pos:'insert';insertAt=pos
   el('pointForm').requestSubmit()
  }
- el('useStart').onclick=()=>assign('start')
- el('useGoal').onclick=()=>assign(course.plan.goal&&editing!=='goal'?course.plan.via.length:'goal')
- el('useVia').onclick=()=>role()==='via'?assign(editing,insertAt):assign('via')
- el('useNext').onclick=()=>assign('goal')
- function existing(index){return index==='start'?origin:course.plan.via[index]??(index===course.plan.via.length?course.plan.goal:null)}
+ el('first').onclick=()=>assign(0)
+ el('insert').onclick=()=>{
+  if(typeof editing==='number')assign(editing,true)
+  else assign(editing==='insert'?insertAt:allStops().length)
+ }
+ function existing(index){return typeof index==='number'?allStops()[index]:null}
  function pinPlan(){
-  pins=course.plan.via.map((p,i)=>({...p,label:String(i+1),color:'#1864a4'}))
-  if(course.plan.goal)pins.push({...course.plan.goal,label:'G',color:'#bd2544'})
-  if(origin)pins.unshift({...origin,label:'S',color:'#067564'})
+  pins=allStops().map((p,i)=>({...p,label:String(i+1),color:i===course.plan.via.length?'#bd2544':'#1864a4'}))
  }
  function pickMapPoint(p){
   if(!NavCore.valid(p))return
@@ -246,7 +225,7 @@
   selectPosition(p)
   view.center={lat:p.lat,lon:p.lon}
   view.schedule()
-  text('placeNumber',role()==='start'?'S':role()==='goal'?'G':'＋')
+  text('placeNumber','＋')
   text('placeName',keepName||'地図で指定した地点')
   text('placeAddress',coords(p))
   el('placeMaps').hidden=!keepName
@@ -266,7 +245,7 @@
   editing=index
   const p=existing(index)
   el('editor').hidden=false;el('overview').hidden=true
-  for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=true
+  for(const id of ['save','navigate'])el(id).disabled=true
   document.body.classList.add('editing')
   updateSteps()
   shownQuery='';text('searchStatus','');clearPreview()
@@ -277,30 +256,17 @@
   candidate=false;lookup?.abort();lookup=null;editing=null;clearPreview()
   el('query').value='';shownQuery='';el('matches').replaceChildren();text('searchStatus','')
   el('editor').hidden=true;el('overview').hidden=false
-  for(const id of ['save','print','csv','zip','navigate'])el(id).disabled=false
+  for(const id of ['save','navigate'])el(id).disabled=false
   document.body.classList.remove('editing')
  }
  el('pointForm').onsubmit=e=>{
   e.preventDefault()
-  if(editing==='pick'){text('editTitle','出発地・経由地・ゴールを選んでください');return}
   if(editing===null||el('lat').value===''||el('lon').value==='')return
   const p={lat:Number(el('lat').value),lon:Number(el('lon').value),name:el('pointName').value.trim()||'地点',address:el('address').value.trim()}
   if(!NavCore.valid(p))return
-  if(editing==='start'){
-   origin=p;dirty=true
-   if(!course.plan.goal){edit('goal');return}
-   finishEdit();refresh();return
-  }
-  if(!course.plan.goal){
-   if(editing==='via'){course.plan.via.splice(insertAt,0,p);dirty=true;edit('goal');return}
-   if(typeof editing==='number'){course.plan.via[editing]=p;dirty=true;edit('goal');return}
-   commit([...course.plan.via,p]);return
-  }
-  const a=allStops()
-  if(editing==='via')a.splice(insertAt,0,p)
-  else if(editing==='goal')a.push(p)
-  else a[editing]=p
-  focusSlot=editing==='via'?insertAt+1:editing==='goal'?a.length:editing+1
+  const a=allStops(),replace=typeof editing==='number'
+  focusSlot=replace?editing:editing==='insert'?insertAt:a.length
+  a.splice(focusSlot,replace?1:0,p)
   commit(a)
  }
  let chosen=null,shownQuery=''
@@ -312,6 +278,9 @@
  }
  function preview(p,button,num){
   clearPreview()
+  // Searching from a selected stop creates a new stop. Only explicit edits
+  // to the selected stop itself can change its coordinates.
+  if(typeof editing==='number'){editing='pick';updateSteps()}
   candidate=true;chosen={button,p}
   button.setAttribute('aria-pressed','true')
   formPoint(p)
@@ -381,28 +350,20 @@
   finally{if(lookup===req)lookup=null}
  }
  window.addEventListener('beforeunload',e=>{if(dirty||editing!==null){e.preventDefault();e.returnValue=true}})
- el('add').onclick=()=>edit('via')
- el('append').onclick=()=>edit('goal')
  el('detailsButton').onclick=()=>{
   const b=el('detailsButton')
   b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'))
  }
  el('cancel').onclick=()=>{
-  if(!course.plan.goal&&!['pick','goal'].includes(editing)){edit('pick');return}
-  if(!course.plan.goal && (course.plan.via.length||origin) && !confirm('作成中のコースを破棄しますか？'))return
   finishEdit()
   if(course.plan.goal)refresh()
   else {el('sheet').hidden=true;el('empty').hidden=false;dirty=false}
  }
  el('create').onclick=()=>{
-  el('part').value='0';++serial;dirty=false;course={title:'',plan:{via:[],goal:null,mode:'normal',conditions:{tolls:false,ferries:false,living:false}}}
-  task?.abort();task=null;route=null;origin=null;pins=[]
+  el('part').value='-1';++serial;dirty=false;course={title:'',plan:{via:[],goal:null,mode:'normal',conditions:{tolls:false,ferries:false,living:false}}}
+  task?.abort();task=null;route=null;pins=[]
   el('empty').hidden=true;el('sheet').hidden=false;text('name','新しいコース');text('meta','');text('error','')
   view.setPlan([],[]);view.center={lat:36,lon:138};view.setZoom(5);view.schedule();edit('pick')
- }
- el('rename').onclick=()=>{
-  const name=prompt('コース名',course.title)?.trim().slice(0,80)
-  if(name){course.title=name;text('name',name);dirty=true}
  }
  for(const [k,v] of Object.entries(NavCore.modes)){
   const o=document.createElement('option');o.value=k;o.textContent=v[0];el('mode').append(o)
@@ -437,16 +398,17 @@
   el('navigate').hidden=false
   el('navigate').onclick=()=>{
    if(editing!==null||!course?.plan.goal)return
+   if(course.plan.via.length>9&&partNumber()<0){text('error','ナビする区間を選んでください。');return}
    const data=new TextEncoder().encode(JSON.stringify(documentForPhone(true)))
    const encoded=btoa(Array.from(data,b=>String.fromCharCode(b)).join(''))
     .replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
    if(course.plan.via.length<=9)dirty=false
-   text('error','Android版が開かない場合は、CSVまたはZIPで保存し、アプリの「ルート編集」から読み込んでください。')
+   text('error','Android版が開かない場合は、コースを保存し、アプリの「ルート編集」から読み込んでください。')
    location.href=intentUrl('/'+encoded)
   }
  }
  function partNumber(){return Number(el('part').value)||0}
- function phoneStops(){return allStops().slice(partNumber()*10,partNumber()*10+10)}
+ function phoneStops(){const start=Math.max(0,partNumber())*10;return allStops().slice(start,start+10)}
  function documentForPhone(segment=false){
   const point=({name,address,lat,lon})=>({name:name.slice(0,100),address:address.slice(0,200),lat,lon})
   const p=course.plan
@@ -454,12 +416,28 @@
   const prefix=segment&&p.via.length>9?'区間'+(partNumber()+1)+' ':''
   return {format:'BikeLogger.Course',version:1,title:(prefix+course.title).slice(0,80),plan:{goal:point(a.at(-1)),via:a.slice(0,-1).map(point),mode:mode(),conditions:Object.fromEntries(flags.map(k=>[k,p.conditions[k]]))}}
  }
- el('save').onclick=()=>{
-  if(editing!==null||!course.plan.goal)return
-  const out=documentForPhone()
-  if(origin)out.previewStart={name:origin.name.slice(0,100),address:origin.address.slice(0,200),lat:origin.lat,lon:origin.lon}
-  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}))
-  a.download=out.title.replace(/[\\/:*?"<>|]/g,'_')+'.bikelogger.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);dirty=false
+ el('save').onclick=async()=>{
+  if(editing!==null||!course?.plan.goal)return
+  const title=prompt('コース名を確認してください',course.title)?.trim().slice(0,80)
+  if(!title)return
+  const segment=course.plan.via.length>9&&partNumber()>=0
+  const out=documentForPhone(segment)
+  out.title=(segment?'区間'+(partNumber()+1)+' ':'')+title
+  out.title=out.title.slice(0,80)
+  const snapshot=JSON.stringify(documentForPhone())
+  const original=course
+  try{
+   const raw=JSON.stringify(out)
+   if(new Blob([raw]).size>8388608)throw Error()
+   const {blob}=await RideZip.packArchive({'course.json':raw})
+   const a=document.createElement('a'),url=URL.createObjectURL(blob)
+   a.download=out.title.replace(/[\\/:*?"<>|]/g,'_')+'.zip'
+   a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+   if(course===original&&snapshot===JSON.stringify(documentForPhone())){
+    if(!segment){course.title=title;text('name',title);dirty=false}
+    text('error','')
+   }
+  }catch{text('error','コースを保存できませんでした。')}
  }
  function lines(){
   el('list').replaceChildren()
@@ -474,7 +452,7 @@
    for(const value of details){const small=document.createElement('small');small.textContent=value;box.append(small)}
    btn.className='stop';btn.append(n,box);btn.onclick=()=>view.fit([p]);const row=document.createElement('div')
    row.append(btn)
-   if(p.label!=='S'){const bar=buttons(i-(origin?1:0),pins.length-(origin?1:0));row.append(bar)}
+   row.append(buttons(i,pins.length))
    el('list').append(row)
   })
  }
@@ -488,17 +466,19 @@
   const prev=partNumber()
   select.replaceChildren()
   el('parts').hidden=a.length<=10
+  const whole=document.createElement('option')
+  whole.value='-1';whole.textContent='全体（再編集用）';select.append(whole)
   for(let i=0;i<a.length;i+=10){
    const opt=document.createElement('option')
    opt.value=String(i/10);opt.textContent='区間 '+(i/10+1)+'　'+(i+1)+'〜'+Math.min(a.length,i+10)+'　'+label(a[Math.min(a.length,i+10)-1])+' まで'
    select.append(opt)
   }
-  select.value=String(Math.min(prev,Math.floor((a.length-1)/10)))
+  select.value=String(a.length<=10||prev>=Math.ceil(a.length/10)?-1:prev)
   pinPlan();updateSteps()
-  el('clear').hidden=!origin;el('route').disabled=pins.length<2
+  el('route').disabled=pins.length<2
   const opts=mode()==='short'?[]:['tolls','living','ferries'].flatMap((k,i)=>conditions[k]?[['有料道路回避','生活道路回避','フェリー回避'][i]]:[])
-  text('meta',['経由地 '+via.length+' か所',NavCore.modes[mode()][0],...opts].join('　／　'))
-  text('summary',!origin&&via.length?'最初の経由地からゴールまでを計算します。':'')
+  text('meta',['全 '+a.length+' 地点',NavCore.modes[mode()][0],...opts].join('　／　'))
+  text('summary','')
   el('route').hidden=pins.length<2
   lines();view.setPlan([],pins);fit()
  }
@@ -520,51 +500,26 @@
    }
    if(controller!==task)return
    route=result
-   text('summary',(origin?'S':'1')+' → G　'+route.km.toFixed(1)+' km　約'+Math.ceil(route.seconds/60)+'分'+(route.hasFerry?'（フェリーあり）':''))
+   text('summary','1 → '+pins.length+'　'+route.km.toFixed(1)+' km　約'+Math.ceil(route.seconds/60)+'分'+(route.hasFerry?'（フェリーあり）':''))
    lines();view.setPlan(route.points,pins);fit()
   }catch{if(controller===task){route=null;view.setPlan([],pins);lines();text('summary','道路ルートを取得できません。地点のみ表示しています。')}}
   finally{if(controller===task){task=null;el('route').disabled=false}}
  }
  el('vehicle').onchange=()=>{if(mode()!==course.plan.mode){course.plan.mode=mode();dirty=true}refresh()}
- el('clear').onclick=()=>{origin=null;dirty=true;refresh()}
  el('fit').onclick=()=>{fit();if(editing!==null&&pins.length)pickMapPoint(view.center)}
  el('plus').onclick=()=>view.setZoom(view.zoom+1)
  el('minus').onclick=()=>view.setZoom(view.zoom-1)
- el('print').onclick=()=>window.print()
- function courseCsv(){
-  const quote=value=>'"'+String(value).replace(/^(?=\s*[=+@-])/,"'").replaceAll('"','""')+'"'
-  const {title,plan}=documentForPhone(true)
-  const rowsForPhone=phoneStops().map((p,i,arr)=>({...p,label:i===arr.length-1?'G':String(i+1)}))
-  const start=partNumber()?allStops()[partNumber()*10-1]:origin
-  if(start)rowsForPhone.unshift({...start,label:'S'})
-  const extra=[title,plan.mode,...flags.map(k=>plan.conditions[k])]
-  const rows=[['順番','地点名','住所','緯度','経度','コース名','検索条件','有料道路回避','フェリー回避','生活道路回避'],
-   ...rowsForPhone.map(p=>[p.label,label(p),p.address||'',p.lat,p.lon,...extra])]
-  return '\ufeff'+rows.map(row=>row.map(v=>typeof v==='number'?v:quote(v)).join(',')).join('\r\n')
- }
- async function downloadCourse(zip){
-  if(editing!==null||!course?.plan.goal)return
-  const name=course.title.replace(/[\\/:*?"<>|]/g,'_').slice(0,80)
-  const suffix=course.plan.via.length>9?'-'+String(partNumber()+1).padStart(2,'0'):''
-  const csv=courseCsv()
-  try{
-   const blob=zip?(await RideZip.packArchive({'course.csv':csv})).blob
-    :new Blob([csv],{type:'text/csv;charset=utf-8'})
-   const a=document.createElement('a'),url=URL.createObjectURL(blob)
-   a.download=name+suffix+(zip?'.zip':'.csv');a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
-  }catch{text('error','保存できませんでした。別の形式をお試しください。')}
- }
- el('csv').onclick=()=>downloadCourse(false)
- el('zip').onclick=()=>downloadCourse(true)
  async function load(file){
   if(!file)return
   const id=++serial
   let data
-  try{data=await readBikeCourse(file,true)}catch{if(id===serial)text('error','読み込めません。BikeLoggerで書き出したコースのJSONファイルを選んでください。');return}
+  try{data=await readBikeCourse(file,true)}catch{if(id===serial)text('error','読み込めません。BikeLoggerで保存したコースを選んでください。');return}
   if(id!==serial||!confirmReplace())return
   if(data.plan.mode==='curvy')el('vehicle').value='bike'
   finishEdit();dirty=false
-  el('part').value='0';course=data;origin=data.previewStart||null;text('error','');text('name',data.title)
+  el('part').value='-1';course=data
+  if(data.previewStart)course.plan.via.unshift(data.previewStart)
+  text('error','');text('name',data.title)
   el('empty').hidden=true;el('sheet').hidden=false;refresh()
  }
  el('pick').onclick=el('open').onclick=()=>el('file').click()
