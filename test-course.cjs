@@ -31,6 +31,17 @@ const tick=()=>new Promise(r=>setImmediate(r))
 ;(async()=>{
  els.demo.onclick();await tick()
  assert.equal(els.list.children.length,3);assert.equal(view.pins.map(p=>p.label).join(','),'1,2,3')
+ assert.match(read('course.html'),/id="route"[^>]*>表示<\/button><button[^>]*id="save">保存/)
+ function checkStreet(){
+  els.list.children.forEach((row,i)=>{
+   const link=row.children[2],url=new URL(link.href),p=view.pins[i]
+   assert.equal(url.searchParams.get('map_action'),'pano')
+   assert.equal(url.searchParams.get('viewpoint'),p.lat+','+p.lon)
+   assert.equal(link.target,'_blank')
+   assert.match(link.innerHTML,/ストリートビュー/)
+  })
+ }
+ checkStreet()
  assert.equal(els.steps.children[0].textContent,'現在地')
  assert.equal(els.steps.children[1].title,'先頭に追加')
  assert.equal(view.points.length,0)
@@ -38,6 +49,7 @@ const tick=()=>new Promise(r=>setImmediate(r))
  view.options.onLongPress({lat:35,lon:137});assert.equal(view.pins.length,3);els.steps.children.find(b=>b.className==='insert').onclick();assert.equal(view.pins[0].lat,35)
  await els.route.onclick();assert.match(els.summary.textContent,/2.0 km/);assert.equal(view.points.length,4)
  assert.equal(view.pins.length,4)
+ checkStreet()
  events.drop({preventDefault(){},dataTransfer:{files:[new Blob(['{}'])]}});await tick()
  assert.match(els.error.textContent,/読み込めません/);assert.equal(view.pins.length,4)
  els.create.onclick()

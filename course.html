@@ -160,6 +160,21 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
  .editing #search{grid-row:2}.editing #mapPane{grid-row:3}.editing #searchStatus{grid-row:4}.editing #matches{grid-row:5}.editing #pointForm{grid-row:6}
 }
 @media print{#steps,#target,#orderActions,#search,#placeStreet,#placeCard{display:none!important}}
+#courseActions{flex-wrap:nowrap;gap:6px;margin-top:10px}
+#courseActions>*{min-width:0;min-height:44px;padding:8px 6px}
+#courseActions select{flex:1.5 1 105px}
+#courseActions button{flex:1 0 58px}
+#courseActions #route{background:white;color:#086988}
+#courseActions #route:hover{background:#def4fa}
+#list .leg{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid #d6e1e7}
+.leg .stop{padding:5px 0;border:0;gap:6px;min-width:0}
+.leg .stop div{min-width:0}
+.leg .actions{grid-column:1/-1;grid-row:2;margin:0;display:grid;grid-template-columns:1fr 44px 44px 1fr}
+.leg .actions button{min-height:40px;padding:4px}
+.legStreet{grid-column:2;grid-row:1;display:block;background:#153651;color:white;text-align:center;font:600 11px/22px system-ui;text-decoration:none;border-radius:9px;overflow:hidden}
+.legStreet svg{display:block;width:100%;height:auto}
+.legStreet:hover,.legStreet:focus-visible{outline:2px solid #087493;outline-offset:2px}
+@media print{#list .leg{display:block}.legStreet,.leg .actions{display:none}}
 </style>
 <header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a id="back" style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
 <input type="file" hidden id="file" accept=".zip,application/zip,.json,application/json">
@@ -174,9 +189,9 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <small>保存したコースをそのまま開けます。GPSは不要です。<br>ファイルは端末内で開き、国内は地理院地図・航空写真、海外は OpenStreetMap を表示します。</small>
 </section>
 <section id="sheet" hidden>
-<div class="line"><h1 id="name"></h1><nav><button id="navigate" class="primary" hidden>Android版に送ってナビ</button><button class="primary" id="save">保存</button></nav></div>
+<div class="line"><h1 id="name"></h1><nav><button id="navigate" class="primary" hidden>Android版に送ってナビ</button></nav></div>
 
-<div id="saveStatus" role="status"></div><div id="meta"></div><label id="parts" hidden>保存する範囲 <select id="part"></select><small>スマホのナビは10地点ずつ使えます。全体はこの画面で開けます。</small></label>
+<div id="meta"></div><label id="parts" hidden>保存する範囲 <select id="part"></select><small>スマホのナビは10地点ずつ使えます。全体はこの画面で開けます。</small></label>
 <div class="grid" id="courseGrid">
 <section class="panel">
 <div id="order"><small>＋ で追加　⠿ をタップまたはドラッグで移動</small><nav id="steps" aria-label="入力する地点">
@@ -202,9 +217,9 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <label><input type="checkbox" id="tolls">有料道路回避</label>
 <label><input type="checkbox" id="ferries">フェリー回避</label>
 <label><input type="checkbox" id="living">生活道路回避</label>
-</details><nav><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route" title="道路ルートを地図に表示">表示</button></nav>
+</details><nav id="courseActions"><select id="vehicle" aria-label="車種"><option value="bike">二輪車</option><option value="car">普通自動車</option></select><button class="primary" id="route" title="道路ルートを地図に表示">表示</button><button class="primary" id="save">保存</button></nav>
 
-<div id="summary" role="status"></div>
+<div id="saveStatus" role="status"></div><div id="summary" role="status"></div>
 
 <button id="detailsButton" aria-expanded="false">行程の詳細</button><div id="list"></div></div></section>
 <div id="mapPane">
@@ -224,6 +239,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 </nav>
 </aside></div>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.70</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.70"></script><script src="course-file.js?bl=0.2.70"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.70"></script><script src="course-view.js?bl=0.2.70"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.71</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.71"></script><script src="course-file.js?bl=0.2.71"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.71"></script><script src="course-view.js?bl=0.2.71"></script>
 </html>

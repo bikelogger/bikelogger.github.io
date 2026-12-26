@@ -350,8 +350,18 @@
   streetLink(p)
   el('placeCard').hidden=false
  }
- function streetLink(p){
-  el('placeStreet').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(p.lat+','+p.lon)+'&pitch=0&fov=90'
+ function panoramaUrl(p){
+  return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(p.lat+','+p.lon)+'&pitch=0&fov=90'
+ }
+ function streetLink(p){el('placeStreet').href=panoramaUrl(p)}
+ function legStreet(p){
+  const link=document.createElement('a')
+  link.className='legStreet';link.href=panoramaUrl(p)
+  link.target='_blank';link.rel='noopener noreferrer'
+  link.title=label(p)+' 周辺のストリートビューを開く（別タブ）'
+  link.setAttribute('aria-label',link.title)
+  link.innerHTML='<svg viewBox="0 0 96 38" aria-hidden="true"><path fill="#d6edf7" d="M0 0h96v38H0z"/><path fill="#89bfa9" d="M0 20 19 9l14 9 8-4 13 6L75 7l21 12v19H0z"/><path fill="#566f84" stroke="white" stroke-width="2" d="M19 40 45 18h6l26 22"/><path stroke="white" stroke-width="2" stroke-dasharray="5 4" d="M48 39V21"/><path d="m18 20-7 6 7 6m-7-6h15m52-6 7 6-7 6m7-6H70" stroke="#143953" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>ストリートビュー ↗'
+  return link
  }
  function edit(index,pos=course.plan.via.length){
   awaitingPick=false
@@ -611,8 +621,8 @@
    }
    for(const value of details){const small=document.createElement('small');small.textContent=value;box.append(small)}
    btn.className='stop';btn.append(n,box);btn.onclick=()=>view.fit([p]);const row=document.createElement('div')
-   row.append(btn)
-   row.append(buttons(i,pins.length))
+   row.className='leg'
+   row.append(btn,buttons(i,pins.length),legStreet(p))
    el('list').append(row)
   })
  }
