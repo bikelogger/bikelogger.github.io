@@ -39,6 +39,8 @@ async function check(pkg){
  assert.equal(location.href,url)
  assert.ok(url.startsWith('intent://course/'+key+'/')&&url.endsWith(';scheme=bikelogger;package='+pkg+';end'))
  const parsed=JSON.parse(Buffer.from(url.split('#')[0].split('/').at(-1),'base64url'))
+ assert.deepEqual(saved.previewStart,{lat:34,lon:139,name:'出発地',address:''})
+ delete saved.previewStart
  assert.deepEqual(parsed,saved)
  assert.equal(parsed.plan.via.length,2)
  assert.equal(parsed.plan.goal.name,'三ヶ日周辺')

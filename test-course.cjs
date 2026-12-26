@@ -97,6 +97,65 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(view.pins[0].lon,137.72)
  assert.equal(view.pins[1].lon,138)
  assert.equal(view.pins[2].lon,139.1)
+ els.create.onclick()
+ put('民宿',36)
+ const stops=['三方原霊園','設楽のファミマ','茶臼山グリーンパーク','ひまわりの湯向いの酒屋','妻籠宿','開田高原の蕎麦屋','展望台','休憩']
+ for(const [i,name] of stops.entries()){els.viaStep.onclick();put(name,34+i/10)}
+ const names=()=>Array.from(view.pins,p=>p.name)
+ assert.deepEqual(names(),[...stops,'民宿'])
+ els.steps.children[3].onclick()
+ put('途中追加',35)
+ assert.equal(names()[1],'途中追加')
+ els.steps.children[4].onclick()
+ assert.equal(els.pointName.value,'途中追加')
+ put('編集済み',35)
+ const cards=()=>els.steps.children.filter(b=>b['data-slot'])
+ els.steps.querySelector=()=>null
+ cards()[1].onkeydown({key:'ArrowUp',altKey:true,preventDefault(){}})
+ assert.deepEqual(names().slice(0,3),['編集済み',...stops.slice(0,2)])
+ // Drag by touch handle, then drag back with the mouse.
+ for(const pointerType of ['touch','mouse']){
+  const rows=cards()
+  scope.requestAnimationFrame=()=>1
+  scope.cancelAnimationFrame=()=>{}
+  els.steps.querySelectorAll=()=>rows
+  els.steps.getBoundingClientRect=()=>({top:0,bottom:300,left:0,right:250})
+  rows.forEach((row,i)=>{
+   row.setPointerCapture=()=>{}
+   row.dataset={slot:String(row['data-slot'])}
+   row.getBoundingClientRect=()=>({top:i*70+10,bottom:i*70+60})
+   row.classList={add(){},remove(){}}
+  })
+  const first=rows[0],evt={pointerId:1,clientX:100,clientY:35,button:0,isPrimary:true,pointerType,target:first.children[2]}
+  first.onpointerdown(evt)
+  first.onpointermove({...evt,clientY:105})
+  first.onpointerup({...evt,type:'pointerup',clientY:105})
+  assert.equal(names()[0],pointerType==='touch'?stops[0]:'編集済み')
+ }
+ delete els.steps.getBoundingClientRect
+ assert.ok(els.parts.hidden)
+ els.viaStep.onclick();put('夕食',35)
+ assert.equal(els.parts.hidden,false)
+ assert.equal(els.part.children.length,2)
+ els.csv.onclick()
+ assert.match(await output.text(),/"G","夕食"/)
+ els.part.value='1'
+ els.csv.onclick()
+ assert.match(await output.text(),/"S","夕食".*\r\n"G","民宿"/)
+ els.save.onclick()
+ const full=output
+ await assert.rejects(vm.runInNewContext('readBikeCourse(blob)',{...scope,blob:full}))
+ const readBack=await vm.runInNewContext('readBikeCourse(blob,true)',{...scope,blob:full})
+ assert.equal(readBack.plan.via.length,10)
+ assert.equal(readBack.plan.goal.name,'民宿')
+ view.options.onLongPress({lat:34,lon:137})
+ NavCore.calculate=async pts=>{
+  assert.ok(pts.length<=11)
+  return {points:pts,km:1,seconds:120,distances:pts.map((_,i)=>i*1000),roadStops:pts.slice(1).map((_,i)=>({shapeIndex:i+1}))}
+ }
+ await els.route.onclick()
+ assert.match(els.summary.textContent,/2.0 km/)
+ assert.equal(view.points.length,12)
  console.log('PC routing, mobile bypass, preview, optional start, road route, CSV, invalid drop passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
 for(const page of ['index.html','course.html']){
