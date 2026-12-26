@@ -165,7 +165,7 @@ const TrafficUI=(()=>{
   if(!activeIndex||performance.now()/1000-monitor.last>3.5)return data
   const hit=monitor.notice,atTurn=navActive&&hit&&data?.turnMeters>=0&&Math.abs(hit.meters-data.turnMeters)<=22&&!data.finalApproach
   const mid=hit&&settings.diagrams&&!atTurn&&(!navActive||data?.turnMeters==null||data.turnMeters<0||hit.meters<data.turnMeters)
-  if(mid)return {...data,turnMeters:hit.meters,turnAngle:null,turnDirection:hit.rail?'踏切':'止まれ（推定）',finalApproach:false,traffic:true,diagram:{center:hit.point,heading:hit.heading,line:hit.shape,marker:hit.vehicle,markerHeading:0},trafficSigns:symbols({center:hit.point,heading:hit.heading,line:hit.shape})}
+  if(mid)return {...data,turnMeters:hit.meters,turnAngle:null,turnDirection:hit.rail?'踏切':'止まれ（推定）',finalApproach:false,traffic:true,diagram:{center:hit.point,heading:hit.heading,line:hit.shape,marker:hit.vehicle,markerHeading:0},trafficSigns:symbols({center:hit.point,heading:hit.heading,line:hit.shape}).filter(s=>navActive||!s.rail)}
   if(data?.diagram&&navActive&&settings.diagrams)return {...data,trafficSigns:symbols(data.diagram)}
   return data
  }

@@ -8,7 +8,7 @@ async function enableOffline(){
   function busy(){
     if(typeof LogFolder!=='undefined'&&LogFolder.busy)return true
     if(typeof phase!=='undefined'&&phase)return true
-    if(typeof r!=='undefined'&&r&&!r.deleted&&!r.demo&&!r.noLog){
+    if(typeof r!=='undefined'&&r&&!r.deleted&&!r.demo){
       if(typeof saved!=='undefined'&&!saved)return true
       if([r.normal,r.detail,r.extra].some(unfinished))return true
     }

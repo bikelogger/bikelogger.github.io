@@ -74,7 +74,7 @@ for(const tag of tags){
  }
  const info=d.table[Object.keys(d.table).find(k=>k.startsWith('モーション・GPSの取得'))]
  for(const id of ['Open-Meteo','Photon','Overpass','Valhalla','GitHub','OpenStreetMap','LogViewer','ZIP','CSV','STOP'])assert.ok(info.includes(id),tag+' '+id)
- for(const label of ['バージョン 0.2.72','保存完了　ride.zip','経由地 2','一時停止 45m','50m先、次の交差点を右','最大バンク角、32度']){
+ for(const label of ['バージョン 0.2.73','保存完了　ride.zip','経由地 2','一時停止 45m','50m先、次の交差点を右','最大バンク角、32度']){
   const msg=L.resolve(label)
   assert.equal(msg.lang,tag)
   assert.doesNotMatch(msg.text,/undefined|null|[{}]/)

@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.72',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.73',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -566,8 +566,22 @@ function interruption(code){
   else localStorage.removeItem(interruptionKey)
  }catch{}
 }
+// Only a successfully flushed normal ride can replace the previous rolling ride.
+// Legacy, imported, interrupted and explicitly archived rides are never selected.
+async function rotateRide(x){
+ if(!x.overwrite||!x.normal?.persisted||x.demo||x.deleted)return
+ const key='blLatestComplete'
+ try{
+  const id=Number(localStorage.getItem(key))
+  const prior=JSON.parse(localStorage.getItem(prefix+id)||'null')
+  localStorage.setItem(key,String(x.id))
+  if(!Number.isSafeInteger(id)||id<=0||id===x.id||prior?.id!==id||prior.overwrite!==true||!prior.normalLog)return
+  localStorage.removeItem(prefix+id)
+  await Promise.all([id,-id,'events:'+id].map(part=>DetailStore.driver.remove(part)))
+ }catch{/* A storage failure must not undo the newly saved ride. */}
+}
 function save(x=r){
- if(x.noLog||x.deleted||x.extra?.deleted||x.detail?.deleted||x.normal?.deleted)return
+ if(x.deleted||x.extra?.deleted||x.detail?.deleted||x.normal?.deleted)return
  try{
   const {detail,normal,extra,rows,meter,carSample,loggedCarTime,...summary}=x
   if(extra){summary.extraCount=extra.count;summary.extraDropped=extra.dropped}
@@ -606,12 +620,12 @@ function tick(force=false,event='',reason=''){
  trace.push([t,bank]);while(trace.length&&trace[0][0]<t-30000)trace.shift()
  if(!document.hidden&&event!=='lifecycle')render()
  const logAxis=attitude?.lastOutput?.source+':'+attitude?.lastOutput?.primary.mode
- if(!preview&&!r.demo&&!r.noLog&&(force||(!session?.stopConfirmed||r.detail)&&(s>=r.next||r.carSample&&r.carSample.t!==r.loggedCarTime||(t-lastLogTime>=100-1e-6&&(finite(bank)&&(!finite(lastLogBank)||Math.abs(bank-lastLogBank)>=.5)||logAxis!==lastLogAxis||mode!==normalMode||!!r.detail))))){
+ if(!preview&&!r.demo&&(force||(!session?.stopConfirmed||r.detail)&&(s>=r.next||r.carSample&&r.carSample.t!==r.loggedCarTime||(t-lastLogTime>=100-1e-6&&(finite(bank)&&(!finite(lastLogBank)||Math.abs(bank-lastLogBank)>=.5)||logAxis!==lastLogAxis||mode!==normalMode||!!r.detail))))){
   const p=fix&&t-fix<6000?prev:null
   r.normal.append([new Date().toISOString(),s.toFixed(2),mode,bank?.toFixed(2),speed?.toFixed(1),r.m.toFixed(1),p?.lat,p?.lon,p?.acc,rate,r.samples,Math.round(r.gap),r.gaps,r.valid?r.left.toFixed(2):null,r.valid?r.right.toFixed(2):null,(isCarRide()?r.carSample?.rawF:forward)?.toFixed(isCarRide()?5:3),session?.status??'',session?.zeroCount??'',session?.frozen?1:0,document.hidden?0:1,event,String(reason).replace(/[\r\n,]/g,' '),p?.gpsId,p?.gpsElapsed>=0?p.gpsElapsed.toFixed(6):'',p?.gpsHeading,p?.gpsSpeed,finite(bank)&&finite(attitude?.lastOutput?.confidence)?attitude.lastOutput.confidence.toFixed(4):'',...(isCarRide()?[r.carSample?.rawRight.toFixed(5)]:[])].join(','))
   r.loggedCarTime=r.carSample?.t;r.next=s+1;lastLogTime=t;lastLogBank=bank;lastLogAxis=logAxis;normalMode=mode
  }
- if(!preview&&!r.demo&&!r.noLog&&(s>=r.flush||event==='lifecycle')){if(event!=='stop')interruption(event==='lifecycle'?reason:'LIVE')
+ if(!preview&&!r.demo&&(s>=r.flush||event==='lifecycle')){if(event!=='stop')interruption(event==='lifecycle'?reason:'LIVE')
   r.flush=s+saveIntervalSec;r.detail?.flush();r.normal?.flush();r.extra?.flush();save()}
 }
 async function begin(demo,checking=false){
@@ -621,11 +635,11 @@ async function begin(demo,checking=false){
  preview=checking;departed=false
  if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
  mount.moving=0
- const id=rideId(),noLog=!demo&&!checking&&logFolder()?.enabled===false
- r={id,noLog,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!noLog&&!demo&&!checking),normal:newNormal(id,!noLog&&!demo&&!checking),detail:newDetail(id,!noLog&&!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec}
+ const id=rideId(),overwrite=logFolder()?.overwrite!==false
+ r={id,overwrite,vehicle:carMode?'car':'bike',normalHeader:carMode?normalHeader+',right_g':normalHeader,idTime:now(),tick:now(),demo,seconds:0,extra:newEvents(id,!demo&&!checking),normal:newNormal(id,!demo&&!checking),detail:newDetail(id,!carMode&&!checking&&!demo&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,left:0,right:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec}
  const current=r
  for(const d of [r.detail,r.normal,r.extra])if(d)d.onCommitted=()=>save(current)
- trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');if(!r.noLog)interruption('LIVE');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
+ trace=[];speed=prev=null;fix=0;bankFix=null;gpsFixId=0;reset();if(isCarRide()){r.meter=new CarMeter(r.idTime,!!$('carReverse')?.checked);session=null;$('zero').disabled=true;put('note','GPS記録・ナビ開始／測位待ち')}refreshDev();if(!demo&&!checking){detailEvent('start','USER_BUTTON');interruption('LIVE');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}}
  put('state',demo?'● DEMO':preview?'準備中':'● REC')
  if(!preview){put('start','STOP');$('start').classList.add('stop')}
  gpsText='GPS 待機中'
@@ -670,15 +684,10 @@ function stop(reason){
  if(r.demo||preview){preview=false;forward=null;r=null;put('note','端末を固定し START');bank=speed=rate=null;trace=[];render();put('time','00:00:00');put('imu','IMU　未測定');put('stats','直近30秒の傾き　／　上が右、下が左');put('state','● 待機中');put('note','計測準備でセンサー確認 ／ START で記録');if(typeof uiSync==='function')uiSync();return}
  r.reason=reason==='USER_BUTTON'?'停止':reason
  const ended=r
- if(!ended.noLog)interruption(null)
- if(ended.noLog){
-  rideVoice()?.clear();rideVoice()?.show('計測を終了しました。')
-  put('note','計測終了 ／ LOG OFF');r=null;bank=speed=rate=forward=null;trace=[];prev=null;render()
-  return
- }
+ interruption(null)
  if(!r.samples&&!r.points){put('state','● データなし');put('note','センサー・GPS とも未取得のため保存しませんでした');try{localStorage.removeItem(prefix+r.id)}catch{};ended.deleted=true;rideVoice()?.clear();rideVoice()?.show('保存に失敗しました。');detailRecorders.delete(ended.id);ended.detail?.remove().catch(()=>{});eventRecorders.delete(ended.id);ended.extra?.remove().catch(()=>{});normalRecorders.delete(ended.id);ended.normal?.remove().catch(()=>{});if(typeof uiSync==='function')uiSync();return}
  rideVoice()?.stop();save();put('state','● 記録終了');put('note',(reason==='USER_BUTTON'?'停止':reason)+(saved?'　／　記録を保存しています':'　／　保存できません。今すぐ ZIP を取得してください')+(ended.detail?.error?'　／　詳細を含むZIPを今すぐ取得してください':''))
- const exportZip=reason==='USER_BUTTON'?logFolder()?.reserve(ended):null
+ const exportZip=reason==='USER_BUTTON'?logFolder()?.reserve(ended,true):null
  Promise.all([ended.normal?.flush(),ended.detail?.flush(),ended.extra?.flush()]).then(async()=>{
   const external=exportZip?await exportZip(()=>makeRideArchive(ended)):null
   if(ended.deleted||ended.extra?.deleted||ended.detail?.deleted||ended.normal?.deleted)return
@@ -686,8 +695,9 @@ function stop(reason){
   if(ended.detail&&!ended.detail.error&&!ended.detail.rows.length)detailRecorders.delete(ended.id)
   if(ended.extra&&!ended.extra.error&&!ended.extra.rows.length)eventRecorders.delete(ended.id)
   if(ended.normal&&!ended.normal.error&&!ended.normal.rows.length)normalRecorders.delete(ended.id)
+  const ok=metadataSaved&&[ended.normal,ended.detail,ended.extra].filter(Boolean).every(d=>!d.error&&!d.dropped&&!d.rows.length&&d.persisted===d.count)
+  if(ok&&external!==false)await rotateRide(ended)
   if(r===ended&&!phase){
-   const ok=metadataSaved&&[ended.normal,ended.detail,ended.extra].filter(Boolean).every(d=>!d.error&&!d.dropped&&!d.rows.length&&d.persisted===d.count)
    const message=external===false?(ok?'フォルダに保存できません。ブラウザ内に保存しました。':'保存に失敗しました。'):
     external&&!ok?'ZIPを保存しました。ブラウザ内の保存に失敗しました。':ok?'記録を保存しました。':'保存に失敗しました。'
    rideVoice()?.show(message);put('note',message)
@@ -715,7 +725,7 @@ function historyList(){
  const list=$('logs');list.replaceChildren()
  let all=[]
  try{for(const k of Object.keys(localStorage))if(k.startsWith(prefix))all.push(JSON.parse(localStorage.getItem(k)))}catch{}
- if(r&&!r.noLog&&!r.demo&&!r.deleted&&(!saved||r.normal?.count||r.detail?.count)){all=all.filter(x=>x.id!==r.id);all.push(r)}
+ if(r&&!r.demo&&!r.deleted&&(!saved||r.normal?.count||r.detail?.count)){all=all.filter(x=>x.id!==r.id);all.push(r)}
  put('count',all.length+' 件')
  for(const x of all.sort((a,b)=>b.id-a.id)){
   const el=document.createElement('div');el.className='log'
@@ -783,13 +793,13 @@ function startLogging(){
  if(!preview)return phase?stop('USER_BUTTON'):begin(false)
  preview=false
  if(typeof RideMap!=='undefined')try{RideMap.start(true)}catch(e){console.warn('map display:',e)}
- const t=now(),id=rideId(),noLog=logFolder()?.enabled===false
- Object.assign(r,{id,noLog,normalHeader,idTime:t,tick:t,extra:newEvents(id,!noLog),normal:newNormal(id,!noLog),detail:newDetail(id,!noLog&&devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec,first:null,latest:null,valid:false})
+ const t=now(),id=rideId(),overwrite=logFolder()?.overwrite!==false
+ Object.assign(r,{id,overwrite,normalHeader,idTime:t,tick:t,extra:newEvents(id,true),normal:newNormal(id,true),detail:newDetail(id,devEnabled&&$('detailEnabled')?.checked),rows:[],m:0,seconds:0,left:0,right:0,accel:0,brake:0,points:0,samples:0,gaps:0,gap:0,next:0,flush:saveIntervalSec,first:null,latest:null,valid:false})
  delete r.liftSeconds
  prev=null;trace=[];events=[];rate=null
  if(!fix||t-fix>3000){speed=null;fix=0}
  for(const d of [r.detail,r.normal,r.extra])if(d){const current=r;d.onCommitted=()=>save(current)}
- reset();bankFix=null;detailEvent('start','USER_BUTTON');if(!r.noLog)interruption('LIVE');save();rideVoice()?.start(r.noLog);forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
+ reset();bankFix=null;detailEvent('start','USER_BUTTON');interruption('LIVE');save();rideVoice()?.start();forecast?.start(r.idTime/1000,$('weatherEnabled').checked);if(typeof NavUI!=='undefined')try{if(!isCarRide()&&typeof TrafficCore!=='undefined'&&typeof CurveUI!=='undefined'&&CurveUI.learn)styleLearner=new TrafficCore.RidingStyleLearner();NavUI.start()}catch(e){console.warn('nav start:',e)}
  refreshDev()
  put('state','● REC');put('start','STOP');$('start').classList.add('stop')
  tick(true,'start','USER_BUTTON')
@@ -811,7 +821,7 @@ async function requestWake(){
 }
 // An overlay or a page transition must never behave like the user's STOP.
 function checkpoint(reason){
- if(!phase||r.demo||preview||r.noLog)return
+ if(!phase||r.demo||preview)return
  detailEvent('lifecycle',reason)
  tick(true,'lifecycle',reason)
 }

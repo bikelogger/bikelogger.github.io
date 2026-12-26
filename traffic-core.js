@@ -149,7 +149,7 @@ class RidingStyleLearner extends BrakeLearner{
 }
 class Monitor{
  constructor(){this.reset()}
- clear(){this.reference=this.wasRef=false;this.speed=this.candidate=this.notice=this.passive=this.change=null;this.upcoming=[];this.misses=0}
+ clear(){this.headingFix=this.limitFix=null;this.reference=this.wasRef=false;this.speed=this.candidate=this.notice=this.passive=this.change=null;this.upcoming=[];this.misses=0}
  reset(){this.clear();this.stable=null;this.heard=new Map();this.last=-Infinity}
  update(index,p,h,nav,settings,now){
   this.change=null
@@ -158,16 +158,22 @@ class Monitor{
   if(p.t-this.last>3.5)this.clear()
   this.last=p.t
   const moving=finite(p.speed)&&p.speed>=7.2,bearingOk=finite(h)&&moving
-  const candidate=(settings.speed||settings.speedVoice)&&bearingOk&&p.acc<=9?index.speed(p,h):null
+  if(bearingOk&&p.acc<=9)this.headingFix={...p,h}
+  const heading=this.headingFix&&distance(this.headingFix,p)<=20?this.headingFix.h:null
+  const hold=finite(p.speed)&&p.speed<15&&this.limitFix&&distance(this.limitFix,p)<=20
+  if(!bearingOk&&!hold)this.speed=null
+  const candidate=(settings.speed||settings.speedVoice)&&finite(heading)&&p.acc<=9?index.speed(p,heading):null
   const ref=!!index.reference
   if(candidate!=null&&candidate===this.candidate&&this.wasRef===ref){
    this.reference=ref
-   if(this.stable!=null&&candidate!==this.stable&&settings.speedVoice)this.change=candidate
+   if(bearingOk||!this.limitFix)this.limitFix={...p}
+   if(bearingOk&&this.stable!=null&&candidate!==this.stable&&settings.speedVoice)this.change=candidate
    this.stable=candidate;this.speed=settings.speed?candidate:null;this.misses=0
-  }else if(bearingOk&&candidate==null&&++this.misses>=2)this.speed=null
+  }else if(bearingOk&&candidate==null&&++this.misses>=2&&!hold)this.speed=null
   this.candidate=candidate;this.wasRef=ref
   const before=this.passive
-  this.passive=!nav.active&&!nav.arrived&&(settings.diagrams||settings.stopVoice)&&bearingOk&&p.acc<=9?index.passive(p,h):null
+  this.passive=!nav.active&&!nav.arrived&&(settings.diagrams||settings.stopVoice)&&finite(heading)&&p.acc<=9?index.passive(p,heading):null
+  if(this.passive?.rail)this.passive=null
   const confirmed=this.passive&&before&&same(this.passive.point,before.point)&&this.passive.meters<=before.meters+1
   this.upcoming=nav.arrived?[]:nav.active?(nav.route?index.notices(p,nav.route,nav.progress):[]):confirmed?[this.passive]:[]
   this.notice=this.upcoming[0]??null

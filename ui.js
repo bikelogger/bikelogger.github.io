@@ -154,16 +154,15 @@ function uiSync(){
  uiShow('carUnavailable',false);uiDisable('carReverse',active)
  uiText('prepTitle',recording?'記録中':demo?'デモ':'記録準備')
  const isReady=!!(session?.zeroCount),axisReady=!!attitude?.lastOutput?.verified
- uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car||!uiGet('logSaving').checked)
+ uiText('referenceLabel',car?'重力方向':'基準姿勢');uiText('axisLabel',car?'G基準':'ロール軸');uiDisable('detailEnabled',active||car)
  uiFlag('referenceState',car?!!r?.carSample:isReady,car?(r?.carSample?'取得済':'静止待ち'):isReady?(session.frozen?'固定済':r?.liftSeconds!=null?'起こし補正済':session.stand.pending!=null?'静止待ち':'取得済'):active?'自動学習中':'待機')
  uiFlag('axisState',car?!!r?.carSample:axisReady,car?(r?.carSample?'取得済':'静止待ち'):axisReady?'確定済':recording?axisProgress():active?'学習中':'待機')
  const fresh=active&&!!fix&&now()-fix<=6000&&finite(speed)
  uiFlag('gpsState',fresh&&!demo,demo?'デモ':fresh?'受信中':'待機')
- const noLog=recording&&r?.noLog
- uiFlag('recordState',recording&&!noLog,noLog?'保存なし':demo?'デモ':recording?'記録中':preview?'準備中':'待機')
- const status=noLog?'LOG OFF':demo?'● DEMO':recording?'● REC':preview?'● PREP':'●'
+ uiFlag('recordState',recording,demo?'デモ':recording?'記録中':preview?'準備中':'待機')
+ const status=demo?'● DEMO':recording?'● REC':preview?'● PREP':'●'
  for(const id of ['state','settingsRec']){
-  const e=uiGet(id);e.textContent=status;e.classList.toggle('rec',!noLog&&(recording||demo));e.classList.toggle('prep',preview)
+  const e=uiGet(id);e.textContent=status;e.classList.toggle('rec',recording||demo);e.classList.toggle('prep',preview)
  }
  for(const id of ['start','settingsStart']){
   const e=uiGet(id);e.disabled=false;e.textContent=recording||demo?'STOP':'START';e.classList.toggle('stop',recording||demo)

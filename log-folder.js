@@ -25,7 +25,6 @@ const LogFolder=(()=>{
  function sync(){
   const locked=!!phase||editing||writing.size>0
   enabled.disabled=locked
-  get('logOffInfo').hidden=enabled.checked
   pick.disabled=reset.disabled=grant.disabled=locked||loading
   pick.hidden=!supported
   reset.hidden=!folder
@@ -69,7 +68,8 @@ const LogFolder=(()=>{
  reset.onclick=()=>change('reset')
  grant.onclick=()=>change('grant')
  enabled.checked=true
- enabled.onchange=()=>{sync();if(typeof uiSync==='function')uiSync()}
+ try{enabled.checked=localStorage.getItem('blOverwrite')!=='false'}catch{}
+ enabled.onchange=()=>{try{localStorage.setItem('blOverwrite',String(enabled.checked))}catch{}sync();if(typeof uiSync==='function')uiSync()}
  function filename(x){
   const d=new Date(x.id),two=n=>String(n).padStart(2,'0')
   return 'BL'+[d.getFullYear()%100,d.getMonth()+1,d.getDate()].map(two).join('')+'_'+
@@ -98,7 +98,7 @@ const LogFolder=(()=>{
   throw Error('同名ファイルが多すぎます')
  }
  // Reserve the destination before async chunk flushing, including during startup restore.
- function reserve(x){
+ function reserve(x,automatic=false){
   if(!supported||(!folder&&!loading)||writing.has(x.id))return null
   writing.add(x.id);sync()
   // Start a permission prompt within the STOP/retry gesture, before flushing.
@@ -119,7 +119,25 @@ const LogFolder=(()=>{
     const dir=folder,base=filename(x)
     note('ZIP保存中…')
     const {blob}=await make()
-    const save=()=>write(dir,base,blob)
+    const save=async()=>{
+     const name=await write(dir,base,blob)
+     if(automatic&&x.overwrite){
+      try{
+       const key='latestZip:'+dir.name
+       const previous=await storage(s=>s.get(key))
+       const file=await dir.getFileHandle(name),copy=await file.getFile()
+       await storage(s=>s.put({file,name,size:copy.size,mtime:copy.lastModified},key))
+       if(previous&&previous.name!==name){
+        const old=await dir.getFileHandle(previous.name)
+        if(await old.isSameEntry(previous.file)){
+         const check=await old.getFile()
+         if(check.size===previous.size&&check.lastModified===previous.mtime)await dir.removeEntry(previous.name)
+        }
+       }
+      }catch{/* Never delete an unidentifiable or changed archive. */}
+     }
+     return name
+    }
     const name=navigator.locks?await navigator.locks.request('bikelogger-zip',save):await save()
     note('保存完了　'+name)
     return true
@@ -131,6 +149,6 @@ const LogFolder=(()=>{
   }
  }
  sync()
- return {sync,reserve,ready,filename,get enabled(){return enabled.checked},get busy(){return editing||writing.size>0},
+ return {sync,reserve,ready,filename,get overwrite(){return enabled.checked},get busy(){return editing||writing.size>0},
   get chosen(){return !!folder},writing:id=>writing.has(id)}
 })()
