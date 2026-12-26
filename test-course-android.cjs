@@ -7,10 +7,12 @@ async function check(pkg){
  const node=()=>({setAttribute(k,v){this[k]=v},children:[],style:{},classList:{add(){},remove(){}},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},addEventListener(){},click(){this.onclick?.()}})
  const nodes=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],node()]))
  nodes.navigate.hidden=true
+ nodes.pointForm.reportValidity=()=>true
+ nodes.pointForm.requestSubmit=()=>nodes.pointForm.onsubmit({preventDefault(){}})
  const key='12345678-1234-1234-1234-123456789abc'
  const location={hash:'#android='+pkg+'&session='+key,search:'?vehicle=car'}
  let captured,map
- class View{constructor(opts){map=opts}fit(){}setPlan(){}}
+ class View{constructor(opts){map=opts}fit(){}setPlan(){}schedule(){}}
  vm.runInNewContext(script,{document:{createElement:node,getElementById:id=>nodes[id],body:node()},window:node(),
   location,URLSearchParams,URL:{createObjectURL(blob){captured=blob;return 'blob:test'}},TextEncoder,btoa,Blob,
   BikeMap:{View},NavCore,RideZip,setTimeout(){}})
@@ -22,7 +24,7 @@ async function check(pkg){
  assert.equal(nodes.sheet.hidden,false)
  nodes.mode.value='time';nodes.mode.onchange()
  nodes.ferries.checked=true;nodes.ferries.onchange()
- map.onLongPress({lat:34,lon:139})
+ map.onLongPress({lat:34,lon:139});nodes.useStart.onclick()
  await nodes.csv.onclick()
  const csv=await captured.text()
  assert.match(csv,/^"順番".*"生活道路回避"\r\n"S"/)
@@ -39,7 +41,7 @@ async function check(pkg){
  assert.equal(location.href,url)
  assert.ok(url.startsWith('intent://course/'+key+'/')&&url.endsWith(';scheme=bikelogger;package='+pkg+';end'))
  const parsed=JSON.parse(Buffer.from(url.split('#')[0].split('/').at(-1),'base64url'))
- assert.deepEqual(saved.previewStart,{lat:34,lon:139,name:'出発地',address:''})
+ assert.deepEqual(saved.previewStart,{lat:34,lon:139,name:'地点',address:''})
  delete saved.previewStart
  assert.deepEqual(parsed,saved)
  assert.equal(parsed.plan.via.length,2)

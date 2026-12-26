@@ -22,7 +22,7 @@ small,p,#meta{color:#506778}#empty p{margin:10px 0 22px}#empty small{display:blo
 .stop small{display:block;font-weight:400;margin-top:3px}.map{position:relative;min-height:480px;background:#dce7e9}
 canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
 .tools{position:absolute;top:12px;right:12px;gap:5px}.tools button{box-shadow:0 1px 4px #30465824}
-#credit,#tiles{position:absolute;bottom:0;font-size:12px;background:#fffd;padding:3px 6px}#tiles{right:0}
+#attribution,#tiles{position:absolute;bottom:0;font-size:12px;background:#fffd;padding:3px 6px}#tiles{right:0}
 #summary{font-size:17px;font-weight:700;color:#065f72;margin:12px 0 0}
 #error{color:#ac2139;font-weight:600;text-align:center}#error:empty{display:none}
 .panel p{font-size:13px;margin:8px 0}.line{justify-content:space-between}#meta{font-size:14px}
@@ -74,10 +74,23 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 #placeCard{position:static;transform:none;width:100%;box-shadow:0 2px 8px #14395312}
 #placeCard nav{margin-top:6px}
 #placeMaps{font-size:14px}
-#target,#centerPoint{display:none}
-.editing #target{display:block;position:absolute;top:50%;left:50%;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 2px white)}
-.editing #centerPoint{display:block;position:absolute;bottom:32px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#a61d33;color:#fff;box-shadow:0 2px 6px #122c4044;border:2px solid white;max-width:98%}
-#centerPoint:hover{background:#85152a}
+#target{display:block;position:absolute;top:50%;left:50%;width:38px;height:38px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 2px white)}
+#assign{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#assign button{min-height:43px;padding:5px 2px;font-size:14px}
+#assign [aria-pressed=true]{background:#086988;color:white}
+#assign button:hover{box-shadow:inset 0 0 0 2px #087693}
+#roles{background:white;padding:7px 10px;border:1px solid #d6e1e7;border-radius:12px}
+#editTitle{display:block;margin-bottom:5px;font-size:14px}
+#placeStreet{position:absolute;bottom:29px;right:9px;background:#153651;color:white;border-radius:9px;border:2px solid white;overflow:hidden;box-shadow:0 2px 8px #162e4099;font:600 10px/18px system-ui;text-align:center;text-decoration:none}
+#placeStreet svg{display:block;width:98px;height:47px}
+#placeStreet:hover{border-color:#ffbd41}
+#mapPane .tools{left:8px;right:8px}
+#mapPane .tools button{padding:7px 10px;min-height:40px}
+#layer{margin-right:auto}
+#attribution{max-width:100%;font-size:10px}
+#tiles:empty{display:none}
+#tiles{bottom:27px;left:4px;right:auto;max-width:55%;font-size:10px}
+#locationHint{display:block;margin:6px 0}
 #clear{font-size:13px;margin:8px 0}
 #mapPane .tools button{min-width:42px}
 #summary:empty{display:none}
@@ -101,15 +114,21 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
  .editing #mapPane .map{height:35dvh;min-height:240px}
  .editing .panel,.editing #editor{display:contents}
  .editing .grid{grid-template-columns:minmax(0,1fr);gap:5px;margin-top:4px}
- .editing #order{grid-row:1}.editing #editTitle{grid-row:2;font-size:14px}.editing #search{grid-row:3;margin:0}
- .editing #mapPane{grid-row:4}.editing #searchStatus{grid-row:5}.editing #matches{grid-row:6;max-height:22dvh}
- .editing #pointForm{grid-row:7;background:white;padding:8px 12px;border-radius:12px}
+ .editing #order{grid-row:1}.editing #search{margin:0}
+ .editing #matches{max-height:22dvh}
+ .editing #pointForm{background:white;padding:8px 12px;border-radius:12px}
  #placeCard{padding:7px 10px}#placeCard nav{margin-top:3px}
  #mapPane .tools{top:6px;right:6px}
  #sheet>.line nav{gap:5px;font-size:13px}
- #centerPoint{font-size:14px;bottom:25px}
+ #assign button{font-size:12px}
+ #mapPane .tools button{padding:5px 7px;font-size:13px}
+ #roles{padding:5px}
+ #placeStreet svg{width:88px;height:35px}
+ #steps{max-height:22dvh}
+ #mapPane{min-width:0}
+ .editing #search{grid-row:2}.editing #mapPane{grid-row:3}.editing #searchStatus{grid-row:4}.editing #matches{grid-row:5}.editing #pointForm{grid-row:6}
 }
-@media print{#steps,#target,#centerPoint,#placeCard{display:none!important}}
+@media print{#steps,#target,#roles,#search,#placeStreet,#placeCard{display:none!important}}
 </style>
 <header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a id="back" style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
 <input type="file" hidden id="file" accept=".json,application/json">
@@ -120,7 +139,7 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <h1>旅のコースを作成・確認</h1>
 <p>地図で行き先を選ぶか、コースファイルをここにドロップしてください。</p>
 <button id="create" class="primary">新しいコースを作る</button> <button id="pick">ファイルを選択</button> <button id="demo">浜名湖のサンプルを見る</button>
-<small>BikeLogger の .bikelogger.json に対応。GPSは不要です。<br>ファイルは端末内で開き、国内は地理院地図、海外は OpenStreetMap を表示します。</small>
+<small>BikeLogger の .bikelogger.json に対応。GPSは不要です。<br>ファイルは端末内で開き、国内は地理院地図・航空写真、海外は OpenStreetMap を表示します。</small>
 </section>
 <section id="sheet" hidden>
 <div class="line"><h1 id="name"></h1><nav><button id="navigate" class="primary" hidden>Android版に送ってナビ</button><button id="rename">名前を変更</button><button id="save">JSON保存</button><button id="csv">CSV保存</button><button id="zip">ZIP保存</button><button id="print">印刷・PDF</button></nav></div>
@@ -133,17 +152,16 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <button id="viaStep" type="button"><i>＋</i><span>経由地を追加</span></button>
 <button id="goalStep" type="button"><i>G</i><span>ゴール</span><small id="goalLabel">未設定</small></button>
 </nav></div>
-<div id="editor" hidden>
-<b id="editTitle"></b>
 <form id="search"><input id="query" placeholder="地名・施設名・住所" aria-label="地名・施設名・住所" maxlength="120"><button>検索</button></form>
+<div id="editor" hidden>
 <div id="searchStatus" role="status"></div><div id="matches" aria-label="検索候補"></div>
 
 <form id="pointForm">
-<small>地図を動かして赤い十字で指定するか、地点を長押ししてください。</small>
+<small id="locationHint">地図をドラッグ、または長押しで赤い十字を合わせます。</small>
 <label>地点名<input id="pointName" maxlength="100" placeholder="省略時は座標で表示"></label>
 <label>住所<input id="address" maxlength="200"></label>
 <div class="pair"><label>緯度<input type="number" step="any" min="-85" max="85" required id="lat"></label><label>経度<input type="number" step="any" min="-180" max="180" required id="lon"></label></div>
-<nav><button class="primary" id="apply">決定</button><button id="cancel" type="button">キャンセル</button></nav>
+<nav><button id="cancel" type="button">キャンセル</button></nav>
 </form></div>
 <div id="overview">
 <nav><button id="add">＋ 経由地</button><button id="append">＋ 次のゴール</button></nav>
@@ -158,18 +176,27 @@ details{margin:12px 0}summary{cursor:pointer;font-weight:600}#matches{max-height
 <p>出発地は経路の確認用です。スマホでは現在地から案内します。</p>
 <button id="clear" hidden>出発地を外す</button>
 <button id="detailsButton" aria-expanded="false">行程の詳細・削除</button><div id="list"></div></div></section>
-<div id="mapPane"><section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
-<div class="tools"><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
+<div id="mapPane">
+<div id="roles"><b id="editTitle" aria-live="polite"></b>
+<nav id="assign" aria-label="十字の位置を登録"><button id="useStart">出発地</button><button id="useVia">経由地</button><button id="useGoal">ゴール</button><button id="useNext">末尾に追加</button></nav></div>
+<section class="map"><canvas id="map" aria-label="コースの地図"></canvas>
+<div class="tools"><button id="layer">航空写真</button><button id="fit">全体</button><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div>
 <svg id="target" viewBox="0 0 38 38" aria-hidden="true"><path d="M0 19H15M23 19H38M19 0V15M19 23V38" stroke="white" stroke-width="6"/><path d="M0 19H15M23 19H38M19 0V15M19 23V38" stroke="#df0025" stroke-width="3"/><circle cx="19" cy="19" r="2" fill="#df0025"/></svg>
-<button id="centerPoint" type="button">十字の位置を指定</button>
-<span id="credit"></span><span id="tiles"></span></section>
+<a id="placeStreet" href="#" target="_blank" rel="noopener noreferrer" title="十字の位置をストリートビューで開く">
+<svg aria-hidden="true" viewBox="0 0 100 48" preserveAspectRatio="none"><rect width="100" height="48" fill="#8ad3ff"/>
+<path d="M0 24L24 10 47 23 71 7 100 22V48H0" fill="#449b7d"/><path d="M0 25H100V48H0" fill="#a3c965"/>
+<path d="M0 8L26 16V32L0 38Z" fill="#ffe1b1"/><path d="M0 5L28 14V18L0 11Z" fill="#9f5844"/>
+<path d="M9 35V19L20 21V33" fill="#736b62"/><path d="M44 25H56L98 48H2Z" fill="#596370" stroke="white"/><path d="M50 27V48" stroke="#ffde73" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M84 16V36" stroke="#744a30" stroke-width="4"/><circle cx="84" cy="15" r="13" fill="#257659"/>
+<path d="M40 39L50 33 60 39" fill="none" stroke="white" stroke-width="3"/></svg>ストリートビュー ↗</a>
+<div id="attribution"><span id="credit"></span><span id="grus" hidden> / GRUS画像（© Axelspace）</span></div><span id="tiles"></span></section>
 <aside id="placeCard" hidden aria-label="選択した地点">
 <div class="info" aria-live="polite"><span id="placeNumber"></span><strong id="placeName"></strong><small id="placeAddress"></small><button id="placeClose" type="button" aria-label="地点情報を閉じる">×</button></div>
 <nav><a id="placeMaps" target="_blank" rel="noopener noreferrer">Google検索 ↗</a>
-<a id="placeStreet" href="#" target="_blank" rel="noopener noreferrer">ストリートビュー ↗</a>
-<button class="primary" type="button" id="placeApply">決定</button></nav>
+
+</nav>
 </aside></div>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.64</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.64"></script><script src="course-file.js?bl=0.2.64"></script><script src="ride-zip.js"></script><script src="course-view.js?bl=0.2.64"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.65</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.65"></script><script src="course-file.js?bl=0.2.65"></script><script src="ride-zip.js"></script><script src="course-view.js?bl=0.2.65"></script>
 </html>
