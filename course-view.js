@@ -1,7 +1,19 @@
 'use strict';
 (()=>{
  const el=id=>document.getElementById(id),text=(id,value)=>{el(id).textContent=value}
+ // Rotate a matched pair once per page load, never during map redraws.
+ let scene=Math.floor(Math.random()*3)
+ try{
+  const last=localStorage.getItem('bike.course.scene')
+  if(last!==null)scene=(Number(last)+1)%3
+  localStorage.setItem('bike.course.scene',String(scene))
+ }catch{}
+ for(const id of ['scene0','scene1']){
+  const image=el(id)
+  if(scene&&image?.dataset)image.src=scene===1?image.dataset.coast:image.dataset.sakura
+ }
  let course,pins=[],route,task,serial=0
+ let awaitingPick=false
  let photo=true,candidate=false,panStart=null
  class CourseMap extends BikeMap.View {
   setZoom(z){super.setZoom(Math.min(18,z))}
@@ -90,7 +102,8 @@
   const wide=view.zoom<10
   el('fit').hidden=!pins.length
   el('orderActions').hidden=editing===null||wide
-  el('insert').hidden=wide
+  el('insert').hidden=wide||awaitingPick
+  if(awaitingPick)text('editTitle','候補を選ぶか、地図で位置を指定してください')
   // With no registered points the empty '+' row is another copy of Add.
   steps.hidden=wide&&!pins.length
  }
@@ -101,6 +114,16 @@
   return !changed||confirm('入力中の地点を確定せず、別の地点に切り替えますか？')
  }
  function insertHere(pos){
+  const query=el('query').value?.trim()
+  if(editing===null&&query){
+   edit('insert',pos);el('query').value=query
+   awaitingPick=true;updateSteps()
+   return
+  }
+  if(awaitingPick){
+   insertAt=pos;editing='insert';updateSteps()
+   return
+  }
   if(candidate&&!(view.zoom<10)){assign(pos);return}
   if(!canLeave())return
   edit('insert',pos)
@@ -113,6 +136,20 @@
   commit(points)
  }
  let grabbed=null
+ function renameStop(index){
+  const point=allStops()[index]
+  const original=label(point)
+  const next=prompt('地点名を変更',original===coords(point)?'':original)?.trim().slice(0,100)
+  if(!next||next===original)return
+  if(point===course.plan.goal&&course.title===original){
+   course.title=next.slice(0,80);text('name',course.title)
+  }
+  point.name=next
+  if(editing===index)el('pointName').value=next
+  dirty=true;text('saveStatus','')
+  pinPlan();updateSteps();lines()
+  view.setPlan(route?.points||[],pins)
+ }
  function removeStop(i){
   const a=allStops()
   if(!a[i]||!canLeave()||!confirm('「'+label(a[i])+'」をコースから削除しますか？'))return
@@ -148,6 +185,7 @@
   trash.onclick=()=>removeStop(from)
   row.append(card,grip,trash)
   row.onkeydown=e=>{
+   if(e.key==='F2'){e.preventDefault();renameStop(from);return}
    if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return
    e.preventDefault()
    const to=from+(e.key==='ArrowUp'?-1:1)
@@ -157,7 +195,9 @@
   row.onpointerdown=e=>{
    if(e.button!==0||!e.isPrimary||grip.disabled||trash.contains(e.target)||(e.pointerType!=='mouse'&&e.target!==grip))return
    const id=e.pointerId,handle=e.target===grip?grip:card
-   handle.setPointerCapture(id)
+   // Capture on the name itself so an ordinary mouse click still reaches it.
+   const capture=e.target.className==='renameName'?e.target:handle
+   capture.setPointerCapture(id)
    const box=row.getBoundingClientRect(),ghost=el('floating')
    const dx=e.clientX-box.left,dy=e.clientY-box.top
    let moving=false,y=e.clientY,x=e.clientX,target,frame
@@ -235,7 +275,9 @@
    btn.title=(i+1)+'　'+label(p)
    btn.setAttribute('aria-pressed',String(active))
    const row=document.createElement('div');row.className='stopRow';row.setAttribute('data-slot',i)
-   btn.onclick=()=>{
+   sub.className='renameName';sub.title='地点名を変更'
+   btn.onclick=event=>{
+    if(event?.target===sub){renameStop(i);return}
     if(!active&&canLeave())edit(i)
    }
    dragCard(row,btn,i,p,points.length);steps.append(row)
@@ -256,7 +298,7 @@
   text('insert',change?'変更を反映':'地点を追加')
  }
  function assign(pos,replace=false){
-  if(!NavCore.valid(view.center)||view.zoom<10)return
+  if(awaitingPick||!NavCore.valid(view.center)||view.zoom<10)return
   if(editing===null)edit('pick')
   const p=view.center
   if(el('lat').value&&el('lon').value&&(Math.abs(Number(el('lat').value)-p.lat)>1e-7||Math.abs(Number(el('lon').value)-p.lon)>1e-7))formPoint(null)
@@ -275,9 +317,16 @@
  function pinPlan(){
   pins=allStops().map((p,i)=>({...p,label:String(i+1),color:i===course.plan.via.length?'#bd2544':'#1864a4'}))
  }
+ function allowPoint(){
+  if(!awaitingPick)return
+  awaitingPick=false
+  text('searchStatus','')
+  updateSteps()
+ }
  function pickMapPoint(p){
   if(!NavCore.valid(p))return
   if(editing===null)edit('pick')
+  allowPoint()
   candidate=true
   if(chosen&&Math.abs(chosen.p.lat-p.lat)<1e-7&&Math.abs(chosen.p.lon-p.lon)<1e-7){
    el('placeCard').hidden=false
@@ -305,6 +354,7 @@
   el('placeStreet').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(p.lat+','+p.lon)+'&pitch=0&fov=90'
  }
  function edit(index,pos=course.plan.via.length){
+  awaitingPick=false
   text('saveStatus','')
   candidate=false
   insertAt=pos
@@ -322,6 +372,7 @@
   if(p)view.fit([p])
  }
  function finishEdit(){
+  awaitingPick=false
   candidate=false;lookup?.abort();lookup=null;editing=null;clearPreview()
   el('query').value='';shownQuery='';el('matches').replaceChildren();text('searchStatus','')
   el('editor').hidden=true;el('overview').hidden=false
@@ -330,7 +381,7 @@
  }
  el('pointForm').onsubmit=e=>{
   e.preventDefault()
-  if(editing===null||view.zoom<10||el('lat').value===''||el('lon').value==='')return
+  if(awaitingPick||editing===null||view.zoom<10||el('lat').value===''||el('lon').value==='')return
   const p={lat:Number(el('lat').value),lon:Number(el('lon').value),name:el('pointName').value.trim()||'地点',address:el('address').value.trim()}
   if(!NavCore.valid(p))return
   const a=allStops(),replace=typeof editing==='number'
@@ -350,6 +401,7 @@
   // Searching from a selected stop creates a new stop. Only explicit edits
   // to the selected stop itself can change its coordinates.
   if(typeof editing==='number'){editing='pick';updateSteps()}
+  allowPoint()
   candidate=true;chosen={button,p}
   button.setAttribute('aria-pressed','true')
   formPoint(p)
@@ -377,12 +429,19 @@
   if(el('lat').value && el('lon').value){
    const p={lat:Number(el('lat').value),lon:Number(el('lon').value)}
    if(NavCore.valid(p)){
+    if(key==='lat'||key==='lon')allowPoint()
     candidate=true;view.center=p;if(view.zoom<10)view.setZoom(16);view.schedule();streetLink(p)
    }
   }
  }
  el('query').oninput=()=>{
   lookup?.abort();lookup=null
+  candidate=false
+  if(editing!==null){
+   if(chosen||shownQuery){clearPreview();formPoint(null);shownQuery='';el('matches').replaceChildren()}
+   awaitingPick=!!el('query').value.trim()
+   updateSteps()
+  }
   text('searchStatus','')
  }
  el('search').onsubmit=async e=>{
@@ -391,9 +450,13 @@
   if(!query)return
   if(editing===null){edit('pick');el('query').value=query}
   if(query===shownQuery){
+   if(!chosen){awaitingPick=true;candidate=false;updateSteps()}
    if(chosen){view.fit([chosen.p]);el('placeCard').hidden=false}
    return
   }
+  awaitingPick=true;candidate=false
+  clearPreview();formPoint(null);shownQuery='';el('matches').replaceChildren()
+  updateSteps()
   if(performance.now()-lastSearch<1200){text('searchStatus','少し待ってから検索してください。');return}
   lastSearch=performance.now();lookup?.abort()
   const req=lookup=new AbortController()
@@ -402,7 +465,7 @@
    const results=await NavCore.search(query,view.center,req.signal,true)
    if(lookup!==req)return
    const list=el('matches')
-   if(chosen){clearPreview();candidate=false;formPoint(null)}
+
    list.replaceChildren();list.scrollTop=0
    shownQuery=results.length?query:''
    text('searchStatus',results.length?'候補 '+results.length+'件':'候補が見つかりません。')

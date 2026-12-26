@@ -54,11 +54,19 @@ const tick=()=>new Promise(r=>setImmediate(r))
  }
  els.query.value='春華堂'
  const search=()=>els.search.onsubmit({preventDefault(){}})
- await search()
+ view.zoom=16
+ view.center={lat:34.7,lon:137}
+ const pending=search()
+ assert.equal(els.insert.hidden,true)
+ await pending
+ els.insert.onclick()
+ assert.equal(view.pins.length,0)
+ assert.equal(els.insert.hidden,true)
  const matches=els.matches
  matches.scrollTop=73
  matches.children[1].onclick()
  assert.equal(matches.children.length,3)
+ assert.equal(els.insert.hidden,false)
  assert.equal(matches.children[1]['aria-pressed'],'true')
  assert.equal(els.placeCard.hidden,false)
  assert.equal(els.placeName.textContent,'春華堂 2')
@@ -135,6 +143,23 @@ const tick=()=>new Promise(r=>setImmediate(r))
  assert.equal(els.lat.value,'34.7000000')
  assert.equal(els.insert.hidden,false)
  els.insert.onclick()
+ now+=2000
+ NavCore.search=async()=>[]
+ els.query.value='杏林堂'
+ await search()
+ assert.equal(els.insert.hidden,true)
+ els.insert.onclick()
+ assert.equal(view.pins.length,1)
+ view.options.onLongPress({lat:34.77127,lon:137.78343})
+ assert.equal(els.insert.hidden,false)
+ els.cancel.onclick()
+ const card=els.steps.children.find(b=>b.className==='stopRow').children[0]
+ scope.prompt=()=> '杏林堂 中郡店'
+ card.onclick({target:card.children[1].children[0]})
+ assert.equal(view.pins[0].name,'杏林堂 中郡店')
+ assert.equal(view.pins[0].lat,34.7)
+ assert.equal(view.pins[0].lon,137.72)
+ scope.prompt=()=> '高山旅行'
  view.options.onLongPress({lat:35.5,lon:139.1})
  els.insert.onclick()
  plus(1)
