@@ -254,8 +254,6 @@ function uiOpenViewer(){
 // With a portrait OS and a sideways device, visual vertical is physical X.
 function setupSettingsScroll(){
  const panel=uiGet('settingsScroll')
- for(const [id,sign] of [['settingsUp',-1],['settingsDown',1]])
-  uiGet(id).onclick=()=>{panel.scrollTop+=sign*Math.max(44,panel.clientHeight-42)}
  let drag=null
  panel.addEventListener('touchstart',e=>{
   drag=null

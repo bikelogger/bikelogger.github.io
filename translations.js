@@ -4506,54 +4506,6 @@ const BikeWords={
    "de-DE": "Schreibzugriff zulassen",
    "es-419": "Permitir acceso de escritura"
   },
-  "上にスクロール": {
-   "en-US": "Scroll up",
-   "ko-KR": "위로 스크롤",
-   "zh-TW": "向上捲動",
-   "fr-FR": "Défiler vers le haut",
-   "de-DE": "Nach oben scrollen",
-   "es-419": "Desplazar hacia arriba"
-  },
-  "下にスクロール": {
-   "en-US": "Scroll down",
-   "ko-KR": "아래로 스크롤",
-   "zh-TW": "向下捲動",
-   "fr-FR": "Défiler vers le bas",
-   "de-DE": "Nach unten scrollen",
-   "es-419": "Desplazar hacia abajo"
-  },
-  "走行ログはLogViewerで確認できます。": {
-   "en-US": "View your ride in LogViewer.",
-   "ko-KR": "LogViewer에서 주행 기록을 확인할 수 있습니다.",
-   "zh-TW": "可在 LogViewer 查看行車記錄。",
-   "fr-FR": "Consultez votre trajet dans LogViewer.",
-   "de-DE": "Die Fahrt ist im LogViewer verfügbar.",
-   "es-419": "Puedes ver el recorrido en LogViewer."
-  },
-  "ブラウザ内に保存済みです。指定フォルダにも保存するには「保存先にZIP保存」を押してください。": {
-   "en-US": "Saved in this browser. Tap “Save ZIP to folder” to also save a copy in your chosen folder.",
-   "ko-KR": "브라우저에 저장했습니다. 지정 폴더에도 저장하려면 아래 ZIP 저장 버튼을 누르세요.",
-   "zh-TW": "已儲存於瀏覽器。若要另存至指定資料夾，請按下方的 ZIP 儲存按鈕。",
-   "fr-FR": "Trajet enregistré dans le navigateur. Pour en garder une copie dans le dossier choisi, utilisez le bouton de sauvegarde ZIP.",
-   "de-DE": "Im Browser gespeichert. Mit der ZIP-Schaltfläche speichern Sie eine Kopie im gewählten Ordner.",
-   "es-419": "Guardado en este navegador. Usa el botón de guardado ZIP para guardar una copia en la carpeta elegida."
-  },
-  "ZIPをダウンロード": {
-   "en-US": "Download ZIP",
-   "ko-KR": "ZIP 다운로드",
-   "zh-TW": "下載 ZIP",
-   "fr-FR": "Télécharger le ZIP",
-   "de-DE": "ZIP herunterladen",
-   "es-419": "Descargar ZIP"
-  },
-  "フォルダに保存できませんでした。ZIPをダウンロードするか、設定で保存先を選び直してください。": {
-   "en-US": "Could not save to the folder. Download the ZIP or choose a folder again in Settings.",
-   "ko-KR": "폴더에 저장할 수 없습니다. ZIP을 다운로드하거나 설정에서 폴더를 다시 선택하세요.",
-   "zh-TW": "無法儲存至資料夾。請下載 ZIP 或在設定中重新選擇資料夾。",
-   "fr-FR": "Échec de la sauvegarde dans le dossier. Téléchargez le ZIP ou choisissez un dossier dans les réglages.",
-   "de-DE": "Speichern im Ordner fehlgeschlagen. Laden Sie die ZIP-Datei herunter oder wählen Sie den Ordner in den Einstellungen erneut aus.",
-   "es-419": "No se pudo guardar en la carpeta. Descarga el ZIP o vuelve a elegir la carpeta en Ajustes."
-  },
   "保存先にZIP保存": {
    "en-US": "Save ZIP to folder",
    "ko-KR": "ZIP을 폴더에 저장",

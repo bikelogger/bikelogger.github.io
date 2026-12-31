@@ -31,7 +31,8 @@ const indexedDB={open(){const r={result:{transaction(){
  const tx={objectStore:()=>({get:k=>({result:prefs.get(k)}),put:(v,k)=>({result:prefs.set(k,v)})})}
  queueMicrotask(()=>tx.oncomplete());return tx
 }}};queueMicrotask(()=>r.onsuccess());return r}}
-const log=vm.runInNewContext(read('log-folder.js')+';LogFolder',{phase:'',window:{showDirectoryPicker(){}},navigator:{userActivation:{isActive:true}},document:{getElementById:id=>controls[id]??={}},indexedDB,localStorage})
+const launch=()=>vm.runInNewContext(read('log-folder.js')+';LogFolder',{phase:'',window:{showDirectoryPicker:async()=>folder},navigator:{userActivation:{isActive:true}},document:{getElementById:id=>controls[id]??={}},indexedDB,localStorage})
+const log=launch()
 ;(async()=>{
  await log.ready
  async function add(id,overwrite,persisted=1){
@@ -55,17 +56,34 @@ const log=vm.runInNewContext(read('log-folder.js')+';LogFolder',{phase:'',window
  const count=files.size
  for(const state of ['prompt','prompt','denied']){
   folder.queryPermission=async()=>state
-  assert.equal(await save(6000),false)
+  assert.equal(await save(6000),null)
   assert.equal(controls.zipGrant.hidden,false)
   assert.equal(files.size,count)
   assert.equal(prompts,0)
   assert.equal(log.busy,false)
  }
  folder.queryPermission=async()=>'prompt'
- assert.equal(await save(7000,true,false),true)
+ assert.equal(await save(7000,true,false),false)
+ assert.equal(prompts,0)
+ await controls.zipGrant.onclick()
+ assert.equal(log.writable,true)
  assert.equal(prompts,1)
  folder.queryPermission=async()=>'granted'
+ await controls.zipGrant.onclick()
  assert.equal(await save(8000),true)
+ assert.equal(await save(9000),true)
+ assert.equal(controls.zipGrant.hidden,true)
+ assert.equal(prompts,1)
+ // Select a folder with an existing grant and restore it without another prompt.
+ prefs.delete('folder')
+ const fresh=launch()
+ await fresh.ready
+ await controls.zipFolder.onclick()
+ assert.equal(prefs.get('folder'),folder)
+ const restarted=launch()
+ await restarted.ready
+ assert.equal(restarted.writable,true)
+ assert.equal(await restarted.reserve({id:10000},true)(async()=>({blob:new Blob(['zip'])})),true)
  assert.equal(prompts,1)
  console.log('Verified rolling log rotation, archives, failed writes, passive stop and low-speed limits')
 })().catch(e=>{console.error(e);process.exitCode=1})

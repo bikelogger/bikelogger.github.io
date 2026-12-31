@@ -48,7 +48,8 @@ const LogFolder=(()=>{
     await storage(s=>s.delete('folder'));folder=null;permission=false;note('標準のブラウザ内保存に戻しました。')
    }else{
     const next=action==='grant'?folder:await window.showDirectoryPicker({id:'bikelogger',...mode})
-    if(await next.requestPermission(mode)!=='granted')throw Error()
+    // The directory picker may already have granted read/write access.
+    if(await next.queryPermission(mode)!=='granted'&&await next.requestPermission(mode)!=='granted')throw Error()
     let retained=true
     if(next!==folder){
      try{await storage(s=>s.put(next,'folder'))}
@@ -101,21 +102,24 @@ const LogFolder=(()=>{
  function reserve(x,automatic=false){
   if(!supported||(!folder&&!loading)||writing.has(x.id))return null
   writing.add(x.id);sync()
-  // STOP is not consent to prompt. Only a manual retry may ask for write access.
+  // Only the folder controls in Settings can request access.
   const access=(async()=>{
    try{
     await ready
     if(!folder)return null
-    const state=await folder.queryPermission(mode)
-    permission=state==='granted'||(!automatic&&state==='prompt'&&navigator.userActivation?.isActive&&await folder.requestPermission(mode)==='granted')
-    return !!permission
+    permission=await folder.queryPermission(mode)==='granted'
+    return permission
    }catch{permission=false;return false}
   })()
   return async make=>{
    try{
     const allowed=await access
     if(allowed===null)return null
-    if(!allowed)throw Error()
+    if(!allowed){
+     note('保存先を確認できません。ブラウザ内に保存します。')
+     // With no folder permission, use the ordinary internal rotation policy.
+     return automatic?null:false
+    }
     const dir=folder,base=filename(x)
     note('ZIP保存中…')
     const {blob}=await make()
@@ -150,5 +154,5 @@ const LogFolder=(()=>{
  }
  sync()
  return {sync,reserve,ready,filename,get overwrite(){return enabled.checked},get busy(){return editing||writing.size>0},
-  get chosen(){return !!folder},writing:id=>writing.has(id)}
+  get writable(){return !!folder&&permission},writing:id=>writing.has(id)}
 })()

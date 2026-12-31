@@ -524,17 +524,4 @@ body.inverted .settingsFrame{
  padding:env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right)
 }
 
-.settingsFrame .settingsPage{display:none;min-width:44px;min-height:44px;font-size:22px;padding:0 9px}
-body:is(.turnRight,.turnLeft) .settingsPage{display:block}
-@media (orientation:landscape){.settingsFrame .settingsPage{display:block}}
-.settingsFrame h2{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#rideSaved{
- position:absolute;z-index:30;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
- width:min(96%,510px);background:var(--surface);color:var(--ink);padding:12px 14px;
- border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px #0004;font-size:14px
-}
-#savedClose{float:right;width:44px;font-size:28px}
-#savedInfo{margin:6px 0 10px;line-height:1.4}
-#rideSaved>div{display:flex;gap:7px;clear:both}
-#rideSaved>div button{flex:1;white-space:normal;padding:5px 7px;min-height:44px}
 body:is(.turnRight,.turnLeft) #settingsScroll{touch-action:pinch-zoom}
