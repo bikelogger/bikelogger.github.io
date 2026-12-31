@@ -4,8 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
-## 0.2.79 · インターネットラジオ（試験）
+## 0.2.80 · インターネットラジオ（試験）
 
+- 再生中は対応ヘッドセットの曲送り・曲戻し、または ♪ と局名の左フリック（次）・右フリック（前）で検索結果を巡回します。電話操作には介入しません。
+- ご当地ラジオは国内の位置情報付き対応局を100 km以内で距離順に表示します。登録地点からの距離を端末内で計算し、10 km以上近い候補へ自動切替します。手動選局後は25 km移動するまでその局を優先します。候補がない間は再生中の局を維持します。
 - 設定の最上部「ラジオ」から、ジャンル・地域で Radio Browser の局を検索し、放送局を選んで再生・停止できます。
 - START/STOP 横の ♪ から再生・停止できます。再生中は選局だけで切り替わります。欧州・米州・日本・韓国の局を登録言語やタグで絞ります。曲ごとの判定はできません。同じ国・局名・サイトの配信を公称ビットレートの低い順に試し、不明なものは最後に試します。選局時には局名と国も Radio Browser に送ります。
 - HTTPSのMP3/AAC系の直接配信のみを候補とします。各局の利用条件・配信地域やブラウザ対応によって再生できない場合があります。配信・録音・オフライン保存は行いません。

@@ -410,7 +410,7 @@ body:is(.turnRight,.turnLeft) main{height:100%;padding:env(safe-area-inset-right
  #app.guiding #navSpeed{bottom:55px;font-size:17px;left:74px}
  #app.guiding.map-expanded #navSpeed{bottom:8px;left:8px}
  #app.guiding #mapSurface:has(#navSpeed:not([hidden])) .mapCredits{bottom:1px}
- #app:not(.map-expanded) #rideControls{grid-template-columns:1fr minmax(74px,auto) 42px 50px 38px;gap:3px;padding:3px}
+ #app:not(.map-expanded) #rideControls{grid-template-columns:1fr minmax(74px,auto) clamp(60px,10cqw,100px) 50px 38px;gap:3px;padding:3px}
  #app #start{min-width:74px;padding:0 8px}
 }
 
@@ -542,15 +542,25 @@ body:is(.turnRight,.turnLeft) #settingsScroll{touch-action:pinch-zoom}
 #radioSearchStatus{display:block;color:var(--muted)}
 #radioSearchStatus:empty{display:none}
 
-#rideControls{grid-template-columns:1fr minmax(78px,auto) 42px 50px 40px;gap:4px;padding:3px 4px}
+#rideControls{grid-template-columns:1fr minmax(78px,auto) clamp(64px,21cqw,100px) 50px 40px;gap:4px;padding:3px 4px}
 #rideControls #start{min-width:78px;padding:0 8px}
 #rideControls .modeButton{font-size:12px}
 #radioQuick{display:flex;align-items:center;justify-content:center;gap:3px;padding:0;height:44px;font-size:19px;background:#d8eaf2;color:#23445f}
-#radioQuick::after{content:"";border:6px solid transparent;border-right:0;border-left:9px solid currentColor}
+#radioQuick i{content:"";border:6px solid transparent;border-right:0;border-left:9px solid currentColor}
 #radioQuick[aria-pressed=true]{background:#136881;color:white}
-#radioQuick[aria-pressed=true]::after{width:10px;height:10px;border:0;background:currentColor}
+#radioQuick[aria-pressed=true] i{width:10px;height:10px;border:0;background:currentColor}
 @container (max-width:96px){
  #recGroup:has(#navActions:not([hidden])) #state{font-size:0}
  #recGroup:has(#navActions:not([hidden])) #state::before{content:"●";font-size:11px}
 }
 #radioSearch{grid-column:1/-1}
+#radioQuick,#radioDial{user-select:none;-webkit-user-select:none;touch-action:pan-y}
+#radioQuick{height:48px;border-radius:14px;white-space:nowrap}
+#radioQuick span{font-size:21px}
+#radioQuick i{pointer-events:none}
+#radioDial{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;flex:1;background:#e4f1f7;color:#173a51;border-radius:12px}
+#radioDial button{min-width:0;height:52px;padding:0;font-size:22px;background:transparent;color:inherit}
+#radioName{text-align:center;font-weight:700;font-size:14px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#radioPlay{min-width:68px;height:52px;padding:0 9px}
+.radioInfo{overflow-wrap:anywhere}
+body:is(.turnRight,.turnLeft) :is(#radioQuick,#radioDial){touch-action:none}

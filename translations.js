@@ -5330,6 +5330,62 @@ const BikeWords={
    "de-DE": "Bewegungssensoren und GPS erfordern eine Berechtigung. Fahrten bleiben im Browser und lassen sich als ZIP exportieren. Ist ein Ordner gewählt, wird beim Drücken von STOP auch dort eine ZIP-Datei gespeichert. Fahrtdaten werden nicht automatisch an externe Server gesendet. Geöffnete ZIP- und CSV-Dateien werden im Browser ausgewertet. Die Regenanzeige fragt Bilder und Beobachtungszeiten für den sichtbaren Bereich beim japanischen Wetterdienst ab. Bei aktivierter Vorhersage gehen die auf zwei Nachkommastellen gerundeten Startkoordinaten höchstens einmal pro Aufzeichnung an Open-Meteo. Zur Ergänzung der Straßen werden Ziel- und Kreuzungskoordinaten an die Overpass API übermittelt. Photon erhält den Suchbegriff und, falls verfügbar, die ungefähre Kartenmitte mit zwei Nachkommastellen. Valhalla erhält Start, Zwischenziele, Ziel und Suchoptionen. Zur Navigation im LogViewer werden die Wiedergabeposition und das Fahrtende oder das gewählte Ziel übertragen, nie das gesamte Protokoll. Außerhalb Japans werden für Verkehrsregeln die aktuelle Position und ein Radius von 2 km an die Overpass API übermittelt. In Japan werden regionale JARTIC- und OSM-Daten sowie Aktualisierungen von GitHub Pages und GitHub lokal gespeichert. Fehlen Daten, erhält die Overpass API die auf zwei Nachkommastellen gerundete Position und einen Radius von 2 km. Manuell importierte Verkehrsdaten bleiben auf dem Gerät. Kartenkacheln für den sichtbaren Bereich stammen von OpenStreetMap oder dem japanischen GSI. Beim Löschen der Browserdaten können Fahrten verloren gehen.",
    "es-419": "Los sensores de movimiento y el GPS requieren permiso. Los recorridos se almacenan en el navegador y se pueden exportar como ZIP. Si eliges una carpeta, STOP también guarda un ZIP allí. Los registros no se envían automáticamente a servidores externos. Los archivos ZIP y CSV del dispositivo se analizan en el navegador. La capa de lluvia solicita a la agencia meteorológica de Japón imágenes y horas de observación del área visible. Con el pronóstico activo, al iniciar cada registro se envían a Open-Meteo las coordenadas de salida redondeadas a dos decimales, como máximo una vez. Para completar las vías cercanas, se envían a Overpass API las coordenadas del destino y de los cruces. Photon recibe los términos de búsqueda y, si está disponible, la ubicación aproximada del centro del mapa con dos decimales. Valhalla recibe el origen, las paradas, el destino y los criterios de la ruta. Al activar la navegación de LogViewer se envían la posición de reproducción y el final del recorrido o el destino elegido, nunca el registro completo. Fuera de Japón, se envían la posición actual y un radio de 2 km a Overpass API para consultar restricciones. En Japón, los archivos regionales de JARTIC y OSM y sus actualizaciones se descargan de GitHub Pages y GitHub y se guardan en el dispositivo. Si faltan datos, se envían a Overpass API la posición redondeada a dos decimales y un radio de 2 km. Los datos de tráfico importados manualmente permanecen en el dispositivo. El mapa solicita mosaicos del área visible a OpenStreetMap o al GSI de Japón. Borrar los datos del navegador puede eliminar los recorridos."
   },
+  "ご当地ラジオ（日本・現在地に連動）": {
+   "en-US": "Local radio (Japan, follows location)",
+   "ko-KR": "지역 라디오 (일본, 현재 위치 연동)",
+   "zh-TW": "在地電台（日本，跟隨目前位置）",
+   "fr-FR": "Radio locale (Japon, selon votre position)",
+   "de-DE": "Lokalradio (Japan, standortbasiert)",
+   "es-419": "Radio local (Japón, según tu ubicación)"
+  },
+  "前の放送局": {
+   "en-US": "Previous station",
+   "ko-KR": "이전 방송국",
+   "zh-TW": "上一個電台",
+   "fr-FR": "Station précédente",
+   "de-DE": "Vorheriger Sender",
+   "es-419": "Emisora anterior"
+  },
+  "次の放送局": {
+   "en-US": "Next station",
+   "ko-KR": "다음 방송국",
+   "zh-TW": "下一個電台",
+   "fr-FR": "Station suivante",
+   "de-DE": "Nächster Sender",
+   "es-419": "Emisora siguiente"
+  },
+  "近くに対応局がありません": {
+   "en-US": "No supported stations nearby",
+   "ko-KR": "근처에 지원되는 방송국이 없습니다",
+   "zh-TW": "附近沒有支援的電台",
+   "fr-FR": "Aucune station compatible à proximité",
+   "de-DE": "Keine passenden Sender in der Nähe",
+   "es-419": "No hay emisoras compatibles cerca"
+  },
+  "現在地を取得できません": {
+   "en-US": "Location unavailable",
+   "ko-KR": "현재 위치를 가져올 수 없습니다",
+   "zh-TW": "無法取得目前位置",
+   "fr-FR": "Position indisponible",
+   "de-DE": "Standort nicht verfügbar",
+   "es-419": "Ubicación no disponible"
+  },
+  "現在地を取得中…": {
+   "en-US": "Getting location…",
+   "ko-KR": "현재 위치 확인 중…",
+   "zh-TW": "正在取得目前位置…",
+   "fr-FR": "Localisation en cours…",
+   "de-DE": "Standort wird ermittelt…",
+   "es-419": "Obteniendo ubicación…"
+  },
+  "♪を左右にフリックして選局できます。": {
+   "en-US": "Swipe left or right on ♪ to change stations.",
+   "ko-KR": "♪를 좌우로 밀어 방송국을 바꿀 수 있습니다.",
+   "zh-TW": "在 ♪ 上左右滑動即可切換電台。",
+   "fr-FR": "Balayez ♪ vers la gauche ou la droite pour changer de station.",
+   "de-DE": "Auf ♪ nach links oder rechts wischen, um den Sender zu wechseln.",
+   "es-419": "Desliza sobre ♪ a la izquierda o derecha para cambiar de emisora."
+  },
   "ラジオ": {
    "en-US": "Radio",
    "ko-KR": "라디오",

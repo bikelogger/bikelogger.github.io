@@ -8,7 +8,7 @@ function setup({ios=false,saved=false}={}){
  const nodes={},events={},store={},calls=[],audio=[],timers=new Map(),speech=[]
  let i=0,blocked=false
  if(saved)store['blradio:station']=JSON.stringify(station)
- const element=()=>({children:[],dataset:{},value:'',textContent:'',hidden:false,checked:false,events:{},
+ const element=()=>({parentElement:{},children:[],dataset:{},value:'',textContent:'',hidden:false,checked:false,events:{},
   showModal(){this.open=true},scrollIntoView(){this.scrolled=true},setAttribute(k,v){this[k]=v},replaceChildren(){this.children=[]},append(o){this.children.push(o)},removeAttribute(k){delete this[k]},addEventListener(k,f){this.events[k]=f}})
  for(const [,id] of markup.matchAll(/\bid="([^"]+)"/g))nodes[id]=element()
  class Audio{
@@ -22,17 +22,23 @@ function setup({ios=false,saved=false}={}){
  }
  class BankSectionVoice{reset(){}}
  const synth={speak:u=>speech.push(u),cancel(){}}
- const scope={URL,URLSearchParams,AbortController,Audio,BankSectionVoice,performance:{now:()=>0},navigator:{userAgent:ios?'iPhone':'Android'},
-  document:{getElementById:id=>nodes[id],createElement:element},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},
+ const keys={},gps={},rotation={value:''}
+ const mediaSession={setActionHandler:(k,v)=>keys[k]=v}
+ const geolocation={watchPosition(f,err){gps.send=(lat,lon)=>f({timestamp:Date.now(),coords:{latitude:lat,longitude:lon,accuracy:10}});gps.error=err;return 7},clearWatch(){gps.cleared=true}}
+ const nearby=[0,.15,.7,3].map((offset,i)=>({...station,name:'Local '+i,geo_lat:35+offset,geo_long:137,url_resolved:'https://local.example/'+i}))
+ const scope={MediaMetadata:class{constructor(x){Object.assign(this,x)}},URL,URLSearchParams,AbortController,Audio,BankSectionVoice,performance:{now:()=>0},navigator:{mediaSession,geolocation,userAgent:ios?'iPhone':'Android'},
+  document:{body:{classList:{contains:k=>k===rotation.value}},getElementById:id=>nodes[id],createElement:element},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v},
   window:{addEventListener:(k,f)=>events[k]=f,speechSynthesis:synth,SpeechSynthesisUtterance:class{constructor(text){this.text=text}}},
   fetch:async url=>{calls.push(url);if(url.includes('/servers'))return {ok:true,json:async()=>[{name:'test.api.radio-browser.info'},{name:'unsafe.example'}]}
    if(url.includes('test.api.'))throw Error('mirror offline')
+   if(url.includes('limit=3000'))return {ok:true,json:async()=>[station,...nearby]}
+   if(url.includes('tag=jazz'))return {ok:true,json:async()=>[station]}
    return {ok:true,json:async()=>[station,station,...(url.includes('name=Other')?[{...station,name:'Other Radio (24 kbps)',bitrate:24,url_resolved:'https://low.example/x'},{...station,name:'Other Radio',bitrate:0,url_resolved:'https://unknown.example/x'}]:[]),{...station,url_resolved:'http://insecure.example/x'},{...station,name:'Other Radio',bitrate:128,url_resolved:'https://high.example/x'},{...station,codec:'OGG',url_resolved:'https://ogg.example/x'},{...station,hls:1,url_resolved:'https://hls.example/x'}]}},
   setTimeout:(f,ms)=>{timers.set(++i,{f,ms});return i},clearTimeout:id=>timers.delete(id)}
  const ctx=vm.createContext(scope),run=s=>vm.runInContext(s,ctx)
  run(source);run(voice)
  function fire(ms){const item=[...timers].find(([,t])=>t.ms===ms);assert.ok(item,'timer '+ms);timers.delete(item[0]);item[1].f()}
- return {run,nodes,calls,audio,store,speech,fire,events,blocked:()=>blocked=true}
+ return {keys,mediaSession,gps,rotation,run,nodes,calls,audio,store,speech,fire,events,blocked:()=>blocked=true}
 }
 (async()=>{
  let t=setup()
@@ -86,5 +92,50 @@ function setup({ios=false,saved=false}={}){
  select(0);t.nodes.radioQuick.onclick();await tick()
  assert.equal(t.nodes.radioQuick['aria-pressed'],'false')
  select(1);await tick();assert.equal(t.audio.length,count)
+ t.nodes.radioQuick.onclick()
+ t.keys.nexttrack();await tick()
+ assert.equal(t.mediaSession.metadata.title,'Test Radio')
+ t.keys.previoustrack();await tick()
+ assert.equal(t.mediaSession.metadata.title,'Other Radio')
+ const flick=(x,y)=>{
+  const n=t.nodes.radioQuick
+  n.events.pointerdown({button:0,target:n,clientX:0,clientY:0,pointerId:1})
+  n.events.pointerup({clientX:x,clientY:y,pointerId:1})
+  let suppressed=false
+  n.events.click({detail:1,preventDefault(){},stopImmediatePropagation(){suppressed=true}})
+  return suppressed
+ }
+ assert.ok(flick(-55,2));await tick()
+ assert.equal(t.mediaSession.metadata.title,'Test Radio')
+ t.rotation.value='turnRight';assert.ok(flick(0,55));await tick()
+ assert.equal(t.mediaSession.metadata.title,'Other Radio')
+ assert.ok(!flick(2,2))
+ t.nodes.radioGenre.value='jazz';t.nodes.radioGenre.onchange();await tick()
+ t.keys.nexttrack();await tick();t.keys.nexttrack();await tick()
+ assert.equal(t.mediaSession.metadata.title,'Test Radio','exclude previous out-of-filter station')
+ t.nodes.radioQuick.onclick();assert.equal(t.keys.nexttrack,null)
+ t.nodes.radioLocal.checked=true;t.nodes.radioLocal.onchange();await tick()
+ t.gps.send(35,137)
+ assert.equal(t.nodes.radioStation.children.length,4)
+ assert.equal(t.nodes.radioName.textContent,'Local 0')
+ assert.equal(t.run('Radio.active'),false)
+ t.nodes.radioPlay.onclick();t.gps.send(35.09,137)
+ assert.equal(t.mediaSession.metadata.title,'Local 0','hysteresis')
+ t.gps.send(35.15,137);assert.equal(t.mediaSession.metadata.title,'Local 1')
+ t.keys.nexttrack();assert.equal(t.mediaSession.metadata.title,'Local 0')
+ t.gps.send(35.2,137);assert.equal(t.mediaSession.metadata.title,'Local 0','hold manual choice')
+ t.gps.send(35.7,137);assert.equal(t.mediaSession.metadata.title,'Local 2')
+ t.gps.send(39.5,137);assert.equal(t.mediaSession.metadata.title,'Local 2','keep in gap')
+ assert.ok(!t.calls.some(url=>url.includes('137')||url.includes('geo_lat')||url.includes('35.15')))
+ t.nodes.radioLocal.checked=false;t.nodes.radioLocal.onchange();await tick()
+ assert.ok(t.gps.cleared);assert.equal(t.mediaSession.metadata.title,'Test Radio')
+ t.nodes.radioLocal.checked=true;t.nodes.radioLocal.onchange();await tick()
+ t.gps.send(35,137)
+ assert.equal(t.mediaSession.metadata.title,'Local 0')
+ assert.ok(t.run('Radio.active'))
+ t.nodes.radioNext.onclick();assert.equal(t.mediaSession.metadata.title,'Local 1')
+ t.nodes.radioPrev.onclick();assert.equal(t.mediaSession.metadata.title,'Local 0')
+ t.nodes.radioQuick.onclick();t.nodes.preferences.open=false;t.nodes.preferences.events.close()
+ assert.equal(t.run('Radio.active'),false)
  console.log('Radio: user-initiated playback, discovery fallback, safe filtering, saved station, voice queue/cancel/watchdog, retry/stop, iOS mute, autoplay denial passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
