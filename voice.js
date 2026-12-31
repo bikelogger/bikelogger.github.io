@@ -24,6 +24,7 @@ const Voice=(()=>{
   if(radiusArmed&&t-lastRadius>=15000){radiusArmed=false;lastRadius=t;if(enabled)show(radius+'アール')}
  }
  const synth=()=>window.speechSynthesis
+ function radioDuck(on){try{if(typeof Radio!=='undefined')Radio.duck('voice',on)}catch{}}
  function status(message){if(el('voiceStatus'))el('voiceStatus').textContent=message}
  function visual(message){const e=el('guideBanner');if(!e)return;e.textContent=message;e.hidden=!message;clearTimeout(noticeTimer);if(message)noticeTimer=setTimeout(()=>{e.hidden=true},Math.max(3000,1000+message.length*130))}
  function weather(text){
@@ -49,7 +50,8 @@ const Voice=(()=>{
  function next(){
   if(active||!enabled)return
   let item;while(queue.length){const x=queue.shift();if(x.valid()){item=x;break}}
-  if(!item)return
+  if(!item){radioDuck(false);return}
+  radioDuck(volume>0)
   const generation=epoch
   active=item;if(!item.weather)visual(item.label||item.text)
   function finish(error){
@@ -68,7 +70,7 @@ const Voice=(()=>{
    synth().speak(u)
   }catch{finish('再生失敗')}
  }
- function clearSpeech(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};visual('')}
+ function clearSpeech(){epoch++;queue=[];active=null;clearTimeout(watchdog);try{synth()?.cancel()}catch{};radioDuck(false);visual('')}
  function navigation(text,valid,urgent=false){if(!valid())return;if(urgent&&!active?.restriction)clearSpeech();show(text,valid)}
  function clear(){clearSpeech();detector.reset();resetRadius()}
  function start(){clear();show('記録を開始しました。')}

@@ -525,3 +525,19 @@ body.inverted .settingsFrame{
 }
 
 body:is(.turnRight,.turnLeft) #settingsScroll{touch-action:pinch-zoom}
+
+/* Radio fits the existing rotated Settings scroll frame. No new ride controls. */
+#radioPanel{margin:0 0 10px;padding:9px 0;border-top:0;border-bottom:1px solid var(--line)}
+#radioPanel summary{font-size:17px;font-weight:700;cursor:pointer;padding:6px 0}
+#radioIndicator{display:none;color:#16915e;font-size:12px;vertical-align:middle}
+#radioPanel[data-playing=true] #radioIndicator{display:inline}
+.radioFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;margin:8px 0}
+.radioFields label,.radioStationLabel{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:13px;font-weight:600}
+.radioFields select,#radioStation{min-height:42px;width:100%;min-width:0;border-radius:7px;padding:4px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit}
+.radioControls{display:flex;align-items:center;gap:10px;margin:8px 0}
+.radioControls button{flex:0 0 auto;min-width:90px}
+.radioControls>div{min-width:0;overflow-wrap:anywhere}
+.radioControls small,#radioPanel>.subtext,#radioDeviceVolume{display:block}
+#radioPanel a{color:var(--primary);overflow-wrap:anywhere}
+#radioSearchStatus{display:block;color:var(--muted)}
+#radioSearchStatus:empty{display:none}

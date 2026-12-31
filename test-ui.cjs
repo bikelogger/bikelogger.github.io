@@ -12,7 +12,7 @@ function element(){
  return {attrs,handlers,children,style:{},dataset:{},hidden:false,checked:false,disabled:false,textContent:'',innerHTML:'',
   classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),contains:c=>classes.has(c),toggle(c,b){if(b===undefined)b=!classes.has(c);if(b)classes.add(c);else classes.delete(c);return b}},
   getContext:()=>new Proxy({},{get:()=>noop}),getBoundingClientRect:()=>({left:0,top:0,width:w,height:h}),
-  setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],addEventListener:(k,f)=>{const prior=handlers[k];handlers[k]=prior?(...args)=>{prior(...args);f(...args)}:f},
+  setAttribute:(k,v)=>attrs[k]=String(v),getAttribute:k=>attrs[k],removeAttribute:k=>{delete attrs[k]},addEventListener:(k,f)=>{const prior=handlers[k];handlers[k]=prior?(...args)=>{prior(...args);f(...args)}:f},
   append(...nodes){for(const child of nodes){children.push(child);if(child&&typeof child==='object')child.parentNode=this}},replaceChildren(...nodes){children.length=0;this.append(...nodes)},showModal(){this.open=true},close(){this.open=false;handlers.close?.()},querySelectorAll:()=>[]}
 }
 const els=Object.fromEntries(ids.map(id=>[id,element()]))
@@ -29,7 +29,7 @@ const markup=require('node:fs').readFileSync('index.html','utf8')
 assert.doesNotMatch(markup.split('<main id="app">')[1].split('</main>')[0],/id="recordDetails"|class="mapFoot"|id="imu"/)
 assert.match(markup,/<div hidden><div class="recordDetails" id="recordDetails"/)
 const run=s=>vm.runInNewContext(s,scope)
-for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','log-folder.js','map.js','replay-graph.js','tire-outline.js','scenery.js','ui.js','rain.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-japan.js','traffic-ui.js','course-file.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
+for(const file of ['attitude.js','android-bank.js','detail-store.js','android-session.js','bank-voice.js','radius.js','weather.js','radio.js','voice.js','pako-inflate.js','ride-zip.js','ride.js','log-folder.js','map.js','replay-graph.js','tire-outline.js','scenery.js','ui.js','rain.js','map-ui.js','route-curves.js','nav-core.js','curve-ui.js','junction.js','traffic-core.js','traffic-osm.js','traffic-japan.js','traffic-ui.js','course-file.js','nav-ui.js','replay-nav.js','log-import.js'])run(fs.readFileSync(file,'utf8'))
 assert.equal(els.start.disabled,false);assert.equal(els.bikeInstrument.hidden,false);assert.equal(els.carInstrument.hidden,true)
 for(const id of ['demo','prepare','gps','driveRotation','diagnostics','differences','trafficJapanOsm','roadLookup'])assert.ok(!els[id],id)
 assert.match(markup.split('<dialog id="privacy">')[1].split('</dialog>')[0],/https:\/\/motomak.github.io\/BikeLogger-Public\/guide.html/)

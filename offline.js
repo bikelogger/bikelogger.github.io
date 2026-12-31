@@ -22,7 +22,7 @@ async function enableOffline(){
   }
   // The splash is safe to replace. Never interrupt a ride, an edit or a save.
   function apply(){
-    if(!pending||reloading||document.hidden||busy())return
+    if(!pending||reloading||document.hidden||busy()||(!manualRequested&&typeof Radio!=='undefined'&&Radio.active))return
     const exclude=manualRequested?':not(#preferences)':''
     if(document.querySelector('dialog[open]:not(#opening)'+exclude)||
        document.getElementById('mainDestination')?.value||(!manualRequested&&Date.now()<quietUntil))return

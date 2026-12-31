@@ -5329,6 +5329,206 @@ const BikeWords={
    "fr-FR": "L’accès aux capteurs de mouvement et au GPS nécessite votre autorisation. Les trajets restent dans le navigateur et sont exportables en ZIP. Si vous choisissez un dossier, STOP y dépose aussi un ZIP. Aucun journal de trajet n’est envoyé automatiquement à un serveur externe. Les ZIP et CSV ouverts depuis l’appareil sont analysés dans le navigateur. La couche de pluie demande à l’agence météo japonaise les images de la zone affichée et leurs heures d’observation. Avec les prévisions activées, les coordonnées de départ arrondies à deux décimales sont envoyées à Open-Meteo au plus une fois par enregistrement. Pour compléter les routes voisines, les coordonnées de la destination et des carrefours sont envoyées à Overpass API. Photon reçoit les mots recherchés et, si disponible, la position approximative du centre de la carte à deux décimales. Valhalla reçoit le départ, les étapes, la destination et les préférences de calcul. Le guidage dans LogViewer envoie la position de lecture et la fin du trajet ou la destination choisie, jamais le journal complet. Hors du Japon, la recherche de restrictions transmet à Overpass API la position actuelle et un rayon de 2 km. Au Japon, les fichiers régionaux JARTIC et OSM et les mises à jour proviennent de GitHub Pages et GitHub et sont stockés sur l’appareil. En cas de données manquantes, Overpass API reçoit la position arrondie à deux décimales et un rayon de 2 km. Les données importées manuellement restent sur l’appareil. Les tuiles de la zone visible proviennent d’OpenStreetMap ou du GSI japonais. Effacer les données du navigateur peut supprimer vos trajets.",
    "de-DE": "Bewegungssensoren und GPS erfordern eine Berechtigung. Fahrten bleiben im Browser und lassen sich als ZIP exportieren. Ist ein Ordner gewählt, wird beim Drücken von STOP auch dort eine ZIP-Datei gespeichert. Fahrtdaten werden nicht automatisch an externe Server gesendet. Geöffnete ZIP- und CSV-Dateien werden im Browser ausgewertet. Die Regenanzeige fragt Bilder und Beobachtungszeiten für den sichtbaren Bereich beim japanischen Wetterdienst ab. Bei aktivierter Vorhersage gehen die auf zwei Nachkommastellen gerundeten Startkoordinaten höchstens einmal pro Aufzeichnung an Open-Meteo. Zur Ergänzung der Straßen werden Ziel- und Kreuzungskoordinaten an die Overpass API übermittelt. Photon erhält den Suchbegriff und, falls verfügbar, die ungefähre Kartenmitte mit zwei Nachkommastellen. Valhalla erhält Start, Zwischenziele, Ziel und Suchoptionen. Zur Navigation im LogViewer werden die Wiedergabeposition und das Fahrtende oder das gewählte Ziel übertragen, nie das gesamte Protokoll. Außerhalb Japans werden für Verkehrsregeln die aktuelle Position und ein Radius von 2 km an die Overpass API übermittelt. In Japan werden regionale JARTIC- und OSM-Daten sowie Aktualisierungen von GitHub Pages und GitHub lokal gespeichert. Fehlen Daten, erhält die Overpass API die auf zwei Nachkommastellen gerundete Position und einen Radius von 2 km. Manuell importierte Verkehrsdaten bleiben auf dem Gerät. Kartenkacheln für den sichtbaren Bereich stammen von OpenStreetMap oder dem japanischen GSI. Beim Löschen der Browserdaten können Fahrten verloren gehen.",
    "es-419": "Los sensores de movimiento y el GPS requieren permiso. Los recorridos se almacenan en el navegador y se pueden exportar como ZIP. Si eliges una carpeta, STOP también guarda un ZIP allí. Los registros no se envían automáticamente a servidores externos. Los archivos ZIP y CSV del dispositivo se analizan en el navegador. La capa de lluvia solicita a la agencia meteorológica de Japón imágenes y horas de observación del área visible. Con el pronóstico activo, al iniciar cada registro se envían a Open-Meteo las coordenadas de salida redondeadas a dos decimales, como máximo una vez. Para completar las vías cercanas, se envían a Overpass API las coordenadas del destino y de los cruces. Photon recibe los términos de búsqueda y, si está disponible, la ubicación aproximada del centro del mapa con dos decimales. Valhalla recibe el origen, las paradas, el destino y los criterios de la ruta. Al activar la navegación de LogViewer se envían la posición de reproducción y el final del recorrido o el destino elegido, nunca el registro completo. Fuera de Japón, se envían la posición actual y un radio de 2 km a Overpass API para consultar restricciones. En Japón, los archivos regionales de JARTIC y OSM y sus actualizaciones se descargan de GitHub Pages y GitHub y se guardan en el dispositivo. Si faltan datos, se envían a Overpass API la posición redondeada a dos decimales y un radio de 2 km. Los datos de tráfico importados manualmente permanecen en el dispositivo. El mapa solicita mosaicos del área visible a OpenStreetMap o al GSI de Japón. Borrar los datos del navegador puede eliminar los recorridos."
+  },
+  "ラジオ": {
+   "en-US": "Radio",
+   "ko-KR": "라디오",
+   "zh-TW": "電台",
+   "fr-FR": "Radio",
+   "de-DE": "Radio",
+   "es-419": "Radio"
+  },
+  "ジャンル": {
+   "en-US": "Genre",
+   "ko-KR": "장르",
+   "zh-TW": "類型",
+   "fr-FR": "Genre",
+   "de-DE": "Genre",
+   "es-419": "Género"
+  },
+  "すべて": {
+   "en-US": "All",
+   "ko-KR": "전체",
+   "zh-TW": "全部",
+   "fr-FR": "Tous",
+   "de-DE": "Alle",
+   "es-419": "Todos"
+  },
+  "地域": {
+   "en-US": "Region",
+   "ko-KR": "지역",
+   "zh-TW": "地區",
+   "fr-FR": "Région",
+   "de-DE": "Region",
+   "es-419": "Región"
+  },
+  "世界": {
+   "en-US": "Worldwide",
+   "ko-KR": "전 세계",
+   "zh-TW": "全球",
+   "fr-FR": "Monde entier",
+   "de-DE": "Weltweit",
+   "es-419": "Todo el mundo"
+  },
+  "日本": {
+   "en-US": "Japan",
+   "ko-KR": "일본",
+   "zh-TW": "日本",
+   "fr-FR": "Japon",
+   "de-DE": "Japan",
+   "es-419": "Japón"
+  },
+  "最大通信量": {
+   "en-US": "Bitrate limit",
+   "ko-KR": "최대 비트레이트",
+   "zh-TW": "位元率上限",
+   "fr-FR": "Débit maximal",
+   "de-DE": "Maximale Bitrate",
+   "es-419": "Tasa de bits máxima"
+  },
+  "無制限": {
+   "en-US": "Unlimited",
+   "ko-KR": "제한 없음",
+   "zh-TW": "不限",
+   "fr-FR": "Illimité",
+   "de-DE": "Unbegrenzt",
+   "es-419": "Sin límite"
+  },
+  "放送局": {
+   "en-US": "Station",
+   "ko-KR": "방송국",
+   "zh-TW": "電台",
+   "fr-FR": "Station",
+   "de-DE": "Sender",
+   "es-419": "Emisora"
+  },
+  "放送局を選択": {
+   "en-US": "Select a station",
+   "ko-KR": "방송국 선택",
+   "zh-TW": "選擇電台",
+   "fr-FR": "Choisir une station",
+   "de-DE": "Sender auswählen",
+   "es-419": "Seleccionar emisora"
+  },
+  "放送局のサイト": {
+   "en-US": "Station website",
+   "ko-KR": "방송국 웹사이트",
+   "zh-TW": "電台網站",
+   "fr-FR": "Site de la station",
+   "de-DE": "Sender-Website",
+   "es-419": "Sitio de la emisora"
+  },
+  "ラジオ音量": {
+   "en-US": "Radio volume",
+   "ko-KR": "라디오 음량",
+   "zh-TW": "電台音量",
+   "fr-FR": "Volume radio",
+   "de-DE": "Radiolautstärke",
+   "es-419": "Volumen de radio"
+  },
+  "音量は端末で調整してください。": {
+   "en-US": "Adjust volume on your device.",
+   "ko-KR": "음량은 기기에서 조절하세요.",
+   "zh-TW": "請使用裝置調整音量。",
+   "fr-FR": "Réglez le volume sur votre appareil.",
+   "de-DE": "Lautstärke am Gerät einstellen.",
+   "es-419": "Ajusta el volumen en tu dispositivo."
+  },
+  "音声案内優先": {
+   "en-US": "Prioritize voice guidance",
+   "ko-KR": "음성 안내 우선",
+   "zh-TW": "語音導航優先",
+   "fr-FR": "Guidage vocal prioritaire",
+   "de-DE": "Sprachansagen priorisieren",
+   "es-419": "Priorizar las indicaciones de voz"
+  },
+  "通信料がかかります。利用条件は放送局のサイトで確認してください。": {
+   "en-US": "Mobile data charges may apply. Check the station website for its terms.",
+   "ko-KR": "데이터 요금이 부과될 수 있습니다. 이용 조건은 방송국 웹사이트에서 확인하세요.",
+   "zh-TW": "可能產生行動數據費用。請在電台網站確認使用條款。",
+   "fr-FR": "Des frais de données peuvent s’appliquer. Consultez les conditions de la station.",
+   "de-DE": "Mobilfunkkosten sind möglich. Nutzungsbedingungen auf der Sender-Website prüfen.",
+   "es-419": "Pueden aplicarse cargos por datos. Consulta las condiciones en el sitio de la emisora."
+  },
+  "停止中": {
+   "en-US": "Stopped",
+   "ko-KR": "정지됨",
+   "zh-TW": "已停止",
+   "fr-FR": "Arrêté",
+   "de-DE": "Gestoppt",
+   "es-419": "Detenido"
+  },
+  "接続中…": {
+   "en-US": "Connecting…",
+   "ko-KR": "연결 중…",
+   "zh-TW": "連線中…",
+   "fr-FR": "Connexion…",
+   "de-DE": "Verbindung…",
+   "es-419": "Conectando…"
+  },
+  "再接続中…": {
+   "en-US": "Reconnecting…",
+   "ko-KR": "재연결 중…",
+   "zh-TW": "重新連線中…",
+   "fr-FR": "Reconnexion…",
+   "de-DE": "Erneute Verbindung…",
+   "es-419": "Reconectando…"
+  },
+  "再生中": {
+   "en-US": "Playing",
+   "ko-KR": "재생 중",
+   "zh-TW": "播放中",
+   "fr-FR": "En lecture",
+   "de-DE": "Wiedergabe",
+   "es-419": "Reproduciendo"
+  },
+  "再生できません。別の放送局を選んでください。": {
+   "en-US": "Unable to play. Choose another station.",
+   "ko-KR": "재생할 수 없습니다. 다른 방송국을 선택하세요.",
+   "zh-TW": "無法播放，請選擇其他電台。",
+   "fr-FR": "Lecture impossible. Choisissez une autre station.",
+   "de-DE": "Wiedergabe nicht möglich. Anderen Sender wählen.",
+   "es-419": "No se puede reproducir. Selecciona otra emisora."
+  },
+  "再生ボタンを押してください。": {
+   "en-US": "Press Play to start.",
+   "ko-KR": "재생 버튼을 누르세요.",
+   "zh-TW": "請按播放按鈕。",
+   "fr-FR": "Appuyez sur Lecture.",
+   "de-DE": "Wiedergabe drücken.",
+   "es-419": "Pulsa Reproducir."
+  },
+  "放送局を検索中…": {
+   "en-US": "Searching stations…",
+   "ko-KR": "방송국 검색 중…",
+   "zh-TW": "搜尋電台中…",
+   "fr-FR": "Recherche de stations…",
+   "de-DE": "Sendersuche…",
+   "es-419": "Buscando emisoras…"
+  },
+  "検索できません。通信を確認して再検索してください。": {
+   "en-US": "Search failed. Check your connection and retry.",
+   "ko-KR": "검색할 수 없습니다. 연결을 확인하고 다시 검색하세요.",
+   "zh-TW": "搜尋失敗。請確認連線後再試。",
+   "fr-FR": "Recherche impossible. Vérifiez la connexion et réessayez.",
+   "de-DE": "Suche fehlgeschlagen. Verbindung prüfen und erneut suchen.",
+   "es-419": "No se pudo buscar. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "該当する放送局がありません。条件を変えてください。": {
+   "en-US": "No matching stations. Change the filters.",
+   "ko-KR": "일치하는 방송국이 없습니다. 검색 조건을 변경하세요.",
+   "zh-TW": "找不到符合條件的電台，請變更條件。",
+   "fr-FR": "Aucune station correspondante. Modifiez les filtres.",
+   "de-DE": "Keine passenden Sender. Filter ändern.",
+   "es-419": "No hay emisoras que coincidan. Cambia los filtros."
+  },
+  "ラジオの検索時はジャンル・地域・通信量の条件をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": {
+   "en-US": "Radio searches send genre, region and bitrate filters to Radio Browser. Playback connects directly to the selected station. Ride logs and GPS are not sent to radio services.",
+   "ko-KR": "라디오 검색 시 장르, 지역, 비트레이트 조건을 Radio Browser에 전송하고, 재생 시 선택한 방송국에 직접 연결합니다. 주행 로그와 GPS는 라디오 서비스에 전송하지 않습니다.",
+   "zh-TW": "搜尋電台時會將類型、地區與位元率條件傳送至 Radio Browser，播放時直接連線至所選電台。不向電台服務傳送行車記錄或 GPS。",
+   "fr-FR": "La recherche envoie le genre, la région et le débit à Radio Browser. La lecture se connecte directement à la station choisie. Aucun journal de trajet ni GPS n’est transmis aux services radio.",
+   "de-DE": "Die Radiosuche sendet Genre, Region und Bitrate an Radio Browser. Die Wiedergabe verbindet sich direkt mit dem gewählten Sender. Fahrprotokolle und GPS werden nicht an Radiodienste gesendet.",
+   "es-419": "La búsqueda envía el género, la región y la tasa de bits a Radio Browser. La reproducción se conecta directamente a la emisora elegida. No se envían registros de viaje ni GPS a los servicios de radio."
   }
  },
  "words": {
