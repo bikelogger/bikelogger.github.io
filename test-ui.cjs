@@ -591,5 +591,13 @@ for(const mode of ['bike','car']){
  run('mountFix({accuracy:20,speed:10},0)')
  assert.equal(run('mount.locked'),1)
 }
+// Settings stay in a full viewport shell, with both exits outside the scroller.
+const settingsHtml=markup.split('<dialog id="preferences"')[1].split('</dialog>')[0]
+assert.match(settingsHtml,/<div class="settingsFrame">\s*<form method="dialog"[^>]*>[^]*aria-label="戻る"[^]*aria-label="設定を閉じる"[^]*<\/form>\s*<div class="settingsBody">/)
+const layoutCss=fs.readFileSync('ui.css','utf8')
+assert.match(layoutCss,/body dialog#preferences.fullDialog\{[^}]*transform:none/)
+assert.match(layoutCss,/\.settingsFrame>\.settingsBody\{[^}]*overflow-y:auto/)
+assert.match(layoutCss,/body.turnRight \.settingsFrame\{[^}]*rotate\(90deg\) translateY\(-100%\)/)
+assert.match(layoutCss,/body.turnLeft \.settingsFrame\{[^}]*rotate\(-90deg\) translateX\(-100%\)/)
 console.log('Mount hysteresis, departure, OS compensation and language control OK')
  })().catch(e=>{console.error(e);process.exitCode=1})

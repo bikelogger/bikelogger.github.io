@@ -101,13 +101,13 @@ const LogFolder=(()=>{
  function reserve(x,automatic=false){
   if(!supported||(!folder&&!loading)||writing.has(x.id))return null
   writing.add(x.id);sync()
-  // Start a permission prompt within the STOP/retry gesture, before flushing.
+  // STOP is not consent to prompt. Only a manual retry may ask for write access.
   const access=(async()=>{
    try{
     await ready
     if(!folder)return null
     const state=await folder.queryPermission(mode)
-    permission=state==='granted'||(state==='prompt'&&navigator.userActivation?.isActive&&await folder.requestPermission(mode)==='granted')
+    permission=state==='granted'||(!automatic&&state==='prompt'&&navigator.userActivation?.isActive&&await folder.requestPermission(mode)==='granted')
     return !!permission
    }catch{permission=false;return false}
   })()

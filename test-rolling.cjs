@@ -31,7 +31,7 @@ const indexedDB={open(){const r={result:{transaction(){
  const tx={objectStore:()=>({get:k=>({result:prefs.get(k)}),put:(v,k)=>({result:prefs.set(k,v)})})}
  queueMicrotask(()=>tx.oncomplete());return tx
 }}};queueMicrotask(()=>r.onsuccess());return r}}
-const log=vm.runInNewContext(read('log-folder.js')+';LogFolder',{phase:'',window:{showDirectoryPicker(){}},navigator:{},document:{getElementById:id=>controls[id]??={}},indexedDB,localStorage})
+const log=vm.runInNewContext(read('log-folder.js')+';LogFolder',{phase:'',window:{showDirectoryPicker(){}},navigator:{userActivation:{isActive:true}},document:{getElementById:id=>controls[id]??={}},indexedDB,localStorage})
 ;(async()=>{
  await log.ready
  async function add(id,overwrite,persisted=1){
@@ -49,5 +49,23 @@ const log=vm.runInNewContext(read('log-folder.js')+';LogFolder',{phase:'',window
  fail=true;assert.equal(await save(4000),false);assert.ok(files.has(first))
  fail=false;assert.equal(await save(5000),true);assert.ok(!files.has(first))
  assert.ok(files.has(log.filename({id:2000})+'.zip')&&files.has(log.filename({id:3000})+'.zip'))
+ // STOP can have transient activation even in an installed PWA.
+ let prompts=0
+ folder.requestPermission=async()=>{prompts++;return 'granted'}
+ const count=files.size
+ for(const state of ['prompt','prompt','denied']){
+  folder.queryPermission=async()=>state
+  assert.equal(await save(6000),false)
+  assert.equal(controls.zipGrant.hidden,false)
+  assert.equal(files.size,count)
+  assert.equal(prompts,0)
+  assert.equal(log.busy,false)
+ }
+ folder.queryPermission=async()=>'prompt'
+ assert.equal(await save(7000,true,false),true)
+ assert.equal(prompts,1)
+ folder.queryPermission=async()=>'granted'
+ assert.equal(await save(8000),true)
+ assert.equal(prompts,1)
  console.log('Verified rolling log rotation, archives, failed writes, passive stop and low-speed limits')
 })().catch(e=>{console.error(e);process.exitCode=1})

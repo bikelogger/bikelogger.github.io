@@ -487,3 +487,39 @@ body.turnLeft dialog:not(.fullDialog,#opening){transform:translate(-50%,-50%) ro
 }
 
 .settingsLine .chips button[id^="nav"][aria-pressed="true"]{background:#205b77;color:#fff;border-color:#205b77;font-weight:700}
+
+
+/* Keep the modal in viewport coordinates, even when the ride is sideways.
+   Only its inner frame turns. Repainting the scroll area cannot move the header. */
+body dialog#preferences.fullDialog{
+ position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;
+ max-width:none;max-height:none;transform:none;overflow:hidden;overflow:clip;
+ container-type:size
+}
+.settingsFrame{
+ position:absolute;left:0;top:0;width:100%;height:100%;
+ display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:var(--surface)
+}
+.settingsFrame>.screenHeader{margin:0;position:static}
+.settingsFrame .iconButton{width:46px;min-height:46px}
+.settingsFrame>.settingsBody{
+ width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ overflow-wrap:anywhere
+}
+body:is(.turnRight,.turnLeft) .settingsFrame{
+ width:100dvh;height:100vw;width:100cqh;height:100cqw;transform-origin:0 0
+}
+body.turnRight .settingsFrame{
+ transform:rotate(90deg) translateY(-100%);
+ padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)
+}
+body.turnLeft .settingsFrame{
+ transform:rotate(-90deg) translateX(-100%);
+ padding:env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+}
+body.inverted .settingsFrame{
+ transform:rotate(180deg);
+ padding:env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top) env(safe-area-inset-right)
+}
