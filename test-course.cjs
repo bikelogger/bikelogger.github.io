@@ -285,3 +285,12 @@ for(const page of ['index.html','course.html']){
  const v=html.match(/Web (\d+\.\d+\.\d+)/)[1]
  assert.ok(html.includes('src="nav-core.js?bl='+v+'"'))
 }
+
+// Route editing must expose the link before opening history. Keep only one
+// immediately editable text field, directly below the course map.
+const routeHtml=read('index.html').split('<dialog id="routeEditor"')[1].split('</dialog>')[0]
+assert.match(routeHtml,/href="\.\/course\.html"[^>]*>コースエディタ<\/a>[\s\S]*id="routeHistory"/)
+const courseHtml=read('course.html')
+assert.match(courseHtml,/<canvas id="map"[\s\S]*?<\/section>\s*<form id="search">/)
+assert.match(courseHtml,/<details id="pointDetails">[^]*?id="pointName"[^]*?id="address"[^]*?<\/details>/)
+assert.match(read('nav-ui.js'),/NavCore.search\(query,navView.center,controller.signal,true\)/)

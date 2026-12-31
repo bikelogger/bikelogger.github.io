@@ -182,7 +182,7 @@ const NavUI=(()=>{
   if(performance.now()-searchStamp<1200){say('navSearchStatus','少し待ってから検索してください。');return}
   searchStamp=performance.now();invalidatePreview();invalidateSearch();const serial=searchSerial,controller=searchAbort=new AbortController()
   selected=null;show('navSelected',false);results=[];resultList();say('navSearchStatus','検索中…')
-  try{const found=await NavCore.search(query,fresh()?lastFix:null,controller.signal);if(serial!==searchSerial||!searchDialog.open)return
+  try{const found=await NavCore.search(query,navView.center,controller.signal,true);if(serial!==searchSerial||!searchDialog.open)return
    results=found;resultList();say('navSearchStatus',found.length?'候補を選んでください。':'候補がありません。検索語を変えるか地図で指定してください。')
    navView.setPlan([],results.map((p,i)=>({...p,label:String(i+1)})));if(results.length)navView.fit(results)
   }catch(e){if(serial===searchSerial)say('navSearchStatus',e.message)}

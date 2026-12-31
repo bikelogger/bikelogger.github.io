@@ -162,7 +162,7 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
  #mapPane .tools button{padding:5px 7px;font-size:13px}
  #steps{max-height:22dvh}
  #mapPane{min-width:0}
- .editing #search{grid-row:2}.editing #mapPane{grid-row:3}.editing #searchStatus{grid-row:4}.editing #matches{grid-row:5}.editing #pointForm{grid-row:6}
+ .editing #mapPane{grid-row:2}.editing #pointForm{grid-row:3}
 }
 @media print{#steps,#target,#orderActions,#search,#placeStreet,#placeCard{display:none!important}}
 #courseActions{flex-wrap:nowrap;gap:6px;margin-top:10px}
@@ -180,6 +180,13 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 .legStreet svg{display:block;width:100%;height:auto}
 .legStreet:hover,.legStreet:focus-visible{outline:2px solid #087493;outline-offset:2px}
 @media print{#list .leg{display:block}.legStreet,.leg .actions{display:none}}
+#search{margin:0;flex:none}
+#search #query{border:2px solid #086988;font-size:16px;min-height:46px}
+#search button{padding-inline:20px}
+#matches,#placeCard,#searchStatus{flex:none}
+#searchStatus:empty{display:none}
+#pointDetails summary{font-weight:500;font-size:14px}
+@media screen and (min-width:801px){#matches{max-height:clamp(100px,21dvh,210px)}#mapPane:has(#matches:not(:empty)){height:auto;min-height:clamp(265px,calc(100dvh - var(--above-map,210px) - 16px),780px);position:static}#mapPane:has(#matches:not(:empty)) .map{flex:none;height:clamp(245px,calc(75dvh - var(--above-map,210px) - 120px),520px)}}
 </style>
 <header><div class="line"><b>BikeLogger</b><span>コース編集・行程表</span></div><nav><a id="back" style="color:white;padding:8px" href="./?app=1">通常版を開く</a><button id="open">コースを開く</button></nav></header>
 <input type="file" hidden id="file" accept=".zip,application/zip,.json,application/json">
@@ -205,15 +212,14 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <button id="toTop">先頭へ</button><button id="upOne">↑ 上へ</button><button id="downOne">↓ 下へ</button><button id="toEnd">最後へ</button></nav></div>
 <div id="orderActions"><b id="editTitle" aria-live="polite"></b><button class="primary" id="insert" hidden>地点を追加</button></div>
 </div>
-<form id="search"><input id="query" placeholder="地名・施設名・住所" aria-label="地名・施設名・住所" maxlength="120"><button>検索</button></form>
 <div id="editor" hidden>
-<div id="searchStatus" role="status"></div><div id="matches" aria-label="検索候補"></div>
-
 <form id="pointForm">
 <small id="locationHint">地図をドラッグ、または長押しで赤い十字を合わせます。</small>
-<label>地点名<input id="pointName" maxlength="100" placeholder="省略時は座標で表示"></label>
+<details id="pointDetails"><summary>登録する地点名・住所・座標を編集</summary>
+<label>保存する地点名<input id="pointName" maxlength="100" placeholder="省略時は座標で表示"></label>
 <label>住所<input id="address" maxlength="200"></label>
 <div class="pair"><label>緯度<input type="number" step="any" min="-85" max="85" required id="lat"></label><label>経度<input type="number" step="any" min="-180" max="180" required id="lon"></label></div>
+</details>
 <nav><button id="cancel" type="button">キャンセル</button></nav>
 </form></div>
 <div id="overview">
@@ -238,6 +244,9 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 <svg id="target" viewBox="0 0 38 38" aria-hidden="true"><path d="M0 19H15M23 19H38M19 0V15M19 23V38" stroke="white" stroke-width="6"/><path d="M0 19H15M23 19H38M19 0V15M19 23V38" stroke="#df0025" stroke-width="3"/><circle cx="19" cy="19" r="2" fill="#df0025"/></svg>
 
 <div id="attribution"><span id="credit"></span><span id="grus" hidden> / GRUS画像（© Axelspace）</span></div><span id="tiles"></span></section>
+<form id="search"><input type="search" enterkeyhint="search" id="query" placeholder="行き先を検索（施設名・住所）" aria-label="地名・施設名・住所" maxlength="120"><button class="primary">検索</button></form>
+<div id="searchStatus" role="status"></div><div id="matches" aria-label="検索候補"></div>
+
 <aside id="placeCard" hidden aria-label="選択した地点">
 <div class="info" aria-live="polite"><span id="placeNumber"></span><strong id="placeName"></strong><small id="placeAddress"></small><button id="placeClose" type="button" aria-label="地点情報を閉じる">×</button></div>
 <nav><a id="placeMaps" target="_blank" rel="noopener noreferrer">Google検索 ↗</a>
@@ -245,6 +254,6 @@ body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important
 </nav>
 </aside></div>
 </div></section></main>
-<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.73</footer>
-<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.73"></script><script src="course-file.js?bl=0.2.73"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.73"></script><script src="course-view.js?bl=0.2.73"></script>
+<footer style="text-align:center;color:#506778;font-size:12px">BikeLogger Web 0.2.74</footer>
+<script src="map.js"></script><script src="route-curves.js"></script><script src="nav-core.js?bl=0.2.74"></script><script src="course-file.js?bl=0.2.74"></script><script src="pako-inflate.js"></script><script src="ride-zip.js?bl=0.2.74"></script><script src="course-view.js?bl=0.2.74"></script>
 </html>

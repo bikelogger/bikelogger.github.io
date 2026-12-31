@@ -373,6 +373,7 @@
   pinPlan()
   editing=index
   const p=existing(index)
+  el('pointDetails').open=false
   el('editor').hidden=false;el('overview').hidden=true
   for(const id of ['save','navigate'])el(id).disabled=true
   document.body.classList.add('editing')
