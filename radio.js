@@ -50,8 +50,8 @@ const Radio=(()=>{
  let priority=get('priority','true')!=='false',active=false,audio=null,attempt=0,generation=0,retry=null,stall=null
  let searchId=0,searchAbort=null,servers=null,hasSearched=false,stations=selected?[selected]:[],duckSources=new Set()
  // Local mode downloads the Japanese directory, never the rider's coordinates.
- let gpsError=false,localPending=false
- let local=get('local','false')==='true',normal=selected,pool=[],results=[],fix=null,watch=null,manualAt=null,lastRank=null
+ let gpsError=false,suggestFirst=true
+ let local=get('local','false')==='true',normal=selected,pool=[],results=[],fix=null,watch=null,lastRank=null
  if(local){selected=null;stations=[]}
  const km=(a,b)=>111.2*Math.hypot(a.lat-b.lat,(a.lon-b.lon)*Math.cos((a.lat+b.lat)*Math.PI/360))
  function locationOf(s){
@@ -60,19 +60,14 @@ const Radio=(()=>{
   return null
  }
  function rank(){
-  if(!local||!pool.length||!fix)return
-  if(lastRank&&km(lastRank,fix)<1)return
+  if(!local||!pool.length)return
+  if(fix&&lastRank&&km(lastRank,fix)<1)return
   lastRank=fix
-  const nearby=pool.map(s=>({...s,distance:km(fix,s.point)}))
-   .filter(s=>s.distance<=100).sort((a,b)=>a.distance-b.distance)
-  const current=nearby.find(s=>selected&&key(s)===key(selected))
-  const best=nearby[0]
-  results=nearby.slice(0,50)
-  if(current&&!results.includes(current))results.push(current)
-  if(best&&(localPending||!current||((!manualAt||km(manualAt,fix)>=25)&&current.distance-best.distance>10))){
-   manualAt=null;localPending=false;choose(best)
-  }
-  searchStatus(best?'':'近くに対応局がありません')
+  // Keep directory order for ties and for stations without a location.
+  results=pool.map(s=>({...s,distance:fix&&s.point?km(fix,s.point):Infinity}))
+   .sort((a,b)=>a.distance===b.distance?0:a.distance-b.distance)
+  if(suggestFirst&&!active)choose(results[0])
+  searchStatus(Number.isFinite(results[0].distance)?'':'国内局を人気順に表示中')
   listResults()
  }
  function endWatch(){
@@ -84,7 +79,7 @@ const Radio=(()=>{
   if(!local||(!active&&!(ui().open&&el('preferences').open))){endWatch();return}
   if(watch!=null)return
   gpsError=false
-  const unavailable=()=>{gpsError=true;if(local)searchStatus('現在地を取得できません')}
+  const unavailable=()=>{gpsError=true;fix=lastRank=null;rank()}
   if(!geo){unavailable();return}
   try{
    const id=geo.watchPosition(p=>{
@@ -99,11 +94,11 @@ const Radio=(()=>{
  }
  function listResults(){
   // Keep a playing out-of-filter station visible but never cycle through it.
-  stations=selected&&!results.some(s=>key(s)===key(selected))?[selected,...results]:results
+  stations=selected&&!results.some(s=>key(s)===key(selected))?(local?[...results,selected]:[selected,...results]):results
   render()
  }
  function selectStation(s){
-  if(local)manualAt=fix
+  if(local)suggestFirst=false
   choose(s);listResults()
  }
  function step(delta){
@@ -193,7 +188,7 @@ const Radio=(()=>{
    })
   }catch{if(a&&audio===a)failed(a,g);else stop('再生できません。別の放送局を選んでください。')}
  }
- function play(){if(!selected||active)return;active=true;playingButton();follow();tune();if(!local&&!hasSearched&&!searchAbort)search()}
+ function play(){if(!selected||active)return;if(local)suggestFirst=false;active=true;playingButton();follow();tune();if(!local&&!hasSearched&&!searchAbort)search()}
  function showStation(){
   if(!ui())return
   const info=el('radioStationInfo'),link=el('radioHomepage')
@@ -285,7 +280,7 @@ const Radio=(()=>{
      const rows=await request('https://'+host+'/json/stations/search?'+p,controller.signal)
      if(id!==searchId||controller.signal.aborted)return
      const choices=group(rows)
-     found=local?choices.filter(s=>s.countrycode==='JP'&&s.point):choices.slice(0,50)
+     found=local?choices.filter(s=>s.countrycode==='JP'):choices.slice(0,50)
      if(found.length){mirror=host;break}
     }catch{}
    }
@@ -294,8 +289,7 @@ const Radio=(()=>{
    hasSearched=true
    if(local){
     pool=found;lastRank=null
-    if(!pool.length){results=[];listResults();searchStatus('近くに対応局がありません')}
-    else if(!fix)searchStatus(gpsError||watch==null?'現在地を取得できません':'現在地を取得中…')
+    if(!pool.length){results=[];listResults();searchStatus('対応する国内局がありません')}
     else rank()
    }else{
     results=found;listResults();searchStatus(found.length?'':'該当する放送局がありません。条件を変えてください。')
@@ -319,9 +313,9 @@ const Radio=(()=>{
    if(active&&!el('radioLocal').checked)stop()
    endWatch();lookup?.abort();lookup=null
    local=el('radioLocal').checked;set('local',local);modeUI()
-   manualAt=null;pool=[];results=[];hasSearched=false
-   localPending=local&&resume
-   if(!localPending){selected=local?null:normal;streamIndex=0}
+   pool=[];results=[];hasSearched=false
+   suggestFirst=local&&!resume
+   if(!local||!resume){selected=local?null:normal;streamIndex=0}
    else if(!audio)tune()
    listResults();search()
    if(resume&&selected)play()
