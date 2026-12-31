@@ -593,11 +593,40 @@ for(const mode of ['bike','car']){
 }
 // Settings stay in a full viewport shell, with both exits outside the scroller.
 const settingsHtml=markup.split('<dialog id="preferences"')[1].split('</dialog>')[0]
-assert.match(settingsHtml,/<div class="settingsFrame">\s*<form method="dialog"[^>]*>[^]*aria-label="戻る"[^]*aria-label="設定を閉じる"[^]*<\/form>\s*<div class="settingsBody">/)
+assert.match(settingsHtml,/<div class="settingsFrame">\s*<form method="dialog"[^>]*>[^]*aria-label="戻る"[^]*aria-label="設定を閉じる"[^]*<\/form>\s*<div class="settingsBody" id="settingsScroll">/)
 const layoutCss=fs.readFileSync('ui.css','utf8')
 assert.match(layoutCss,/body dialog#preferences.fullDialog\{[^}]*transform:none/)
 assert.match(layoutCss,/\.settingsFrame>\.settingsBody\{[^}]*overflow-y:auto/)
 assert.match(layoutCss,/body.turnRight \.settingsFrame\{[^}]*rotate\(90deg\) translateY\(-100%\)/)
 assert.match(layoutCss,/body.turnLeft \.settingsFrame\{[^}]*rotate\(-90deg\) translateX\(-100%\)/)
+const panel=els.settingsScroll
+panel.clientHeight=200
+for(const turn of [1,3,0]){
+ run('displayTurnQ='+turn)
+ panel.scrollTop=160
+ const touch=(x,slider=false)=>({target:{closest:()=>slider},touches:[{clientX:x,clientY:90}],cancelable:true,preventDefault:noop})
+ panel.handlers.touchstart(touch(100))
+ panel.handlers.touchmove(touch(160))
+ assert.equal(panel.scrollTop,turn===1?220:turn===3?100:160)
+ panel.handlers.touchend()
+ const after=panel.scrollTop
+ panel.handlers.touchstart(touch(100,true));panel.handlers.touchmove(touch(200))
+ assert.equal(panel.scrollTop,after)
+ els.settingsDown.onclick();assert.equal(panel.scrollTop,after+158)
+ els.settingsUp.onclick();assert.equal(panel.scrollTop,after)
+}
+run("phase='';r={id:7654,rows:['2026-12-31,0,CAR GPS']};showSavedRide(r)")
+assert.equal(els.rideSaved.hidden,false)
+assert.match(els.savedInfo.textContent,/保存先にZIP保存/)
+await els.savedRetry.onclick()
+assert.match(els.savedInfo.textContent,/ダウンロード/)
+assert.equal(els.savedDownload.disabled,false)
+await els.savedDownload.onclick()
+assert.equal(downloads.at(-1).name,'BikeLoggerWeb_7654.zip')
+run('LogFolder.reserve=x=>async make=>x.id===7654&&(await make()).blob.size>0')
+await els.savedRetry.onclick()
+assert.equal(els.savedInfo.textContent,'保存完了')
+assert.equal(els.savedRetry.hidden,true)
+els.savedClose.onclick();assert.equal(els.rideSaved.hidden,true)
 console.log('Mount hysteresis, departure, OS compensation and language control OK')
  })().catch(e=>{console.error(e);process.exitCode=1})

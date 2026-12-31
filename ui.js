@@ -251,7 +251,32 @@ function uiOpenViewer(){
  uiShow('logListPanel',false)
  if(latest&&!replay&&!phase)loadStoredRide(latest,true)
 }
+// With a portrait OS and a sideways device, visual vertical is physical X.
+function setupSettingsScroll(){
+ const panel=uiGet('settingsScroll')
+ for(const [id,sign] of [['settingsUp',-1],['settingsDown',1]])
+  uiGet(id).onclick=()=>{panel.scrollTop+=sign*Math.max(44,panel.clientHeight-42)}
+ let drag=null
+ panel.addEventListener('touchstart',e=>{
+  drag=null
+  if(!displayTurnQ||e.touches.length!==1||e.target.closest('input[type=range]'))return
+  const t=e.touches[0]
+  drag={turn:displayTurnQ,x:t.clientX,y:t.clientY,top:panel.scrollTop,active:false}
+ },{passive:true})
+ panel.addEventListener('touchmove',e=>{
+  if(!drag||displayTurnQ!==drag.turn||e.touches.length!==1){drag=null;return}
+  const dx=e.touches[0].clientX-drag.x,dy=e.touches[0].clientY-drag.y
+  if(!drag.active){
+   if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy))return
+   drag.active=true
+  }
+  if(e.cancelable)e.preventDefault()
+  panel.scrollTop=drag.top+(drag.turn===1?dx:-dx)
+ },{passive:false})
+ for(const type of ['touchend','touchcancel'])panel.addEventListener(type,()=>{drag=null},{passive:true})
+}
 function initializeUI(){
+ setupSettingsScroll()
  uiGet('viewerTire').src=document.querySelector('#bikeInstrument image').getAttribute('href')
  const remembered=uiLoad('vehicle','bike');gRange=+[.25,.5,1].find(x=>x===+uiLoad('gRange',.5))||.5
  document.querySelectorAll('[name=gRange]').forEach(el=>{el.checked=+el.value===gRange;el.onchange=()=>{gRange=+el.value;uiStore('gRange',gRange);carPreview()}})

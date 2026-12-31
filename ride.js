@@ -1,7 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id),put=(id,value)=>$(id).textContent=value
 const finite=Number.isFinite,rad=Math.PI/180,now=()=>performance.now()
-const APP_VERSION='0.2.75',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
+const APP_VERSION='0.2.76',FILTER_VERSION='android-t04-t05-t07-c-t02-9'
 if($('dial')) {
 for(let a=-60;a<=60;a+=5){
  const c=a<0?'#61dcd1':a>0?'#ff845b':'white'
@@ -632,6 +632,7 @@ async function begin(demo,checking=false){
  if(phase)return
  const carMode=typeof vehicle!=='undefined'&&vehicle==='car'
  if(!demo&&carMode&&checking)return
+ $('rideSaved').hidden=true
  preview=checking;departed=false
  if(typeof RideMap!=='undefined')try{RideMap.start(!demo&&!checking)}catch(e){console.warn('map display:',e)}
  mount.moving=0
@@ -663,6 +664,35 @@ async function begin(demo,checking=false){
  else gpsText='GPS 非対応'
 }
 let styleLearner=null
+// A browser copy is complete. Offer explicit exports without prompting on STOP.
+function showSavedRide(ride){
+ const card=$('rideSaved'),retry=$('savedRetry'),download=$('savedDownload')
+ const info=text=>put('savedInfo',text)
+ info('ブラウザ内に保存済みです。指定フォルダにも保存するには「保存先にZIP保存」を押してください。')
+ retry.hidden=false;retry.disabled=false;download.disabled=false;card.hidden=false
+ $('savedClose').onclick=()=>{card.hidden=true}
+ const current=()=>!phase&&r===ride&&!ride.deleted&&!card.hidden
+ download.onclick=async()=>{
+  if(!current()||download.disabled)return
+  retry.disabled=true
+  try{await downloadRideZip(ride,download)}
+  finally{if(current())retry.disabled=false}
+ }
+ retry.onclick=async()=>{
+  if(!current()||retry.disabled)return
+  const send=logFolder()?.reserve(ride)
+  retry.disabled=download.disabled=true
+  info('ZIP保存中…')
+  const ok=send&&await send(()=>makeRideArchive(ride))
+  if(!current())return
+  retry.disabled=download.disabled=false
+  if(ok){
+   retry.hidden=download.hidden=true
+   info('保存完了')
+  }else info('フォルダに保存できませんでした。ZIPをダウンロードするか、設定で保存先を選び直してください。')
+ }
+ download.hidden=false
+}
 function stop(reason){
  if(!phase)return
  if(styleLearner){
@@ -698,7 +728,8 @@ function stop(reason){
   const ok=metadataSaved&&[ended.normal,ended.detail,ended.extra].filter(Boolean).every(d=>!d.error&&!d.dropped&&!d.rows.length&&d.persisted===d.count)
   if(ok&&external!==false)await rotateRide(ended)
   if(r===ended&&!phase){
-   const message=external===false?(ok?'フォルダに保存できません。ブラウザ内に保存しました。':'保存に失敗しました。'):
+   if(external===false&&ok)showSavedRide(ended)
+   const message=external===false?(ok?'走行ログはLogViewerで確認できます。':'保存に失敗しました。'):
     external&&!ok?'ZIPを保存しました。ブラウザ内の保存に失敗しました。':ok?'記録を保存しました。':'保存に失敗しました。'
    rideVoice()?.show(message);put('note',message)
    put('stats',(normalStatus(ended.normal)+detailStatus(ended.detail)).trim());historyList()
@@ -761,7 +792,7 @@ function historyList(){
      if(!confirm('このログを削除しますか？'))return
      if($('playback')){closeReplay();$('logListPanel').hidden=false}
      try{localStorage.removeItem(prefix+x.id)}catch{}
-     if(r?.id===x.id){r.deleted=true;saved=true}
+     if(r?.id===x.id){$('rideSaved').hidden=true;r.deleted=true;saved=true}
      const d=detailRecorders.get(x.id);if(d)d.deleted=true;detailRecorders.delete(x.id)
      if(detailCount||x.detailEnabled||x.detail)(d?d.remove():DetailStore.driver.remove(x.id)).catch(()=>alert('一部の詳細データを削除できませんでした。'))
      const e=eventRecorders.get(x.id);if(e)e.deleted=true;eventRecorders.delete(x.id)
