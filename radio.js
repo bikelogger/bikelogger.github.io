@@ -50,8 +50,8 @@ const Radio=(()=>{
  let priority=get('priority','true')!=='false',active=false,audio=null,attempt=0,generation=0,retry=null,stall=null
  let searchId=0,searchAbort=null,servers=null,hasSearched=false,stations=selected?[selected]:[],duckSources=new Set()
  // Local mode downloads the Japanese directory, never the rider's coordinates.
- let gpsError=false,suggestFirst=true
- let local=get('local','false')==='true',normal=selected,pool=[],results=[],fix=null,watch=null,lastRank=null
+ let gpsError=false,suggestFirst=true,nearestAtSelection=null
+ let local=get('local','true')!=='false',normal=selected,pool=[],results=[],fix=null,watch=null,lastRank=null
  if(local){selected=null;stations=[]}
  const km=(a,b)=>111.2*Math.hypot(a.lat-b.lat,(a.lon-b.lon)*Math.cos((a.lat+b.lat)*Math.PI/360))
  function locationOf(s){
@@ -59,9 +59,12 @@ const Radio=(()=>{
   if(lat>=24&&lat<=46&&lon>=122&&lon<=154)return {lat,lon}
   return null
  }
- function rank(){
+ function nearestKey(){
+  return Number.isFinite(results[0]?.distance)?key(results[0]):null
+ }
+ function rank(force=false){
   if(!local||!pool.length)return
-  if(fix&&lastRank&&km(lastRank,fix)<1)return
+  if(!force&&fix&&lastRank&&km(lastRank,fix)<1)return
   lastRank=fix
   // Keep directory order for ties and for stations without a location.
   results=pool.map(s=>({...s,distance:fix&&s.point?km(fix,s.point):Infinity}))
@@ -98,12 +101,21 @@ const Radio=(()=>{
   render()
  }
  function selectStation(s){
-  if(local)suggestFirst=false
+  if(local){suggestFirst=false;nearestAtSelection=nearestKey()}
   choose(s);listResults()
  }
  function step(delta){
   if(!results.length)return
+  // Use the latest fix even between the 1 km list refreshes.
+  if(local&&fix&&fix!==lastRank)rank(true)
   const i=results.findIndex(s=>selected&&key(s)===key(selected))
+  if(local){
+   if(delta<0&&i===0)return
+   const nearest=nearestKey()
+   if(i<0||(delta>0&&i>0&&nearest&&nearest!==nearestAtSelection)){
+    selectStation(results[0]);return
+   }
+  }
   selectStation(results[i<0?(delta>0?0:results.length-1):(i+delta+results.length)%results.length])
  }
  function media(){
@@ -188,7 +200,7 @@ const Radio=(()=>{
    })
   }catch{if(a&&audio===a)failed(a,g);else stop('再生できません。別の放送局を選んでください。')}
  }
- function play(){if(!selected||active)return;if(local)suggestFirst=false;active=true;playingButton();follow();tune();if(!local&&!hasSearched&&!searchAbort)search()}
+ function play(){if(!selected||active)return;if(local){suggestFirst=false;nearestAtSelection=nearestKey()}active=true;playingButton();follow();tune();if(!local&&!hasSearched&&!searchAbort)search()}
  function showStation(){
   if(!ui())return
   const info=el('radioStationInfo'),link=el('radioHomepage')
@@ -235,7 +247,8 @@ const Radio=(()=>{
   }
   const index=stations.findIndex(s=>selected&&key(s)===key(selected))
   select.value=index<0?'':String(index)
-  el('radioPrev').disabled=el('radioNext').disabled=results.length===0||(results.length===1&&stations.length===1&&index===0)
+  el('radioNext').disabled=results.length===0||(results.length===1&&stations.length===1&&index===0)
+  el('radioPrev').disabled=el('radioNext').disabled||(local&&index===0)
   showStation()
  }
  async function request(url,signal){
@@ -314,7 +327,7 @@ const Radio=(()=>{
    endWatch();lookup?.abort();lookup=null
    local=el('radioLocal').checked;set('local',local);modeUI()
    pool=[];results=[];hasSearched=false
-   suggestFirst=local&&!resume
+   nearestAtSelection=null;suggestFirst=local&&!resume
    if(!local||!resume){selected=local?null:normal;streamIndex=0}
    else if(!audio)tune()
    listResults();search()
