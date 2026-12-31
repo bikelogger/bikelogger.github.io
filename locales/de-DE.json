@@ -727,7 +727,8 @@
   "ジャンル": "Genre",
   "すべて": "Alle",
   "地域": "Region",
-  "世界": "Weltweit",
+  "欧米・日本・韓国": "Europa, Amerika, JP, KR",
+  "韓国": "Südkorea",
   "日本": "Japan",
   "最大通信量": "Maximale Bitrate",
   "無制限": "Unbegrenzt",
@@ -747,6 +748,6 @@
   "放送局を検索中…": "Sendersuche…",
   "検索できません。通信を確認して再検索してください。": "Suche fehlgeschlagen. Verbindung prüfen und erneut suchen.",
   "該当する放送局がありません。条件を変えてください。": "Keine passenden Sender. Filter ändern.",
-  "ラジオの検索時はジャンル・地域・通信量の条件をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": "Die Radiosuche sendet Genre, Region und Bitrate an Radio Browser. Die Wiedergabe verbindet sich direkt mit dem gewählten Sender. Fahrprotokolle und GPS werden nicht an Radiodienste gesendet."
+  "ラジオの検索時はジャンル・地域・局名をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": "Die Radiosuche sendet Genre, Region und Sendername an Radio Browser. Die Wiedergabe verbindet sich direkt mit dem gewählten Sender. Fahrprotokolle und GPS werden nicht an Radiodienste gesendet."
  }
 }

@@ -4,9 +4,10 @@
 
 Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles are retrieved from OSM or GSI. Place search and road routing use Photon and Valhalla demo servers for evaluation.
 
-## 0.2.78 · インターネットラジオ（試験）
+## 0.2.79 · インターネットラジオ（試験）
 
-- 設定の最上部「ラジオ」から、ジャンル・地域・上限ビットレート（初期64 kbps）で Radio Browser の局を検索し、放送局を選んで再生・停止できます。
+- 設定の最上部「ラジオ」から、ジャンル・地域で Radio Browser の局を検索し、放送局を選んで再生・停止できます。
+- START/STOP 横の ♪ から再生・停止できます。再生中は選局だけで切り替わります。欧州・米州・日本・韓国の局を登録言語やタグで絞ります。曲ごとの判定はできません。同じ国・局名・サイトの配信を公称ビットレートの低い順に試し、不明なものは最後に試します。選局時には局名と国も Radio Browser に送ります。
 - HTTPSのMP3/AAC系の直接配信のみを候補とします。各局の利用条件・配信地域やブラウザ対応によって再生できない場合があります。配信・録音・オフライン保存は行いません。
 - 放送局・検索条件・音量・音声案内優先の選択は端末内に記憶し、起動時には自動再生しません。START/STOPやECO・設定を閉じる操作とは独立しています。通信失敗時は最大3回再試行します。
 - 音声案内（ナビ・規制・バンク角・天気等）の再生中は音量を通常の20%にします。iPhone/iPadは端末の音量に従い、案内中にミュートを試みます。iOSのバックグラウンド再生、音声案内との同時利用は実機確認が必要です。

@@ -727,7 +727,8 @@
   "ジャンル": "Género",
   "すべて": "Todos",
   "地域": "Región",
-  "世界": "Todo el mundo",
+  "欧米・日本・韓国": "Europa, América, JP, KR",
+  "韓国": "Corea del Sur",
   "日本": "Japón",
   "最大通信量": "Tasa de bits máxima",
   "無制限": "Sin límite",
@@ -747,6 +748,6 @@
   "放送局を検索中…": "Buscando emisoras…",
   "検索できません。通信を確認して再検索してください。": "No se pudo buscar. Comprueba la conexión e inténtalo de nuevo.",
   "該当する放送局がありません。条件を変えてください。": "No hay emisoras que coincidan. Cambia los filtros.",
-  "ラジオの検索時はジャンル・地域・通信量の条件をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": "La búsqueda envía el género, la región y la tasa de bits a Radio Browser. La reproducción se conecta directamente a la emisora elegida. No se envían registros de viaje ni GPS a los servicios de radio."
+  "ラジオの検索時はジャンル・地域・局名をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": "La búsqueda envía el género, la región y el nombre de la emisora a Radio Browser. La reproducción se conecta directamente a la emisora elegida. No se envían registros de viaje ni GPS a los servicios de radio."
  }
 }

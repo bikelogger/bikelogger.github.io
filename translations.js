@@ -5362,13 +5362,21 @@ const BikeWords={
    "de-DE": "Region",
    "es-419": "Región"
   },
-  "世界": {
-   "en-US": "Worldwide",
-   "ko-KR": "전 세계",
-   "zh-TW": "全球",
-   "fr-FR": "Monde entier",
-   "de-DE": "Weltweit",
-   "es-419": "Todo el mundo"
+  "欧米・日本・韓国": {
+   "en-US": "Europe, Americas, JP, KR",
+   "ko-KR": "유럽·미주·일본·한국",
+   "zh-TW": "歐美、日本、韓國",
+   "fr-FR": "Europe, Amériques, JP, KR",
+   "de-DE": "Europa, Amerika, JP, KR",
+   "es-419": "Europa, América, JP, KR"
+  },
+  "韓国": {
+   "en-US": "South Korea",
+   "ko-KR": "한국",
+   "zh-TW": "韓國",
+   "fr-FR": "Corée du Sud",
+   "de-DE": "Südkorea",
+   "es-419": "Corea del Sur"
   },
   "日本": {
    "en-US": "Japan",
@@ -5522,13 +5530,13 @@ const BikeWords={
    "de-DE": "Keine passenden Sender. Filter ändern.",
    "es-419": "No hay emisoras que coincidan. Cambia los filtros."
   },
-  "ラジオの検索時はジャンル・地域・通信量の条件をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": {
-   "en-US": "Radio searches send genre, region and bitrate filters to Radio Browser. Playback connects directly to the selected station. Ride logs and GPS are not sent to radio services.",
-   "ko-KR": "라디오 검색 시 장르, 지역, 비트레이트 조건을 Radio Browser에 전송하고, 재생 시 선택한 방송국에 직접 연결합니다. 주행 로그와 GPS는 라디오 서비스에 전송하지 않습니다.",
-   "zh-TW": "搜尋電台時會將類型、地區與位元率條件傳送至 Radio Browser，播放時直接連線至所選電台。不向電台服務傳送行車記錄或 GPS。",
-   "fr-FR": "La recherche envoie le genre, la région et le débit à Radio Browser. La lecture se connecte directement à la station choisie. Aucun journal de trajet ni GPS n’est transmis aux services radio.",
-   "de-DE": "Die Radiosuche sendet Genre, Region und Bitrate an Radio Browser. Die Wiedergabe verbindet sich direkt mit dem gewählten Sender. Fahrprotokolle und GPS werden nicht an Radiodienste gesendet.",
-   "es-419": "La búsqueda envía el género, la región y la tasa de bits a Radio Browser. La reproducción se conecta directamente a la emisora elegida. No se envían registros de viaje ni GPS a los servicios de radio."
+  "ラジオの検索時はジャンル・地域・局名をRadio Browserに送信し、再生時は選択した放送局へ直接接続します。走行ログ・GPSはラジオサービスへ送信しません。": {
+   "en-US": "Radio searches send genre, region and station name to Radio Browser. Playback connects directly to the selected station. Ride logs and GPS are not sent to radio services.",
+   "ko-KR": "라디오 검색 시 장르, 지역, 방송국 이름을 Radio Browser에 전송하고, 재생 시 선택한 방송국에 직접 연결합니다. 주행 로그와 GPS는 라디오 서비스에 전송하지 않습니다.",
+   "zh-TW": "搜尋電台時會將類型、地區與電台名稱傳送至 Radio Browser，播放時直接連線至所選電台。不向電台服務傳送行車記錄或 GPS。",
+   "fr-FR": "La recherche envoie le genre, la région et le nom de la station à Radio Browser. La lecture se connecte directement à la station choisie. Aucun journal de trajet ni GPS n’est transmis aux services radio.",
+   "de-DE": "Die Radiosuche sendet Genre, Region und Sendername an Radio Browser. Die Wiedergabe verbindet sich direkt mit dem gewählten Sender. Fahrprotokolle und GPS werden nicht an Radiodienste gesendet.",
+   "es-419": "La búsqueda envía el género, la región y el nombre de la emisora a Radio Browser. La reproducción se conecta directamente a la emisora elegida. No se envían registros de viaje ni GPS a los servicios de radio."
   }
  },
  "words": {
