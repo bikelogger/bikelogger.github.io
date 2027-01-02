@@ -45,7 +45,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 }
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 10</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 11</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -70,7 +70,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
 <details open><summary>音と字幕の見方</summary>
-<p>上段は音の強さを五線に重ねて表示します。左上のメニューでト音記号（高音）、ヘ音記号（低音）、ハ音記号（アルト）を選べます。再生中も切り替えられ、次回も選択が残ります。黄色のラはト音記号で440 Hz、ヘ音記号とハ音記号で220 Hzです。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p>上段は音の強さを五線に重ねて表示します。左上のメニューでト音記号（高音）、ヘ音記号（低音）、ハ音記号（アルト）を選べます。再生中も切り替えられ、次回も選択が残ります。薄い横線は五線の間の音を示します。拡大して高さに余裕があるときは補助線にも音名が付きます。黄色のラはト音記号で440 Hz、ヘ音記号とハ音記号で220 Hzです。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
 <p><span id="guideValues"></span><br>画面上の同じ高さに重なる周波数は、最も強い成分を表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>
 <p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。字幕の準備ができると、音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
@@ -210,12 +210,12 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let meter,frame=0
 const historyMs=4000,interval=80
 const clefs={
- treble:{name:'ト音記号',lines:[['ミ',-5],['ソ',-2],['ラ',0],['シ',2],['レ',5],['ファ',8]]},
- bass:{name:'ヘ音記号',lines:[['ソ',-26],['シ',-22],['レ',-19],['ファ',-16],['ラ',-12]]},
- alto:{name:'ハ音記号（アルト）',lines:[['ファ',-16],['ラ',-12],['ド',-9],['ミ',-5],['ソ',-2]]}
+ treble:{name:'ト音記号',spaces:[['ファ',-4],['ラ',0],['ド',3],['ミ',7]],lines:[['ミ',-5],['ソ',-2],['ラ',0],['シ',2],['レ',5],['ファ',8]]},
+ bass:{name:'ヘ音記号',spaces:[['ラ',-24],['ド',-21],['ミ',-17],['ソ',-14]],lines:[['ソ',-26],['シ',-22],['レ',-19],['ファ',-16],['ラ',-12]]},
+ alto:{name:'ハ音記号（アルト）',spaces:[['ソ',-14],['シ',-10],['レ',-7],['ファ',-4]],lines:[['ファ',-16],['ラ',-12],['ド',-9],['ミ',-5],['ソ',-2]]}
 }
 const refHz=steps=>440*2**(steps/12)
-let guides,projection=null
+let guides,spaces,projection=null
 function axis(f){
  const t=Math.log2(f/440)*12,edge=61.2
  const bottom=guides[0][1],top=guides[guides.length-1][1]
@@ -227,11 +227,12 @@ function setClef(key){
  if(!Object.prototype.hasOwnProperty.call(clefs,key))key='treble'
  const selected=clefs[key]
  $('clef').value=key
- guides=selected.lines
+ guides=selected.lines;spaces=selected.spaces
  projection=null
  $('scaleTitle').textContent=selected.name
  $('guideValues').textContent=selected.name+'の五線（下から） '+guides.filter(g=>g[1]!==0).map(([note,n])=>note+' '+refHz(n).toFixed(2)+' Hz').join('、')
- graph.setAttribute('aria-label',selected.name+'の目盛りは下から'+guides.map(([note,n])=>note+refHz(n).toFixed(2)+' Hz').join('、')+'。右端が最新')
+ $('guideValues').textContent+='。補助線（下から） '+spaces.map(([note,n])=>note+' '+refHz(n).toFixed(2)+' Hz').join('、')
+ graph.setAttribute('aria-label',selected.name+'の目盛りは下から'+guides.filter(g=>g[1]!==0).map(([note,n])=>note+refHz(n).toFixed(2)+' Hz').join('、')+'。補助線は下から'+spaces.map(g=>g[0]).join('、')+'。右端が最新')
 }
 let initialClef='treble'
 try{initialClef=localStorage.getItem('blradio:clef')||initialClef}catch{}
@@ -319,6 +320,16 @@ function paint(now){
  }
  p.textAlign='right';p.textBaseline='middle'
  const fontSize=Math.max(10,Math.min(14,Math.floor(h*.09)))
+ // The four spaces are natural pitches, not geometric midpoints.
+ for(const [name,steps] of spaces){
+  const y=h*axis(refHz(steps))
+  line(left-4,y,w,y,'rgba(208,232,249,.25)',1)
+  // A4 already has a highlighted tick on the treble staff.
+  if(steps!==0&&h>=340){
+   p.textAlign='left';p.font='11px system-ui';p.fillStyle='#a0b8c9'
+   p.fillText(name,5,y,22)
+  }
+ }
  for(const [name,steps] of guides){
   const f=refHz(steps),y=h*axis(f),ref=name==='ラ'
   p.font=(ref?'bold ':'')+fontSize+'px system-ui'
