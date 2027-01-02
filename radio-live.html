@@ -44,7 +44,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 }
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 06</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 07</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -54,8 +54,8 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <section id="captions">
 <div class="row"><h1 class="fill">音と字幕</h1><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
 <div id="spectrum">
-<canvas id="fft" role="img" aria-label="五線の下から上へ低音から高音の41帯域。音が強いほど明るく、右端が最新"></canvas>
-<div id="bands" aria-hidden="true"><span>低音 ↓　高音 ↑</span><span id="level">右端が今</span></div>
+<canvas id="fft" role="img" aria-label="周波数の目盛りは下から27.5、110、440、1760、7040 Hz。音が強いほど明るく、右端が最新"></canvas>
+<div id="bands" aria-hidden="true"><span>周波数（Hz）</span><span id="level">右端が今</span></div>
 <div id="fftInfo" role="status">再生すると音の変化が見えます</div>
 </div>
 <div id="screen" role="log" aria-label="右から左に流れる字幕" tabindex="0"></div>
@@ -69,8 +69,8 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
 <details open><summary>音と字幕の見方</summary>
-<p>上段は放送の音を41の帯域に分けて表示します。横線は音の高さの目安です。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
-<p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。字幕の準備ができると、音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
+<p>上段は放送の音を51の帯域に分けて表示します。中央の黄色い線が440 Hzです。横線を1本上がると周波数が4倍になる対数目盛りです。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p>各段の中心周波数は1オクターブを5等分した間隔です。中央の段は約411〜472 Hzをまとめて表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>\n<p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。字幕の準備ができると、音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
 <p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は画面から流れた後に消えます。</p></details>
 </main>
@@ -206,7 +206,31 @@ function submit(samples,rate){
 const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo'),indicator=$('level')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let meter,frame=0
-const historyMs=4000,interval=80,bandCount=41
+const historyMs=4000,interval=80,bandCount=51
+const center=(bandCount-1)/2
+const frequency=row=>440*2**((row-center)/5)
+const guides=[5,15,25,35,45]
+function fftSizeFor(rate){return rate>64000?32768:16384}
+function makeBands(rate,n){
+ const binHz=rate/n
+ // Fractional overlap at bin boundaries preserves energy at low frequencies.
+ return Array.from({length:bandCount},(_,i)=>{
+  const lo=frequency(i-.5)/binHz,hi=frequency(i+.5)/binHz
+  const weights=[]
+  for(let j=Math.max(1,Math.floor(lo+.5));j<Math.min(n/2,hi+.5);j++){
+   weights.push([j,Math.min(j+.5,hi)-Math.max(j-.5,lo)])
+  }
+  return weights
+ })
+}
+function bandDB(weights,bins){
+ let sum=0
+ for(let k=0;k<weights.length;k++){
+  const pair=weights[k]
+  sum+=pair[1]*10**(bins[pair[0]]/10)
+ }
+ return 10*Math.log10(sum+1e-12)
+}
 const colors=Array.from({length:bandCount},(_,i)=>'hsl('+[209,200,191,182,172,161,146,114,75,57,45,33,21,10,2][Math.round(i*14/(bandCount-1))]+' 92% 70%)')
 let levels=new Float32Array(bandCount),trail=[]
 function paint(now){
@@ -216,19 +240,20 @@ function paint(now){
   graph.width=Math.round(w*r);graph.height=Math.round(h*r)
  }
  p.setTransform(r,0,0,r,0,0);p.clearRect(0,0,w,h)
- const gap=h/4.35,left=0,right=w-Math.min(w*.19,95)
+ const left=54,right=w-Math.min(w*.19,95)
  p.save();p.translate(0,h/2)
  const line=(x,y,a,b,c,size)=>{
   p.strokeStyle=c;p.lineWidth=size;p.beginPath();p.moveTo(x,y);p.lineTo(a,b);p.stroke()
  }
- const rowHeight=4*gap/(bandCount-1)
+ const rowHeight=h/bandCount
+ const yOf=i=>(center-i)*rowHeight
  function column(x,width,data,fade){
   for(let i=0;i<bandCount;i++){
    const v=data[i]
    if(v<.05)continue
    p.fillStyle=colors[i]
    p.globalAlpha=fade*Math.min(1,v**1.32*1.35)
-   p.fillRect(x,2*gap-(i+.5)*rowHeight,width,rowHeight+.15)
+   p.fillRect(x,yOf(i)-rowHeight/2,width,rowHeight+.15)
   }
   p.globalAlpha=1
  }
@@ -238,36 +263,41 @@ function paint(now){
    const sample=trail[k],age=(now-sample.time)/historyMs
    if(age<0||age>=1)continue
    const x=right-(right-left)*age
-   const span=Math.min(edge-x,right*interval*1.65/historyMs)
+   const span=Math.min(edge-x,(right-left)*interval*1.65/historyMs)
    if(span>0)column(x,span+.25,sample.val,1-age**2)
    edge=x
   }
   line(right,-h/2,right,h/2,"#628093",1)
  }
- const origin=reduced.matches?0:right
+ const origin=reduced.matches?left:right
  {
   for(let i=0;i<bandCount;i++){
    p.fillStyle=colors[i]
-   p.fillRect(origin,2*gap-(i+.5)*rowHeight,(w-origin)*levels[i],rowHeight*.85)
+   p.fillRect(origin,yOf(i)-rowHeight*.425,(w-origin)*levels[i],rowHeight*.85)
   }
  }
- for(let i=-2;i<=2;i++)line(0,i*gap,w,i*gap,'rgba(232,246,255,.36)',1)
+ p.textAlign='right';p.textBaseline='middle'
+ for(const i of guides){
+  const y=yOf(i),ref=i===center
+  p.font=(ref?'bold ':'')+Math.min(15,Math.max(10,Math.floor(h*.105)))+'px system-ui'
+  p.fillStyle=ref?'#ffdc75':'#e2efff'
+  p.fillText(ref?'440 Hz':String(frequency(i)),left-8,y,left-10)
+  line(left-4,y,w,y,ref?'#ffdc75':'rgba(232,246,255,.44)',ref?1.5:1)
+ }
  p.restore()
 }
 function endMeter(){
  cancelAnimationFrame(frame);meter?.disconnect();meter=null
- levels.fill(0);trail=[];paint(0)
+ $('resolution').textContent='';levels.fill(0);trail=[];paint(0)
  info.textContent='再生すると音の変化が見えます'
 }
 function beginMeter(){
  const node=meter=ctx.createAnalyser()
- node.fftSize=ctx.sampleRate>64000?8192:4096;node.smoothingTimeConstant=.22
+ node.fftSize=fftSizeFor(ctx.sampleRate);node.smoothingTimeConstant=0
  source.connect(node);node.connect(gain)
  const bins=new Float32Array(node.frequencyBinCount)
- // Log-like spacing with wider bins at the bottom to match FFT resolution.
- const hz=ctx.sampleRate/node.fftSize,high=Math.min(16000,ctx.sampleRate/2)
- const edges=Array.from({length:bandCount+1},(_,i)=>
-  Math.round((200*((high+160)/200)**(i/bandCount)-160)/hz))
+ const bands=makeBands(ctx.sampleRate,node.fftSize)
+ $('resolution').textContent='サンプルレート '+ctx.sampleRate+' Hz ／ FFT '+node.fftSize+' 点 ／ 周波数間隔 '+(ctx.sampleRate/node.fftSize).toFixed(2)+' Hz'
  let last=-1000,zero=null,stamp=-1000
  const peaks=new Float32Array(bandCount)
  function draw(now){
@@ -278,9 +308,7 @@ function beginMeter(){
   node.getFloatFrequencyData(bins)
   let live=false
   for(let i=0;i<bandCount;i++){
-   let energy=0
-   for(let j=edges[i];j<edges[i+1];j++)energy+=10**(bins[j]/10)
-   const db=10*Math.log10(energy+1e-12)
+   const db=bandDB(bands[i],bins)
    const amount=media?.paused&&!drain?0:Math.min(1,Math.max(0,(db+73)/55))
    live=live||amount>.04
    levels[i]=Math.max(amount,levels[i]*Math.exp(-dt/95))
