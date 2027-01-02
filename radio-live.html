@@ -21,7 +21,8 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 #spectrum{height:var(--pane);margin:8px 0 0;position:relative;background:linear-gradient(#102333,#0a1a29);border-radius:12px;overflow:hidden}
 #fft{width:100%;height:calc(100% - 26px);display:block}
 #bands{display:flex;justify-content:space-between;padding:0 12px;color:#bdd4df;font-size:13px}
-#fftInfo{position:absolute;inset:0 0 24px;display:grid;place-items:center;font-size:15px;text-align:center;padding:8px;color:#c0d6e3}
+#fftInfo{position:absolute;top:3px;right:6px;font-size:13px;padding:2px 6px;color:#d7edf4;background:#102333e8;border-radius:6px}
+#level{color:#80e5cb;font-weight:bold}
 #fftInfo:empty{display:none}
 #captions.big #spectrum,#captions.big #screen{flex:1 0 94px;height:auto}
 #captions.big #fft{position:absolute;inset:0}
@@ -34,7 +35,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 @media(max-width:380px){section{padding:11px}.row{gap:5px}button,select{padding:6px 8px}header{font-size:18px}}
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 02</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 03</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -44,9 +45,9 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <section id="captions">
 <div class="row"><h1 class="fill">音と字幕</h1><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
 <div id="spectrum">
-<canvas id="fft" role="img" aria-label="放送の音の強さ。左から低音、中音、高音"></canvas>
-<div id="bands" aria-hidden="true"><span>低音</span><span>中音</span><span>高音</span></div>
-<div id="fftInfo" role="status">再生すると音の強さが見えます</div>
+<canvas id="fft" role="img" aria-label="音量で光る五線と音符のアニメーション"></canvas>
+<div id="bands" aria-hidden="true"><span>♪ 音のイメージ</span><span id="level"></span></div>
+<div id="fftInfo" role="status">再生すると音符が動きます</div>
 </div>
 <div id="screen" role="log" aria-label="認識した音声" tabindex="0"></div>
 <button id="latest" hidden>最新の字幕へ ↓</button>
@@ -59,7 +60,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
 <details open><summary>音と字幕の見方</summary>
-<p>上段は音の強さです。左は低音、右は高音で、白い印は直前のピークです。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p>上段は音量に合わせて音符が光るアニメーションです。音符は演出用で、放送曲の楽譜とは異なります。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
 <p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
 <p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は直近80件を表示し、局の変更やページを閉じると消えます。</p></details>
@@ -159,61 +160,93 @@ function submit(samples,rate){
  if(energy<pcm.length*0.000001){if(!busy)note('音声を待っています');return}
  run({pcm,lang:$('lang').value,id:epoch})
 }
-// One FFT for the active source, ahead of the mute gain. No audio history.
-const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo')
+// Decorative score. Positions and scroll speed are independent of the stream.
+// Only the broadband RMS envelope controls the light.
+const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo'),indicator=$('level')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let meter,frame=0
+const ornaments=[[1,3,2,5,4,6],[7,5,6,4,2,3],[4,2,3,1,0,2],[5,7,8,6,4,5],[3,1,2,4,3,6],[6,4,5,3,1,0]]
+const treble=new Path2D('M 0 1.8 C -1.8 .8 -1 -1 .3 -.65 C 1.9 -.15 1.5 2.3 -.15 2.3 C -1.4 2.3 -2.3 .75 -.9 -.7 C .4 -2 .95 -2.9 .27 -4 C -.8 -3.2 -.37 -1.75 -.15 -.5 L .53 2.92 C .8 4.35 -.9 4.4 -.84 3.43')
+function paint(offset,power,active){
+ const p=pen,r=Math.min(2,window.devicePixelRatio||1),w=graph.clientWidth,h=graph.clientHeight
+ if(!w||!h)return
+ if(graph.width!==Math.round(w*r)||graph.height!==Math.round(h*r)){
+  graph.width=Math.round(w*r);graph.height=Math.round(h*r)
+ }
+ const unit=Math.min(h/9.4,w/23,28),width=w/unit
+ p.setTransform(r,0,0,r,0,0);p.clearRect(0,0,w,h)
+ p.translate(0,h/2);p.scale(unit,unit)
+ const line=(x,y,a,b,c,size)=>{
+  p.strokeStyle=c;p.lineWidth=size;p.beginPath();p.moveTo(x,y);p.lineTo(a,b);p.stroke()
+ }
+ for(let i=-2;i<=2;i++)line(.65,i,width-.65,i,'#577382',1/unit)
+ p.save();p.translate(2.25,0);p.strokeStyle=p.fillStyle='#9de9df';p.lineWidth=.2
+ p.stroke(treble);p.beginPath();p.arc(-.8,3.32,.34,0,Math.PI*2);p.fill();p.restore()
+ const cursor=4+(width-4)*.32
+ if(active){
+  const light=p.createLinearGradient(cursor-3,0,cursor+3,0)
+  light.addColorStop(0,'#77ffe600');light.addColorStop(.5,'rgba(119,255,230,'+(.05+power*.22)+')');light.addColorStop(1,'#77ffe600')
+  p.fillStyle=light;p.fillRect(cursor-3,-h/unit/2,6,h/unit)
+  line(cursor,-3.55,cursor,3.55,'#85f5d6',.075)
+ }
+ p.save();p.beginPath();p.rect(4,-5,width-4.5,10);p.clip()
+ const span=17
+ for(let bar=Math.floor(offset/span);bar<=Math.floor((offset+width)/span);bar++){
+  const x=4+bar*span-offset,ys=ornaments[bar%ornaments.length].map(v=>2-v/2)
+  line(x,-2,x,2,'#94acb7',.085)
+  const xs=[1.65,4.8,6.9,9.8,12.8,14.9].map(v=>v+x)
+  for(const i of [0,1,3,4]){
+   const pair=i===1||i===4,j=pair?i+1:i
+   const dir=ys[i]+ys[j]>=0?-1:1
+   const focus=Math.max(0,1-Math.abs((xs[i]+xs[j])/2-cursor)/3)
+   const color=!active?'#8eacbd':focus>.58?'#ffda88':xs[i]<cursor?'#7fe7cf':'#e3f3ff'
+   p.globalAlpha=active?.72+.28*power:1
+   const tip=k=>ys[k]+dir*2.75,stem=k=>xs[k]-dir*.53
+   for(let k=i;k<=j;k++){
+    p.fillStyle=color;p.shadowColor=color;p.shadowBlur=active?power*(4+focus*14)*r:0
+    p.beginPath();p.ellipse(xs[k],ys[k],.64,.43,-.36,0,Math.PI*2);p.fill();p.shadowBlur=0
+    line(stem(k),ys[k],stem(k),tip(k),color,.125)
+   }
+   if(pair)line(stem(i),tip(i),stem(j),tip(j),color,.34)
+  }
+ }
+ p.restore()
+}
 function endMeter(){
- cancelAnimationFrame(frame)
- meter?.disconnect();meter=null
- pen.clearRect(0,0,graph.width,graph.height)
- info.textContent='再生すると音の強さが見えます'
+ cancelAnimationFrame(frame);meter?.disconnect();meter=null
+ indicator.textContent='';paint(0,0,false)
+ info.textContent='再生すると音符が動きます'
 }
 function beginMeter(){
  const node=meter=ctx.createAnalyser()
- node.fftSize=2048;node.smoothingTimeConstant=.68
- node.minDecibels=-85;node.maxDecibels=-18
+ node.fftSize=2048
  source.connect(node);node.connect(gain)
- const bins=new Uint8Array(node.frequencyBinCount),count=32,peak=new Float32Array(count)
- const hz=ctx.sampleRate/node.fftSize,hi=Math.min(15000,ctx.sampleRate*.49)
- const edges=[Math.max(1,Math.round(45/hz))]
- for(let i=1;i<=count;i++)edges.push(Math.max(edges[i-1]+1,Math.round(45*(hi/45)**(i/count)/hz)))
- const slow=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
- let last=-1000,zero=null,colors
+ const samples=new Float32Array(node.fftSize)
+ let last=0,zero=null,power=0,offset=0
  function draw(now){
   if(node!==meter)return
   frame=requestAnimationFrame(draw)
-  if(document.hidden||now-last<(slow?180:40))return
-  const decay=(now-last)*.00085;last=now
-  const ratio=Math.min(2,window.devicePixelRatio||1)
-  const w=Math.round(graph.clientWidth*ratio),h=Math.round(graph.clientHeight*ratio)
-  if(!w||!h)return
-  if(!colors||w!==graph.width||h!==graph.height){
-   graph.width=w;graph.height=h
-   colors=pen.createLinearGradient(0,0,w,0)
-   colors.addColorStop(0,'#61bfff');colors.addColorStop(.52,'#72ebbf');colors.addColorStop(1,'#ffcb70')
-  }
-  node.getByteFrequencyData(bins)
-  pen.clearRect(0,0,w,h)
-  pen.fillStyle='#243c50'
-  for(let j=1;j<=4;j++)pen.fillRect(0,h*j/4-1,w,1)
-  const step=(w-20*ratio)/count,bw=step*.7,range=h-14*ratio
-  let max=0
-  for(let i=0;i<count;i++){
-   let level=0
-   for(let k=edges[i];k<edges[i+1];k++)level=Math.max(level,bins[k])
-   max=Math.max(max,level)
-   const x=10*ratio+(i+.15)*step,v=level/255
-   peak[i]=Math.max(v,peak[i]-decay)
-   pen.fillStyle=colors;pen.fillRect(x,h-v*range,bw,v*range)
-   if(peak[i]>.015){pen.fillStyle='#f4fcff';pen.fillRect(x,h-peak[i]*range-4*ratio,bw,2*ratio)}
-  }
-  if(max>0)zero=null
+  if(document.hidden||now-last<(reduced.matches?200:32))return
+  const dt=Math.min(100,now-last);last=now
+  node.getFloatTimeDomainData(samples)
+  let total=0
+  for(const sample of samples)total+=sample*sample
+  const rms=Math.sqrt(total/samples.length)
+  const live=!media?.paused&&rms>.0005
+  if(live){zero=null;if(!reduced.matches)offset+=dt*.0035}
   else if(zero===null)zero=now
-  const msg=media?.paused?'一時停止中':zero===null?'':now-zero>2500?'無音または音声を取得できません':''
+  const target=live?Math.min(1,Math.sqrt(rms*4)):0
+  power+=(target-power)*(target>power?.7:.2)
+  paint(offset,power,live||power>.05)
+  const msg=media?.paused?'一時停止中':zero!==null&&now-zero>2500?'無音または音声を取得できません':''
   if(info.textContent!==msg)info.textContent=msg
+  const dots='●'.repeat(Math.round(power*6))
+  if(indicator.textContent!==dots)indicator.textContent=dots
  }
  frame=requestAnimationFrame(draw)
 }
+if(window.ResizeObserver)new ResizeObserver(()=>{if(!meter)paint(0,0,false)}).observe(graph)
+paint(0,0,false)
 function capture(){
  let buf=new Float32Array(ctx.sampleRate*6),index=0
  tap=ctx.createScriptProcessor(4096,1,1)
@@ -297,7 +330,7 @@ function start(n=0,plain=false){
  a.onplaying=()=>{
   if(a!==media)return
   clearTimeout(timer);statusLine(station.name+(stream.bitrate?' ・ '+stream.bitrate+' kbps':'')+' ｜ 再生中')
-  if(plain){info.textContent='この配信は音声のみです（グラフ・字幕なし）';if(ready)note('別の局で字幕を試してください')}
+  if(plain){info.textContent='この配信は音声のみです（音符の動き・字幕なし）';if(ready)note('別の局で字幕を試してください')}
   else if(ready)note('音声を聞き取り中…')
  }
  a.onended=()=>{if(media===a){stop(true);statusLine('再生終了')}}
