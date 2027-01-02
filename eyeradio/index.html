@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102032">
+<meta name="apple-mobile-web-app-title" content="EyeRadio">
+<meta name="description" content="EyeRadio — Hear with your eyes. 字幕と五線譜の上を流れる音の軌跡で楽しむラジオ。">
+<title>EyeRadio ｜ 読めるラジオ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1624;color:#f4f7fa;font:16px/1.6 system-ui,sans-serif}
+main{max-width:740px;margin:auto;padding:16px 14px 50px}header,.row{display:flex;align-items:center;gap:8px}header{padding:4px 0 18px;font-size:21px;font-weight:800}header small{margin-left:auto;font-size:13px;color:#aebed1}svg{width:34px}
+section,details{background:#15293d;border:1px solid #294157;border-radius:18px;padding:15px;margin-bottom:14px}
+button,select,input{font:inherit;color:inherit;background:#233e55;border:1px solid #415a70;border-radius:12px;min-height:46px;padding:7px 11px;min-width:0;max-width:100%}
+button,summary,select{cursor:pointer;font-weight:700}button:active{transform:scale(.97)}button:disabled{opacity:.5}button[aria-pressed=true],#play,#load{background:#80e5cb;color:#0b2431;border-color:transparent}
+.fill,select,input{flex:1;min-width:0}#stations{width:100%;margin:10px 0 6px;font-size:18px}
+#player button{font-size:18px;min-height:53px}#player button:not(.fill){min-width:58px}
+#captions{background:#050e18}h1{font-size:19px;margin:0}p{margin:9px 0;color:#c7d6e4;font-size:14px}label{display:block;margin:10px 0 4px}#screen{height:var(--pane);overflow:auto;font-size:25px;line-height:1.55;overflow-wrap:anywhere;padding:12px 0;overscroll-behavior:contain}
+#screen:empty:before{content:'ここに話し声の字幕が流れます';color:#9aaec1;font-size:18px}
+#screen div{margin-bottom:10px}#screen div:last-child,#state{color:#80e5cb}#state,#status{min-height:24px}
+#captions.big{position:fixed;inset:0;z-index:3;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding: max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+
+#captions{--pane:180px;--pane:clamp(136px,22dvh,310px)}
+#spectrum{height:var(--pane);margin:8px 0 0;position:relative;background:linear-gradient(#102333,#0a1a29);border-radius:12px;overflow:hidden}
+#fft{width:100%;height:calc(100% - 26px);display:block}
+#bands{display:flex;justify-content:space-between;padding:0 12px;color:#bdd4df;font-size:13px}
+#fftInfo{position:absolute;top:3px;right:6px;font-size:13px;padding:2px 6px;color:#d7edf4;background:#102333e8;border-radius:6px}
+#level{color:#80e5cb;font-weight:bold}
+#fftInfo:empty{display:none}
+#captions.big #spectrum,#captions.big #screen{flex:1 0 94px;height:auto}
+#spectrum,#captions.big #spectrum{min-height:158px}
+#captions.big #fft{position:absolute;inset:0}
+#captions.big #bands{position:absolute;bottom:4px;left:0;right:0}
+#state{margin:5px 0}
+#captions{padding:12px}
+@media(max-height:740px){main{padding-top:6px}header{padding-bottom:6px}section{padding:10px;margin-bottom:8px}#stations{margin:6px 0 0}#status{margin:2px 0}}
+
+#load{width:100%;margin-top:8px}summary{padding:5px}input{width:100%}::placeholder{color:#b9c9d7}a{color:#8be5dc}
+@media(max-width:380px){section{padding:11px}.row{gap:5px}button,select{padding:6px 8px}header{font-size:18px}}
+#screen{position:relative;overflow:hidden;display:flex;align-items:center;padding:0;line-height:1.35;font-size:32px}
+#screen div{position:absolute;left:0;white-space:nowrap;margin:0;will-change:transform;color:#f4f7fa}
+#screen div:last-child{color:#92f4db}
+#screen:empty:before{width:100%;text-align:center}
+#hold{min-height:36px;padding:4px 9px;font-size:14px}
+@media(prefers-reduced-motion:reduce){
+ #screen{display:block;overflow:auto}
+ #screen div{position:static;white-space:normal;transform:none!important}
+}
+</style>
+<main>
+<header><svg viewBox="0 0 40 36" aria-hidden="true" fill="none" stroke="#80e5cb" stroke-width="2.5" stroke-linecap="round"><path d="M2 18Q20 -6 38 18Q20 42 2 18Z"/><path stroke="#fff" d="M12 17v2m4-5v8m4-12v16m4-12v8m4-5v2"/></svg>EyeRadio<small>字幕実験版 12</small></header>
+<section aria-label="選局">
+<form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
+<select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
+<p id="status" role="status"></p>
+<div class="row" id="player"><button id="prev" aria-label="前の局">❮</button><button id="play" class="fill">▶ 再生</button><button id="next" aria-label="次の局">❯</button><button id="mute" aria-pressed="false">消音</button></div>
+</section>
+<section id="captions">
+<div class="row"><select id="clef" class="fill" aria-label="五線の音部記号"><option value="treble">ト音記号</option><option value="bass">ヘ音記号</option><option value="alto">ハ音記号</option></select><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
+<div id="spectrum">
+<canvas id="fft" role="img" aria-label="周波数の目盛りは下からミ329.63、ソ392.00、シ493.88、レ587.33、ファ698.46 Hz。ラ440 Hzはソとシの間。音が強いほど明るく、右端が最新"></canvas>
+<div id="bands" aria-hidden="true"><span id="scaleTitle">ト音記号</span><span id="level">右端が今</span></div>
+<div id="fftInfo" role="status">再生すると音の変化が見えます</div>
+</div>
+<div id="screen" role="log" aria-label="右から左に流れる字幕" tabindex="0"></div>
+<button id="hold" hidden>字幕を一時停止</button>
+<p id="state" role="status">再生すると字幕も始まります。初回はWi-Fi推奨です。</p>
+<div class="row"><span>放送の言語</span><select id="lang" aria-label="放送の言語"><option value="ja">日本語</option><option value="en">英語</option><option value="ko">韓国語</option><option value="fr">フランス語</option><option value="es">スペイン語</option><option value="pt">ポルトガル語</option><option value="zh">中国語</option></select></div>
+</section>
+<details><summary>音声ファイル・配信URLで試す</summary>
+<label for="file">手元の話し声の録音など</label><input id="file" type="file" accept="audio/*">
+<label for="url">HTTPSの音声配信URL（MP3・AAC）</label>
+<form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
+<p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
+<details open><summary>音と字幕の見方</summary>
+<p>上段は音の強さを五線に重ねて表示します。左上のメニューでト音記号（高音）、ヘ音記号（低音）、ハ音記号（アルト）を選べます。再生中も切り替えられ、次回も選択が残ります。薄い横線は五線の間の音を示します。拡大して高さに余裕があるときは補助線にも音名が付きます。黄色のラはト音記号で440 Hz、ヘ音記号とハ音記号で220 Hzです。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p><span id="guideValues"></span><br>画面上の同じ高さに重なる周波数は、最も強い成分を表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>
+<p>初回はWi-Fi推奨。「再生」で音声と字幕が一緒に始まります。初回は音声認識データを数十MB以上取得します。再生したまま閉じると次回は同じ局の自動再生を試みます。再開用に局名・検索条件・言語・消音設定を端末に保存します。「停止」を押すと自動再開も止まります。放送の言語を選ぶと、約6秒ずつ文字にします。再生開始時に音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
+<p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
+<p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は画面から流れた後に消えます。</p></details>
+</main>
+<script id="worker" type="text/plain">
+let model
+onmessage=async({data})=>{
+ try{
+  if(data.init){
+   const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2/dist/transformers.min.js')
+   env.allowLocalModels=false
+   env.backends.onnx.wasm.numThreads=1
+   env.backends.onnx.wasm.proxy=false
+   model=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{device:'wasm',dtype:'q8',progress_callback:e=>{
+    if(e.status==='progress'&&e.total>1000000)postMessage({progress:Math.floor(e.progress),file:e.file.includes('encoder')?'音声解析':'文字変換'})
+   }})
+   postMessage({ready:true})
+  }else{
+   const result=await model(data.pcm,{language:data.lang,task:'transcribe',max_new_tokens:100})
+   postMessage({text:result.text.trim(),id:data.id,at:data.at})
+  }
+ }catch(e){postMessage({error:String(e)})}
+}
+</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), statusLine=t=>$('status').textContent=t, note=t=>$('state').textContent=t
+ const https=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(/Macintosh/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1)
+ const genres=['','rock','pop','jazz','classical','80s','90s','country','j-pop','news']
+ const regions=new Set('JP KR US CA MX BR AR CL PE CO UY VE EC BO PY GY SR CR PA GT HN DO CU PR JM HT NI BZ SV BS BB TT AG DM GD KN LC VC AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA XK'.split(' '))
+ const languages=new Set('ja jp jpn japanese 日本語 ko kr kor korean 한국어 en eng english es spa spanish español pt por portuguese português fr fra fre french français de deu ger german deutsch it ita italian italiano nl nld dutch pl pol polish sv swe swedish da dan danish fi fin finnish no nor norwegian cs ces czech sk slk slovak hu hun hungarian ro ron romanian el ell greek hr hrv croatian sl slv slovenian uk ukr ukrainian bg bul bulgarian et est estonian lv lav latvian lt lit lithuanian sr srp serbian ca cat catalan is isl icelandic ga gle irish eu eus basque cy cym welsh'.split(' '))
+ const normalize=s=>{
+  if(!s||typeof s.name!=='string'||!s.name.trim())return null
+  const url=https(s.url_resolved)||https(s.url),bitrate=Number(s.bitrate)||0
+  if(!url||Number(s.hls)===1||/\.m3u8(?:[?#]|$)/i.test(url)||!['MP3','AAC','AAC+'].includes(String(s.codec).toUpperCase()))return null
+  const countrycode=String(s.countrycode||'').toUpperCase()
+  const language=String(s.languagecodes||s.language||'').trim().toLowerCase(),tags=String(s.tags||'').toLowerCase()
+  const langs=language.split(/[,;|/]+/).map(x=>x.trim()).filter(Boolean)
+  if(!regions.has(countrycode)||!langs.length||!langs.every(x=>languages.has(x)))return null
+  if(/\b(ru|rus|russian|ar|ara|arabic|arab|islam\w*|quran|koran|muslim)\b|русск|عرب|قرآن|ロシア語|アラビア語/i.test([s.name,s.language,tags].join(' ')))return null
+  const name=s.name.trim().slice(0,160).replace(/(?:^|\s+|[-([])\s*(?:(?:mp3|aac\+?)\s*)?\d{2,3}\s*k(?:bps|bit\/s|b\/s)?\s*(?:mp3|aac\+?)?\s*[\])]?\s*$/i,'').trim()
+  if(!name)return null
+  return {url,name,point:locationOf(s),bitrate:bitrate>0?bitrate:0,codec:String(s.codec).toUpperCase(),countrycode,language,tags,homepage:https(s.homepage)||null}
+ }
+ // Never combine different channels just because they share a broadcaster.
+ const key=s=>s.countrycode+'|'+s.name.toLowerCase()+'|'+new URL(s.homepage||s.url).hostname.replace(/^www\./,'')
+ function group(rows){
+  const groups=new Map()
+  for(const row of rows){
+   const s=normalize(row)
+   if(!s)continue
+   const k=key(s)
+   if(!groups.has(k))groups.set(k,new Map())
+   groups.get(k).set(s.url,s)
+  }
+  return [...groups.values()].map(entries=>{
+   const streams=[...entries.values()].sort((a,b)=>(a.bitrate||Infinity)-(b.bitrate||Infinity))
+   return {...streams[0],point:streams.find(s=>s.point)?.point,streams}
+  })
+ }
+ function locationOf(s){
+  const lat=Number(s.geo_lat),lon=Number(s.geo_long)
+  if(lat>=24&&lat<=46&&lon>=122&&lon<=154)return {lat,lon}
+  return null
+ }
+let list=[],pos=0,request=0,localURL,media,ctx,gain,source,tap,timer,muted=false
+let worker,ready=false,busy=false,pending,epoch=0,timeout,skipped=false
+const box=$('screen'),stations=$('stations')
+let delayNode=null,drain=0,warmUntil=0,syncSeconds=10
+let queue=[],ticker=0,lastTick=0,held=false,stillUntil=0
+function reset(){
+ loadingAudio.length=0
+ epoch++;pending=null;skipped=false;queue=[];held=false;stillUntil=0
+ cancelAnimationFrame(ticker);ticker=lastTick=0;box.replaceChildren()
+ $('hold').hidden=true;$('hold').textContent='字幕を一時停止'
+}
+$('hold').onclick=()=>{
+ held=!held;lastTick=0
+ $('hold').textContent=held?'字幕を再開':'字幕を一時停止'
+}
+document.addEventListener('visibilitychange',()=>{lastTick=0})
+function caption(t,at){
+ if(!t)return
+ queue.push({text:t,at})
+ if(queue.length>6)queue.shift()
+ if(!ticker)ticker=requestAnimationFrame(scrollText)
+}
+function scrollText(now){
+ const dt=lastTick?Math.max(0,(now-lastTick)/1000):0;lastTick=now
+ if(document.hidden)lastTick=0
+ if(!held&&!document.hidden){
+  let right=-Infinity
+  if(reduced.matches){
+   if(ctx.currentTime>=stillUntil)box.replaceChildren()
+  }else{
+   for(const line of [...box.children]){
+    line.x-=dt*size*(/^(ja|ko|zh)$/.test($('lang').value)?5:6.8)
+    right=line.x+line.offsetWidth
+    if(right<0){line.remove();continue}
+    line.style.transform='translateX('+line.x+'px)'
+   }
+  }
+  if(queue.length&&ctx.currentTime>=queue[0].at&&(reduced.matches||right<box.clientWidth-size*1.2)){
+   const line=document.createElement('div')
+   line.textContent=queue.shift().text
+   if(reduced.matches){box.replaceChildren(line);stillUntil=ctx.currentTime+10;box.scrollTop=0}
+   else{line.x=box.clientWidth;line.style.transform='translateX('+line.x+'px)';box.append(line)}
+  }
+ }
+ $('hold').hidden=!box.childElementCount&&!held
+ ticker=queue.length||box.childElementCount||held?requestAnimationFrame(scrollText):0
+}
+let size=25
+for(const [id,d] of [['more',4],['less',-4]])$(id).onclick=()=>box.style.fontSize=(size=Math.min(53,Math.max(17,size+d)))+'px'
+$('expand').onclick=()=>{$('expand').textContent=$('captions').classList.toggle('big')?'戻す':'拡大'}
+const loadingAudio=[]
+function run(job){
+ if(!ready){
+  if(loadingAudio.length>=3){loadingAudio.shift();skipped=true}
+  loadingAudio.push(job);return
+ }
+ if(busy){if(loadingAudio.length){loadingAudio.length=0;skipped=true}if(pending)skipped=true;pending=job;return}
+ busy=true;note(skipped?'処理が追いつかず、一部を省略しました':'文字に変換中…')
+ worker.postMessage(job,[job.pcm.buffer])
+ timeout=setTimeout(()=>disable('処理が長引きました。停止して再生し直してください。'),90000)
+}
+function submit(samples,rate){
+ const pcm=new Float32Array(Math.floor(samples.length*16000/rate))
+ let energy=0,j=0
+ for(let i=0;i<pcm.length;i++){
+  const end=Math.floor((i+1)*rate/16000),start=j
+  let sum=0;while(j<end)sum+=samples[j++]
+  pcm[i]=sum/(end-start);energy+=pcm[i]**2
+ }
+ if(energy<pcm.length*0.000001){if(ready&&!busy)note('音声を待っています');return}
+ run({pcm,at:ctx.currentTime-samples.length/rate+(delayNode?syncSeconds:0),lang:$('lang').value,id:epoch})
+}
+// The staff is a frequency reference over the continuous spectrum.
+const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo'),indicator=$('level')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let meter,frame=0
+const historyMs=4000,interval=80
+const clefs={
+ treble:{name:'ト音記号',spaces:[['ファ',-4],['ラ',0],['ド',3],['ミ',7]],lines:[['ミ',-5],['ソ',-2],['ラ',0],['シ',2],['レ',5],['ファ',8]]},
+ bass:{name:'ヘ音記号',spaces:[['ラ',-24],['ド',-21],['ミ',-17],['ソ',-14]],lines:[['ソ',-26],['シ',-22],['レ',-19],['ファ',-16],['ラ',-12]]},
+ alto:{name:'ハ音記号（アルト）',spaces:[['ソ',-14],['シ',-10],['レ',-7],['ファ',-4]],lines:[['ファ',-16],['ラ',-12],['ド',-9],['ミ',-5],['ソ',-2]]}
+}
+const refHz=steps=>440*2**(steps/12)
+let guides,spaces,projection=null
+function axis(f){
+ const t=Math.log2(f/440)*12,edge=61.2
+ const bottom=guides[0][1],top=guides[guides.length-1][1]
+ if(t<bottom)return .32+.18*(bottom-t)/(edge+bottom)
+ if(t>top)return -.32-.18*(t-top)/(edge-top)
+ return .32-.64*(t-bottom)/(top-bottom)
+}
+function setClef(key){
+ if(!Object.prototype.hasOwnProperty.call(clefs,key))key='treble'
+ const selected=clefs[key]
+ $('clef').value=key
+ guides=selected.lines;spaces=selected.spaces
+ projection=null
+ $('scaleTitle').textContent=selected.name
+ $('guideValues').textContent=selected.name+'の五線（下から） '+guides.filter(g=>g[1]!==0).map(([note,n])=>note+' '+refHz(n).toFixed(2)+' Hz').join('、')
+ $('guideValues').textContent+='。補助線（下から） '+spaces.map(([note,n])=>note+' '+refHz(n).toFixed(2)+' Hz').join('、')
+ graph.setAttribute('aria-label',selected.name+'の目盛りは下から'+guides.filter(g=>g[1]!==0).map(([note,n])=>note+refHz(n).toFixed(2)+' Hz').join('、')+'。補助線は下から'+spaces.map(g=>g[0]).join('、')+'。右端が最新')
+}
+let initialClef='treble'
+try{initialClef=localStorage.getItem('blradio:clef')||initialClef}catch{}
+setClef(initialClef)
+$('clef').onchange=()=>{
+ setClef($('clef').value)
+ try{localStorage.setItem('blradio:clef',$('clef').value)}catch{}
+ paint(performance.now())
+}
+function fftSizeFor(rate){return rate>64000?32768:16384}
+// Group FFT bins only where their vertical screen pixels overlap.
+let levels=new Float32Array(0),trail=[],spacing=0
+function makeProjection(rows,hz,count){
+ const spans=[]
+ for(let k=1;k<count;k++){
+  const y=axis(k*hz)+.5
+  if(y>=1)continue
+  if(y<0)break
+  const pixel=Math.floor(y*rows),last=spans[spans.length-1]
+  if(last&&last.pixel===pixel){last.end=k+1;continue}
+  const top=Math.max(0,Math.min(pixel,Math.round((axis((k+.5)*hz)+.5)*rows)))
+  const bottom=Math.min(rows,Math.max(pixel+1,Math.round((axis((k-.5)*hz)+.5)*rows)))
+  const hue=210-200*(1-y)
+  spans.push({pixel,first:k,end:k+1,top:top/rows,height:(bottom-top)/rows,color:'hsl('+hue+' 90% 68%)'})
+ }
+ return {rows,spans}
+}
+function project(data,spans){
+ const values=new Float32Array(spans.length)
+ for(let i=0;i<spans.length;i++){
+  const span=spans[i]
+  let max=0
+  for(let j=span.first;j<span.end;j++)if(data[j]>max)max=data[j]
+  values[i]=max
+ }
+ return values
+}
+function paint(now){
+ const p=pen,r=Math.min(2,window.devicePixelRatio||1),w=graph.clientWidth,h=graph.clientHeight
+ if(!w||!h)return
+ if(graph.width!==Math.round(w*r)||graph.height!==Math.round(h*r)){
+  graph.width=Math.round(w*r);graph.height=Math.round(h*r)
+ }
+ p.setTransform(r,0,0,r,0,0);p.clearRect(0,0,w,h)
+ const left=34,right=w-Math.min(w*.19,95)
+ p.save();p.translate(0,h/2)
+ const line=(x,y,a,b,c,size)=>{
+  p.strokeStyle=c;p.lineWidth=size;p.beginPath();p.moveTo(x,y);p.lineTo(a,b);p.stroke()
+ }
+ if(!projection||projection.rows!==graph.height)projection=makeProjection(graph.height,spacing,levels.length)
+ const spans=projection.spans
+ function column(x,width,sample,fade){
+  if(sample.map!==projection){
+   sample.values=project(sample.val,spans)
+   sample.map=projection
+  }
+  for(let i=0;i<spans.length;i++){
+   const v=sample.values[i]
+   if(v<.05)continue
+   const row=spans[i]
+   p.fillStyle=row.color
+   p.globalAlpha=fade*Math.min(1,v**1.32*1.35)
+   p.fillRect(x,(row.top-.5)*h,width,row.height*h)
+  }
+  p.globalAlpha=1
+ }
+ if(!reduced.matches){
+  let edge=right
+  for(let k=trail.length-1;k>=0;k--){
+   const sample=trail[k],age=(now-sample.time)/historyMs
+   if(age<0||age>=1)continue
+   const x=right-(right-left)*age
+   const span=Math.min(edge-x,(right-left)*interval*1.65/historyMs)
+   if(span>0)column(x,span+.25,sample,1-age**2)
+   edge=x
+  }
+  line(right,-h/2,right,h/2,"#628093",1)
+ }
+ const origin=reduced.matches?left:right
+ const current=project(levels,spans)
+ for(let i=0;i<spans.length;i++){
+  const row=spans[i]
+  p.fillStyle=row.color
+  p.fillRect(origin,(row.top-.5)*h,(w-origin)*current[i],row.height*h)
+ }
+ p.textAlign='right';p.textBaseline='middle'
+ const fontSize=Math.max(10,Math.min(14,Math.floor(h*.09)))
+ // The four spaces are natural pitches, not geometric midpoints.
+ for(const [name,steps] of spaces){
+  const y=h*axis(refHz(steps))
+  line(left-4,y,w,y,'rgba(208,232,249,.25)',1)
+  // A4 already has a highlighted tick on the treble staff.
+  if(steps!==0&&h>=340){
+   p.textAlign='left';p.font='11px system-ui';p.fillStyle='#a0b8c9'
+   p.fillText(name,5,y,22)
+  }
+ }
+ for(const [name,steps] of guides){
+  const f=refHz(steps),y=h*axis(f),ref=name==='ラ'
+  p.font=(ref?'bold ':'')+fontSize+'px system-ui'
+  p.fillStyle=ref?'#ffdc75':'#e2efff'
+  p.textAlign='left';p.fillText(name,4,y,23)
+  line(left-4,y,steps===0?left+12:w,y,ref?'#ffdc75':'rgba(232,246,255,.68)',ref?2:1)
+ }
+ p.restore()
+}
+function endMeter(){
+ cancelAnimationFrame(frame);meter?.disconnect();meter=null
+ $('resolution').textContent='';levels.fill(0);trail=[];paint(0)
+ info.textContent='再生すると音の変化が見えます'
+}
+function beginMeter(){
+ const node=meter=ctx.createAnalyser()
+ node.fftSize=fftSizeFor(ctx.sampleRate);node.smoothingTimeConstant=0
+ source.connect(node);node.connect(gain)
+ const bins=new Float32Array(node.frequencyBinCount)
+ spacing=ctx.sampleRate/node.fftSize;levels=new Float32Array(bins.length);projection=null
+ $('resolution').textContent='サンプルレート '+ctx.sampleRate+' Hz ／ FFT '+node.fftSize+' 点 ／ 周波数間隔 '+(ctx.sampleRate/node.fftSize).toFixed(2)+' Hz'
+ let last=-1000,zero=null,stamp=-1000
+ const peaks=new Float32Array(bins.length)
+ function draw(now){
+  if(node!==meter)return
+  frame=requestAnimationFrame(draw)
+  if(document.hidden||now-last<(reduced.matches?200:33))return
+  const dt=now-last;last=now
+  node.getFloatFrequencyData(bins)
+  let live=false
+  const decay=Math.exp(-dt/95)
+  for(let i=1;i<bins.length;i++){
+   const db=bins[i]
+   const amount=media?.paused&&!drain?0:Math.min(1,Math.max(0,(db+73)/55))
+   live=live||amount>.04
+   levels[i]=Math.max(amount,levels[i]*decay)
+   peaks[i]=Math.max(peaks[i],amount)
+  }
+  if(now-stamp>=interval){
+   trail=reduced.matches?[]:trail.filter(t=>now-t.time<historyMs)
+   if(!reduced.matches)trail.push({time:now,val:peaks.slice()})
+   stamp=now;peaks.fill(0)
+  }
+  if(live)zero=null
+  else if(zero===null)zero=now
+  paint(now)
+  const wait=Math.ceil(warmUntil-ctx.currentTime)
+  const msg=wait>0?'字幕と同期中 ・ あと'+wait+'秒':media?.paused&&!drain?'一時停止中':zero!==null&&now-zero>2500?'無音または音声を取得できません':''
+  if(info.textContent!==msg)info.textContent=msg
+ }
+ frame=requestAnimationFrame(draw)
+}
+function layoutMeter(){
+ indicator.textContent=reduced.matches?'今の音':'4秒前 → 今'
+ if(reduced.matches)trail=[]
+ paint(performance.now())
+}
+if(window.ResizeObserver)new ResizeObserver(layoutMeter).observe(graph)
+reduced.addEventListener?.('change',layoutMeter)
+layoutMeter()
+function syncAudio(){
+ if(delayNode||!meter)return
+ try{
+  const delay=ctx.createDelay(syncSeconds+1)
+  delay.delayTime.value=syncSeconds
+  source.connect(delay);delay.connect(meter);source.disconnect(meter)
+  delayNode=delay;warmUntil=ctx.currentTime+syncSeconds
+ }catch{note('この端末では字幕が音より遅れて表示されます')}
+}
+function capture(){
+ let buf=new Float32Array(ctx.sampleRate*6),index=0
+ tap=ctx.createScriptProcessor(4096,1,1)
+ const node=tap
+ node.onaudioprocess=e=>{
+  if(node!==tap||!media||media.paused)return
+  const input=e.inputBuffer.getChannelData(0)
+  for(let i=0;i<input.length;i++){
+   buf[index++]=input[i]
+   if(index===buf.length){submit(buf,ctx.sampleRate);index=0}
+  }
+ }
+ node.flush=()=>{if(index>ctx.sampleRate*.35)submit(buf.slice(0,index),ctx.sampleRate);index=0}
+ source.connect(node);node.connect(ctx.destination)
+}
+function detach(){
+ if(tap){source.disconnect(tap);tap.disconnect();tap.onaudioprocess=null;tap=null}
+}
+function disable(msg){
+ clearTimeout(timeout);detach();worker?.terminate();worker=null;ready=busy=false;pending=null
+ loadingAudio.length=0;note(msg)
+}
+function enable(){
+ try{
+  const url=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}))
+  const w=worker=new Worker(url,{type:'module'});URL.revokeObjectURL(url)
+  note('音声認識を準備中…')
+  timeout=setTimeout(()=>disable('準備がタイムアウトしました。Wi-Fiで再試行してください。'),240000)
+  w.onerror=()=>{if(w===worker)disable('字幕を起動できません。最新のブラウザでお試しください。')}
+  w.onmessage=({data:d})=>{
+   if(w!==worker)return
+   if(d.error){console.warn(d.error);disable(ready?'音声認識が停止しました。停止して再生し直してください。':'認識データを読み込めません。通信や空き容量を確認してください。');return}
+   if(d.progress!=null){note(d.file+'データを取得中 '+d.progress+'%');return}
+   clearTimeout(timeout)
+   if(d.ready){
+    ready=true
+    if(!source&&media){note('この配信は音声のみです。別の局をお試しください');return}
+    note(media?'音声を聞き取り中…':'字幕待機中')
+    if(loadingAudio.length)run(loadingAudio.shift())
+    return
+   }
+   busy=false
+   if(d.id===epoch){
+    caption(d.text,d.at)
+    note(skipped?'一部省略 ・ 最新の音声を処理中':media?'音声を聞き取り中…':'字幕待機中')
+    skipped=false
+   }
+   if(pending){const next=pending;pending=null;run(next)}else if(loadingAudio.length)run(loadingAudio.shift())
+  }
+  w.postMessage({init:true})
+ }catch{disable('このブラウザでは字幕を起動できません')}
+}
+
+$('lang').onchange=()=>{if(media)remember(list[pos]);reset();if(tap){detach();capture()}}
+function volume(){
+ if(gain)gain.gain.value=muted?0:1
+ else if(media)media.muted=muted
+ $('mute').setAttribute('aria-pressed',String(muted))
+ $('mute').textContent=muted?'消音中':'消音'
+}
+$('mute').onclick=()=>{muted=!muted;volume();if(media)remember(list[pos])}
+function stop(flush=false){
+ clearTimeout(timer);clearTimeout(drain);drain=0;warmUntil=0
+ delayNode?.disconnect();delayNode=null
+ if(!flush)reset()
+ detach();endMeter();source?.disconnect();gain?.disconnect();source=gain=null
+ const a=media;media=null
+ if(a){a.pause();a.removeAttribute('src');a.load()}
+ $('play').textContent='▶ 再生'
+ if(ready)note(busy?'文字に変換中…':'字幕待機中')
+}
+const resumeKey='blradio:resume12'
+function remember(station){
+ try{
+  if(station?.countrycode)localStorage.setItem(resumeKey,JSON.stringify({station:key(station),country:$('country').value,query:$('query').value,lang:$('lang').value,muted}))
+  else localStorage.removeItem(resumeKey)
+ }catch{}
+}
+function finishSession(message){
+ stop();disable('再生すると字幕も始まります。');statusLine(message)
+}
+function start(n=0,plain=false,auto=false){
+ stop()
+ const station=list[pos],stream=station?.streams[n]
+ if(!stream){
+  if(!plain){start(0,true,auto)}
+  else finishSession('再生できません。別の局や音声ファイルをお試しください。')
+  return
+ }
+ const a=media=new Audio()
+ $('play').textContent='■ 停止';statusLine('接続中…')
+ let initialized=false
+ const fail=()=>{if(media===a)start(n+1,plain,auto)}
+ const blocked=()=>{if(media===a)finishSession('「再生」を押して音声と字幕を開始してください。')}
+ a.onerror=fail
+ a.onplaying=()=>{
+  if(a!==media)return
+  clearTimeout(timer);statusLine(station.name+(stream.bitrate?' ・ '+stream.bitrate+' kbps':'')+' ｜ 再生中')
+  if(!initialized){
+   if(auto&&!plain&&ctx.state==='suspended'){blocked();return}
+   initialized=true;remember(station)
+   if(!plain){
+    if(!worker)enable()
+    if(worker){
+     syncAudio()
+     try{capture()}catch{disable('字幕を開始できません。音声だけ再生します。')}
+    }
+   }
+  }
+  if(plain){info.textContent='この配信は音声のみです（グラフ・字幕なし）';note('この局は音声のみです。別の局で字幕を試してください')}
+  else if(ready)note('音声を聞き取り中…')
+ }
+ a.onended=()=>{if(media!==a)return
+  tap?.flush();detach()
+  const finish=()=>{if(media===a){stop(true);statusLine('再生終了')}}
+  if(delayNode){
+   const until=ctx.currentTime+syncSeconds+.1
+   const check=()=>{if(media!==a)return;if(ctx.currentTime>=until)finish();else drain=setTimeout(check,100)}
+   drain=setTimeout(check,syncSeconds*1000)
+  }else finish()}
+ a.onwaiting=()=>{if(media===a)statusLine('音声を受信中…')}
+ try{
+  if(!plain){
+   a.crossOrigin='anonymous'
+   ctx??=new (window.AudioContext||window.webkitAudioContext)()
+   ctx.resume().catch(fail)
+   source=ctx.createMediaElementSource(a);gain=ctx.createGain()
+   beginMeter();gain.connect(ctx.destination)
+  }
+  volume();a.src=stream.url
+  timer=setTimeout(auto?blocked:fail,auto?8000:16000)
+  a.play().catch(e=>{
+   if(a!==media)return
+   if(e.name==='NotAllowedError')blocked()
+   else fail()
+  })
+ }catch{fail()}
+}
+$('play').onclick=()=>{
+ if(media){remember(null);finishSession('停止しました')}
+ else start()
+}
+function choose(i){
+ if(!list[i])return
+ const playing=!!media
+ stop();pos=i;stations.selectedIndex=i
+ $('prev').disabled=i===0;$('next').disabled=i===list.length-1
+ statusLine(list[i].name)
+ if(playing)start()
+}
+stations.onchange=()=>choose(stations.selectedIndex)
+$('prev').onclick=()=>choose(pos-1);$('next').onclick=()=>choose(pos+1)
+function display(rows){
+ list=rows;stations.replaceChildren(...rows.map(s=>new Option(s.name+(s.countrycode?' ・ '+s.countrycode:''))))
+ $('play').disabled=!rows.length
+ if(rows.length)choose(0)
+ else{stations.add(new Option('放送局が見つかりません'));statusLine('再検索するか、下の音声ファイル・配信URLから試せます。')}
+}
+function clear(){
+ request++;stop();if(worker)disable('再生すると字幕も始まります。');list=[]
+ if(localURL)URL.revokeObjectURL(localURL);localURL=null
+ $('play').disabled=$('prev').disabled=$('next').disabled=true
+}
+async function search(resume=null){
+ clear();const token=request
+ stations.replaceChildren(new Option('検索中…'));statusLine('放送局を取得しています')
+ const params=new URLSearchParams({order:'votes',reverse:'true',hidebroken:'true',limit:'1500'})
+ if($('country').value)params.set('countrycode',$('country').value)
+ if($('query').value.trim())params.set('name',$('query').value.trim())
+ for(const host of ['de1','fi1','all']){
+  const abort=new AbortController(),limit=setTimeout(()=>abort.abort(),7000)
+  try{
+   const r=await fetch('https://'+host+'.api.radio-browser.info/json/stations/search?'+params,{signal:abort.signal})
+   if(!r.ok)continue
+   const rows=group(await r.json())
+   if(token===request){
+    display(rows)
+    if(resume){
+     const i=rows.findIndex(s=>key(s)===resume.station)
+     if(i>=0){choose(i);start(0,false,true)}
+    }
+   }
+   return
+  }catch{}finally{clearTimeout(limit)}
+  if(token!==request)return
+ }
+ if(token===request){display([]);statusLine('局一覧に接続できません。音声ファイル・配信URLでも試せます。')}
+}
+$('search').onsubmit=e=>{e.preventDefault();remember(null);search()}
+$('country').onchange=()=>{remember(null);search()}
+$('direct').onsubmit=e=>{
+ e.preventDefault();const url=https($('url').value)
+ if(!url){statusLine('HTTPSのURLを指定してください');return}
+ clear();display([{name:new URL(url).hostname,streams:[{url}]}])
+}
+$('file').onchange=e=>{
+ const file=e.target.files[0];if(!file)return
+ clear();localURL=URL.createObjectURL(file);display([{name:file.name,streams:[{url:localURL}]}]);e.target.value=''
+}
+let resume=null
+try{
+ const saved=JSON.parse(localStorage.getItem(resumeKey))
+ if(saved&&typeof saved.station==='string'){
+  resume=saved
+  $('country').value=saved.country;$('query').value=saved.query
+  $('lang').value=saved.lang;muted=!!saved.muted;volume()
+ }
+}catch{}
+search(resume)
+</script>
+</html>
