@@ -147,9 +147,10 @@ function reset(){
  $('hold').hidden=true;$('hold').textContent='字幕を一時停止'
 }
 $('hold').onclick=()=>{
- held=!held
+ held=!held;lastTick=0
  $('hold').textContent=held?'字幕を再開':'字幕を一時停止'
 }
+document.addEventListener('visibilitychange',()=>{lastTick=0})
 function caption(t,at){
  if(!t)return
  queue.push({text:t,at})
@@ -157,7 +158,8 @@ function caption(t,at){
  if(!ticker)ticker=requestAnimationFrame(scrollText)
 }
 function scrollText(now){
- const dt=Math.min(.1,(now-lastTick)/1000);lastTick=now
+ const dt=lastTick?Math.max(0,(now-lastTick)/1000):0;lastTick=now
+ if(document.hidden)lastTick=0
  if(!held&&!document.hidden){
   let right=-Infinity
   if(reduced.matches){
