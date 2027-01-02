@@ -45,7 +45,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 }
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 09</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 10</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -56,7 +56,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <div class="row"><select id="clef" class="fill" aria-label="五線の音部記号"><option value="treble">ト音記号</option><option value="bass">ヘ音記号</option><option value="alto">ハ音記号</option></select><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
 <div id="spectrum">
 <canvas id="fft" role="img" aria-label="周波数の目盛りは下からミ329.63、ソ392.00、シ493.88、レ587.33、ファ698.46 Hz。ラ440 Hzはソとシの間。音が強いほど明るく、右端が最新"></canvas>
-<div id="bands" aria-hidden="true"><span id="scaleTitle">ト音記号（Hz）</span><span id="level">右端が今</span></div>
+<div id="bands" aria-hidden="true"><span id="scaleTitle">ト音記号</span><span id="level">右端が今</span></div>
 <div id="fftInfo" role="status">再生すると音の変化が見えます</div>
 </div>
 <div id="screen" role="log" aria-label="右から左に流れる字幕" tabindex="0"></div>
@@ -70,8 +70,8 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
 <details open><summary>音と字幕の見方</summary>
-<p>上段は放送の音を51の帯域に分けて表示します。左上のメニューでト音記号（高音）、ヘ音記号（低音）、ハ音記号（アルト）を選べます。再生中も切り替えられ、次回も選択が残ります。黄色のラはト音記号で440 Hz、ヘ音記号とハ音記号で220 Hzです。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
-<p>各段の中心周波数は1オクターブを5等分した間隔です。440 Hzの段は約411〜472 Hz、220 Hzの段は約205〜236 Hzをまとめて表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>
+<p>上段は音の強さを五線に重ねて表示します。左上のメニューでト音記号（高音）、ヘ音記号（低音）、ハ音記号（アルト）を選べます。再生中も切り替えられ、次回も選択が残ります。黄色のラはト音記号で440 Hz、ヘ音記号とハ音記号で220 Hzです。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p><span id="guideValues"></span><br>画面上の同じ高さに重なる周波数は、最も強い成分を表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>
 <p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。字幕の準備ができると、音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
 <p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は画面から流れた後に消えます。</p></details>
@@ -204,22 +204,20 @@ function submit(samples,rate){
  if(energy<pcm.length*0.000001){if(!busy)note('音声を待っています');return}
  run({pcm,at:ctx.currentTime-samples.length/rate+(delayNode?syncSeconds:0),lang:$('lang').value,id:epoch})
 }
-// The staff is a frequency reference over the existing broad-band display.
+// The staff is a frequency reference over the continuous spectrum.
 const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo'),indicator=$('level')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let meter,frame=0
-const historyMs=4000,interval=80,bandCount=51
-const center=(bandCount-1)/2
-const frequency=row=>440*2**((row-center)/5)
+const historyMs=4000,interval=80
 const clefs={
  treble:{name:'ト音記号',lines:[['ミ',-5],['ソ',-2],['ラ',0],['シ',2],['レ',5],['ファ',8]]},
  bass:{name:'ヘ音記号',lines:[['ソ',-26],['シ',-22],['レ',-19],['ファ',-16],['ラ',-12]]},
  alto:{name:'ハ音記号（アルト）',lines:[['ファ',-16],['ラ',-12],['ド',-9],['ミ',-5],['ソ',-2]]}
 }
 const refHz=steps=>440*2**(steps/12)
-let guides,boundaries
+let guides,projection=null
 function axis(f){
- const t=Math.log2(f/440)*12,edge=bandCount*6/5
+ const t=Math.log2(f/440)*12,edge=61.2
  const bottom=guides[0][1],top=guides[guides.length-1][1]
  if(t<bottom)return .32+.18*(bottom-t)/(edge+bottom)
  if(t>top)return -.32-.18*(t-top)/(edge-top)
@@ -230,8 +228,9 @@ function setClef(key){
  const selected=clefs[key]
  $('clef').value=key
  guides=selected.lines
- boundaries=Array.from({length:bandCount+1},(_,i)=>axis(frequency(i-.5)))
- $('scaleTitle').textContent=selected.name+'（Hz）'
+ projection=null
+ $('scaleTitle').textContent=selected.name
+ $('guideValues').textContent=selected.name+'の五線（下から） '+guides.filter(g=>g[1]!==0).map(([note,n])=>note+' '+refHz(n).toFixed(2)+' Hz').join('、')
  graph.setAttribute('aria-label',selected.name+'の目盛りは下から'+guides.map(([note,n])=>note+refHz(n).toFixed(2)+' Hz').join('、')+'。右端が最新')
 }
 let initialClef='treble'
@@ -243,28 +242,33 @@ $('clef').onchange=()=>{
  paint(performance.now())
 }
 function fftSizeFor(rate){return rate>64000?32768:16384}
-function makeBands(rate,n){
- const binHz=rate/n
- // Fractional overlap at bin boundaries preserves energy at low frequencies.
- return Array.from({length:bandCount},(_,i)=>{
-  const lo=frequency(i-.5)/binHz,hi=frequency(i+.5)/binHz
-  const weights=[]
-  for(let j=Math.max(1,Math.floor(lo+.5));j<Math.min(n/2,hi+.5);j++){
-   weights.push([j,Math.min(j+.5,hi)-Math.max(j-.5,lo)])
-  }
-  return weights
- })
-}
-function bandDB(weights,bins){
- let sum=0
- for(let k=0;k<weights.length;k++){
-  const pair=weights[k]
-  sum+=pair[1]*10**(bins[pair[0]]/10)
+// Group FFT bins only where their vertical screen pixels overlap.
+let levels=new Float32Array(0),trail=[],spacing=0
+function makeProjection(rows,hz,count){
+ const spans=[]
+ for(let k=1;k<count;k++){
+  const y=axis(k*hz)+.5
+  if(y>=1)continue
+  if(y<0)break
+  const pixel=Math.floor(y*rows),last=spans[spans.length-1]
+  if(last&&last.pixel===pixel){last.end=k+1;continue}
+  const top=Math.max(0,Math.min(pixel,Math.round((axis((k+.5)*hz)+.5)*rows)))
+  const bottom=Math.min(rows,Math.max(pixel+1,Math.round((axis((k-.5)*hz)+.5)*rows)))
+  const hue=210-200*(1-y)
+  spans.push({pixel,first:k,end:k+1,top:top/rows,height:(bottom-top)/rows,color:'hsl('+hue+' 90% 68%)'})
  }
- return 10*Math.log10(sum+1e-12)
+ return {rows,spans}
 }
-const colors=Array.from({length:bandCount},(_,i)=>'hsl('+[209,200,191,182,172,161,146,114,75,57,45,33,21,10,2][Math.round(i*14/(bandCount-1))]+' 92% 70%)')
-let levels=new Float32Array(bandCount),trail=[]
+function project(data,spans){
+ const values=new Float32Array(spans.length)
+ for(let i=0;i<spans.length;i++){
+  const span=spans[i]
+  let max=0
+  for(let j=span.first;j<span.end;j++)if(data[j]>max)max=data[j]
+  values[i]=max
+ }
+ return values
+}
 function paint(now){
  const p=pen,r=Math.min(2,window.devicePixelRatio||1),w=graph.clientWidth,h=graph.clientHeight
  if(!w||!h)return
@@ -272,20 +276,25 @@ function paint(now){
   graph.width=Math.round(w*r);graph.height=Math.round(h*r)
  }
  p.setTransform(r,0,0,r,0,0);p.clearRect(0,0,w,h)
- const left=w<350?79:91,right=w-Math.min(w*.19,95)
+ const left=34,right=w-Math.min(w*.19,95)
  p.save();p.translate(0,h/2)
  const line=(x,y,a,b,c,size)=>{
   p.strokeStyle=c;p.lineWidth=size;p.beginPath();p.moveTo(x,y);p.lineTo(a,b);p.stroke()
  }
- const top=i=>h*boundaries[i+1]
- const height=i=>h*(boundaries[i]-boundaries[i+1])
- function column(x,width,data,fade){
-  for(let i=0;i<bandCount;i++){
-   const v=data[i]
+ if(!projection||projection.rows!==graph.height)projection=makeProjection(graph.height,spacing,levels.length)
+ const spans=projection.spans
+ function column(x,width,sample,fade){
+  if(sample.map!==projection){
+   sample.values=project(sample.val,spans)
+   sample.map=projection
+  }
+  for(let i=0;i<spans.length;i++){
+   const v=sample.values[i]
    if(v<.05)continue
-   p.fillStyle=colors[i]
+   const row=spans[i]
+   p.fillStyle=row.color
    p.globalAlpha=fade*Math.min(1,v**1.32*1.35)
-   p.fillRect(x,top(i),width,height(i)+.12)
+   p.fillRect(x,(row.top-.5)*h,width,row.height*h)
   }
   p.globalAlpha=1
  }
@@ -296,17 +305,17 @@ function paint(now){
    if(age<0||age>=1)continue
    const x=right-(right-left)*age
    const span=Math.min(edge-x,(right-left)*interval*1.65/historyMs)
-   if(span>0)column(x,span+.25,sample.val,1-age**2)
+   if(span>0)column(x,span+.25,sample,1-age**2)
    edge=x
   }
   line(right,-h/2,right,h/2,"#628093",1)
  }
  const origin=reduced.matches?left:right
- {
-  for(let i=0;i<bandCount;i++){
-   p.fillStyle=colors[i]
-   p.fillRect(origin,top(i)+height(i)*.075,(w-origin)*levels[i],height(i)*.85)
-  }
+ const current=project(levels,spans)
+ for(let i=0;i<spans.length;i++){
+  const row=spans[i]
+  p.fillStyle=row.color
+  p.fillRect(origin,(row.top-.5)*h,(w-origin)*current[i],row.height*h)
  }
  p.textAlign='right';p.textBaseline='middle'
  const fontSize=Math.max(10,Math.min(14,Math.floor(h*.09)))
@@ -315,7 +324,6 @@ function paint(now){
   p.font=(ref?'bold ':'')+fontSize+'px system-ui'
   p.fillStyle=ref?'#ffdc75':'#e2efff'
   p.textAlign='left';p.fillText(name,4,y,23)
-  p.textAlign='right';p.fillText(f.toFixed(2),left-8,y,left-36)
   line(left-4,y,steps===0?left+12:w,y,ref?'#ffdc75':'rgba(232,246,255,.68)',ref?2:1)
  }
  p.restore()
@@ -330,10 +338,10 @@ function beginMeter(){
  node.fftSize=fftSizeFor(ctx.sampleRate);node.smoothingTimeConstant=0
  source.connect(node);node.connect(gain)
  const bins=new Float32Array(node.frequencyBinCount)
- const bands=makeBands(ctx.sampleRate,node.fftSize)
+ spacing=ctx.sampleRate/node.fftSize;levels=new Float32Array(bins.length);projection=null
  $('resolution').textContent='サンプルレート '+ctx.sampleRate+' Hz ／ FFT '+node.fftSize+' 点 ／ 周波数間隔 '+(ctx.sampleRate/node.fftSize).toFixed(2)+' Hz'
  let last=-1000,zero=null,stamp=-1000
- const peaks=new Float32Array(bandCount)
+ const peaks=new Float32Array(bins.length)
  function draw(now){
   if(node!==meter)return
   frame=requestAnimationFrame(draw)
@@ -341,11 +349,12 @@ function beginMeter(){
   const dt=now-last;last=now
   node.getFloatFrequencyData(bins)
   let live=false
-  for(let i=0;i<bandCount;i++){
-   const db=bandDB(bands[i],bins)
+  const decay=Math.exp(-dt/95)
+  for(let i=1;i<bins.length;i++){
+   const db=bins[i]
    const amount=media?.paused&&!drain?0:Math.min(1,Math.max(0,(db+73)/55))
    live=live||amount>.04
-   levels[i]=Math.max(amount,levels[i]*Math.exp(-dt/95))
+   levels[i]=Math.max(amount,levels[i]*decay)
    peaks[i]=Math.max(peaks[i],amount)
   }
   if(now-stamp>=interval){
