@@ -12,16 +12,29 @@ button,select,input{font:inherit;color:inherit;background:#233e55;border:1px sol
 button,summary,select{cursor:pointer;font-weight:700}button:active{transform:scale(.97)}button:disabled{opacity:.5}button[aria-pressed=true],#play,#load{background:#80e5cb;color:#0b2431;border-color:transparent}
 .fill,select,input{flex:1;min-width:0}#stations{width:100%;margin:10px 0 6px;font-size:18px}
 #player button{font-size:18px;min-height:53px}#player button:not(.fill){min-width:58px}
-#captions{background:#050e18}h1{font-size:19px;margin:0}p{margin:9px 0;color:#c7d6e4;font-size:14px}label{display:block;margin:10px 0 4px}#screen{height:clamp(180px,32dvh,410px);overflow:auto;font-size:25px;line-height:1.55;overflow-wrap:anywhere;padding:12px 0;overscroll-behavior:contain}
-#screen:empty:before{content:'ここに放送の字幕が流れます';color:#9aaec1;font-size:18px}
+#captions{background:#050e18}h1{font-size:19px;margin:0}p{margin:9px 0;color:#c7d6e4;font-size:14px}label{display:block;margin:10px 0 4px}#screen{height:var(--pane);overflow:auto;font-size:25px;line-height:1.55;overflow-wrap:anywhere;padding:12px 0;overscroll-behavior:contain}
+#screen:empty:before{content:'ここに話し声の字幕が流れます';color:#9aaec1;font-size:18px}
 #screen div{margin-bottom:10px}#screen div:last-child,#state{color:#80e5cb}#state,#status{min-height:24px}
 #captions.big{position:fixed;inset:0;z-index:3;margin:0;border-radius:0;display:flex;flex-direction:column;overflow:auto;padding: max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-.big #screen{flex:1;min-height:90px;height:auto}
+
+#captions{--pane:180px;--pane:clamp(136px,22dvh,310px)}
+#spectrum{height:var(--pane);margin:8px 0 0;position:relative;background:linear-gradient(#102333,#0a1a29);border-radius:12px;overflow:hidden}
+#fft{width:100%;height:calc(100% - 26px);display:block}
+#bands{display:flex;justify-content:space-between;padding:0 12px;color:#bdd4df;font-size:13px}
+#fftInfo{position:absolute;inset:0 0 24px;display:grid;place-items:center;font-size:15px;text-align:center;padding:8px;color:#c0d6e3}
+#fftInfo:empty{display:none}
+#captions.big #spectrum,#captions.big #screen{flex:1 0 94px;height:auto}
+#captions.big #fft{position:absolute;inset:0}
+#captions.big #bands{position:absolute;bottom:4px;left:0;right:0}
+#state{margin:5px 0}
+#captions{padding:12px}
+@media(max-height:740px){main{padding-top:6px}header{padding-bottom:6px}section{padding:10px;margin-bottom:8px}#stations{margin:6px 0 0}#status{margin:2px 0}}
+
 #load{width:100%;margin-top:8px}summary{padding:5px}input{width:100%}::placeholder{color:#b9c9d7}a{color:#8be5dc}
 @media(max-width:380px){section{padding:11px}.row{gap:5px}button,select{padding:6px 8px}header{font-size:18px}}
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 01</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 02</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -29,7 +42,12 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <div class="row" id="player"><button id="prev" aria-label="前の局">❮</button><button id="play" class="fill">▶ 再生</button><button id="next" aria-label="次の局">❯</button><button id="mute" aria-pressed="false">消音</button></div>
 </section>
 <section id="captions">
-<div class="row"><h1 class="fill">ライブ字幕</h1><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
+<div class="row"><h1 class="fill">音と字幕</h1><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
+<div id="spectrum">
+<canvas id="fft" role="img" aria-label="放送の音の強さ。左から低音、中音、高音"></canvas>
+<div id="bands" aria-hidden="true"><span>低音</span><span>中音</span><span>高音</span></div>
+<div id="fftInfo" role="status">再生すると音の強さが見えます</div>
+</div>
 <div id="screen" role="log" aria-label="認識した音声" tabindex="0"></div>
 <button id="latest" hidden>最新の字幕へ ↓</button>
 <p id="state" role="status">字幕はオフです</p>
@@ -40,7 +58,8 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <label for="url">HTTPSの音声配信URL（MP3・AAC）</label>
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
-<details open><summary>字幕を試すには</summary>
+<details open><summary>音と字幕の見方</summary>
+<p>上段は音の強さです。左は低音、右は高音で、白い印は直前のピークです。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
 <p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
 <p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は直近80件を表示し、局の変更やページを閉じると消えます。</p></details>
@@ -140,6 +159,61 @@ function submit(samples,rate){
  if(energy<pcm.length*0.000001){if(!busy)note('音声を待っています');return}
  run({pcm,lang:$('lang').value,id:epoch})
 }
+// One FFT for the active source, ahead of the mute gain. No audio history.
+const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo')
+let meter,frame=0
+function endMeter(){
+ cancelAnimationFrame(frame)
+ meter?.disconnect();meter=null
+ pen.clearRect(0,0,graph.width,graph.height)
+ info.textContent='再生すると音の強さが見えます'
+}
+function beginMeter(){
+ const node=meter=ctx.createAnalyser()
+ node.fftSize=2048;node.smoothingTimeConstant=.68
+ node.minDecibels=-85;node.maxDecibels=-18
+ source.connect(node);node.connect(gain)
+ const bins=new Uint8Array(node.frequencyBinCount),count=32,peak=new Float32Array(count)
+ const hz=ctx.sampleRate/node.fftSize,hi=Math.min(15000,ctx.sampleRate*.49)
+ const edges=[Math.max(1,Math.round(45/hz))]
+ for(let i=1;i<=count;i++)edges.push(Math.max(edges[i-1]+1,Math.round(45*(hi/45)**(i/count)/hz)))
+ const slow=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ let last=-1000,zero=null,colors
+ function draw(now){
+  if(node!==meter)return
+  frame=requestAnimationFrame(draw)
+  if(document.hidden||now-last<(slow?180:40))return
+  const decay=(now-last)*.00085;last=now
+  const ratio=Math.min(2,window.devicePixelRatio||1)
+  const w=Math.round(graph.clientWidth*ratio),h=Math.round(graph.clientHeight*ratio)
+  if(!w||!h)return
+  if(!colors||w!==graph.width||h!==graph.height){
+   graph.width=w;graph.height=h
+   colors=pen.createLinearGradient(0,0,w,0)
+   colors.addColorStop(0,'#61bfff');colors.addColorStop(.52,'#72ebbf');colors.addColorStop(1,'#ffcb70')
+  }
+  node.getByteFrequencyData(bins)
+  pen.clearRect(0,0,w,h)
+  pen.fillStyle='#243c50'
+  for(let j=1;j<=4;j++)pen.fillRect(0,h*j/4-1,w,1)
+  const step=(w-20*ratio)/count,bw=step*.7,range=h-14*ratio
+  let max=0
+  for(let i=0;i<count;i++){
+   let level=0
+   for(let k=edges[i];k<edges[i+1];k++)level=Math.max(level,bins[k])
+   max=Math.max(max,level)
+   const x=10*ratio+(i+.15)*step,v=level/255
+   peak[i]=Math.max(v,peak[i]-decay)
+   pen.fillStyle=colors;pen.fillRect(x,h-v*range,bw,v*range)
+   if(peak[i]>.015){pen.fillStyle='#f4fcff';pen.fillRect(x,h-peak[i]*range-4*ratio,bw,2*ratio)}
+  }
+  if(max>0)zero=null
+  else if(zero===null)zero=now
+  const msg=media?.paused?'一時停止中':zero===null?'':now-zero>2500?'無音または音声を取得できません':''
+  if(info.textContent!==msg)info.textContent=msg
+ }
+ frame=requestAnimationFrame(draw)
+}
 function capture(){
  let buf=new Float32Array(ctx.sampleRate*6),index=0
  tap=ctx.createScriptProcessor(4096,1,1)
@@ -177,7 +251,7 @@ function enable(){
    if(d.ready){
     ready=true
     if(source){capture();note('音声を聞き取り中…')}
-    else note(media?'字幕を使うには停止してもう一度再生してください':'準備完了 ・ 再生を押してください')
+    else note(media?'この配信は音声のみです。別の局をお試しください':'準備完了 ・ 再生を押してください')
     return
    }
    busy=false
@@ -191,7 +265,7 @@ function enable(){
   w.postMessage({init:true})
  }catch{disable('このブラウザでは字幕を起動できません')}
 }
-$('cc').onclick=()=>{if(worker)disable('字幕はオフです');else{enable();if(media&&!source&&worker)start()}}
+$('cc').onclick=()=>{if(worker)disable('字幕はオフです');else{enable();if(media&&!source&&worker)note('この配信は音声のみです。別の局をお試しください')}}
 $('lang').onchange=()=>{reset();if(tap){detach();capture()}}
 function volume(){
  if(gain)gain.gain.value=muted?0:1
@@ -202,17 +276,17 @@ function volume(){
 $('mute').onclick=()=>{muted=!muted;volume()}
 function stop(flush=false){
  clearTimeout(timer);if(flush)tap?.flush()
- detach();source?.disconnect();gain?.disconnect();source=gain=null
+ detach();endMeter();source?.disconnect();gain?.disconnect();source=gain=null
  const a=media;media=null
  if(a){a.pause();a.removeAttribute('src');a.load()}
  $('play').textContent='▶ 再生'
  if(ready)note(busy?'文字に変換中…':'字幕待機中')
 }
-function start(n=0,plain=!worker){
+function start(n=0,plain=false){
  stop()
  const station=list[pos],stream=station?.streams[n]
  if(!stream){
-  if(!plain){disable('この局の字幕付き再生に失敗しました。音声のみで試します。');start(0,true)}
+  if(!plain){start(0,true)}
   else statusLine('再生できません。別の局や音声ファイルをお試しください。')
   return
  }
@@ -223,7 +297,8 @@ function start(n=0,plain=!worker){
  a.onplaying=()=>{
   if(a!==media)return
   clearTimeout(timer);statusLine(station.name+(stream.bitrate?' ・ '+stream.bitrate+' kbps':'')+' ｜ 再生中')
-  if(ready&&source)note('音声を聞き取り中…')
+  if(plain){info.textContent='この配信は音声のみです（グラフ・字幕なし）';if(ready)note('別の局で字幕を試してください')}
+  else if(ready)note('音声を聞き取り中…')
  }
  a.onended=()=>{if(media===a){stop(true);statusLine('再生終了')}}
  a.onwaiting=()=>{if(media===a)statusLine('音声を受信中…')}
@@ -233,7 +308,7 @@ function start(n=0,plain=!worker){
    ctx??=new (window.AudioContext||window.webkitAudioContext)()
    ctx.resume().catch(fail)
    source=ctx.createMediaElementSource(a);gain=ctx.createGain()
-   source.connect(gain);gain.connect(ctx.destination)
+   beginMeter();gain.connect(ctx.destination)
    if(ready)capture()
   }
   volume();a.src=stream.url
