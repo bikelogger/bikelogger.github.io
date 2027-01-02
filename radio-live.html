@@ -45,7 +45,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 }
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 08</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 09</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -53,10 +53,10 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <div class="row" id="player"><button id="prev" aria-label="前の局">❮</button><button id="play" class="fill">▶ 再生</button><button id="next" aria-label="次の局">❯</button><button id="mute" aria-pressed="false">消音</button></div>
 </section>
 <section id="captions">
-<div class="row"><h1 class="fill">音と字幕</h1><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
+<div class="row"><select id="clef" class="fill" aria-label="五線の音部記号"><option value="treble">ト音記号</option><option value="bass">ヘ音記号</option><option value="alto">ハ音記号</option></select><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
 <div id="spectrum">
 <canvas id="fft" role="img" aria-label="周波数の目盛りは下からミ329.63、ソ392.00、シ493.88、レ587.33、ファ698.46 Hz。ラ440 Hzはソとシの間。音が強いほど明るく、右端が最新"></canvas>
-<div id="bands" aria-hidden="true"><span>ト音記号（Hz）</span><span id="level">右端が今</span></div>
+<div id="bands" aria-hidden="true"><span id="scaleTitle">ト音記号（Hz）</span><span id="level">右端が今</span></div>
 <div id="fftInfo" role="status">再生すると音の変化が見えます</div>
 </div>
 <div id="screen" role="log" aria-label="右から左に流れる字幕" tabindex="0"></div>
@@ -70,8 +70,8 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
 <details open><summary>音と字幕の見方</summary>
-<p>上段は放送の音を51の帯域に分けて表示します。5本の線はト音記号のミ・ソ・シ・レ・ファです。黄色の短い目盛りはラ（440 Hz）です。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
-<p>各段の中心周波数は1オクターブを5等分した間隔です。ラの段は約411〜472 Hzをまとめて表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>
+<p>上段は放送の音を51の帯域に分けて表示します。左上のメニューでト音記号（高音）、ヘ音記号（低音）、ハ音記号（アルト）を選べます。再生中も切り替えられ、次回も選択が残ります。黄色のラはト音記号で440 Hz、ヘ音記号とハ音記号で220 Hzです。五線の中は周波数の比に合わせて間隔を変え、五線の外は上下に圧縮しています。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p>各段の中心周波数は1オクターブを5等分した間隔です。440 Hzの段は約411〜472 Hz、220 Hzの段は約205〜236 Hzをまとめて表示します。目盛りは基準値で、音程の測定値ではありません。<br><span id="resolution"></span></p>
 <p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。字幕の準備ができると、音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
 <p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は画面から流れた後に消えます。</p></details>
@@ -211,17 +211,37 @@ let meter,frame=0
 const historyMs=4000,interval=80,bandCount=51
 const center=(bandCount-1)/2
 const frequency=row=>440*2**((row-center)/5)
-const guides=[['ミ',-5],['ソ',-2],['ラ',0],['シ',2],['レ',5],['ファ',8]]
-const refHz=steps=>440*2**(steps/12)
-// Project both the FFT band edges and the reference ticks onto the same axis.
-function axis(f){
- const t=Math.log2(f/440)*12
- const edge=bandCount*6/5
- if(t< -5)return .32+.18*(-5-t)/(edge-5)
- if(t>8)return -.32-.18*(t-8)/(edge-8)
- return .32-.64*(t+5)/13
+const clefs={
+ treble:{name:'ト音記号',lines:[['ミ',-5],['ソ',-2],['ラ',0],['シ',2],['レ',5],['ファ',8]]},
+ bass:{name:'ヘ音記号',lines:[['ソ',-26],['シ',-22],['レ',-19],['ファ',-16],['ラ',-12]]},
+ alto:{name:'ハ音記号（アルト）',lines:[['ファ',-16],['ラ',-12],['ド',-9],['ミ',-5],['ソ',-2]]}
 }
-const boundaries=Array.from({length:bandCount+1},(_,i)=>axis(frequency(i-.5)))
+const refHz=steps=>440*2**(steps/12)
+let guides,boundaries
+function axis(f){
+ const t=Math.log2(f/440)*12,edge=bandCount*6/5
+ const bottom=guides[0][1],top=guides[guides.length-1][1]
+ if(t<bottom)return .32+.18*(bottom-t)/(edge+bottom)
+ if(t>top)return -.32-.18*(t-top)/(edge-top)
+ return .32-.64*(t-bottom)/(top-bottom)
+}
+function setClef(key){
+ if(!Object.prototype.hasOwnProperty.call(clefs,key))key='treble'
+ const selected=clefs[key]
+ $('clef').value=key
+ guides=selected.lines
+ boundaries=Array.from({length:bandCount+1},(_,i)=>axis(frequency(i-.5)))
+ $('scaleTitle').textContent=selected.name+'（Hz）'
+ graph.setAttribute('aria-label',selected.name+'の目盛りは下から'+guides.map(([note,n])=>note+refHz(n).toFixed(2)+' Hz').join('、')+'。右端が最新')
+}
+let initialClef='treble'
+try{initialClef=localStorage.getItem('blradio:clef')||initialClef}catch{}
+setClef(initialClef)
+$('clef').onchange=()=>{
+ setClef($('clef').value)
+ try{localStorage.setItem('blradio:clef',$('clef').value)}catch{}
+ paint(performance.now())
+}
 function fftSizeFor(rate){return rate>64000?32768:16384}
 function makeBands(rate,n){
  const binHz=rate/n
@@ -291,12 +311,12 @@ function paint(now){
  p.textAlign='right';p.textBaseline='middle'
  const fontSize=Math.max(10,Math.min(14,Math.floor(h*.09)))
  for(const [name,steps] of guides){
-  const f=refHz(steps),y=h*axis(f),ref=steps===0
+  const f=refHz(steps),y=h*axis(f),ref=name==='ラ'
   p.font=(ref?'bold ':'')+fontSize+'px system-ui'
   p.fillStyle=ref?'#ffdc75':'#e2efff'
   p.textAlign='left';p.fillText(name,4,y,23)
   p.textAlign='right';p.fillText(f.toFixed(2),left-8,y,left-36)
-  line(left-4,y,ref?left+12:w,y,ref?'#ffdc75':'rgba(232,246,255,.68)',ref?2:1)
+  line(left-4,y,steps===0?left+12:w,y,ref?'#ffdc75':'rgba(232,246,255,.68)',ref?2:1)
  }
  p.restore()
 }
