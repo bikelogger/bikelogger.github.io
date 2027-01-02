@@ -44,7 +44,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 }
 </style>
 <main>
-<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 05</small></header>
+<header><svg viewBox="0 0 34 34" aria-hidden="true"><path stroke="#80e5cb" stroke-width="4" stroke-linecap="round" d="M4 15v5m7-12v18m7-23v28m7-21v14m6-9v5"/></svg>BikeLogger Radio<small>字幕実験版 06</small></header>
 <section aria-label="選局">
 <form id="search" class="row"><select id="country" aria-label="地域" style="flex:.65"><option value="JP">日本</option><option value="KR">韓国</option><option value="US">米国</option><option value="GB">英国</option><option value="">全地域</option></select><input id="query" placeholder="局名" aria-label="放送局名" type="search"><button>検索</button></form>
 <select id="stations" aria-label="放送局"><option>放送局を検索中…</option></select>
@@ -54,9 +54,9 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <section id="captions">
 <div class="row"><h1 class="fill">音と字幕</h1><button id="less" aria-label="文字を小さく">A−</button><button id="more" aria-label="文字を大きく">A＋</button><button id="expand">拡大</button></div>
 <div id="spectrum">
-<canvas id="fft" role="img" aria-label="五線の下から上へ低音から高音の41帯域。音が強いほど丸が大きく、右端が最新"></canvas>
+<canvas id="fft" role="img" aria-label="五線の下から上へ低音から高音の41帯域。音が強いほど明るく、右端が最新"></canvas>
 <div id="bands" aria-hidden="true"><span>低音 ↓　高音 ↑</span><span id="level">右端が今</span></div>
-<div id="fftInfo" role="status">再生すると丸が動きます</div>
+<div id="fftInfo" role="status">再生すると音の変化が見えます</div>
 </div>
 <div id="screen" role="log" aria-label="右から左に流れる字幕" tabindex="0"></div>
 <button id="hold" hidden>字幕を一時停止</button>
@@ -69,7 +69,7 @@ button,summary,select{cursor:pointer;font-weight:700}button:active{transform:sca
 <form class="row" id="direct"><input type="url" required id="url" placeholder="https://…"><button>選択</button></form>
 <p>選択したら「再生」を押してください。ファイルは端末内で処理します。</p></details>
 <details open><summary>音と字幕の見方</summary>
-<p>上段は放送の音を41の帯域に分けて表示します。五線は目盛りで、線と線の間にも9段階の丸が出ます。下は低音、上は高音。音が強いほど丸が大きく明るくなります。右端が今の音で、約4秒分の跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
+<p>上段は放送の音を41の帯域に分けて表示します。横線は音の高さの目安です。下は低音、上は高音。音が強いほど明るく表示します。右端の横棒は今の音の強さです。約4秒分の軌跡が左に流れます。端末で動きを減らす設定のときは、今の音だけを表示します。字幕がオフでも動きます。下段は話し声の字幕です。「拡大」で両方を大きく表示できます。配信元の制限で音声のみになる局もあります。</p>
 <p>初回はWi-Fi推奨。「字幕をオン」で音声認識用のデータを数十MB以上取得します。準備が終わってからトーク番組を再生してください。放送の言語を選ぶと、約6秒ずつ文字にします。字幕の準備ができると、音声とグラフを約10秒遅らせて文の始まりを合わせます。認識が遅いときや長文では字幕が遅れます。遅延は停止まで続きます。字幕は右から左に流れます。「字幕を一時停止」で流れを止められます。端末で動きを減らす設定なら静止表示です。消音でも字幕は続きます。</p>
 <p>画面を開いたままお使いください。音楽や雑音で誤った文章が出たり、処理が遅いと一部が抜けたりします。字幕に対応しない局では端末の自動字幕起こしもお試しください。運転中は画面を読まないでください。</p>
 <p>局検索はRadio Browser、再生は配信元に接続します。字幕にはjsDelivrとHugging Faceから取得したWhisper tinyを使用。マイクは使わず、認識のために音声を外部へ送りません。字幕は画面から流れた後に消えます。</p></details>
@@ -206,10 +206,9 @@ function submit(samples,rate){
 const graph=$('fft'),pen=graph.getContext('2d'),info=$('fftInfo'),indicator=$('level')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let meter,frame=0
-const historyMs=4000,interval=100,bandCount=41
+const historyMs=4000,interval=80,bandCount=41
 const colors=Array.from({length:bandCount},(_,i)=>'hsl('+[209,200,191,182,172,161,146,114,75,57,45,33,21,10,2][Math.round(i*14/(bandCount-1))]+' 92% 70%)')
 let levels=new Float32Array(bandCount),trail=[]
-const treble=new Path2D('M 0 1.8 C -1.8 .8 -1 -1 .3 -.65 C 1.9 -.15 1.5 2.3 -.15 2.3 C -1.4 2.3 -2.3 .75 -.9 -.7 C .4 -2 .95 -2.9 .27 -4 C -.8 -3.2 -.37 -1.75 -.15 -.5 L .53 2.92 C .8 4.35 -.9 4.4 -.84 3.43')
 function paint(now){
  const p=pen,r=Math.min(2,window.devicePixelRatio||1),w=graph.clientWidth,h=graph.clientHeight
  if(!w||!h)return
@@ -217,46 +216,48 @@ function paint(now){
   graph.width=Math.round(w*r);graph.height=Math.round(h*r)
  }
  p.setTransform(r,0,0,r,0,0);p.clearRect(0,0,w,h)
- const gap=h/5,clef=Math.min(gap*.54,w/28),left=4.2*clef,right=w-13
+ const gap=h/4.35,left=0,right=w-Math.min(w*.19,95)
  p.save();p.translate(0,h/2)
  const line=(x,y,a,b,c,size)=>{
   p.strokeStyle=c;p.lineWidth=size;p.beginPath();p.moveTo(x,y);p.lineTo(a,b);p.stroke()
  }
- for(let i=0;i<5;i++){
-  const y=(2-i)*gap
-  line(6,y,w-4,y,'#3b586e',1)
-  line(w-7,y,w-3,y,colors[i*10],2)
- }
- p.save();p.translate(2*clef,0);p.scale(clef,clef)
- p.strokeStyle=p.fillStyle='#a3d7d9';p.lineWidth=.21
- p.stroke(treble);p.beginPath();p.arc(-.8,3.32,.34,0,Math.PI*2);p.fill();p.restore()
- const step=(right-left)*interval/historyMs
- const liveX=reduced.matches?(right+left)/2:right
- line(liveX,-gap*2.35,liveX,gap*2.35,'#8cbbca75',1)
  const rowHeight=4*gap/(bandCount-1)
- const maxRadius=Math.min(step*.48,Math.max(1.4,rowHeight*.61))
- function mark(x,i,v,fade,current){
-  if(v<.045)return
-  const y=2*gap-i*rowHeight
-  const radius=(current?maxRadius*1.35:maxRadius)*(.34+.66*v)
-  p.globalAlpha=fade*Math.min(1,(current?.4:.15)+v)
-  p.fillStyle=colors[i]
-  p.beginPath();p.arc(x,y,radius,0,Math.PI*2);p.fill()
+ function column(x,width,data,fade){
+  for(let i=0;i<bandCount;i++){
+   const v=data[i]
+   if(v<.05)continue
+   p.fillStyle=colors[i]
+   p.globalAlpha=fade*Math.min(1,v**1.32*1.35)
+   p.fillRect(x,2*gap-(i+.5)*rowHeight,width,rowHeight+.15)
+  }
+  p.globalAlpha=1
  }
- if(!reduced.matches)for(const sample of trail){
-  const age=(now-sample.time)/historyMs
-  if(age<=0||age>=1)continue
-  const x=right-(right-left)*age
-  const fade=Math.min(1,age*40)*(1-age**2)
-  for(let i=0;i<bandCount;i++)mark(x,i,sample.val[i],fade,false)
+ if(!reduced.matches){
+  let edge=right
+  for(let k=trail.length-1;k>=0;k--){
+   const sample=trail[k],age=(now-sample.time)/historyMs
+   if(age<0||age>=1)continue
+   const x=right-(right-left)*age
+   const span=Math.min(edge-x,right*interval*1.65/historyMs)
+   if(span>0)column(x,span+.25,sample.val,1-age**2)
+   edge=x
+  }
+  line(right,-h/2,right,h/2,"#628093",1)
  }
- for(let i=0;i<bandCount;i++)mark(liveX,i,levels[i],1,true)
+ const origin=reduced.matches?0:right
+ {
+  for(let i=0;i<bandCount;i++){
+   p.fillStyle=colors[i]
+   p.fillRect(origin,2*gap-(i+.5)*rowHeight,(w-origin)*levels[i],rowHeight*.85)
+  }
+ }
+ for(let i=-2;i<=2;i++)line(0,i*gap,w,i*gap,'rgba(232,246,255,.36)',1)
  p.restore()
 }
 function endMeter(){
  cancelAnimationFrame(frame);meter?.disconnect();meter=null
  levels.fill(0);trail=[];paint(0)
- info.textContent='再生すると丸が動きます'
+ info.textContent='再生すると音の変化が見えます'
 }
 function beginMeter(){
  const node=meter=ctx.createAnalyser()
@@ -402,7 +403,7 @@ function start(n=0,plain=false){
   if(a!==media)return
   clearTimeout(timer);statusLine(station.name+(stream.bitrate?' ・ '+stream.bitrate+' kbps':'')+' ｜ 再生中')
   if(!plain&&delayNode)warmUntil=Math.max(warmUntil,ctx.currentTime+syncSeconds*(a.currentTime<.2?1:0))
-  if(plain){info.textContent='この配信は音声のみです（丸の動き・字幕なし）';if(ready)note('別の局で字幕を試してください')}
+  if(plain){info.textContent='この配信は音声のみです（グラフ・字幕なし）';if(ready)note('別の局で字幕を試してください')}
   else if(ready)note('音声を聞き取り中…')
  }
  a.onended=()=>{if(media!==a)return
